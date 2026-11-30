@@ -78,7 +78,7 @@ describe("readmeImageCandidates", () => {
 });
 
 describe("readmeIntro", () => {
-  it("제목 아래부터 개발자용 제목 전까지 가져오고 그림 줄은 뺀다", () => {
+  it("제목 아래부터 개발자용 제목 전까지 가져오고 그림은 두고 배지 줄만 뺀다", () => {
     const markdown = [
       "# 일정 비서",
       "",
@@ -96,7 +96,16 @@ describe("readmeIntro", () => {
       "",
       "npm install",
     ].join("\n");
-    expect(readmeIntro(markdown)).toBe("메일을 읽고 일정을 잡는 에이전트입니다.\n\n## 주요 기능\n\n- 메일 분류");
+    expect(readmeIntro(markdown, { owner: "o", repo: "r", branch: "main" })).toBe([
+      "메일을 읽고 일정을 잡는 에이전트입니다.",
+      "",
+      "![대표 화면](https://raw.githubusercontent.com/o/r/main/images/main.png)",
+      "<img src=\"https://raw.githubusercontent.com/o/r/main/images/sub.png\" width=\"300\">",
+      "",
+      "## 주요 기능",
+      "",
+      "- 메일 분류",
+    ].join("\n"));
   });
 
   it("영어 제목의 설치 안내도 끊고 이메일은 지운다", () => {
@@ -115,8 +124,8 @@ describe("readmeIntro", () => {
     expect(readmeIntro(markdown)).toBe("**한 줄만 남기면 되는 육아 비서**");
   });
 
-  it("글자 꾸밈 HTML 태그는 걷어 내고 글자만 남긴다", () => {
-    expect(readmeIntro("# 앱\n\n<sub>카카오테크 캠퍼스 4기</sub> <b>부산대</b><br>3팀")).toBe("카카오테크 캠퍼스 4기 부산대 3팀");
+  it("HTML 은 그대로 둔다. 소개 글이 안전한 HTML 만 골라 그린다", () => {
+    expect(readmeIntro("# 앱\n\n<sub>카카오테크 캠퍼스 4기</sub> <b>부산대</b><br>3팀")).toBe("<sub>카카오테크 캠퍼스 4기</sub> <b>부산대</b><br>3팀");
   });
 
   it("목차는 빼고, 상대 경로 그림과 문서 링크는 GitHub 주소로 바꾼다", () => {
@@ -142,6 +151,11 @@ describe("readmeIntro", () => {
       "",
       "<table><tr><td><img src=\"https://raw.githubusercontent.com/o/r/main/docs/a.png\" width=\"180\"></td><td>설명</td></tr></table>",
     ].join("\n"));
+  });
+
+  it("개발자용 칸은 그 칸만 건너뛰고 다음 칸부터 다시 가져온다", () => {
+    const markdown = ["# 앱", "", "소개", "", "## 실행 방법", "", "```bash", "# 주석", "npm start", "```", "", "### 환경 변수", "x", "", "## 만든 사람들", "", "김부산"].join("\n");
+    expect(readmeIntro(markdown)).toBe("소개\n\n## 만든 사람들\n\n김부산");
   });
 
   it("제목이 없으면 처음부터 가져온다", () => {

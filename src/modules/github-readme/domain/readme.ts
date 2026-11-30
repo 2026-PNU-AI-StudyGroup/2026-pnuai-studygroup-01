@@ -198,24 +198,23 @@ function scrubLine(line: string): string {
   return line.replace(EMAIL, " ").replace(STUDENT_ID, " ").replace(PHONE, " ").replace(/[ \t]{2,}/g, " ").trimEnd();
 }
 
-// 소개 글은 HTML 을 그리지 않는다. 글자 꾸밈 태그는 걷어 내고 안의 글자만 남긴다.
-const INLINE_HTML_TAG = /<\/?(?:sub|sup|small|b|strong|i|em|u|span|font|kbd|mark)\b[^>]*>/gi;
 
-function stripInlineHtml(line: string): string {
-  return line.replace(/<br\s*\/?>/gi, " ").replace(INLINE_HTML_TAG, "");
-}
-
-/** 그림, 배지, 빈 링크, HTML 꾸밈 태그만 있는 줄인지. 그림은 갤러리로 옮기므로 소개에서 뺀다. */
+/**
+ * 소개 글에서 뺄 줄인지. 배지만 있는 줄, HTML 주석, GitHub 첨부 영상 주소 한 줄이다.
+ * 그림은 README 자리 그대로 둔다. 소개 글이 안전한 HTML 과 그림을 그린다.
+ */
 function isDecorationLine(line: string): boolean {
   if (!line.trim()) return false;
   // GitHub 에 올린 영상과 그림은 주소만 한 줄로 적어도 GitHub 에서는 재생된다. PMS 에서는 글자로만 보인다.
   if (/^\s*<?https:\/\/(?:github\.com\/user-attachments\/|(?:private-)?user-images\.githubusercontent\.com\/)\S*>?\s*$/.test(line)) return true;
+  if (/^\s*<!--.*-->\s*$/.test(line)) return true;
+  const badges = [...line.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)[^)]*\)/g), ...line.matchAll(/<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/gi)];
+  if (!badges.length || !badges.every((match) => BADGE_IMAGE.test(match[1]!))) return false;
   const rest = line
-    .replace(/<!--.*?-->/g, "")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/<img\b[^>]*>/gi, "")
     .replace(/\[\s*\]\([^)]*\)/g, "")
-    .replace(/<\/?(?:p|div|a|br|center|picture|source)\b[^>]*>/gi, "")
+    .replace(/<\/?(?:p|div|a)\b[^>]*>/gi, "")
     .trim();
   return rest === "";
 }
@@ -244,23 +243,29 @@ function absolutizeLine(line: string, source: GithubRepo & { branch: string }): 
 }
 
 /**
- * 상세 화면에 실을 README 소개. 첫 `#` 제목 아래부터 실행 방법, 설치 같은 개발자용 제목 전까지다.
- * 그림 줄은 갤러리로 가므로 빼고, 이메일, 학번, 전화번호는 지운다. 마크다운은 그대로 둔다.
+ * 상세 화면에 실을 README 소개. 첫 `#` 제목 아래부터 끝까지이고, 실행 방법, 설치 같은 개발자용 칸과
+ * 목차는 그 칸만 건너뛴다.
+ * 그림과 HTML 은 그대로 두고 상대 경로만 GitHub 주소로 바꾼다. 배지, 목차는 빼고 이메일, 학번,
+ * 전화번호는 지운다.
  */
 export function readmeIntro(markdown: string, source?: GithubRepo & { branch: string }): string {
   const lines = markdown.split(/\r?\n/);
   // 제목은 `# 이름` 또는 가운데 정렬하려고 쓰는 `<h1>이름</h1>` 이다.
   const titleIndex = lines.findIndex((line) => /^#\s+\S/.test(line) || /^\s*<h1\b[^>]*>.*<\/h1>\s*$/i.test(line));
   const kept: string[] = [];
-  let inToc = false;
+  // 건너뛰는 칸(개발자용 안내, 목차)의 제목 단계. 같거나 더 높은 제목이 나오면 다시 가져온다.
+  let skipLevel: number | null = null;
+  let inCode = false;
   for (const line of lines.slice(titleIndex + 1)) {
-    if (ANY_HEADING.test(line)) {
-      if (DEV_SECTION.test(line)) break;
-      inToc = TOC_HEADING.test(line);
-      if (inToc) continue;
+    if (/^\s*(```|~~~)/.test(line)) inCode = !inCode;
+    const heading = inCode ? null : line.match(/^(#{1,6})\s/);
+    if (heading) {
+      const level = heading[1]!.length;
+      if (skipLevel !== null && level <= skipLevel) skipLevel = null;
+      if (skipLevel === null && (DEV_SECTION.test(line) || TOC_HEADING.test(line))) skipLevel = level;
     }
-    if (inToc || isDecorationLine(line)) continue;
-    const scrubbed = scrubLine(stripInlineHtml(line));
+    if (skipLevel !== null || isDecorationLine(line)) continue;
+    const scrubbed = scrubLine(line);
     kept.push(source ? absolutizeLine(scrubbed, source) : scrubbed);
   }
   return kept.join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, INTRO_MAX_CHARS);

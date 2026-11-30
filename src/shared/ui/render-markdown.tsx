@@ -71,7 +71,8 @@ const COMPONENTS: Components = {
   summary: (props) => <summary {...omitNode(props)} className="cursor-pointer font-medium" />,
   // 본문 이미지는 주소를 미리 알 수 없어 next/image 최적화 대상으로 둘 수 없다.
   // eslint-disable-next-line @next/next/no-img-element
-  img: (props) => <img alt="" {...omitNode(props)} loading="lazy" className="h-auto max-w-full rounded-[var(--radius-control)]" />,
+  // inline-block 이라야 README 표 칸의 가운데 정렬이 그림에도 먹는다(기본 스타일은 block).
+  img: (props) => <img alt="" {...omitNode(props)} loading="lazy" className="inline-block h-auto max-w-full rounded-[var(--radius-control)]" />,
 };
 
 /**
