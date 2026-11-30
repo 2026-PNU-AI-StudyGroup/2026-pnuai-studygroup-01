@@ -2985,5 +2985,8 @@
   "대표 해제": "Unset cover",
   "대표로": "Set as cover",
   "다시 올리기": "Retry",
-  "사진 {0}": "Photo {0}"
+  "사진 {0}": "Photo {0}",
+  "체크한 사진이 프로젝트 목록 카드에 실립니다.": "The checked photo appears on the project card.",
+  "지금 대표 이미지를 그대로 둡니다. 바꾸려면 사진의 '대표 이미지' 에 체크하세요.": "The current cover image stays. To change it, check 'Cover image' on a photo.",
+  "대표 이미지로 쓸 사진 하나에 체크하세요.": "Check one photo to use as the cover image."
 }

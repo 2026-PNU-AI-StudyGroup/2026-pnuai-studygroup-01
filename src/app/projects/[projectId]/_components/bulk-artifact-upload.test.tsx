@@ -47,7 +47,7 @@ describe("BulkArtifactUpload", () => {
     // 사진은 카드(빼기 단추로 찾는다), 문서는 제목을 고칠 수 있는 줄이다.
     expect(screen.getByRole("button", { name: "화면 빼기" })).toBeInTheDocument();
     expect(screen.getByDisplayValue("발표")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "대표 해제" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("checkbox", { name: "대표 이미지" })).toBeChecked();
 
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "사진 1장, 자료 1개 올리기" })); });
 
@@ -63,7 +63,7 @@ describe("BulkArtifactUpload", () => {
   it("대표 이미지가 이미 있으면 기본으로 바꾸지 않는다", async () => {
     render(<BulkArtifactUpload teamId="team-1" hasThumbnail />);
     pick([file("화면.png", "image/png")]);
-    expect(screen.getByRole("button", { name: "대표로" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("checkbox", { name: "대표 이미지" })).not.toBeChecked();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "사진 1장 올리기" })); });
     await waitFor(() => expect(registerShowcaseImageAction).toHaveBeenCalled());
     expect(setTeamThumbnailAction).not.toHaveBeenCalled();
@@ -94,5 +94,17 @@ describe("BulkArtifactUpload", () => {
   it("올리기 단추에 사진과 자료 수를 적는다", () => {
     expect(uploadButtonLabel(3, 1)).toBe("사진 3장, 자료 1개 올리기");
     expect(uploadButtonLabel(0, 2)).toBe("자료 2개 올리기");
+  });
+
+  it("대표 이미지는 한 장만 체크된다", () => {
+    render(<BulkArtifactUpload teamId="team-1" hasThumbnail={false} />);
+    pick([file("가.png", "image/png"), file("나.png", "image/png")]);
+    const [first, second] = screen.getAllByRole("checkbox", { name: "대표 이미지" });
+    expect(first).toBeChecked();
+    fireEvent.click(second!);
+    expect(first).not.toBeChecked();
+    expect(second).toBeChecked();
+    fireEvent.click(second!);
+    expect(second).not.toBeChecked();
   });
 });

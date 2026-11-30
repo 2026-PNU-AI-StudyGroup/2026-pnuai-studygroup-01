@@ -23,7 +23,7 @@ import { optimizeShowcaseImage } from "@/app/projects/[projectId]/_lib/showcase-
 import { ARTIFACT_MAX_BYTES, SHOWCASE_IMAGE_MAX_BYTES } from "@/modules/file/domain/upload-policy";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { UiButton, UiInput } from "@/modules/translation/ui/localized-elements";
-import { TextInput } from "@/shared/ui/form-system";
+import { ChoiceCard, TextInput } from "@/shared/ui/form-system";
 
 type Row = BulkUploadItem & { error?: string };
 
@@ -199,7 +199,7 @@ export function BulkArtifactUpload({ teamId, hasThumbnail }: { teamId: string; h
           <p className="flex flex-wrap items-baseline justify-between gap-2 text-[0.8125rem]">
             <span className="font-medium text-[var(--ink)]"><UiText>{`사진 ${photos.length}장`}</UiText></span>
             <span className="text-[var(--muted)]">
-              <UiText>{thumbnailKey ? "'대표' 사진이 프로젝트 목록 카드에 실립니다." : hasThumbnail ? "지금 대표 이미지를 그대로 둡니다. 바꾸려면 사진에서 '대표로' 를 누르세요." : "대표 이미지로 쓸 사진에서 '대표로' 를 누르세요."}</UiText>
+              <UiText>{thumbnailKey ? "체크한 사진이 프로젝트 목록 카드에 실립니다." : hasThumbnail ? "지금 대표 이미지를 그대로 둡니다. 바꾸려면 사진의 '대표 이미지' 에 체크하세요." : "대표 이미지로 쓸 사진 하나에 체크하세요."}</UiText>
             </span>
           </p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -219,15 +219,16 @@ export function BulkArtifactUpload({ teamId, hasThumbnail }: { teamId: string; h
                       onClick={() => removeRow(row.key)}
                     >✕</UiButton>
                   </div>
-                  <button
-                    type="button"
-                    className={`button-compact min-h-7 px-2 text-xs font-medium ${isThumbnail ? "button-quiet text-[var(--primary)]" : "button-secondary"}`}
+                  {/* 한 장만 고른다. 다른 사진을 체크하면 앞의 체크가 풀리고, 다시 누르면 해제된다. */}
+                  <ChoiceCard
+                    type="checkbox"
+                    variant="inline"
+                    density="compact"
+                    checked={isThumbnail}
                     disabled={uploading}
-                    aria-pressed={isThumbnail}
-                    onClick={() => setThumbnailKey(isThumbnail ? null : row.key)}
-                  >
-                    <UiText>{isThumbnail ? "대표 해제" : "대표로"}</UiText>
-                  </button>
+                    onChange={() => setThumbnailKey(isThumbnail ? null : row.key)}
+                    label="대표 이미지"
+                  />
                   {row.error ? <p className="text-xs text-[var(--danger)]"><UiText>{row.error}</UiText></p> : null}
                 </li>
               );
