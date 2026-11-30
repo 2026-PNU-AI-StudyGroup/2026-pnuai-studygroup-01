@@ -23,6 +23,9 @@ vi.mock("@/app/projects/[projectId]/_components/artifact-management-form", () =>
   ArtifactManagementForm: () => null,
 }));
 
+vi.mock("@/app/projects/[projectId]/_components/github-showcase-import", () => ({
+  GithubShowcaseImport: () => null,
+}));
 vi.mock("@/app/projects/[projectId]/_components/bulk-artifact-upload", () => ({
   BulkArtifactUpload: () => <section aria-label="한 번에 올리기" />,
 }));

@@ -155,7 +155,8 @@ export function isAllowedGithubAssetUrl(value: string): boolean {
 
 const MARKDOWN_IMAGE = /!\[[^\]]*\]\(\s*<?([^)\s>]+)/g;
 const HTML_IMAGE = /<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/gi;
-const BADGE_IMAGE = /shields\.io|badgen\.net|badge|codecov\.io|travis-ci|\/actions\/workflows\//i;
+// 배지와 "웹으로 보기" 같은 버튼 그림. 사진이 아니라 꾸밈이다.
+const BADGE_IMAGE = /shields\.io|badgen\.net|badge|codecov\.io|travis-ci|\/actions\/workflows\/|(?:^|[/_-])(?:btn|button|icon)[-_.]/i;
 
 function resolveReadmeImage(src: string, source: GithubRepo & { branch: string }): string | null {
   const blob = src.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/([^?#]+)/);
@@ -186,4 +187,59 @@ export function readmeImageCandidates(markdown: string, source: GithubRepo & { b
     if (result.length === limit) break;
   }
   return result;
+}
+
+// 방문자에게 보일 소개가 끝나는 제목. 이 아래는 개발자용 안내라 가져오지 않는다.
+const DEV_SECTION = /실행\s*방법|실행하기|설치|시작하기|빌드|배포\s*방법|폴더\s*구조|디렉터리\s*구조|프로젝트\s*구조|라이선스|getting\s*started|installation|\binstall\b|\bsetup\b|\busage\b|how\s*to\s*run|\bbuild\b|project\s*structure|folder\s*structure|directory|contribut|license/i;
+const INTRO_MAX_CHARS = 20_000;
+
+/** 한 줄 안에서만 개인정보를 지운다. 줄바꿈은 마크다운 구조라 그대로 둔다. */
+function scrubLine(line: string): string {
+  return line.replace(EMAIL, " ").replace(STUDENT_ID, " ").replace(PHONE, " ").replace(/[ \t]{2,}/g, " ").trimEnd();
+}
+
+// 소개 글은 HTML 을 그리지 않는다. 글자 꾸밈 태그는 걷어 내고 안의 글자만 남긴다.
+const INLINE_HTML_TAG = /<\/?(?:sub|sup|small|b|strong|i|em|u|span|font|kbd|mark)\b[^>]*>/gi;
+
+function stripInlineHtml(line: string): string {
+  return line.replace(/<br\s*\/?>/gi, " ").replace(INLINE_HTML_TAG, "");
+}
+
+/** 그림, 배지, 빈 링크, HTML 꾸밈 태그만 있는 줄인지. 그림은 갤러리로 옮기므로 소개에서 뺀다. */
+function isDecorationLine(line: string): boolean {
+  if (!line.trim()) return false;
+  // GitHub 에 올린 영상과 그림은 주소만 한 줄로 적어도 GitHub 에서는 재생된다. PMS 에서는 글자로만 보인다.
+  if (/^\s*<?https:\/\/(?:github\.com\/user-attachments\/|(?:private-)?user-images\.githubusercontent\.com\/)\S*>?\s*$/.test(line)) return true;
+  const rest = line
+    .replace(/<!--.*?-->/g, "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/<img\b[^>]*>/gi, "")
+    .replace(/\[\s*\]\([^)]*\)/g, "")
+    .replace(/<\/?(?:p|div|a|br|center|picture|source)\b[^>]*>/gi, "")
+    .trim();
+  return rest === "";
+}
+
+/**
+ * 상세 화면에 실을 README 소개. 첫 `#` 제목 아래부터 실행 방법, 설치 같은 개발자용 제목 전까지다.
+ * 그림 줄은 갤러리로 가므로 빼고, 이메일, 학번, 전화번호는 지운다. 마크다운은 그대로 둔다.
+ */
+export function readmeIntro(markdown: string): string {
+  const lines = markdown.split(/\r?\n/);
+  // 제목은 `# 이름` 또는 가운데 정렬하려고 쓰는 `<h1>이름</h1>` 이다.
+  const titleIndex = lines.findIndex((line) => /^#\s+\S/.test(line) || /^\s*<h1\b[^>]*>.*<\/h1>\s*$/i.test(line));
+  const kept: string[] = [];
+  for (const line of lines.slice(titleIndex + 1)) {
+    if (ANY_HEADING.test(line) && DEV_SECTION.test(line)) break;
+    if (isDecorationLine(line)) continue;
+    kept.push(scrubLine(stripInlineHtml(line)));
+  }
+  return kept.join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, INTRO_MAX_CHARS);
+}
+
+const YOUTUBE_LINK = /https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)[\w-]{6,}[^\s)"'<>\]]*/i;
+
+/** README 에 적힌 첫 유튜브 영상 주소. 썸네일 그림 주소(img.youtube.com)는 고르지 않는다. */
+export function readmeYoutubeUrl(markdown: string): string | null {
+  return markdown.match(YOUTUBE_LINK)?.[0] ?? null;
 }

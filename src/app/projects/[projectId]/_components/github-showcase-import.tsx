@@ -1,0 +1,179 @@
+"use client";
+
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition } from "react";
+
+import {
+  applyGithubShowcaseAction,
+  previewGithubShowcaseAction,
+  type GithubShowcaseApplyState,
+} from "@/app/projects/[projectId]/_actions/github-showcase-actions";
+import { FormSection } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import type { GithubShowcasePreview } from "@/modules/github-readme/infrastructure/github-showcase-import";
+import { UiText } from "@/modules/translation/ui/i18n-provider";
+import { ChoiceCard, Textarea, TextInput } from "@/shared/ui/form-system";
+
+type Selection = {
+  useIntro: boolean;
+  intro: string;
+  thumbnailUrl: string | null;
+  gallery: string[];
+  useVideo: boolean;
+  addSourceCode: boolean;
+};
+
+/** 미리 보기의 기본 선택. 비어 있는 칸만 채우고, 이미 있는 대표 이미지와 영상은 그대로 둔다. */
+export function defaultSelection(preview: GithubShowcasePreview): Selection {
+  return {
+    useIntro: preview.intro.length > 0,
+    intro: preview.intro,
+    thumbnailUrl: preview.hasThumbnail ? null : preview.imageUrls[0] ?? null,
+    gallery: preview.imageUrls,
+    useVideo: Boolean(preview.youtubeUrl) && !preview.hasVideo,
+    addSourceCode: !preview.hasSourceCode,
+  };
+}
+
+/**
+ * GitHub README 에서 한 번에 가져오기. 학생은 README 만 잘 쓰고 여기서 링크를 넣어 확인하고 저장한다.
+ * 소개 글, 대표 이미지, 갤러리, 시연 영상, 소스 코드 링크를 README 에서 채운다.
+ */
+export function GithubShowcaseImport({ teamId, defaultRepoUrl }: { teamId: string; defaultRepoUrl?: string }) {
+  const router = useRouter();
+  const titleId = useId();
+  const [repoUrl, setRepoUrl] = useState(defaultRepoUrl ?? "");
+  const [preview, setPreview] = useState<GithubShowcasePreview | null>(null);
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const [result, setResult] = useState<GithubShowcaseApplyState | null>(null);
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  function load() {
+    setError("");
+    setResult(null);
+    startTransition(async () => {
+      const state = await previewGithubShowcaseAction(teamId, repoUrl);
+      if (state.status === "error") {
+        setPreview(null);
+        setSelection(null);
+        setError(state.message);
+        return;
+      }
+      setPreview(state.preview);
+      setSelection(defaultSelection(state.preview));
+    });
+  }
+
+  function save() {
+    if (!preview || !selection) return;
+    setError("");
+    startTransition(async () => {
+      const state = await applyGithubShowcaseAction({
+        teamId,
+        repoUrl: preview.repoUrl,
+        intro: selection.useIntro ? selection.intro : null,
+        thumbnailUrl: selection.thumbnailUrl,
+        galleryUrls: selection.gallery,
+        youtubeUrl: selection.useVideo ? preview.youtubeUrl : null,
+        addSourceCode: selection.addSourceCode,
+      });
+      setResult(state);
+      if (state.status === "success") {
+        setPreview(null);
+        setSelection(null);
+        router.refresh();
+      }
+    });
+  }
+
+  const update = (patch: Partial<Selection>) => setSelection((current) => (current ? { ...current, ...patch } : current));
+  const toggleGallery = (url: string) => update({
+    gallery: selection?.gallery.includes(url) ? selection.gallery.filter((item) => item !== url) : [...(selection?.gallery ?? []), url],
+  });
+  const nothingChosen = selection
+    ? !selection.useIntro && selection.thumbnailUrl === null && selection.gallery.length === 0 && !selection.useVideo && !selection.addSourceCode
+    : true;
+
+  return (
+    <FormSection
+      id={titleId}
+      title={<UiText>{"GitHub README 에서 가져오기"}</UiText>}
+      description={<UiText>{"README 를 양식대로 쓰고 레포 주소를 넣으면 소개 글, 사진, 영상을 한 번에 채웁니다."}</UiText>}
+      bodyClassName="space-y-4 px-5 py-4"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <TextInput
+          type="url"
+          value={repoUrl}
+          placeholder="https://github.com/아이디/레포"
+          aria-label="GitHub 레포 주소"
+          disabled={pending}
+          onChange={(event) => setRepoUrl(event.target.value)}
+          className="min-w-0 flex-1"
+        />
+        <button type="button" className="button-secondary button-compact min-h-10 px-4 font-medium" disabled={pending || !repoUrl.trim()} onClick={load}>
+          <UiText>{pending && !preview ? "읽는 중" : preview ? "다시 읽기" : "가져오기"}</UiText>
+        </button>
+      </div>
+
+      {error ? <p role="alert" className="text-[0.8125rem] font-medium text-[var(--danger)]"><UiText>{error}</UiText></p> : null}
+      {result ? (
+        <p role={result.status === "error" ? "alert" : "status"} className={`text-[0.8125rem] font-medium ${result.status === "error" ? "text-[var(--danger)]" : "text-[var(--success)]"}`}>
+          <UiText>{result.message}</UiText>
+        </p>
+      ) : null}
+
+      {preview && selection ? (
+        <div className="grid gap-5 border-t border-[var(--line)] pt-4">
+          <div className="grid gap-2">
+            <ChoiceCard type="checkbox" variant="inline" checked={selection.useIntro} disabled={pending || !preview.intro} onChange={() => update({ useIntro: !selection.useIntro })} label="소개 글 채우기" description={preview.intro ? "지금 소개 글을 README 내용으로 바꿉니다. 저장 전에 고칠 수 있습니다." : "README 에서 소개 부분을 찾지 못했습니다."} />
+            {selection.useIntro ? (
+              <Textarea value={selection.intro} rows={8} maxLength={20_000} disabled={pending} aria-label="가져올 소개 글" onChange={(event) => update({ intro: event.target.value })} />
+            ) : null}
+          </div>
+
+          {preview.imageUrls.length ? (
+            <div className="grid gap-2">
+              <p className="text-[0.8125rem] font-medium text-[var(--ink)]"><UiText>{`README 사진 ${preview.imageUrls.length}장`}</UiText></p>
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {preview.imageUrls.map((url, index) => (
+                  <li key={url} className="grid gap-1.5 rounded-[var(--radius-control)] border border-[var(--line)] p-2">
+                    <div className="relative aspect-video overflow-hidden rounded bg-[var(--surface-subtle)]">
+                      <Image src={url} alt={`README 사진 ${index + 1}`} fill unoptimized sizes="(min-width: 640px) 14rem, 45vw" className="object-cover" />
+                    </div>
+                    <ChoiceCard type="checkbox" variant="inline" density="compact" checked={selection.gallery.includes(url)} disabled={pending} onChange={() => toggleGallery(url)} label="갤러리에 넣기" />
+                    <ChoiceCard variant="inline" density="compact" name={`${titleId}-thumbnail`} checked={selection.thumbnailUrl === url} disabled={pending} onChange={() => update({ thumbnailUrl: url })} label="대표 이미지" />
+                  </li>
+                ))}
+              </ul>
+              <ChoiceCard variant="inline" density="compact" name={`${titleId}-thumbnail`} checked={selection.thumbnailUrl === null} disabled={pending} onChange={() => update({ thumbnailUrl: null })} label={preview.hasThumbnail ? "대표 이미지 바꾸지 않음" : "대표 이미지 두지 않음"} />
+            </div>
+          ) : (
+            <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"README 에서 쓸 수 있는 사진을 찾지 못했습니다. 사진은 아래에서 직접 올려 주세요."}</UiText></p>
+          )}
+
+          <div className="grid gap-1.5">
+            {preview.youtubeUrl ? (
+              <ChoiceCard type="checkbox" variant="inline" checked={selection.useVideo} disabled={pending} onChange={() => update({ useVideo: !selection.useVideo })} label="시연 영상 등록" description={preview.hasVideo ? `이미 있는 영상을 바꿉니다. ${preview.youtubeUrl}` : preview.youtubeUrl} />
+            ) : (
+              <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"README 에서 유튜브 링크를 찾지 못했습니다."}</UiText></p>
+            )}
+            {preview.hasSourceCode ? null : (
+              <ChoiceCard type="checkbox" variant="inline" checked={selection.addSourceCode} disabled={pending} onChange={() => update({ addSourceCode: !selection.addSourceCode })} label="소스 코드 링크 등록" description={preview.repoUrl} />
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" className="button-primary button-compact min-h-8 px-3 font-medium" disabled={pending || nothingChosen} onClick={save}>
+              <UiText>{pending ? "저장 중" : "저장"}</UiText>
+            </button>
+            <button type="button" className="button-quiet button-compact min-h-8 px-3 font-medium" disabled={pending} onClick={() => { setPreview(null); setSelection(null); }}>
+              <UiText>{"취소"}</UiText>
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </FormSection>
+  );
+}

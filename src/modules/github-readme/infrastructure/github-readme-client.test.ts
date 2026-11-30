@@ -26,6 +26,8 @@ describe("fetchGithubReadme", () => {
         title: "일정 비서",
         summary: "메일을 읽고 일정을 잡는 에이전트.",
         imageUrls: ["https://raw.githubusercontent.com/alice/agent/dev/shot.png"],
+        intro: "메일을 읽고 일정을 잡는 에이전트.",
+        youtubeUrl: null,
       },
     });
   });
