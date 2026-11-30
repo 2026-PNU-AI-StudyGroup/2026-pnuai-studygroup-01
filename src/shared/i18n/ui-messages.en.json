@@ -2969,5 +2969,21 @@
   "참고": "Note",
   "팁": "Tip",
   "주의": "Warning",
-  "경고": "Caution"
+  "경고": "Caution",
+  "자료 {0}개": "{0} file(s)",
+  "{0} 올리기": "Upload {0}",
+  "더 추가": "Add more",
+  "사진과 발표 자료를 한꺼번에 올립니다. 사진은 갤러리로, 문서는 자료로 들어갑니다.": "Upload photos and presentation files together. Photos go to the gallery and documents to files.",
+  "여기에 더 끌어다 놓아도 됩니다": "You can drop more here",
+  "사진과 발표 자료를 여기에 끌어다 놓으세요": "Drop photos and presentation files here",
+  "사진 20MB, 문서(PDF, PPT, DOC, ZIP) 100MB까지": "Photos up to 20MB, documents (PDF, PPT, DOC, ZIP) up to 100MB",
+  "'대표' 사진이 프로젝트 목록 카드에 실립니다.": "The photo marked 'Cover' appears on the project card.",
+  "지금 대표 이미지를 그대로 둡니다. 바꾸려면 사진에서 '대표로' 를 누르세요.": "The current cover image stays. To change it, press 'Set as cover' on a photo.",
+  "대표 이미지로 쓸 사진에서 '대표로' 를 누르세요.": "Press 'Set as cover' on the photo to use as the cover image.",
+  "대표": "Cover",
+  "{0} 빼기": "Remove {0}",
+  "대표 해제": "Unset cover",
+  "대표로": "Set as cover",
+  "다시 올리기": "Retry",
+  "사진 {0}": "Photo {0}"
 }

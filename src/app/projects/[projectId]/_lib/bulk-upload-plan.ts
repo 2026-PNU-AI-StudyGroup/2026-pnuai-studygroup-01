@@ -27,15 +27,21 @@ function extension(name: string): string {
   return match ? match[0] : "";
 }
 
-function titleOf(name: string, kind: BulkUploadItem["kind"]): string {
-  return name.replace(/\.[^./\\]+$/, "").trim().slice(0, 200) || (kind === "IMAGE" ? "이미지" : "자료");
+// 휴대폰, 카카오톡, 화면 캡처가 붙이는 이름. 사진 제목으로는 뜻이 없다.
+const MEANINGLESS_PHOTO_NAME = /^(?:img|image|photo|pxl|dsc|dcim|kakaotalk|whatsapp|screenshot|screen shot|capture|스크린샷|화면\s*캡처|사진|캡처)[\s_-]?|^[\d\s_.:-]+$|^[0-9a-f-]{16,}$/i;
+
+function titleOf(name: string, kind: BulkUploadItem["kind"], photoNumber: number): string {
+  const base = name.replace(/\.[^./\\]+$/, "").trim().slice(0, 200);
+  if (kind === "IMAGE") return !base || MEANINGLESS_PHOTO_NAME.test(base) ? `사진 ${photoNumber}` : base;
+  return base || "자료";
 }
 
 /**
  * 고른 파일을 올릴 줄로 나눈다. 사진은 갤러리, 문서는 자료로 간다.
  * 사진 크기는 올리기 전에 줄이므로 여기서 막지 않는다. 줄인 뒤의 한도는 올릴 때 검사한다.
  */
-export function planBulkUpload(files: readonly File[], startKey = 0): BulkUploadPlan {
+/** photoStart: 이미 목록에 있는 사진 수. 자동 제목 "사진 n" 이 이어지게 한다. */
+export function planBulkUpload(files: readonly File[], startKey = 0, photoStart = 0): BulkUploadPlan {
   const items: BulkUploadItem[] = [];
   const rejected: BulkUploadPlan["rejected"] = [];
   let overflow = 0;
@@ -55,7 +61,8 @@ export function planBulkUpload(files: readonly File[], startKey = 0): BulkUpload
       return;
     }
     const kind = isImage ? "IMAGE" : "DOCUMENT";
-    items.push({ key: `f${startKey + index}`, kind, title: titleOf(file.name, kind), file });
+    const photoNumber = items.filter((item) => item.kind === "IMAGE").length + photoStart + 1;
+    items.push({ key: `f${startKey + index}`, kind, title: titleOf(file.name, kind, photoNumber), file });
   });
   return { items, rejected, overflow };
 }

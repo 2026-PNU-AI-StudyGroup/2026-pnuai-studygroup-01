@@ -30,9 +30,19 @@ describe("planBulkUpload", () => {
     expect(plan.overflow).toBe(2);
   });
 
-  it("제목이 비면 사진은 이미지, 문서는 자료다", () => {
+  it("제목이 비면 사진은 사진 n, 문서는 자료다", () => {
     const plan = planBulkUpload([file(".png", "image/png"), file(".pdf", "application/pdf")]);
-    expect(plan.items.map(({ title }) => title)).toEqual(["이미지", "자료"]);
+    expect(plan.items.map(({ title }) => title)).toEqual(["사진 1", "자료"]);
+  });
+
+  it("휴대폰, 카카오톡, 캡처 이름의 사진은 사진 n 으로 이어 붙인다", () => {
+    const plan = planBulkUpload([
+      file("KakaoTalk_20261130_01.jpg", "image/jpeg"),
+      file("IMG_4821.png", "image/png"),
+      file("스크린샷 2026-11-30 오후 3.12.05.png", "image/png"),
+      file("메인 화면.png", "image/png"),
+    ], 0, 2);
+    expect(plan.items.map(({ title }) => title)).toEqual(["사진 3", "사진 4", "사진 5", "메인 화면"]);
   });
 });
 
