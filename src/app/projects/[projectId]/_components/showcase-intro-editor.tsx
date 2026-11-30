@@ -34,7 +34,7 @@ export function ShowcaseIntroEditor({ teamId, intro = "", canManage }: {
 
       {!canManage ? (
         intro.trim()
-          ? <div className="space-y-3 text-sm leading-6 text-[var(--ink)]">{renderMarkdown(intro)}</div>
+          ? <div className="space-y-3 text-sm leading-6 text-[var(--ink)]">{renderMarkdown(intro, { allowHtml: true })}</div>
           : <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"팀이 프로젝트 소개를 작성하면 이곳에 표시됩니다."}</UiText></p>
       ) : (
         // 미리보기로 바꿔도 폼은 그대로 둔다. 화면 아래 "전체 저장"이 이 폼의 값을 읽어 간다.
@@ -43,7 +43,7 @@ export function ShowcaseIntroEditor({ teamId, intro = "", canManage }: {
           {preview ? (
             <>
               <div className="space-y-3 rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--surface-subtle)] px-4 py-3 text-sm leading-6 text-[var(--ink)]">
-                {renderMarkdown(draft)}
+                {renderMarkdown(draft, { allowHtml: true })}
               </div>
               <input type="hidden" name="intro" value={draft} />
             </>

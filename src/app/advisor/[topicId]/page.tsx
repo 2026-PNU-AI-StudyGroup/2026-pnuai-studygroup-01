@@ -59,7 +59,7 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
             <div className="grid min-w-0 gap-3.5">
               <section aria-labelledby="advisor-project-intro" className={cardClass}>
                 <CardHead id="advisor-project-intro" title={<UiText>{"프로젝트 소개"}</UiText>} />
-                <LocalizedMarkdown text={topic.team.showcaseIntro ?? topic.description} className="space-y-3 px-5 pb-5 text-[0.9375rem] leading-7 text-[var(--ink)]" />
+                <LocalizedMarkdown text={topic.team.showcaseIntro ?? topic.description} allowHtml className="space-y-3 px-5 pb-5 text-[0.9375rem] leading-7 text-[var(--ink)]" />
               </section>
 
               <section aria-labelledby="advisor-project-artifacts" className={cardClass}>

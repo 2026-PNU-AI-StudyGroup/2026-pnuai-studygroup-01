@@ -97,4 +97,33 @@ describe("renderMarkdown", () => {
       expect(html("![](https://example.com/chart.png)")).toContain("<img");
     });
   });
+
+  describe("README HTML", () => {
+    const withHtml = (source: string) => renderToStaticMarkup(renderMarkdown(source, { allowHtml: true }));
+
+    it("HTML 을 허용한 글은 표, 접기, 작은 글씨, 그림 크기를 그린다", () => {
+      const out = withHtml('<details><summary>설문 보기</summary>\n\n내용\n\n</details>\n\n<sub>4기</sub>\n\n<table><tr><td><img src="https://raw.githubusercontent.com/o/r/main/a.png" width="180"></td></tr></table>');
+      expect(out).toContain("<details");
+      expect(out).toContain("<summary");
+      expect(out).toContain("<sub>4기</sub>");
+      expect(out).toContain('width="180"');
+    });
+
+    it("스크립트와 이벤트 속성은 지운다", () => {
+      const out = withHtml('<img src="https://example.com/a.png" onerror="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)">x</a>');
+      expect(out).not.toContain("onerror");
+      expect(out).not.toContain("<script");
+      expect(out).not.toContain("javascript:");
+    });
+
+    it("HTML 을 허용하지 않은 글은 지금처럼 글자로 둔다", () => {
+      expect(html("<sub>4기</sub>")).not.toContain("<sub>");
+    });
+
+    it("GitHub 알림 상자는 인용문 머리 낱말로 바꾼다", () => {
+      const out = html("> [!IMPORTANT]\n> 진단하지 않습니다.");
+      expect(out).toContain("<strong>중요</strong>");
+      expect(out).not.toContain("[!IMPORTANT]");
+    });
+  });
 });

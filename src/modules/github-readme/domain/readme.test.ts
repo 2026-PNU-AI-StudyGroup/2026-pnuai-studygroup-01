@@ -119,6 +119,31 @@ describe("readmeIntro", () => {
     expect(readmeIntro("# 앱\n\n<sub>카카오테크 캠퍼스 4기</sub> <b>부산대</b><br>3팀")).toBe("카카오테크 캠퍼스 4기 부산대 3팀");
   });
 
+  it("목차는 빼고, 상대 경로 그림과 문서 링크는 GitHub 주소로 바꾼다", () => {
+    const markdown = [
+      "# 앱",
+      "",
+      "소개입니다. [설계](docs/design.md)",
+      "",
+      "## 목차",
+      "- [소개](#소개)",
+      "",
+      "## 화면",
+      "",
+      "<table><tr><td><img src=\"docs/a.png\" width=\"180\"></td><td>설명</td></tr></table>",
+      "",
+      "## 직접 돌려 보기",
+      "npm start",
+    ].join("\n");
+    expect(readmeIntro(markdown, { owner: "o", repo: "r", branch: "main" })).toBe([
+      "소개입니다. [설계](https://github.com/o/r/blob/main/docs/design.md)",
+      "",
+      "## 화면",
+      "",
+      "<table><tr><td><img src=\"https://raw.githubusercontent.com/o/r/main/docs/a.png\" width=\"180\"></td><td>설명</td></tr></table>",
+    ].join("\n"));
+  });
+
   it("제목이 없으면 처음부터 가져온다", () => {
     expect(readmeIntro("소개 글입니다.\n\n## Installation\n\nx")).toBe("소개 글입니다.");
   });

@@ -82,7 +82,7 @@ export async function fetchGithubReadme(repo: GithubRepo, options: ReadmeOptions
         title: pickTitle({ readmeTitle: title, description: meta.description ?? null, repoName: meta.name ?? repo.repo }).slice(0, 200),
         summary,
         imageUrls: readmeImageCandidates(markdown, { ...repo, branch: meta.default_branch ?? "main" }, options.imageLimit ?? 3),
-        intro: readmeIntro(markdown),
+        intro: readmeIntro(markdown, { ...repo, branch: meta.default_branch ?? "main" }),
         youtubeUrl: readmeYoutubeUrl(markdown),
       },
     };

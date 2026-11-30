@@ -190,7 +190,7 @@ export function readmeImageCandidates(markdown: string, source: GithubRepo & { b
 }
 
 // 방문자에게 보일 소개가 끝나는 제목. 이 아래는 개발자용 안내라 가져오지 않는다.
-const DEV_SECTION = /실행\s*방법|실행하기|설치|시작하기|빌드|배포\s*방법|폴더\s*구조|디렉터리\s*구조|프로젝트\s*구조|라이선스|getting\s*started|installation|\binstall\b|\bsetup\b|\busage\b|how\s*to\s*run|\bbuild\b|project\s*structure|folder\s*structure|directory|contribut|license/i;
+const DEV_SECTION = /실행\s*방법|실행하기|돌려\s*보기|설치|시작하기|빌드|배포\s*방법|폴더\s*구조|디렉터리\s*구조|프로젝트\s*구조|라이선스|getting\s*started|installation|\binstall\b|\bsetup\b|\busage\b|how\s*to\s*run|\bbuild\b|project\s*structure|folder\s*structure|directory|contribut|license/i;
 const INTRO_MAX_CHARS = 20_000;
 
 /** 한 줄 안에서만 개인정보를 지운다. 줄바꿈은 마크다운 구조라 그대로 둔다. */
@@ -220,19 +220,48 @@ function isDecorationLine(line: string): boolean {
   return rest === "";
 }
 
+// README 안 링크 모음. PMS 에서는 눌러도 갈 곳이 없어 통째로 뺀다.
+const TOC_HEADING = /목차|table\s+of\s+contents|^#{1,6}\s*contents\s*$/i;
+
+/** README 안 상대 경로를 GitHub 주소로 바꾼다. 그림은 원본 파일, 문서 링크는 레포 화면으로 간다. */
+function absolutizeLine(line: string, source: GithubRepo & { branch: string }): string {
+  const isRelative = (path: string) => !/^(?:[a-z][a-z\d+.-]*:|\/\/|#|\/)/i.test(path);
+  const clean = (path: string) => path.replace(/^\.\//, "");
+  return line
+    .replace(/(<img\b[^>]*?\ssrc\s*=\s*["'])([^"']+)(["'])/gi, (match, head: string, path: string, tail: string) => {
+      const resolved = isRelative(path) ? resolveReadmeImage(path, source) : null;
+      return resolved ? `${head}${resolved}${tail}` : match;
+    })
+    .replace(/(!\[[^\]]*\]\(\s*<?)([^)\s>]+)/g, (match, head: string, path: string) => {
+      const resolved = isRelative(path) ? resolveReadmeImage(path, source) : null;
+      return resolved ? `${head}${resolved}` : match;
+    })
+    .replace(/((?<!!)\[[^\]]*\]\(\s*<?)([^)\s>]+)/g, (match, head: string, path: string) => (
+      isRelative(path) && !path.split("/").includes("..")
+        ? `${head}https://github.com/${source.owner}/${source.repo}/blob/${source.branch}/${clean(path)}`
+        : match
+    ));
+}
+
 /**
  * 상세 화면에 실을 README 소개. 첫 `#` 제목 아래부터 실행 방법, 설치 같은 개발자용 제목 전까지다.
  * 그림 줄은 갤러리로 가므로 빼고, 이메일, 학번, 전화번호는 지운다. 마크다운은 그대로 둔다.
  */
-export function readmeIntro(markdown: string): string {
+export function readmeIntro(markdown: string, source?: GithubRepo & { branch: string }): string {
   const lines = markdown.split(/\r?\n/);
   // 제목은 `# 이름` 또는 가운데 정렬하려고 쓰는 `<h1>이름</h1>` 이다.
   const titleIndex = lines.findIndex((line) => /^#\s+\S/.test(line) || /^\s*<h1\b[^>]*>.*<\/h1>\s*$/i.test(line));
   const kept: string[] = [];
+  let inToc = false;
   for (const line of lines.slice(titleIndex + 1)) {
-    if (ANY_HEADING.test(line) && DEV_SECTION.test(line)) break;
-    if (isDecorationLine(line)) continue;
-    kept.push(scrubLine(stripInlineHtml(line)));
+    if (ANY_HEADING.test(line)) {
+      if (DEV_SECTION.test(line)) break;
+      inToc = TOC_HEADING.test(line);
+      if (inToc) continue;
+    }
+    if (inToc || isDecorationLine(line)) continue;
+    const scrubbed = scrubLine(stripInlineHtml(line));
+    kept.push(source ? absolutizeLine(scrubbed, source) : scrubbed);
   }
   return kept.join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, INTRO_MAX_CHARS);
 }

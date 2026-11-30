@@ -2965,5 +2965,9 @@
   "시연 영상 등록": "Add demo video",
   "이미 있는 영상을 바꿉니다. {0}": "Replaces the current video. {0}",
   "README 에서 유튜브 링크를 찾지 못했습니다.": "No YouTube link was found in the README.",
-  "소스 코드 링크 등록": "Add source code link"
+  "소스 코드 링크 등록": "Add source code link",
+  "참고": "Note",
+  "팁": "Tip",
+  "주의": "Warning",
+  "경고": "Caution"
 }

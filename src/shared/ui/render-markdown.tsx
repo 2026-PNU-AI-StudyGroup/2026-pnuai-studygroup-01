@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import Markdown, { type Components } from "react-markdown";
+import Markdown, { type Components, type Options } from "react-markdown";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 
 // GitHub 과 같은 문법(CommonMark + GFM)을 그대로 렌더한다. 예전에는 제목·목록·강조만 아는
@@ -21,6 +23,14 @@ const HEADING_CLASS = {
   2: "mt-6 text-[1.15em] font-bold leading-snug tracking-[-0.015em] first:mt-0",
   3: "mt-5 text-[1em] font-semibold leading-snug first:mt-0",
 } as const;
+
+// README 표의 valign 은 sanitize 를 지나 vAlign 으로 온다. React 는 이 이름을 모르므로 정렬 클래스로 바꾼다.
+const VALIGN_CLASS: Record<string, string> = { top: "align-top", middle: "align-middle", bottom: "align-bottom" };
+
+function cellProps<T extends object>(props: T & { node?: unknown; vAlign?: unknown }) {
+  const { vAlign, ...rest } = omitNode(props) as T & { vAlign?: unknown };
+  return { rest, align: typeof vAlign === "string" ? VALIGN_CLASS[vAlign.toLowerCase()] ?? "" : "" };
+}
 
 const COMPONENTS: Components = {
   h1: (props) => <h3 {...omitNode(props)} className={HEADING_CLASS[1]} />,
@@ -53,9 +63,12 @@ const COMPONENTS: Components = {
       <table {...omitNode(props)} className="w-full border-collapse text-[0.9375rem]" />
     </div>
   ),
-  th: (props) => <th {...omitNode(props)} className="border border-[var(--line)] bg-[var(--surface-subtle)] px-3 py-2 text-left font-bold" />,
-  td: (props) => <td {...omitNode(props)} className="border border-[var(--line)] px-3 py-2 align-top" />,
+  th: (props) => { const { rest, align } = cellProps(props); return <th {...rest} className={`border border-[var(--line)] bg-[var(--surface-subtle)] px-3 py-2 text-left font-bold ${align}`} />; },
+  td: (props) => { const { rest, align } = cellProps(props); return <td {...rest} className={`border border-[var(--line)] px-3 py-2 ${align || "align-top"}`} />; },
   del: (props) => <del {...omitNode(props)} className="text-[var(--muted)]" />,
+  // README 의 접기. HTML 을 허용한 글에서만 나온다.
+  details: (props) => <details {...omitNode(props)} className="rounded-[var(--radius-control)] border border-[var(--line)] px-3 py-2 [&[open]>summary]:mb-2" />,
+  summary: (props) => <summary {...omitNode(props)} className="cursor-pointer font-medium" />,
   // 본문 이미지는 주소를 미리 알 수 없어 next/image 최적화 대상으로 둘 수 없다.
   // eslint-disable-next-line @next/next/no-img-element
   img: (props) => <img alt="" {...omitNode(props)} loading="lazy" className="h-auto max-w-full rounded-[var(--radius-control)]" />,
@@ -83,9 +96,34 @@ const UNTRUSTED_COMPONENTS: Components = {
     : null),
 };
 
-export function renderMarkdown(source: string, options: { allowExternalImages?: boolean } = {}): ReactNode {
+const ALERT_LABELS: Record<string, string> = { NOTE: "참고", TIP: "팁", IMPORTANT: "중요", WARNING: "주의", CAUTION: "경고" };
+
+/**
+ * GitHub 알림 상자(`> [!NOTE]`)를 인용문 머리의 굵은 낱말로 바꾼다. remark-gfm 은 이 문법을 모르고
+ * "[!NOTE]" 를 글자 그대로 보여 준다.
+ */
+function githubAlertsToQuotes(source: string): string {
+  return source.replace(/^(\s*>\s*)\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/gim, (_, quote: string, kind: string) => `${quote}**${ALERT_LABELS[kind.toUpperCase()]}**`);
+}
+
+/**
+ * README 에 흔한 HTML(표, 접기, 작은 글씨, 그림 크기)을 그린다. GitHub 이 README 에 쓰는 것과 같은
+ * 허용 목록(hast-util-sanitize 기본값)으로 걸러 스크립트, 이벤트 속성, style 은 지운다.
+ * 학생이 쓰는 프로젝트 소개에만 켠다. 누구나 쓰는 게시판에는 켜지 않는다.
+ */
+const HTML_PLUGINS: NonNullable<Options["rehypePlugins"]> = [rehypeRaw, [rehypeSanitize, defaultSchema]];
+
+export function renderMarkdown(source: string, options: { allowExternalImages?: boolean; allowHtml?: boolean } = {}): ReactNode {
   const components = options.allowExternalImages === false ? UNTRUSTED_COMPONENTS : COMPONENTS;
-  return <Markdown remarkPlugins={[remarkGfm]} components={components}>{source}</Markdown>;
+  return (
+    <Markdown
+      remarkPlugins={[remarkGfm]}
+      rehypePlugins={options.allowHtml ? HTML_PLUGINS : []}
+      components={components}
+    >
+      {githubAlertsToQuotes(source)}
+    </Markdown>
+  );
 }
 
 /** 목록 미리보기처럼 서식 없이 한 줄로 보여줄 때 쓴다. 마크다운 기호만 걷어낸다. */
