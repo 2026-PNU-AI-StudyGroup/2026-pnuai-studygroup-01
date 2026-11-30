@@ -15,6 +15,7 @@ import {
   normalizeDescription,
   normalizeReportFeedback,
   normalizeYoutubeUrl,
+  SHOWCASE_INTRO_MAX_LENGTH,
 } from "@/modules/report/domain/report-policy";
 
 export class ReportOperationNotAllowedError extends Error {
@@ -148,7 +149,7 @@ export class ArtifactManagementService {
     intro: string;
   }, now = new Date()) {
     const intro = input.intro.trim();
-    if (intro.length > 20_000) throw new ReportOperationNotAllowedError();
+    if (intro.length > SHOWCASE_INTRO_MAX_LENGTH) throw new ReportOperationNotAllowedError();
     const updated = await this.artifactWriter.setShowcaseIntro({
       teamId: input.teamId,
       actor,

@@ -1,5 +1,6 @@
 "use client";
 
+import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy";
 import { useActionState, useId, useState } from "react";
 
 import { saveShowcaseIntroAction, type ReportActionState } from "@/app/projects/[projectId]/_actions/team-report-actions";
@@ -51,7 +52,7 @@ export function ShowcaseIntroEditor({ teamId, intro = "", canManage }: {
             <UiTextarea
               name="intro"
               className="form-control min-h-48 bg-[var(--surface)] text-sm leading-6"
-              maxLength={20_000}
+              maxLength={SHOWCASE_INTRO_MAX_LENGTH}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder="어떤 문제를 풀었는지, 무엇을 만들었는지 적어 주세요. ## 제목, **굵게**, - 목록을 쓸 수 있습니다."

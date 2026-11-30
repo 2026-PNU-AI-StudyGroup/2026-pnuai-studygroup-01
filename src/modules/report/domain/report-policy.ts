@@ -1,6 +1,9 @@
 export type ApprovalDecision = "APPROVED" | "REVISION_REQUESTED";
 export type ArtifactType = "PRESENTATION_VIDEO" | "SOURCE_CODE" | "POSTER" | "OTHER" | "IMAGE";
 
+/** 프로젝트 소개 글 한도. README 를 옮겨 오면 2만 자를 넘는 일이 있어 넉넉히 둔다. */
+export const SHOWCASE_INTRO_MAX_LENGTH = 50_000;
+
 export class InvalidReportInputError extends Error {
   constructor() {
     super("보고서 또는 결과물 입력을 확인해 주세요.");

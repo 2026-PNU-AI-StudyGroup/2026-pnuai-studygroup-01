@@ -158,6 +158,12 @@ describe("readmeIntro", () => {
     expect(readmeIntro(markdown)).toBe("소개\n\n## 만든 사람들\n\n김부산");
   });
 
+  it("한도를 넘으면 문단 경계에서 자른다", () => {
+    const block = "가".repeat(30_000);
+    const intro = readmeIntro(`# 앱\n\n${block}\n\n<table><tr><td>${"나".repeat(30_000)}</td></tr></table>`);
+    expect(intro).toBe(block);
+  });
+
   it("제목이 없으면 처음부터 가져온다", () => {
     expect(readmeIntro("소개 글입니다.\n\n## Installation\n\nx")).toBe("소개 글입니다.");
   });

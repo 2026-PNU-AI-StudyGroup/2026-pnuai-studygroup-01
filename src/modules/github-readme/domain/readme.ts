@@ -191,7 +191,8 @@ export function readmeImageCandidates(markdown: string, source: GithubRepo & { b
 
 // 방문자에게 보일 소개가 끝나는 제목. 이 아래는 개발자용 안내라 가져오지 않는다.
 const DEV_SECTION = /실행\s*방법|실행하기|돌려\s*보기|설치|시작하기|빌드|배포\s*방법|폴더\s*구조|디렉터리\s*구조|프로젝트\s*구조|라이선스|getting\s*started|installation|\binstall\b|\bsetup\b|\busage\b|how\s*to\s*run|\bbuild\b|project\s*structure|folder\s*structure|directory|contribut|license/i;
-const INTRO_MAX_CHARS = 20_000;
+// report 의 SHOWCASE_INTRO_MAX_LENGTH 와 같다. 이 파일은 운영 시드 이미지에서도 돌아 `@/` 를 가져오지 않는다.
+const INTRO_MAX_CHARS = 50_000;
 
 /** 한 줄 안에서만 개인정보를 지운다. 줄바꿈은 마크다운 구조라 그대로 둔다. */
 function scrubLine(line: string): string {
@@ -268,7 +269,11 @@ export function readmeIntro(markdown: string, source?: GithubRepo & { branch: st
     const scrubbed = scrubLine(line);
     kept.push(source ? absolutizeLine(scrubbed, source) : scrubbed);
   }
-  return kept.join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, INTRO_MAX_CHARS);
+  const intro = kept.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  if (intro.length <= INTRO_MAX_CHARS) return intro;
+  // 표나 HTML 한가운데서 끊기면 모양이 망가진다. 한도 안의 마지막 문단 경계에서 자른다.
+  const cut = intro.lastIndexOf("\n\n", INTRO_MAX_CHARS);
+  return intro.slice(0, cut > 0 ? cut : INTRO_MAX_CHARS).trim();
 }
 
 const YOUTUBE_LINK = /https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)[\w-]{6,}[^\s)"'<>\]]*/i;

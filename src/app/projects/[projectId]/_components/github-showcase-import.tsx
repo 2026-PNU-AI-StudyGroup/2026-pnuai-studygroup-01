@@ -11,6 +11,7 @@ import {
 } from "@/app/projects/[projectId]/_actions/github-showcase-actions";
 import { FormSection } from "@/app/projects/[projectId]/_components/workspace-page-header";
 import type { GithubShowcasePreview } from "@/modules/github-readme/infrastructure/github-showcase-import";
+import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { ChoiceCard, Textarea, TextInput } from "@/shared/ui/form-system";
 
@@ -129,7 +130,7 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl }: { teamId: strin
           <div className="grid gap-2">
             <ChoiceCard type="checkbox" variant="inline" checked={selection.useIntro} disabled={pending || !preview.intro} onChange={() => update({ useIntro: !selection.useIntro })} label="소개 글 채우기" description={preview.intro ? "지금 소개 글을 README 내용으로 바꿉니다. 저장 전에 고칠 수 있습니다." : "README 에서 소개 부분을 찾지 못했습니다."} />
             {selection.useIntro ? (
-              <Textarea value={selection.intro} rows={8} maxLength={20_000} disabled={pending} aria-label="가져올 소개 글" onChange={(event) => update({ intro: event.target.value })} />
+              <Textarea value={selection.intro} rows={8} maxLength={SHOWCASE_INTRO_MAX_LENGTH} disabled={pending} aria-label="가져올 소개 글" onChange={(event) => update({ intro: event.target.value })} />
             ) : null}
           </div>
 

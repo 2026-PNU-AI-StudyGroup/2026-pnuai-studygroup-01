@@ -12,6 +12,7 @@ import {
 } from "@/modules/github-readme/infrastructure/github-showcase-import";
 import { README_FAILURE_MESSAGES } from "@/modules/github-readme/ui/github-readme-messages";
 import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
+import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy";
 
 export type GithubShowcasePreviewState =
   | { status: "success"; preview: GithubShowcasePreview }
@@ -40,7 +41,7 @@ export async function previewGithubShowcaseAction(teamId: string, repoUrl: strin
 const applySchema = z.object({
   teamId: z.string().uuid(),
   repoUrl: z.string().trim().max(2048),
-  intro: z.string().max(20_000).nullable(),
+  intro: z.string().max(SHOWCASE_INTRO_MAX_LENGTH).nullable(),
   thumbnailUrl: z.string().url().max(2048).nullable(),
   galleryUrls: z.array(z.string().url().max(2048)).max(GITHUB_GALLERY_MAX),
   youtubeUrl: z.string().max(2048).nullable(),

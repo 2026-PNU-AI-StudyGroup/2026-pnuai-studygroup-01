@@ -1,3 +1,4 @@
+import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy";
 import { z } from "zod";
 
 export const reportSubmissionSchema = z.object({
@@ -63,13 +64,13 @@ export const artifactReorderSchema = z.object({
 
 export const showcaseIntroSchema = z.object({
   teamId: z.string().uuid(),
-  intro: z.string().max(20_000),
+  intro: z.string().max(SHOWCASE_INTRO_MAX_LENGTH),
 });
 
 // 결과물 화면의 "전체 저장"은 소개 글과 영상 링크를 한 번에 받는다. 둘 다 비어 있을 수 있다.
 export const showcaseBasicsSchema = z.object({
   teamId: z.string().uuid(),
-  intro: z.string().max(20_000).optional(),
+  intro: z.string().max(SHOWCASE_INTRO_MAX_LENGTH).optional(),
   externalUrl: z.string().trim().max(2_048).optional(),
 });
 
