@@ -184,7 +184,7 @@ export default async function TopicDetailPage({ params, searchParams }: { params
         <section aria-labelledby="topic-description" className={`${cardClass} pb-5`}>
           <CardHead id="topic-description" title={<UiText>{"프로젝트 소개"}</UiText>} />
           {media.length ? <div className="px-5 pb-4"><ProjectMediaCarousel items={media} /></div> : null}
-          <LocalizedMarkdown text={topic.showcaseIntro ?? topic.description} className="max-w-3xl space-y-3 px-5 text-[0.9375rem] leading-7 text-[var(--ink)]" />
+          <LocalizedMarkdown text={topic.showcaseIntro ?? topic.description} allowHtml className="max-w-3xl space-y-3 px-5 text-[0.9375rem] leading-7 text-[var(--ink)]" />
         </section>
         <ProjectArtifactSection artifacts={topic.artifacts} sourceUrl={topic.sourceUrl} embeddedIds={embeddedIds} galleryIds={galleryIds} repositoryShownAbove={Boolean(repository)} />
         {recruiting ? (

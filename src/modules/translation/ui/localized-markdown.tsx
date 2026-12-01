@@ -6,9 +6,11 @@ import { useI18n } from "@/shared/i18n/i18n-provider";
 import { UiButton } from "@/shared/i18n/localized-elements";
 import { renderMarkdown } from "@/shared/ui/render-markdown";
 
-export function LocalizedMarkdown({ text, className = "", allowExternalImages = true }: {
+export function LocalizedMarkdown({ text, className = "", allowExternalImages = true, allowHtml = false }: {
   text: string;
   className?: string;
+  /** 프로젝트 소개처럼 README 를 옮겨 오는 글에만 true. 안전한 HTML 만 그린다. */
+  allowHtml?: boolean;
   /** 누구나 쓸 수 있는 글에는 false 를 넘긴다. 바깥 이미지가 열람자 추적 통로가 된다. */
   allowExternalImages?: boolean;
 }) {
@@ -37,7 +39,7 @@ export function LocalizedMarkdown({ text, className = "", allowExternalImages = 
           </svg>
         </UiButton>
       ) : null}
-      {renderMarkdown(content, { allowExternalImages })}
+      {renderMarkdown(content, { allowExternalImages, allowHtml })}
     </div>
   );
 }

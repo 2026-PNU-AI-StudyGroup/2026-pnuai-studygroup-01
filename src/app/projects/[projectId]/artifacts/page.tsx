@@ -12,6 +12,8 @@ import { ShowcaseManager } from "@/app/projects/[projectId]/_components/showcase
 import { ShowcaseSaveAllBar } from "@/app/projects/[projectId]/_components/showcase-save-all-bar";
 import { ShowcaseVideoCard } from "@/app/projects/[projectId]/_components/showcase-video-card";
 import { FormSection, rowActionClass, WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { BulkArtifactUpload } from "@/app/projects/[projectId]/_components/bulk-artifact-upload";
+import { GithubShowcaseImport } from "@/app/projects/[projectId]/_components/github-showcase-import";
 import { loadTeamReportWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
 import { parseGithubRepo } from "@/modules/github-readme/domain/readme";
 import { ARTIFACT_TYPE_LABELS, ArtifactMedia } from "@/shared/ui/artifact-media";
@@ -131,6 +133,8 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
 
       {/* 프로젝트 상세에 실리는 순서대로 둔다. 소개 글, 영상, 이미지, 나머지 자료. 묶음마다 왼쪽에 이름과 설명. */}
       <div className="@container grid gap-6">
+        {canRegisterArtifact ? <GithubShowcaseImport teamId={workspace.id} defaultRepoUrl={githubUrl} /> : null}
+        {canRegisterArtifact ? <BulkArtifactUpload teamId={workspace.id} hasThumbnail={Boolean(reportWorkspace.thumbnailPath)} /> : null}
         <ShowcaseIntroEditor
           teamId={workspace.id}
           intro={reportWorkspace.showcaseIntro ?? workspace.topicDescription}

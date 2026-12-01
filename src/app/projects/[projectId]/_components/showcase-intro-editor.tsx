@@ -1,5 +1,6 @@
 "use client";
 
+import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy";
 import { useActionState, useId, useState } from "react";
 
 import { saveShowcaseIntroAction, type ReportActionState } from "@/app/projects/[projectId]/_actions/team-report-actions";
@@ -34,7 +35,7 @@ export function ShowcaseIntroEditor({ teamId, intro = "", canManage }: {
 
       {!canManage ? (
         intro.trim()
-          ? <div className="space-y-3 text-sm leading-6 text-[var(--ink)]">{renderMarkdown(intro)}</div>
+          ? <div className="space-y-3 text-sm leading-6 text-[var(--ink)]">{renderMarkdown(intro, { allowHtml: true })}</div>
           : <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"팀이 프로젝트 소개를 작성하면 이곳에 표시됩니다."}</UiText></p>
       ) : (
         // 미리보기로 바꿔도 폼은 그대로 둔다. 화면 아래 "전체 저장"이 이 폼의 값을 읽어 간다.
@@ -43,7 +44,7 @@ export function ShowcaseIntroEditor({ teamId, intro = "", canManage }: {
           {preview ? (
             <>
               <div className="space-y-3 rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--surface-subtle)] px-4 py-3 text-sm leading-6 text-[var(--ink)]">
-                {renderMarkdown(draft)}
+                {renderMarkdown(draft, { allowHtml: true })}
               </div>
               <input type="hidden" name="intro" value={draft} />
             </>
@@ -51,7 +52,7 @@ export function ShowcaseIntroEditor({ teamId, intro = "", canManage }: {
             <UiTextarea
               name="intro"
               className="form-control min-h-48 bg-[var(--surface)] text-sm leading-6"
-              maxLength={20_000}
+              maxLength={SHOWCASE_INTRO_MAX_LENGTH}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder="어떤 문제를 풀었는지, 무엇을 만들었는지 적어 주세요. ## 제목, **굵게**, - 목록을 쓸 수 있습니다."

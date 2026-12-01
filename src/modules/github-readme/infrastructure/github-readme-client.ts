@@ -1,13 +1,22 @@
 import { detectRasterImageType, type RasterImageType } from "@/modules/file/domain/upload-policy";
 import {
   readmeImageCandidates,
+  readmeIntro,
+  readmeYoutubeUrl,
   isAllowedGithubAssetUrl,
   pickTitle,
   readmeTitleAndSummary,
   type GithubRepo,
 } from "@/modules/github-readme/domain/readme";
 
-export type ReadmePreview = { title: string; summary: string; imageUrls: string[] };
+export type ReadmePreview = {
+  title: string;
+  summary: string;
+  imageUrls: string[];
+  /** 상세 화면 소개 후보(마크다운). 개발자용 안내 전까지. */
+  intro: string;
+  youtubeUrl: string | null;
+};
 export type ReadmeFailure = "NOT_FOUND" | "NO_README" | "UNAVAILABLE";
 export type ReadmeResult = { ok: true; preview: ReadmePreview } | { ok: false; reason: ReadmeFailure };
 
@@ -22,6 +31,7 @@ async function discard(response: Response): Promise<void> {
 }
 
 type ClientOptions = { fetch?: typeof fetch; token?: string };
+type ReadmeOptions = ClientOptions & { /** 고를 그림 후보 수. 대표 이미지는 3장, 한 번에 가져오기는 갤러리까지 10장. */ imageLimit?: number };
 
 function headers(accept: string, token?: string): Record<string, string> {
   return {
@@ -33,7 +43,7 @@ function headers(accept: string, token?: string): Record<string, string> {
 }
 
 /** 공개 레포의 README 를 읽어 카드 후보를 만든다. 비로그인 한도는 서버 IP 당 시간당 60회다. */
-export async function fetchGithubReadme(repo: GithubRepo, options: ClientOptions = {}): Promise<ReadmeResult> {
+export async function fetchGithubReadme(repo: GithubRepo, options: ReadmeOptions = {}): Promise<ReadmeResult> {
   const request = options.fetch ?? fetch;
   const base = `https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}`;
   try {
@@ -71,7 +81,9 @@ export async function fetchGithubReadme(repo: GithubRepo, options: ClientOptions
       preview: {
         title: pickTitle({ readmeTitle: title, description: meta.description ?? null, repoName: meta.name ?? repo.repo }).slice(0, 200),
         summary,
-        imageUrls: readmeImageCandidates(markdown, { ...repo, branch: meta.default_branch ?? "main" }),
+        imageUrls: readmeImageCandidates(markdown, { ...repo, branch: meta.default_branch ?? "main" }, options.imageLimit ?? 3),
+        intro: readmeIntro(markdown, { ...repo, branch: meta.default_branch ?? "main" }),
+        youtubeUrl: readmeYoutubeUrl(markdown),
       },
     };
   } catch {
