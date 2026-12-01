@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 
-import { isAllowedGithubAssetUrl, parseGithubRepo, type GithubRepo } from "@/modules/github-readme/domain/readme";
+import { parseGithubRepo, type GithubRepo } from "@/modules/github-readme/domain/readme";
 import { takeGithubQuota } from "@/modules/github-readme/infrastructure/github-rate-limit";
 import { downloadGithubImage, fetchGithubReadme, type ReadmeFailure } from "@/modules/github-readme/infrastructure/github-readme-client";
 import type { CurrentActor } from "@/modules/identity/domain/current-actor";
@@ -154,16 +154,19 @@ export type GithubShowcaseApplyInput = {
   repoUrl: string;
   /** null 이면 소개 글을 건드리지 않는다. */
   intro: string | null;
-  /** null 이면 대표 이미지를 바꾸지 않는다. */
-  thumbnailUrl: string | null;
-  galleryUrls: string[];
-  /** null 이면 영상을 건드리지 않는다. */
-  youtubeUrl: string | null;
+  /**
+   * 그림은 주소가 아니라 README 그림 목록의 순번으로 받는다. 서버가 README 를 다시 읽어 주소를 찾으므로
+   * 바깥에서 넣은 주소가 서버 요청으로 흘러들 길이 없다. null 이면 대표 이미지를 바꾸지 않는다.
+   */
+  thumbnailIndex: number | null;
+  galleryIndexes: number[];
+  /** README 의 유튜브 링크를 시연 영상으로 쓸지. */
+  useVideo: boolean;
   addSourceCode: boolean;
 };
 
 export type GithubShowcaseApplyResult =
-  | { ok: false; reason: "FORBIDDEN" | "NO_REPO" }
+  | { ok: false; reason: "FORBIDDEN" | "NO_REPO" | "RATE_LIMITED" | ReadmeFailure }
   | {
     ok: true;
     intro: boolean;
@@ -184,7 +187,7 @@ function imageTitle(url: string, index: number): string {
 
 /**
  * 고른 것만 저장한다. 부분마다 따로 시도해 하나가 실패해도 나머지는 남긴다.
- * 그림 주소는 브라우저가 보낸 값이라 다시 확인한다(허용 호스트, 개수). 갤러리는 같은 그림(sha256)이
+ * 그림과 영상 주소는 서버가 README 에서 다시 찾는다. 갤러리는 같은 그림(sha256)이
  * 이미 붙어 있으면 건너뛰어 다시 가져와도 겹치지 않는다.
  */
 export async function applyGithubShowcase(
@@ -195,6 +198,11 @@ export async function applyGithubShowcase(
   const repo = parseGithubRepo(input.repoUrl);
   if (!repo) return { ok: false, reason: "NO_REPO" };
   if (!await teamImportAccess(actor, input.teamId, now)) return { ok: false, reason: "FORBIDDEN" };
+  // 미리 보기 뒤 README 가 바뀌었으면 순번은 새 목록 기준이다. 학생은 저장 뒤 결과를 화면에서 본다.
+  if (!takeGithubQuota(actor.id)) return { ok: false, reason: "RATE_LIMITED" };
+  const readme = await fetchGithubReadme(repo, { token: process.env.GITHUB_TOKEN || undefined, imageLimit: GITHUB_GALLERY_MAX });
+  if (!readme.ok) return { ok: false, reason: readme.reason };
+  const imageAt = (index: number) => readme.preview.imageUrls[index] ?? null;
   const writer = new PrismaArtifactRepository(prisma);
   const management = new ArtifactManagementService(writer);
   const registration = new ArtifactRegistrationService(writer);
@@ -222,7 +230,7 @@ export async function applyGithubShowcase(
   let galleryAdded = 0;
   let galleryDuplicate = 0;
   let galleryFailed = 0;
-  const galleryUrls = [...new Set(input.galleryUrls)].filter(isAllowedGithubAssetUrl).slice(0, GITHUB_GALLERY_MAX);
+  const galleryUrls = [...new Set(input.galleryIndexes)].map(imageAt).filter((url): url is string => url !== null);
   for (const [index, url] of galleryUrls.entries()) {
     try {
       const image = await downloadGithubImage(url);
@@ -246,10 +254,11 @@ export async function applyGithubShowcase(
   }
 
   let thumbnail: "SET" | "FAILED" | null = null;
-  if (input.thumbnailUrl !== null) {
+  const thumbnailUrl = input.thumbnailIndex === null ? null : imageAt(input.thumbnailIndex);
+  if (input.thumbnailIndex !== null) {
     thumbnail = "FAILED";
     try {
-      const image = isAllowedGithubAssetUrl(input.thumbnailUrl) ? await downloadGithubImage(input.thumbnailUrl) : null;
+      const image = thumbnailUrl ? await downloadGithubImage(thumbnailUrl) : null;
       if (image) {
         const stored = await storeGithubImage(actor, { teamId: input.teamId, name: `${repo.repo}-readme`, image }, now);
         await management.setThumbnail(actor, { teamId: input.teamId, fileId: stored.fileId }, now);
@@ -259,9 +268,10 @@ export async function applyGithubShowcase(
   }
 
   let video: "SET" | "FAILED" | null = null;
-  if (input.youtubeUrl !== null) {
+  const youtubeUrl = input.useVideo ? readme.preview.youtubeUrl : null;
+  if (youtubeUrl !== null) {
     try {
-      await new ShowcaseVideoService(writer).save(actor, { teamId: input.teamId, externalUrl: input.youtubeUrl }, now);
+      await new ShowcaseVideoService(writer).save(actor, { teamId: input.teamId, externalUrl: youtubeUrl }, now);
       video = "SET";
     } catch {
       video = "FAILED";

@@ -66,9 +66,9 @@ describe("GithubShowcaseImport", () => {
       teamId: "11111111-1111-4111-8111-111111111111",
       repoUrl: "https://github.com/alice/agent",
       intro: "메일을 읽고 일정을 잡습니다.",
-      thumbnailUrl: preview.imageUrls[0],
-      galleryUrls: [preview.imageUrls[0]],
-      youtubeUrl: "https://youtu.be/Uou5iwWqTDA",
+      thumbnailIndex: 0,
+      galleryIndexes: [0],
+      useVideo: true,
       addSourceCode: true,
     });
     await waitFor(() => expect(refresh).toHaveBeenCalled());

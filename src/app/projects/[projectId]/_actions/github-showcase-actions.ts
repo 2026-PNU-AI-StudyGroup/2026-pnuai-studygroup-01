@@ -42,9 +42,9 @@ const applySchema = z.object({
   teamId: z.string().uuid(),
   repoUrl: z.string().trim().max(2048),
   intro: z.string().max(SHOWCASE_INTRO_MAX_LENGTH).nullable(),
-  thumbnailUrl: z.string().url().max(2048).nullable(),
-  galleryUrls: z.array(z.string().url().max(2048)).max(GITHUB_GALLERY_MAX),
-  youtubeUrl: z.string().max(2048).nullable(),
+  thumbnailIndex: z.number().int().min(0).max(GITHUB_GALLERY_MAX - 1).nullable(),
+  galleryIndexes: z.array(z.number().int().min(0).max(GITHUB_GALLERY_MAX - 1)).max(GITHUB_GALLERY_MAX),
+  useVideo: z.boolean(),
   addSourceCode: z.boolean(),
 });
 
@@ -56,7 +56,7 @@ export async function applyGithubShowcaseAction(input: z.input<typeof applySchem
   if (!parsed.success) return { status: "error", message: "가져올 내용을 다시 확인해 주세요." };
   try {
     const result = await applyGithubShowcase(actor, parsed.data);
-    if (!result.ok) return { status: "error", message: result.reason === "FORBIDDEN" ? FORBIDDEN_MESSAGE : README_FAILURE_MESSAGES.NO_REPO };
+    if (!result.ok) return { status: "error", message: result.reason === "FORBIDDEN" ? FORBIDDEN_MESSAGE : README_FAILURE_MESSAGES[result.reason] };
     revalidatePath("/projects", "layout");
     const done = [
       result.intro ? "소개 글" : null,

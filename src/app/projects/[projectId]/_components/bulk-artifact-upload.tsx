@@ -32,14 +32,12 @@ const DOCUMENT_LIMIT_MESSAGE = "결과물 파일은 최대 100MB까지 업로드
 
 /** 고른 사진의 미리 보기 주소. 줄이 빠지거나 화면이 닫히면 주소를 돌려준다. */
 function usePreviewUrls(rows: Row[]): Map<string, string> {
-  const photos = useMemo(() => rows.filter((row) => row.kind === "IMAGE"), [rows]);
-  const [urls, setUrls] = useState<Map<string, string>>(new Map());
-  useEffect(() => {
-    if (typeof URL.createObjectURL !== "function") return;
-    const next = new Map(photos.map((row) => [row.key, URL.createObjectURL(row.file)]));
-    setUrls(next);
-    return () => next.forEach((url) => URL.revokeObjectURL(url));
-  }, [photos]);
+  const urls = useMemo(() => new Map(
+    typeof URL.createObjectURL === "function"
+      ? rows.filter((row) => row.kind === "IMAGE").map((row) => [row.key, URL.createObjectURL(row.file)] as const)
+      : [],
+  ), [rows]);
+  useEffect(() => () => urls.forEach((url) => URL.revokeObjectURL(url)), [urls]);
   return urls;
 }
 

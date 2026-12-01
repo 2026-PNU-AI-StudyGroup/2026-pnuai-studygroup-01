@@ -201,14 +201,13 @@ function scrubLine(line: string): string {
 
 
 /**
- * 소개 글에서 뺄 줄인지. 배지만 있는 줄, HTML 주석, GitHub 첨부 영상 주소 한 줄이다.
+ * 소개 글에서 뺄 줄인지. 배지만 있는 줄, GitHub 첨부 영상 주소 한 줄이다. HTML 주석은 그릴 때 sanitize 가 지운다.
  * 그림은 README 자리 그대로 둔다. 소개 글이 안전한 HTML 과 그림을 그린다.
  */
 function isDecorationLine(line: string): boolean {
   if (!line.trim()) return false;
   // GitHub 에 올린 영상과 그림은 주소만 한 줄로 적어도 GitHub 에서는 재생된다. PMS 에서는 글자로만 보인다.
   if (/^\s*<?https:\/\/(?:github\.com\/user-attachments\/|(?:private-)?user-images\.githubusercontent\.com\/)\S*>?\s*$/.test(line)) return true;
-  if (/^\s*<!--.*-->\s*$/.test(line)) return true;
   const badges = [...line.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)[^)]*\)/g), ...line.matchAll(/<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/gi)];
   if (!badges.length || !badges.every((match) => BADGE_IMAGE.test(match[1]!))) return false;
   const rest = line

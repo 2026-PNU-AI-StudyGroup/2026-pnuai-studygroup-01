@@ -74,9 +74,10 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl }: { teamId: strin
         teamId,
         repoUrl: preview.repoUrl,
         intro: selection.useIntro ? selection.intro : null,
-        thumbnailUrl: selection.thumbnailUrl,
-        galleryUrls: selection.gallery,
-        youtubeUrl: selection.useVideo ? preview.youtubeUrl : null,
+        // 주소 대신 README 그림 목록의 순번을 보낸다. 서버가 README 를 다시 읽어 주소를 찾는다.
+        thumbnailIndex: selection.thumbnailUrl === null ? null : preview.imageUrls.indexOf(selection.thumbnailUrl),
+        galleryIndexes: preview.imageUrls.flatMap((url, index) => (selection.gallery.includes(url) ? [index] : [])),
+        useVideo: selection.useVideo && Boolean(preview.youtubeUrl),
         addSourceCode: selection.addSourceCode,
       });
       setResult(state);
