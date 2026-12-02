@@ -129,4 +129,21 @@ describe("GithubShowcaseImport", () => {
     fireEvent.click(screen.getByRole("button", { name: "레포가 없어요" }));
     expect(onSkip).toHaveBeenCalled();
   });
+
+  it("비공개거나 못 찾은 레포도 링크만 저장하고 넘어갈 수 있다", async () => {
+    previewGithubShowcaseAction.mockResolvedValue({ status: "error", message: "레포를 찾지 못했어요.", reason: "NOT_FOUND" });
+    render(<GithubShowcaseImport variant="start" teamId="11111111-1111-4111-8111-111111111111" defaultRepoUrl="https://github.com/alice/secret" />);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "불러오기" })); });
+    expect(screen.getByText("레포를 읽지 못했습니다. 비공개 레포라면 링크만 저장하고 직접 채울 수 있습니다.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "링크 저장하고 계속" })).toBeInTheDocument();
+  });
+
+  it("확인한 뒤 주소를 고치면 링크 저장 단추가 사라진다", async () => {
+    previewGithubShowcaseAction.mockResolvedValue({ status: "error", message: "README 가 없어요.", reason: "NO_README" });
+    render(<GithubShowcaseImport variant="start" teamId="11111111-1111-4111-8111-111111111111" defaultRepoUrl="https://github.com/alice/agent" />);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "불러오기" })); });
+    fireEvent.change(screen.getByRole("textbox", { name: "GitHub 레포 주소" }), { target: { value: "https://gitlab.com/alice/agent" } });
+    expect(screen.queryByRole("button", { name: "링크 저장하고 계속" })).not.toBeInTheDocument();
+  });
 });
+

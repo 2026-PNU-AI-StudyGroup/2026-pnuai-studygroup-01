@@ -27,7 +27,7 @@ vi.mock("@/app/projects/[projectId]/_components/github-showcase-import", () => (
   GithubShowcaseImport: () => null,
 }));
 vi.mock("@/app/projects/[projectId]/_components/first-upload-gate", () => ({
-  FirstUploadGate: ({ allowSkip }: { allowSkip: boolean }) => <p>{allowSkip ? "시작 단계, 탈출구 있음" : "시작 단계, 레포 필수"}</p>,
+  FirstUploadGate: ({ show, allowSkip, children }: { show: boolean; allowSkip: boolean; children: React.ReactNode }) => (show ? <p>{allowSkip ? "시작 단계, 탈출구 있음" : "시작 단계, 레포 필수"}</p> : <>{children}</>),
 }));
 vi.mock("@/app/projects/[projectId]/_components/bulk-artifact-upload", () => ({
   BulkArtifactUpload: () => <section aria-label="한 번에 올리기" />,

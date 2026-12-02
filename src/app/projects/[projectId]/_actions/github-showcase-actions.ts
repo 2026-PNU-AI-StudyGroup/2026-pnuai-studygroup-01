@@ -16,7 +16,7 @@ import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy
 
 export type GithubShowcasePreviewState =
   | { status: "success"; preview: GithubShowcasePreview }
-  | { status: "error"; message: string; reason?: "NO_README" };
+  | { status: "error"; message: string; reason?: "NO_README" | "NOT_FOUND" };
 
 export type GithubShowcaseApplyState = { status: "success" | "error"; message: string };
 
@@ -31,7 +31,8 @@ export async function previewGithubShowcaseAction(teamId: string, repoUrl: strin
   try {
     const result = await previewGithubShowcase(actor, parsed.data);
     if (result.ok) return { status: "success", preview: result.preview };
-    if (result.reason === "NO_README") return { status: "error", message: README_FAILURE_MESSAGES.NO_README, reason: "NO_README" };
+    // 시작 단계가 "링크만 저장" 을 내밀 수 있게 사유를 함께 준다. 비공개 레포는 NOT_FOUND 로 온다.
+    if (result.reason === "NO_README" || result.reason === "NOT_FOUND") return { status: "error", message: README_FAILURE_MESSAGES[result.reason], reason: result.reason };
     return { status: "error", message: result.reason === "FORBIDDEN" ? FORBIDDEN_MESSAGE : README_FAILURE_MESSAGES[result.reason] };
   } catch (error) {
     console.error("previewGithubShowcaseAction failed", error);

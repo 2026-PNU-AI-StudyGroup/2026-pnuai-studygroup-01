@@ -57,19 +57,20 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
   const [selection, setSelection] = useState<Selection | null>(null);
   const [result, setResult] = useState<GithubShowcaseApplyState | null>(null);
   const [error, setError] = useState("");
-  const [noReadme, setNoReadme] = useState(false);
+  // 링크만 저장할 수 있게 된 사유와 그때 확인한 주소. 주소를 고치면 지운다.
+  const [linkOnly, setLinkOnly] = useState<{ reason: "NO_README" | "NOT_FOUND"; repoUrl: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
   function load() {
     setError("");
     setResult(null);
-    setNoReadme(false);
+    setLinkOnly(null);
     startTransition(async () => {
       const state = await previewGithubShowcaseAction(teamId, repoUrl);
       if (state.status === "error") {
         setPreview(null);
         setSelection(null);
-        if (start && state.reason === "NO_README") setNoReadme(true);
+        if (start && state.reason) setLinkOnly({ reason: state.reason, repoUrl: repoUrl.trim() });
         else setError(state.message);
         return;
       }
@@ -103,13 +104,14 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
 
   // README 없는 레포는 링크만 소스 코드 결과물로 남긴다. 결과물이 생기면 새로 고침 뒤 편집 화면이 된다.
   function saveLinkOnly() {
+    if (!linkOnly) return;
     setError("");
     startTransition(async () => {
       const data = new FormData();
       data.set("teamId", teamId);
       data.set("type", "SOURCE_CODE");
       data.set("title", "소스 코드");
-      data.set("externalUrl", repoUrl.trim());
+      data.set("externalUrl", linkOnly.repoUrl);
       const state = await registerArtifactAction(data);
       if (state.status === "error") {
         setError(state.message);
@@ -141,7 +143,7 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
           placeholder="https://github.com/아이디/레포"
           aria-label="GitHub 레포 주소"
           disabled={pending}
-          onChange={(event) => setRepoUrl(event.target.value)}
+          onChange={(event) => { setRepoUrl(event.target.value); setLinkOnly(null); }}
           className="min-w-0 flex-1"
         />
         <button type="button" className="button-secondary button-compact min-h-10 px-4 font-medium" disabled={pending || !repoUrl.trim()} onClick={load}>
@@ -155,9 +157,9 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
           </button>
         </div>
       ) : null}
-      {noReadme ? (
+      {linkOnly ? (
         <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-control)] border border-[var(--line)] px-4 py-3">
-          <p className="min-w-0 flex-1 text-[0.8125rem] text-[var(--ink)]"><UiText>{"README 가 없습니다. 레포 링크만 저장하고 직접 채울 수 있습니다."}</UiText></p>
+          <p className="min-w-0 flex-1 text-[0.8125rem] text-[var(--ink)]"><UiText>{linkOnly.reason === "NO_README" ? "README 가 없습니다. 레포 링크만 저장하고 직접 채울 수 있습니다." : "레포를 읽지 못했습니다. 비공개 레포라면 링크만 저장하고 직접 채울 수 있습니다."}</UiText></p>
           <button type="button" className="button-primary button-compact min-h-8 px-3 font-medium" disabled={pending} onClick={saveLinkOnly}>
             <UiText>{pending ? "저장 중" : "링크 저장하고 계속"}</UiText>
           </button>

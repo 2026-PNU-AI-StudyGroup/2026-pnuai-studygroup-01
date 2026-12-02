@@ -142,7 +142,7 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
 
       {/* 프로젝트 상세에 실리는 순서대로 둔다. 소개 글, 영상, 이미지, 나머지 자료. 묶음마다 왼쪽에 이름과 설명. */}
       {/* 결과물이 빈 학생 팀은 GitHub 링크 한 칸짜리 시작 단계부터. 무엇이든 저장하면 아래 편집 화면이 된다. */}
-      <MaybeFirstUploadGate show={firstUpload} teamId={workspace.id} allowSkip={!workspace.requireGithubRepo}>
+      <FirstUploadGate show={firstUpload} teamId={workspace.id} allowSkip={!workspace.requireGithubRepo}>
       <div className="@container grid gap-6">
         {canRegisterArtifact ? (
           <details className="group rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface)] [&[open]]:border-transparent [&[open]]:bg-transparent">
@@ -193,11 +193,7 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
           )}
         </FormSection>
       </div>
-      </MaybeFirstUploadGate>
+      </FirstUploadGate>
     </section>
   );
-}
-
-function MaybeFirstUploadGate({ show, teamId, allowSkip, children }: { show: boolean; teamId: string; allowSkip: boolean; children: React.ReactNode }) {
-  return show ? <FirstUploadGate teamId={teamId} allowSkip={allowSkip}>{children}</FirstUploadGate> : <>{children}</>;
 }
