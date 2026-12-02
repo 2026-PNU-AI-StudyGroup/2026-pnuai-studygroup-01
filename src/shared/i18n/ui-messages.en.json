@@ -2988,5 +2988,12 @@
   "사진 {0}": "Photo {0}",
   "체크한 사진이 프로젝트 목록 카드에 실립니다.": "The checked photo appears on the project card.",
   "지금 대표 이미지를 그대로 둡니다. 바꾸려면 사진의 '대표 이미지' 에 체크하세요.": "The current cover image stays. To change it, check 'Cover image' on a photo.",
-  "대표 이미지로 쓸 사진 하나에 체크하세요.": "Check one photo to use as the cover image."
+  "대표 이미지로 쓸 사진 하나에 체크하세요.": "Check one photo to use as the cover image.",
+  "결과물 GitHub 레포": "GitHub repository for results",
+  "레포 없이도 올리기 허용 (기본)": "Allow uploads without a repository (default)",
+  "GitHub 레포 필수 (수업용)": "Require a GitHub repository (for classes)",
+  "필수로 하면 결과물을 처음 올릴 때 '레포가 없어요' 를 숨깁니다.": "When required, 'I have no repository' is hidden on the first upload.",
+  "레포 설정 저장": "Save repository setting",
+  "GitHub 레포를 필수로 했습니다.": "A GitHub repository is now required.",
+  "레포 없이도 올릴 수 있게 했습니다.": "Uploads without a repository are now allowed."
 }

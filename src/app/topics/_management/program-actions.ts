@@ -291,6 +291,21 @@ export async function updateProgramInstantPublishAction(_state: ProgramActionSta
   return { status: "success", message: enabled ? "개인 프로젝트 바로 올리기를 켰습니다." : "개인 프로젝트 바로 올리기를 껐습니다." };
 }
 
+export async function updateProgramRequireGithubAction(_state: ProgramActionState, formData: FormData): Promise<ProgramActionState> {
+  const programId = programIdSchema.safeParse(formData.get("programId"));
+  const requireGithub = z.enum(["true", "false"]).safeParse(formData.get("requireGithub"));
+  if (!programId.success || !requireGithub.success) return { status: "error", message: "설정 값을 확인해 주세요." };
+  const enabled = requireGithub.data === "true";
+  try {
+    await service().updateRequireGithubRepo(await actor(), programId.data, enabled);
+  } catch (error) {
+    if (error instanceof InvalidProjectProgramError || error instanceof ProjectProgramOperationError) return { status: "error", message: error.message };
+    throw error;
+  }
+  refreshManagement(programId.data);
+  return { status: "success", message: enabled ? "GitHub 레포를 필수로 했습니다." : "레포 없이도 올릴 수 있게 했습니다." };
+}
+
 export async function updateProgramScheduleAction(_state: ProgramActionState, formData: FormData): Promise<ProgramActionState> {
   const programId = programIdSchema.safeParse(formData.get("programId"));
   const input = programScheduleSchema.safeParse(Object.fromEntries(formData));

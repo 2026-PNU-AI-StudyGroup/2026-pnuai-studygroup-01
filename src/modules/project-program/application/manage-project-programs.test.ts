@@ -29,6 +29,7 @@ function repository(overrides: Partial<ProjectProgramRepository> = {}): ProjectP
     changeStatus: vi.fn(),
     changeStudentProjectPolicy: vi.fn(),
     setStudentProjectInstantPublish: vi.fn(),
+    setRequireGithubRepo: vi.fn(async () => "UPDATED" as const),
     changeIcon: vi.fn(),
     findOpen: vi.fn(),
     ...overrides,
@@ -365,5 +366,22 @@ describe("프로젝트 프로그램 관리", () => {
     const value = repository();
     await expect(new ProjectProgramService(value).changeIcon({ id: "student", role: "STUDENT" }, "program-1", "ROCKET")).rejects.toBeInstanceOf(InvalidProjectProgramError);
     expect(value.changeIcon).not.toHaveBeenCalled();
+  });
+
+  it("관리자가 GitHub 레포 필수를 켜고 끈다", async () => {
+    const value = repository();
+    await new ProjectProgramService(value).updateRequireGithubRepo({ id: "admin", role: "ADMIN" }, "program-1", true);
+    expect(value.setRequireGithubRepo).toHaveBeenCalledWith("program-1", true);
+  });
+
+  it("관리자가 아니면 GitHub 레포 필수를 바꾸지 못한다", async () => {
+    const value = repository();
+    await expect(new ProjectProgramService(value).updateRequireGithubRepo({ id: "student", role: "STUDENT" }, "program-1", true)).rejects.toBeInstanceOf(InvalidProjectProgramError);
+    expect(value.setRequireGithubRepo).not.toHaveBeenCalled();
+  });
+
+  it("없는 프로그램의 GitHub 레포 필수는 안내 문구로 막는다", async () => {
+    const value = repository({ setRequireGithubRepo: vi.fn(async () => "NOT_FOUND" as const) });
+    await expect(new ProjectProgramService(value).updateRequireGithubRepo({ id: "admin", role: "ADMIN" }, "missing", false)).rejects.toThrow(new ProjectProgramOperationError("설정할 프로그램이 없습니다."));
   });
 });

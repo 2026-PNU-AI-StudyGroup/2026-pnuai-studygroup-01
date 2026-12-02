@@ -18,6 +18,7 @@ export type ProjectProgramRecord = Omit<ProjectProgramDetails, "projectRegistrat
   divisions?: Array<{ id: string; name: string; position: number }>;
   votingPolicy?: ProgramVotingPolicyDetails | null;
   studentProjectInstantPublish?: boolean;
+  requireGithubRepo?: boolean;
 };
 
 export type ProjectProgramCreateInput = Omit<ProjectProgramDetails, "projectRegistrationStartsAt" | "projectRegistrationEndsAt"> & Partial<Pick<ProjectProgramDetails, "projectRegistrationStartsAt" | "projectRegistrationEndsAt">> & {
@@ -117,6 +118,7 @@ export interface ProjectProgramRepository {
   changeStatus(id: string, status: "OPEN" | "CLOSED", changedById: string, changedAt: Date): Promise<boolean>;
   changeStudentProjectPolicy(id: string, input: { enabled: boolean; minSize: number; maxSize: number; recruitmentStartsAt: Date | null; recruitmentEndsAt: Date | null; advisorEnabled?: boolean }): Promise<ChangeStudentProjectPolicyOutcome>;
   setStudentProjectInstantPublish(id: string, enabled: boolean): Promise<"UPDATED" | "NOT_STUDENT_REGISTRATION" | "NOT_FOUND">;
+  setRequireGithubRepo(id: string, enabled: boolean): Promise<"UPDATED" | "NOT_FOUND">;
   changeIcon(id: string, icon: ProgramIconKey): Promise<boolean>;
   findPublicActive?(id: string): Promise<{
     id: string;
@@ -309,6 +311,11 @@ export class ProjectProgramService {
         ? "학생이 등록하는 방식의 프로그램에서만 켤 수 있습니다."
         : "설정할 프로그램이 없습니다.",
     );
+  }
+  async updateRequireGithubRepo(actor: CurrentActor, id: string, enabled: boolean) {
+    assertProgramAdmin(actor);
+    if (await this.repository.setRequireGithubRepo(id, enabled) === "UPDATED") return;
+    throw new ProjectProgramOperationError("설정할 프로그램이 없습니다.");
   }
   async updateSchedule(actor: CurrentActor, id: string, input: ProjectProgramScheduleUpdate) {
     assertProgramAdmin(actor);

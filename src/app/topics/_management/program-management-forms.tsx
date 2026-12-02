@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import {
   updateProgramBasicInfoAction,
   updateProgramInstantPublishAction,
+  updateProgramRequireGithubAction,
   updateProgramOperationAction,
   updateProgramScheduleAction,
   updateProgramVotingPolicyAction,
@@ -85,7 +86,7 @@ export function ProgramBasicInfoPanel({ program, categoryOptions, tracks }: {
   </div>;
 }
 
-export function ProgramOperationPanel({ program }: { program: { id: string; advisorEnabled: boolean; studentProjectCreationEnabled: boolean; studentProjectInstantPublish?: boolean; projectTeamMinSize: number; projectTeamMaxSize: number } }) {
+export function ProgramOperationPanel({ program }: { program: { id: string; advisorEnabled: boolean; studentProjectCreationEnabled: boolean; studentProjectInstantPublish?: boolean; requireGithubRepo?: boolean; projectTeamMinSize: number; projectTeamMaxSize: number } }) {
   const [registrationMode, setRegistrationMode] = useState(program.studentProjectCreationEnabled);
   const [advisorEnabled, setAdvisorEnabled] = useState(program.advisorEnabled);
   const [teamMinSize, setTeamMinSize] = useState(program.projectTeamMinSize);
@@ -120,6 +121,7 @@ export function ProgramOperationPanel({ program }: { program: { id: string; advi
       </div> : <ActionBar state={state} pending={pending} label="운영 설정 저장" />}
     </form>
     {program.studentProjectCreationEnabled ? <InstantPublishForm programId={program.id} enabled={program.studentProjectInstantPublish ?? false} /> : null}
+    <RequireGithubForm programId={program.id} enabled={program.requireGithubRepo ?? false} />
   </div>;
 }
 
@@ -145,6 +147,30 @@ function InstantPublishForm({ programId, enabled }: { programId: string; enabled
       <p className="text-sm text-[var(--muted)]"><UiText>{"바로 공개를 고르면 학생이 저장하는 즉시 프로젝트가 공개되고 학생 혼자인 팀이 확정됩니다. 학생 1명당 프로젝트 1개입니다."}</UiText></p>
     </div>
     <ActionBar state={state} pending={pending} label="바로 올리기 설정 저장" />
+  </form>;
+}
+
+function RequireGithubForm({ programId, enabled }: { programId: string; enabled: boolean }) {
+  const [value, setValue] = useState(enabled);
+  const [state, action, pending] = useActionState(updateProgramRequireGithubAction, initialProgramActionState);
+  const [, startSubmit] = useTransition();
+  // InstantPublishForm 과 같은 까닭으로 onSubmit 으로 보낸다(저장한 선택이 되돌아가지 않게).
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startSubmit(() => action(formData));
+  }
+  return <form onSubmit={submit} aria-busy={pending} className={styles.form}>
+    <input type="hidden" name="programId" value={programId} />
+    <div className={styles.fields}>
+      <fieldset className={formStyles.radioGroup}>
+        <legend><UiText>{"결과물 GitHub 레포"}</UiText></legend>
+        <ChoiceCard variant="inline" name="requireGithub" value="false" checked={!value} onChange={() => setValue(false)} required label="레포 없이도 올리기 허용 (기본)" />
+        <ChoiceCard variant="inline" name="requireGithub" value="true" checked={value} onChange={() => setValue(true)} required label="GitHub 레포 필수 (수업용)" />
+      </fieldset>
+      <p className="text-sm text-[var(--muted)]"><UiText>{"필수로 하면 결과물을 처음 올릴 때 '레포가 없어요' 를 숨깁니다."}</UiText></p>
+    </div>
+    <ActionBar state={state} pending={pending} label="레포 설정 저장" />
   </form>;
 }
 
