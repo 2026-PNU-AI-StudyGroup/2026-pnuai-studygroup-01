@@ -26,6 +26,9 @@ vi.mock("@/app/projects/[projectId]/_components/artifact-management-form", () =>
 vi.mock("@/app/projects/[projectId]/_components/github-showcase-import", () => ({
   GithubShowcaseImport: () => null,
 }));
+vi.mock("@/app/projects/[projectId]/_components/first-upload-gate", () => ({
+  FirstUploadGate: ({ allowSkip }: { allowSkip: boolean }) => <p>{allowSkip ? "시작 단계, 탈출구 있음" : "시작 단계, 레포 필수"}</p>,
+}));
 vi.mock("@/app/projects/[projectId]/_components/bulk-artifact-upload", () => ({
   BulkArtifactUpload: () => <section aria-label="한 번에 올리기" />,
 }));
@@ -167,13 +170,32 @@ describe("TeamArtifactsPage", () => {
     loadTeamReportWorkspace.mockResolvedValue({
       actor,
       workspace,
-      reportWorkspace: { reports: [], artifacts: [] },
+      reportWorkspace: { reports: [], artifacts: [], showcaseIntro: "저장한 소개" },
     });
 
     render(await TeamArtifactsPage({ params: Promise.resolve({ projectId: workspace.id }) }));
 
     expect(screen.getByRole("button", { name: "결과물 등록" })).toBeInTheDocument();
     expect(screen.queryByRole("complementary", { name: /결과물 등록 기간/ })).not.toBeInTheDocument();
+  });
+
+  it("결과물이 빈 학생 팀은 GitHub 링크 시작 단계부터 본다", async () => {
+    vi.setSystemTime(workspace.schedule.executionStartsAt);
+    loadTeamReportWorkspace.mockResolvedValue({ actor, workspace, reportWorkspace: { reports: [], artifacts: [] } });
+
+    render(await TeamArtifactsPage({ params: Promise.resolve({ projectId: workspace.id }) }));
+
+    expect(screen.getByText("시작 단계, 탈출구 있음")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "결과물 등록" })).not.toBeInTheDocument();
+  });
+
+  it("GitHub 레포 필수 프로그램은 시작 단계에 탈출구가 없다", async () => {
+    vi.setSystemTime(workspace.schedule.executionStartsAt);
+    loadTeamReportWorkspace.mockResolvedValue({ actor, workspace: { ...workspace, requireGithubRepo: true }, reportWorkspace: { reports: [], artifacts: [] } });
+
+    render(await TeamArtifactsPage({ params: Promise.resolve({ projectId: workspace.id }) }));
+
+    expect(screen.getByText("시작 단계, 레포 필수")).toBeInTheDocument();
   });
 
   it("학생의 결과물 등록 기간 전에는 등록 행동을 숨기고 하나의 빈 상태로 안내한다", async () => {

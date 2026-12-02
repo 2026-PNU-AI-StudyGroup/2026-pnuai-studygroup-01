@@ -14,6 +14,8 @@ import { ShowcaseVideoCard } from "@/app/projects/[projectId]/_components/showca
 import { FormSection, rowActionClass, WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
 import { BulkArtifactUpload } from "@/app/projects/[projectId]/_components/bulk-artifact-upload";
 import { GithubShowcaseImport } from "@/app/projects/[projectId]/_components/github-showcase-import";
+import { FirstUploadGate } from "@/app/projects/[projectId]/_components/first-upload-gate";
+import { isFirstUpload } from "@/app/projects/[projectId]/_lib/first-upload";
 import { loadTeamReportWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
 import { parseGithubRepo } from "@/modules/github-readme/domain/readme";
 import { ARTIFACT_TYPE_LABELS, ArtifactMedia } from "@/shared/ui/artifact-media";
@@ -91,6 +93,13 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
   const finding = canRegisterArtifact
     ? <UiText>{missing.length ? `방문자 화면에서 아직 비어 있는 칸은 ${missing.join(", ")}입니다.` : "소개 글, 시연 영상, 대표 이미지가 모두 방문자 화면에 실려 있습니다."}</UiText>
     : undefined;
+  const firstUpload = isFirstUpload({
+    isAdmin: actor.role === "ADMIN",
+    canRegister: canRegisterArtifact,
+    artifactCount: reportWorkspace.artifacts.length,
+    showcaseIntro: reportWorkspace.showcaseIntro,
+    thumbnailPath: reportWorkspace.thumbnailPath,
+  });
   const documentCount = reportWorkspace.artifacts.filter((artifact) => artifact.type !== "IMAGE" && artifact.type !== "PRESENTATION_VIDEO").length;
 
   return (
@@ -104,12 +113,12 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
           : <Link href={`/topics/${workspace.topicId}?view=public`} className={rowActionClass}><UiText>{"방문자 화면 보기"}</UiText></Link>}
       />
 
-      <KpiStrip items={[
+      {firstUpload ? null : <KpiStrip items={[
         { label: "소개 글", value: intro.length, unit: "자" },
         { label: "시연 영상", value: showcaseVideo?.externalUrl ? 1 : 0, unit: "개" },
         { label: "사진", value: showcaseImages.length, unit: "장", note: <UiText>{reportWorkspace.thumbnailPath ? "대표 이미지 있음" : "대표 이미지 없음"}</UiText> },
         { label: "자료", value: documentCount, unit: "건", note: <UiText>{"소스 코드, 포스터, 기타"}</UiText> },
-      ]} />
+      ]} />}
 
       {registrationPeriodState && reportWorkspace.artifacts.length > 0 ? (
         <aside
@@ -132,8 +141,15 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
       ) : null}
 
       {/* 프로젝트 상세에 실리는 순서대로 둔다. 소개 글, 영상, 이미지, 나머지 자료. 묶음마다 왼쪽에 이름과 설명. */}
+      {/* 결과물이 빈 학생 팀은 GitHub 링크 한 칸짜리 시작 단계부터. 무엇이든 저장하면 아래 편집 화면이 된다. */}
+      <MaybeFirstUploadGate show={firstUpload} teamId={workspace.id} allowSkip={!workspace.requireGithubRepo}>
       <div className="@container grid gap-6">
-        {canRegisterArtifact ? <GithubShowcaseImport teamId={workspace.id} defaultRepoUrl={githubUrl} /> : null}
+        {canRegisterArtifact ? (
+          <details className="group rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface)] [&[open]]:border-transparent [&[open]]:bg-transparent">
+            <summary className="cursor-pointer px-5 py-3 text-sm font-medium text-[var(--ink)] group-open:pb-3"><UiText>{"README 다시 불러오기"}</UiText></summary>
+            <GithubShowcaseImport teamId={workspace.id} defaultRepoUrl={githubUrl} />
+          </details>
+        ) : null}
         {canRegisterArtifact ? <BulkArtifactUpload teamId={workspace.id} hasThumbnail={Boolean(reportWorkspace.thumbnailPath)} /> : null}
         <ShowcaseIntroEditor
           teamId={workspace.id}
@@ -177,6 +193,11 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
           )}
         </FormSection>
       </div>
+      </MaybeFirstUploadGate>
     </section>
   );
+}
+
+function MaybeFirstUploadGate({ show, teamId, allowSkip, children }: { show: boolean; teamId: string; allowSkip: boolean; children: React.ReactNode }) {
+  return show ? <FirstUploadGate teamId={teamId} allowSkip={allowSkip}>{children}</FirstUploadGate> : <>{children}</>;
 }

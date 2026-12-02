@@ -16,7 +16,7 @@ import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy
 
 export type GithubShowcasePreviewState =
   | { status: "success"; preview: GithubShowcasePreview }
-  | { status: "error"; message: string };
+  | { status: "error"; message: string; reason?: "NO_README" };
 
 export type GithubShowcaseApplyState = { status: "success" | "error"; message: string };
 
@@ -31,6 +31,7 @@ export async function previewGithubShowcaseAction(teamId: string, repoUrl: strin
   try {
     const result = await previewGithubShowcase(actor, parsed.data);
     if (result.ok) return { status: "success", preview: result.preview };
+    if (result.reason === "NO_README") return { status: "error", message: README_FAILURE_MESSAGES.NO_README, reason: "NO_README" };
     return { status: "error", message: result.reason === "FORBIDDEN" ? FORBIDDEN_MESSAGE : README_FAILURE_MESSAGES[result.reason] };
   } catch (error) {
     console.error("previewGithubShowcaseAction failed", error);

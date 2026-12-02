@@ -9,6 +9,7 @@ import {
   previewGithubShowcaseAction,
   type GithubShowcaseApplyState,
 } from "@/app/projects/[projectId]/_actions/github-showcase-actions";
+import { registerArtifactAction } from "@/app/projects/[projectId]/_actions/team-report-actions";
 import { FormSection } from "@/app/projects/[projectId]/_components/workspace-page-header";
 import type { GithubShowcasePreview } from "@/modules/github-readme/infrastructure/github-showcase-import";
 import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy";
@@ -39,8 +40,16 @@ export function defaultSelection(preview: GithubShowcasePreview): Selection {
 /**
  * GitHub README 에서 한 번에 가져오기. 학생은 README 만 잘 쓰고 여기서 링크를 넣어 확인하고 저장한다.
  * 소개 글, 대표 이미지, 갤러리, 시연 영상, 소스 코드 링크를 README 에서 채운다.
+ * variant "start" 는 결과물이 빈 팀의 시작 단계다. README 가 없으면 레포 링크만 저장하고 넘어가게 하고,
+ * onSkip 이 있으면 레포 없는 팀이 편집 화면으로 가는 "레포가 없어요" 단추를 둔다.
  */
-export function GithubShowcaseImport({ teamId, defaultRepoUrl }: { teamId: string; defaultRepoUrl?: string }) {
+export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload", onSkip }: {
+  teamId: string;
+  defaultRepoUrl?: string;
+  variant?: "start" | "reload";
+  onSkip?: () => void;
+}) {
+  const start = variant === "start";
   const router = useRouter();
   const titleId = useId();
   const [repoUrl, setRepoUrl] = useState(defaultRepoUrl ?? "");
@@ -48,17 +57,20 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl }: { teamId: strin
   const [selection, setSelection] = useState<Selection | null>(null);
   const [result, setResult] = useState<GithubShowcaseApplyState | null>(null);
   const [error, setError] = useState("");
+  const [noReadme, setNoReadme] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function load() {
     setError("");
     setResult(null);
+    setNoReadme(false);
     startTransition(async () => {
       const state = await previewGithubShowcaseAction(teamId, repoUrl);
       if (state.status === "error") {
         setPreview(null);
         setSelection(null);
-        setError(state.message);
+        if (start && state.reason === "NO_README") setNoReadme(true);
+        else setError(state.message);
         return;
       }
       setPreview(state.preview);
@@ -89,6 +101,24 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl }: { teamId: strin
     });
   }
 
+  // README 없는 레포는 링크만 소스 코드 결과물로 남긴다. 결과물이 생기면 새로 고침 뒤 편집 화면이 된다.
+  function saveLinkOnly() {
+    setError("");
+    startTransition(async () => {
+      const data = new FormData();
+      data.set("teamId", teamId);
+      data.set("type", "SOURCE_CODE");
+      data.set("title", "소스 코드");
+      data.set("externalUrl", repoUrl.trim());
+      const state = await registerArtifactAction(data);
+      if (state.status === "error") {
+        setError(state.message);
+        return;
+      }
+      router.refresh();
+    });
+  }
+
   const update = (patch: Partial<Selection>) => setSelection((current) => (current ? { ...current, ...patch } : current));
   const toggleGallery = (url: string) => update({
     gallery: selection?.gallery.includes(url) ? selection.gallery.filter((item) => item !== url) : [...(selection?.gallery ?? []), url],
@@ -100,8 +130,8 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl }: { teamId: strin
   return (
     <FormSection
       id={titleId}
-      title={<UiText>{"GitHub README 에서 가져오기"}</UiText>}
-      description={<UiText>{"README 를 양식대로 쓰고 레포 주소를 넣으면 소개 글, 사진, 영상을 한 번에 채웁니다."}</UiText>}
+      title={<UiText>{start ? "프로젝트 결과물 올리기" : "GitHub README 에서 가져오기"}</UiText>}
+      description={<UiText>{start ? "README 에서 소개, 사진, 영상을 채웁니다. README 가 없어도 됩니다." : "README 를 양식대로 쓰고 레포 주소를 넣으면 소개 글, 사진, 영상을 한 번에 채웁니다."}</UiText>}
       bodyClassName="space-y-4 px-5 py-4"
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -115,9 +145,24 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl }: { teamId: strin
           className="min-w-0 flex-1"
         />
         <button type="button" className="button-secondary button-compact min-h-10 px-4 font-medium" disabled={pending || !repoUrl.trim()} onClick={load}>
-          <UiText>{pending && !preview ? "읽는 중" : preview ? "다시 읽기" : "가져오기"}</UiText>
+          <UiText>{pending && !preview ? "읽는 중" : preview ? "다시 읽기" : start ? "불러오기" : "가져오기"}</UiText>
         </button>
       </div>
+      {onSkip && !preview ? (
+        <div className="flex justify-end">
+          <button type="button" className="button-quiet button-compact min-h-8 px-3 text-[0.8125rem] font-medium" disabled={pending} onClick={onSkip}>
+            <UiText>{"레포가 없어요"}</UiText>
+          </button>
+        </div>
+      ) : null}
+      {noReadme ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-control)] border border-[var(--line)] px-4 py-3">
+          <p className="min-w-0 flex-1 text-[0.8125rem] text-[var(--ink)]"><UiText>{"README 가 없습니다. 레포 링크만 저장하고 직접 채울 수 있습니다."}</UiText></p>
+          <button type="button" className="button-primary button-compact min-h-8 px-3 font-medium" disabled={pending} onClick={saveLinkOnly}>
+            <UiText>{pending ? "저장 중" : "링크 저장하고 계속"}</UiText>
+          </button>
+        </div>
+      ) : null}
 
       {error ? <p role="alert" className="text-[0.8125rem] font-medium text-[var(--danger)]"><UiText>{error}</UiText></p> : null}
       {result ? (

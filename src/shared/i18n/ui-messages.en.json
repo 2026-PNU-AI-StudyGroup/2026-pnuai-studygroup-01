@@ -2995,5 +2995,12 @@
   "필수로 하면 결과물을 처음 올릴 때 '레포가 없어요' 를 숨깁니다.": "When required, 'I have no repository' is hidden on the first upload.",
   "레포 설정 저장": "Save repository setting",
   "GitHub 레포를 필수로 했습니다.": "A GitHub repository is now required.",
-  "레포 없이도 올릴 수 있게 했습니다.": "Uploads without a repository are now allowed."
+  "레포 없이도 올릴 수 있게 했습니다.": "Uploads without a repository are now allowed.",
+  "프로젝트 결과물 올리기": "Upload your project results",
+  "README 에서 소개, 사진, 영상을 채웁니다. README 가 없어도 됩니다.": "We fill in the intro, photos and video from your README. A README is optional.",
+  "불러오기": "Load",
+  "레포가 없어요": "I have no repository",
+  "README 가 없습니다. 레포 링크만 저장하고 직접 채울 수 있습니다.": "There is no README. Save just the repository link and fill in the rest yourself.",
+  "링크 저장하고 계속": "Save link and continue",
+  "README 다시 불러오기": "Reload from README"
 }

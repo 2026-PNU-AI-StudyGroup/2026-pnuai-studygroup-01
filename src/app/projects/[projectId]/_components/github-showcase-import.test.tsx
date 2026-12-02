@@ -4,7 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const previewGithubShowcaseAction = vi.fn();
 const applyGithubShowcaseAction = vi.fn();
 const refresh = vi.fn();
+const registerArtifactAction = vi.fn();
 
+vi.mock("@/app/projects/[projectId]/_actions/team-report-actions", () => ({
+  registerArtifactAction: (...args: unknown[]) => registerArtifactAction(...args),
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 vi.mock("@/app/projects/[projectId]/_actions/github-showcase-actions", () => ({
   previewGithubShowcaseAction: (...args: unknown[]) => previewGithubShowcaseAction(...args),
@@ -80,5 +84,49 @@ describe("GithubShowcaseImport", () => {
     render(<GithubShowcaseImport teamId="11111111-1111-4111-8111-111111111111" defaultRepoUrl="https://github.com/alice/agent" />);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "가져오기" })); });
     expect(screen.getByRole("alert")).toHaveTextContent("README 가 없어요.");
+  });
+
+  it("시작 단계는 링크 한 칸과 안내만 보인다", () => {
+    render(<GithubShowcaseImport variant="start" teamId="11111111-1111-4111-8111-111111111111" />);
+    expect(screen.getByText("프로젝트 결과물 올리기")).toBeInTheDocument();
+    expect(screen.getByText("README 에서 소개, 사진, 영상을 채웁니다. README 가 없어도 됩니다.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "불러오기" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "레포가 없어요" })).not.toBeInTheDocument();
+  });
+
+  it("README 가 없으면 레포 링크만 소스 코드로 저장하고 넘어간다", async () => {
+    previewGithubShowcaseAction.mockResolvedValue({ status: "error", message: "README 가 없어요. 칸을 직접 채워 주세요.", reason: "NO_README" });
+    registerArtifactAction.mockResolvedValue({ status: "success", message: "결과물을 등록했습니다." });
+    render(<GithubShowcaseImport variant="start" teamId="11111111-1111-4111-8111-111111111111" />);
+    fireEvent.change(screen.getByRole("textbox", { name: "GitHub 레포 주소" }), { target: { value: " https://github.com/alice/agent " } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "불러오기" })); });
+    expect(screen.getByText("README 가 없습니다. 레포 링크만 저장하고 직접 채울 수 있습니다.")).toBeInTheDocument();
+
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "링크 저장하고 계속" })); });
+    const data = registerArtifactAction.mock.calls[0]![0] as FormData;
+    expect(Object.fromEntries(data)).toEqual({
+      teamId: "11111111-1111-4111-8111-111111111111",
+      type: "SOURCE_CODE",
+      title: "소스 코드",
+      externalUrl: "https://github.com/alice/agent",
+    });
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("링크 저장이 실패하면 이유를 보인다", async () => {
+    previewGithubShowcaseAction.mockResolvedValue({ status: "error", message: "README 가 없어요.", reason: "NO_README" });
+    registerArtifactAction.mockResolvedValue({ status: "error", message: "결과물 입력을 확인해 주세요." });
+    render(<GithubShowcaseImport variant="start" teamId="11111111-1111-4111-8111-111111111111" defaultRepoUrl="https://github.com/alice/agent" />);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "불러오기" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "링크 저장하고 계속" })); });
+    expect(screen.getByRole("alert")).toHaveTextContent("결과물 입력을 확인해 주세요.");
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("탈출구가 있으면 레포가 없어요 단추로 넘어간다", () => {
+    const onSkip = vi.fn();
+    render(<GithubShowcaseImport variant="start" teamId="11111111-1111-4111-8111-111111111111" onSkip={onSkip} />);
+    fireEvent.click(screen.getByRole("button", { name: "레포가 없어요" }));
+    expect(onSkip).toHaveBeenCalled();
   });
 });
