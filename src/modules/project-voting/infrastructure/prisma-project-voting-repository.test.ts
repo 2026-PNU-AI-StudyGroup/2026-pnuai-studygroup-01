@@ -133,6 +133,14 @@ describe("PrismaProjectVotingRepository 표 반영", () => {
     expect(transaction.projectVote.deleteMany).not.toHaveBeenCalled();
   });
 
+  it("시험 계정의 표는 받지 않는다", async () => {
+    const { client, transaction } = voteClient("STUDENT", 1, 5);
+    transaction.$queryRaw.mockReset().mockResolvedValueOnce([{ id: "voter-1", role: "STUDENT", isTestAccount: true }]);
+    await expect(new PrismaProjectVotingRepository(client).setVote(addInput))
+      .resolves.toEqual({ status: "TEST_ACCOUNT" });
+    expect(transaction.projectVote.create).not.toHaveBeenCalled();
+  });
+
   // 운영진이 프로젝트를 비공개로 내리면 후보 목록에서 빠지지만 표는 남는다. 그런데 한도가
   // 남은 표를 전부 세고 있어서, 화면에 카드가 없는 표가 자리를 계속 차지했다. 취소 버튼이
   // 놓일 카드가 없으니 투표자는 그 자리를 되찾을 수 없었고 이유도 알 수 없었다.

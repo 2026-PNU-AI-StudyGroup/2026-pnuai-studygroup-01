@@ -214,6 +214,9 @@ enum AuditAction {
   PROGRAM_RUBRIC_ARCHIVED
   PROGRAM_DIVISION_RUBRIC_MODE_CHANGED
   ADVISOR_REGISTERED
+  TEST_ACCOUNT_CREATED
+  TEST_ACCOUNT_LINK_ISSUED
+  TEST_ACCOUNT_LINK_REVOKED
   ADVISOR_TOKEN_ISSUED
   ADVISOR_TOKEN_REVOKED
   ADVISOR_TEAMS_ASSIGNED
@@ -310,6 +313,8 @@ model User {
   onboardingRequired                 Boolean                             @default(false)
   onboardingCompletedAt              DateTime?
   privacyConsentAt                 DateTime?
+  // 관리자가 만든 시험용 학생 계정. 학교 메일 없이 링크로 들어오고, 공개 목록과 투표, 집계에서 빠진다.
+  isTestAccount                      Boolean                             @default(false)
   createdAt                          DateTime                            @default(now())
   updatedAt                          DateTime                            @updatedAt
   sessions                           Session[]
@@ -371,8 +376,26 @@ model User {
   advisorEvaluations                 AdvisorEvaluation[]
   advisorFeedbacks                   AdvisorFeedback[]
   managedPrograms                    ProgramManager[]
+  testAccountTokens                  TestAccountToken[]                  @relation("TestAccountTokenUser")
+  issuedTestAccountTokens            TestAccountToken[]                  @relation("TestAccountTokenIssuer")
 
   @@map("user")
+}
+
+// 시험용 학생 계정 로그인 링크. 원문 토큰은 저장하지 않고 해시만 둔다.
+model TestAccountToken {
+  id          String    @id @default(uuid())
+  userId      String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdById String
+  createdAt   DateTime  @default(now())
+  user        User      @relation("TestAccountTokenUser", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy   User      @relation("TestAccountTokenIssuer", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@map("test_account_token")
 }
 
 enum AnnouncementVisibility {

@@ -57,7 +57,8 @@ export async function programScoreboard(
 ): Promise<ProgramScoreboardRow[]> {
   const [teams, tallies] = await Promise.all([
     client.projectTeam.findMany({
-      where: { project: { programId, status: "ACTIVE" }, confirmedAt: { not: null } },
+      // 시험 계정이 만든 프로젝트는 집계표에서 뺀다.
+      where: { project: { programId, status: "ACTIVE", author: { isTestAccount: false } }, confirmedAt: { not: null } },
       orderBy: { name: "asc" },
       select: {
         id: true,

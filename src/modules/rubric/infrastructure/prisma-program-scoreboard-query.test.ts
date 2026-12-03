@@ -114,7 +114,7 @@ describe("programScoreboard", () => {
     await programScoreboard(client, "program-1");
 
     const args = vi.mocked(client.projectTeam.findMany).mock.calls[0][0]!;
-    expect(args.where).toEqual({ project: { programId: "program-1", status: "ACTIVE" }, confirmedAt: { not: null } });
+    expect(args.where).toEqual({ project: { programId: "program-1", status: "ACTIVE", author: { isTestAccount: false } }, confirmedAt: { not: null } });
     const select = args.select as Record<string, { where?: unknown }>;
     expect(select.rubricEvaluations.where).toEqual({ rubric: { archivedAt: null, legacy: false } });
     expect(select.advisorEvaluations.where).toEqual({ rubric: { archivedAt: null, legacy: false } });

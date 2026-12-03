@@ -112,13 +112,15 @@ export class PrismaProjectVotingRepository implements ProjectVotingRepository {
     for (let attempt = 1; attempt <= TOGGLE_ATTEMPTS; attempt += 1) {
       try {
         return await this.client.$transaction(async (transaction): Promise<ToggleProgramVoteOutcome> => {
-          const voters = await transaction.$queryRaw<Array<{ id: string; role: string }>>(Prisma.sql`
-            SELECT "id", "role" FROM "user"
+          const voters = await transaction.$queryRaw<Array<{ id: string; role: string; isTestAccount: boolean }>>(Prisma.sql`
+            SELECT "id", "role", "isTestAccount" FROM "user"
             WHERE "id" = ${input.voterId} AND "accountStatus" = 'ACTIVE'
             FOR UPDATE
           `);
           const voter = voters[0];
           if (!voter) return { status: "INACTIVE_VOTER" };
+          // 시험 계정의 표는 받지 않는다. 표가 없으니 집계를 고칠 필요도 없다.
+          if (voter.isTestAccount) return { status: "TEST_ACCOUNT" };
           const voterRole = voter.role as UserRole;
 
           // 화면을 숨기는 것만으로는 부족하다. 초대받지 않은 프로그램의 표는 여기서 막는다.
