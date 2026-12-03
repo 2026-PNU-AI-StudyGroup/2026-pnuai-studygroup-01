@@ -107,8 +107,9 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
       <WorkspacePageHeader
         title="프로젝트 결과물"
         titleId="artifacts-title"
-        finding={finding}
-        actions={canRegisterArtifact
+        // 처음 올리기 단계는 링크 한 칸만 본다. 빈 칸 안내와 전체 저장은 편집 화면에서 보인다.
+        finding={firstUpload ? undefined : finding}
+        actions={firstUpload ? undefined : canRegisterArtifact
           ? <ShowcaseSaveAllBar teamId={workspace.id} topicId={workspace.topicId} />
           : <Link href={`/topics/${workspace.topicId}?view=public`} className={rowActionClass}><UiText>{"방문자 화면 보기"}</UiText></Link>}
       />

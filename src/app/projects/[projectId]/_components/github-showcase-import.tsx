@@ -62,7 +62,8 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
   // 링크만 저장할 수 있게 된 사유와 그때 확인한 주소. 주소를 고치면 지운다.
   const [linkOnly, setLinkOnly] = useState<{ reason: "NO_README" | "NOT_FOUND"; repoUrl: string } | null>(null);
   const [pending, startTransition] = useTransition();
-  const [introPreview, setIntroPreview] = useState(false);
+  // README 원문은 HTML 이 섞여 있어 처음에는 그려진 모양으로 보인다.
+  const [introPreview, setIntroPreview] = useState(true);
 
   function load() {
     setError("");
@@ -158,6 +159,12 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
           aria-label="GitHub repository 주소"
           disabled={pending}
           onChange={(event) => { setRepoUrl(event.target.value); setLinkOnly(null); }}
+          // 주소를 붙여 넣고 Enter 를 누르는 학생이 많다. 폼으로 감싸지 않은 칸이라 직접 받는다.
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            if (!pending && repoUrl.trim()) load();
+          }}
           className="min-w-0 flex-1"
         />
         <button type="button" className="button-secondary button-compact min-h-10 px-4 font-medium" disabled={pending || !repoUrl.trim()} onClick={load}>
@@ -202,7 +209,7 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
                 )}
                 {selection.intro.trim() ? (
                   <button type="button" className={`${rowActionClass} justify-self-end`} onClick={() => setIntroPreview((current) => !current)}>
-                    <UiText>{introPreview ? "이어서 작성" : "미리보기"}</UiText>
+                    <UiText>{introPreview ? "직접 고치기" : "미리보기"}</UiText>
                   </button>
                 ) : null}
               </>

@@ -48,7 +48,8 @@ export function ShowcaseVideoCard({
           <input type="hidden" name="type" value="PRESENTATION_VIDEO" />
           <label className="grid gap-2 text-sm font-medium">
             <UiText>{"YouTube 링크"}</UiText>
-            <TextInput name="externalUrl" type="url" required defaultValue={video?.externalUrl} placeholder="https://www.youtube.com/watch?v=..." />
+            {/* README 에서 영상을 저장하면 저장된 주소로 다시 그린다. 예전 값이 "저장하고 방문자 화면 보기" 로 되돌아가지 않게. */}
+            <TextInput key={video?.externalUrl ?? ""} name="externalUrl" type="url" required defaultValue={video?.externalUrl} placeholder="https://www.youtube.com/watch?v=..." />
           </label>
           <div className="flex flex-wrap items-center justify-end gap-3">
             <p aria-live="polite" className={`mr-auto text-[0.8125rem] font-medium ${state.status === "error" ? "text-[var(--danger)]" : "text-[var(--success)]"}`}>

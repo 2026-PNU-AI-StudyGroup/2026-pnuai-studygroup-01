@@ -60,7 +60,7 @@ describe("GithubShowcaseImport", () => {
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "가져오기" })); });
 
     expect(previewGithubShowcaseAction).toHaveBeenCalledWith("11111111-1111-4111-8111-111111111111", "https://github.com/alice/agent");
-    expect(screen.getByDisplayValue("메일을 읽고 일정을 잡습니다.")).toBeInTheDocument();
+    expect(screen.getByText("메일을 읽고 일정을 잡습니다.")).toBeInTheDocument();
 
     // 두 번째 사진은 갤러리에서 뺀다.
     fireEvent.click(screen.getAllByLabelText("갤러리에 넣기")[1]!);
@@ -79,16 +79,24 @@ describe("GithubShowcaseImport", () => {
     expect(screen.getByText("소개 글, 대표 이미지, 사진 2장을 저장했습니다.")).toBeInTheDocument();
   });
 
+  it("주소 칸에서 Enter 를 누르면 불러온다", async () => {
+    render(<GithubShowcaseImport variant="start" teamId="11111111-1111-4111-8111-111111111111" defaultRepoUrl="https://github.com/alice/agent" />);
+    await act(async () => { fireEvent.keyDown(screen.getByRole("textbox", { name: "GitHub repository 주소" }), { key: "Enter" }); });
+    expect(previewGithubShowcaseAction).toHaveBeenCalledWith("11111111-1111-4111-8111-111111111111", "https://github.com/alice/agent");
+  });
+
   it("불러온 소개 글을 저장 전에 미리 본다", async () => {
     render(<GithubShowcaseImport teamId="11111111-1111-4111-8111-111111111111" defaultRepoUrl="https://github.com/alice/agent" />);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "가져오기" })); });
 
-    fireEvent.click(screen.getByRole("button", { name: "미리보기" }));
+    // 처음에는 그려진 모양으로 보인다.
     expect(screen.queryByRole("textbox", { name: "가져올 소개 글" })).not.toBeInTheDocument();
     expect(screen.getByText("메일을 읽고 일정을 잡습니다.")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "이어서 작성" }));
+    fireEvent.click(screen.getByRole("button", { name: "직접 고치기" }));
     expect(screen.getByRole("textbox", { name: "가져올 소개 글" })).toHaveValue("메일을 읽고 일정을 잡습니다.");
+    fireEvent.click(screen.getByRole("button", { name: "미리보기" }));
+    expect(screen.queryByRole("textbox", { name: "가져올 소개 글" })).not.toBeInTheDocument();
   });
 
   it("README 를 못 읽으면 이유를 보여 준다", async () => {

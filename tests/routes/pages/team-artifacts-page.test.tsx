@@ -187,6 +187,9 @@ describe("TeamArtifactsPage", () => {
 
     expect(screen.getByText("시작 단계, 탈출구 있음")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "결과물 등록" })).not.toBeInTheDocument();
+    // 시작 단계에는 빈 칸 안내와 전체 저장이 없다.
+    expect(screen.queryByRole("button", { name: "전체 저장" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/아직 비어 있는 칸/)).not.toBeInTheDocument();
   });
 
   it("GitHub repository 필수 프로그램은 시작 단계에 탈출구가 없다", async () => {
