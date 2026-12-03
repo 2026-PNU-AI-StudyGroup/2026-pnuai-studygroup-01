@@ -280,3 +280,26 @@ export async function applyGithubShowcase(
 
   return { ok: true, intro, sourceCode, galleryAdded, galleryDuplicate, galleryFailed, thumbnail, video };
 }
+
+/**
+ * 프로젝트를 처음 올릴 때 README 를 한 번에 채운다. 가져오기 화면의 기본 선택과 같다.
+ * 비어 있는 칸만 채우므로 학생이 이미 넣은 대표 이미지와 영상은 그대로 둔다.
+ */
+export async function importGithubShowcaseDefaults(
+  actor: CurrentActor,
+  input: { teamId: string; repoUrl: string },
+  now = new Date(),
+): Promise<GithubShowcaseApplyResult> {
+  const preview = await previewGithubShowcase(actor, input, now);
+  if (!preview.ok) return preview;
+  const { imageUrls, intro, youtubeUrl, hasThumbnail, hasVideo, hasSourceCode } = preview.preview;
+  return applyGithubShowcase(actor, {
+    teamId: input.teamId,
+    repoUrl: preview.preview.repoUrl,
+    intro: intro.length > 0 ? intro : null,
+    thumbnailIndex: !hasThumbnail && imageUrls.length > 0 ? 0 : null,
+    galleryIndexes: imageUrls.map((_, index) => index),
+    useVideo: Boolean(youtubeUrl) && !hasVideo,
+    addSourceCode: !hasSourceCode,
+  }, now);
+}
