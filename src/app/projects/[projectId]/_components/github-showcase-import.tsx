@@ -10,10 +10,11 @@ import {
   type GithubShowcaseApplyState,
 } from "@/app/projects/[projectId]/_actions/github-showcase-actions";
 import { registerArtifactAction } from "@/app/projects/[projectId]/_actions/team-report-actions";
-import { FormSection } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { FormSection, rowActionClass } from "@/app/projects/[projectId]/_components/workspace-page-header";
 import type { GithubShowcasePreview } from "@/modules/github-readme/infrastructure/github-showcase-import";
 import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
+import { renderMarkdown } from "@/shared/ui/render-markdown";
 import { ChoiceCard, Textarea, TextInput } from "@/shared/ui/form-system";
 
 type Selection = {
@@ -40,8 +41,8 @@ export function defaultSelection(preview: GithubShowcasePreview): Selection {
 /**
  * GitHub README 에서 한 번에 가져오기. 학생은 README 만 잘 쓰고 여기서 링크를 넣어 확인하고 저장한다.
  * 소개 글, 대표 이미지, 갤러리, 시연 영상, 소스 코드 링크를 README 에서 채운다.
- * variant "start" 는 결과물이 빈 팀의 시작 단계다. README 가 없으면 레포 링크만 저장하고 넘어가게 하고,
- * onSkip 이 있으면 레포 없는 팀이 편집 화면으로 가는 "레포가 없어요" 단추를 둔다.
+ * variant "start" 는 결과물이 빈 팀의 시작 단계다. README 가 없으면 repository 링크만 저장하고 넘어가게 하고,
+ * onSkip 이 있으면 repository 없는 팀이 편집 화면으로 가는 "repository가 없어요" 단추를 둔다.
  */
 export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload", onSkip }: {
   teamId: string;
@@ -60,6 +61,7 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
   // 링크만 저장할 수 있게 된 사유와 그때 확인한 주소. 주소를 고치면 지운다.
   const [linkOnly, setLinkOnly] = useState<{ reason: "NO_README" | "NOT_FOUND"; repoUrl: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [introPreview, setIntroPreview] = useState(false);
 
   function load() {
     setError("");
@@ -102,7 +104,7 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
     });
   }
 
-  // README 없는 레포는 링크만 소스 코드 결과물로 남긴다. 결과물이 생기면 새로 고침 뒤 편집 화면이 된다.
+  // README 없는 repository는 링크만 소스 코드 결과물로 남긴다. 결과물이 생기면 새로 고침 뒤 편집 화면이 된다.
   function saveLinkOnly() {
     if (!linkOnly) return;
     setError("");
@@ -133,15 +135,15 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
     <FormSection
       id={titleId}
       title={<UiText>{start ? "프로젝트 결과물 올리기" : "GitHub README 에서 가져오기"}</UiText>}
-      description={<UiText>{start ? "README 에서 소개, 사진, 영상을 채웁니다. README 가 없어도 됩니다." : "README 를 양식대로 쓰고 레포 주소를 넣으면 소개 글, 사진, 영상을 한 번에 채웁니다."}</UiText>}
+      description={<UiText>{start ? "README 에서 소개, 사진, 영상을 채웁니다. README 가 없어도 됩니다." : "README 를 양식대로 쓰고 repository 주소를 넣으면 소개 글, 사진, 영상을 한 번에 채웁니다."}</UiText>}
       bodyClassName="space-y-4 px-5 py-4"
     >
       <div className="flex flex-wrap items-center gap-2">
         <TextInput
           type="url"
           value={repoUrl}
-          placeholder="https://github.com/아이디/레포"
-          aria-label="GitHub 레포 주소"
+          placeholder="https://github.com/아이디/repository"
+          aria-label="GitHub repository 주소"
           disabled={pending}
           onChange={(event) => { setRepoUrl(event.target.value); setLinkOnly(null); }}
           className="min-w-0 flex-1"
@@ -153,13 +155,13 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
       {onSkip && !preview ? (
         <div className="flex justify-end">
           <button type="button" className="button-quiet button-compact min-h-8 px-3 text-[0.8125rem] font-medium" disabled={pending} onClick={onSkip}>
-            <UiText>{"레포가 없어요"}</UiText>
+            <UiText>{"repository가 없어요"}</UiText>
           </button>
         </div>
       ) : null}
       {linkOnly ? (
         <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-control)] border border-[var(--line)] px-4 py-3">
-          <p className="min-w-0 flex-1 text-[0.8125rem] text-[var(--ink)]"><UiText>{linkOnly.reason === "NO_README" ? "README 가 없습니다. 레포 링크만 저장하고 직접 채울 수 있습니다." : "레포를 읽지 못했습니다. 비공개 레포라면 링크만 저장하고 직접 채울 수 있습니다."}</UiText></p>
+          <p className="min-w-0 flex-1 text-[0.8125rem] text-[var(--ink)]"><UiText>{linkOnly.reason === "NO_README" ? "README 가 없습니다. repository 링크만 저장하고 직접 채울 수 있습니다." : "repository를 읽지 못했습니다. 비공개 repository라면 링크만 저장하고 직접 채울 수 있습니다."}</UiText></p>
           <button type="button" className="button-primary button-compact min-h-8 px-3 font-medium" disabled={pending} onClick={saveLinkOnly}>
             <UiText>{pending ? "저장 중" : "링크 저장하고 계속"}</UiText>
           </button>
@@ -178,7 +180,20 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
           <div className="grid gap-2">
             <ChoiceCard type="checkbox" variant="inline" checked={selection.useIntro} disabled={pending || !preview.intro} onChange={() => update({ useIntro: !selection.useIntro })} label="소개 글 채우기" description={preview.intro ? "지금 소개 글을 README 내용으로 바꿉니다. 저장 전에 고칠 수 있습니다." : "README 에서 소개 부분을 찾지 못했습니다."} />
             {selection.useIntro ? (
-              <Textarea value={selection.intro} rows={8} maxLength={SHOWCASE_INTRO_MAX_LENGTH} disabled={pending} aria-label="가져올 소개 글" onChange={(event) => update({ intro: event.target.value })} />
+              <>
+                {introPreview ? (
+                  <div className="space-y-3 rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--surface-subtle)] px-4 py-3 text-sm leading-6 text-[var(--ink)]">
+                    {renderMarkdown(selection.intro, { allowHtml: true })}
+                  </div>
+                ) : (
+                  <Textarea value={selection.intro} rows={8} maxLength={SHOWCASE_INTRO_MAX_LENGTH} disabled={pending} aria-label="가져올 소개 글" onChange={(event) => update({ intro: event.target.value })} />
+                )}
+                {selection.intro.trim() ? (
+                  <button type="button" className={`${rowActionClass} justify-self-end`} onClick={() => setIntroPreview((current) => !current)}>
+                    <UiText>{introPreview ? "이어서 작성" : "미리보기"}</UiText>
+                  </button>
+                ) : null}
+              </>
             ) : null}
           </div>
 
