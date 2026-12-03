@@ -14,7 +14,7 @@ import { UiDate, UiText } from "@/modules/translation/ui/i18n-provider";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return getLocalizedMetadata("시험 계정");
+  return getLocalizedMetadata("임시 학생 계정");
 }
 
 // 이름, 링크 상태, 만든 날, 링크 단추. 좁으면 앞 칸 아래로 흐른다.
@@ -28,16 +28,16 @@ export default async function TestAccountsPage() {
   const now = new Date();
 
   return (
-    <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath="/admin/test-accounts" crumbs={[{ label: "시험 계정" }]} panel={<AdminSidebar currentPath="/admin/test-accounts" />}>
+    <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath="/admin/test-accounts" crumbs={[{ label: "임시 학생 계정" }]} panel={<AdminSidebar currentPath="/admin/test-accounts" />}>
       <AdminWorkspace
-        title="시험 계정"
-        description={<UiText>{"학교 메일 없이 학생 화면을 볼 수 있는 계정입니다. 로그인 링크는 7일 동안 열리고, 시험 계정이 만든 프로젝트와 투표는 공개 목록과 집계에서 빠집니다."}</UiText>}
+        title="임시 학생 계정"
+        description={<UiText>{"학교 메일 없이 학생 화면을 볼 수 있는 계정입니다. 로그인 링크는 7일 동안 열리고, 임시 학생 계정이 만든 프로젝트와 투표는 공개 목록과 집계에서 빠집니다."}</UiText>}
       >
         <section aria-labelledby="test-account-list-title" className={`${cardClass} @container`}>
-          <CardHead id="test-account-list-title" title={<UiText>{"시험 학생 계정"}</UiText>} count={<>{accounts.length}<UiText>{"개"}</UiText></>} />
+          <CardHead id="test-account-list-title" title={<UiText>{"임시 학생 계정"}</UiText>} count={<>{accounts.length}<UiText>{"개"}</UiText></>} />
           <CreateTestAccountForm />
           {accounts.length === 0 ? (
-            <p className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"아직 시험 계정이 없습니다. 이름을 넣어 하나 만들고 로그인 링크를 전달하세요."}</UiText></p>
+            <p className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"아직 임시 학생 계정이 없습니다. 이름을 넣어 하나 만들고 로그인 링크를 전달하세요."}</UiText></p>
           ) : (
             <>
               <div aria-hidden="true" className={`${adminHeadRow} ${listColumns}`}>

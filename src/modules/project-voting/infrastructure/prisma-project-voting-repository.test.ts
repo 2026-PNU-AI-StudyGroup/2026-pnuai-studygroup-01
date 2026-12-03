@@ -133,7 +133,7 @@ describe("PrismaProjectVotingRepository 표 반영", () => {
     expect(transaction.projectVote.deleteMany).not.toHaveBeenCalled();
   });
 
-  it("시험 계정의 표는 받지 않는다", async () => {
+  it("임시 학생 계정의 표는 받지 않는다", async () => {
     const { client, transaction } = voteClient("STUDENT", 1, 5);
     transaction.$queryRaw.mockReset().mockResolvedValueOnce([{ id: "voter-1", role: "STUDENT", isTestAccount: true }]);
     await expect(new PrismaProjectVotingRepository(client).setVote(addInput))

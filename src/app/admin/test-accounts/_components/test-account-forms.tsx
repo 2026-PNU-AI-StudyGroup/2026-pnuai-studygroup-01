@@ -22,8 +22,8 @@ export function CreateTestAccountForm() {
   const [state, action, pending] = useActionState(createTestAccountAction, initialState);
   return (
     <form action={action} className="grid gap-2 px-5 pb-4 sm:grid-cols-[minmax(0,26rem)_auto] sm:items-end sm:justify-start sm:gap-x-3">
-      <label className="grid gap-2 text-sm font-medium"><UiText>{"시험 계정 이름"}</UiText><TextInput name="name" maxLength={40} placeholder="예: 시험 학생 (김교수님)" required /></label>
-      <button type="submit" disabled={pending} className="button-primary max-sm:w-full"><UiText>{pending ? "만드는 중" : "시험 계정 만들기"}</UiText></button>
+      <label className="grid gap-2 text-sm font-medium"><UiText>{"임시 학생 계정 이름"}</UiText><TextInput name="name" maxLength={40} placeholder="예: 임시 학생 (김교수님)" required /></label>
+      <button type="submit" disabled={pending} className="button-primary max-sm:w-full"><UiText>{pending ? "만드는 중" : "임시 학생 계정 만들기"}</UiText></button>
       <div className="sm:col-span-2"><Message state={state} /></div>
     </form>
   );
@@ -51,7 +51,7 @@ export function TestAccountLinkControls({ userId, hasActiveLink }: { userId: str
       </div>
       {link ? (
         <div className="flex items-center gap-2">
-          <TextInput readOnly value={link} aria-label="시험 계정 로그인 링크" className="min-w-0 flex-1 text-xs" onFocus={(event) => event.currentTarget.select()} />
+          <TextInput readOnly value={link} aria-label="임시 학생 계정 로그인 링크" className="min-w-0 flex-1 text-xs" onFocus={(event) => event.currentTarget.select()} />
           <button type="button" className="button-secondary button-compact shrink-0" onClick={() => { void navigator.clipboard?.writeText(link).then(() => setCopied(true)); }}>
             <UiText>{copied ? "복사됨" : "복사"}</UiText>
           </button>

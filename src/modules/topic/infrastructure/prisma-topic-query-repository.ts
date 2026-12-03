@@ -192,7 +192,7 @@ export class PrismaTopicQueryRepository
         };
     const baseWhere: Prisma.TopicWhereInput = { AND: [
       visibilityWhere,
-      // 시험 계정이 만든 프로젝트는 프로젝트 찾기에서 뺀다. 만든 시험 계정은 내 프로젝트에서 연다.
+      // 임시 학생 계정이 만든 프로젝트는 프로젝트 찾기에서 뺀다. 만든 임시 학생 계정은 내 프로젝트에서 연다.
       publicProgramsOnly ? { author: { isTestAccount: false } } : {},
       topicIdsWhere,
       divisionWhere,

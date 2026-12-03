@@ -37,7 +37,7 @@ export class PrismaTestAccountRepository implements TestAccountRepository {
           emailVerified: false,
           role: "STUDENT",
           isTestAccount: true,
-          // 개인정보가 없는 시험 계정이라 첫 로그인 동의와 학번 입력을 건너뛴다.
+          // 개인정보가 없는 임시 학생 계정이라 첫 로그인 동의와 학번 입력을 건너뛴다.
           privacyConsentAt: input.now,
           onboardingRequired: false,
         },

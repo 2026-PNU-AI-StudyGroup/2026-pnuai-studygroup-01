@@ -313,7 +313,7 @@ model User {
   onboardingRequired                 Boolean                             @default(false)
   onboardingCompletedAt              DateTime?
   privacyConsentAt                 DateTime?
-  // 관리자가 만든 시험용 학생 계정. 학교 메일 없이 링크로 들어오고, 공개 목록과 투표, 집계에서 빠진다.
+  // 관리자가 만든 임시 학생 계정. 학교 메일 없이 링크로 들어오고, 공개 목록과 투표, 집계에서 빠진다.
   isTestAccount                      Boolean                             @default(false)
   createdAt                          DateTime                            @default(now())
   updatedAt                          DateTime                            @updatedAt
@@ -382,7 +382,7 @@ model User {
   @@map("user")
 }
 
-// 시험용 학생 계정 로그인 링크. 원문 토큰은 저장하지 않고 해시만 둔다.
+// 임시 학생 계정 로그인 링크. 원문 토큰은 저장하지 않고 해시만 둔다.
 model TestAccountToken {
   id          String    @id @default(uuid())
   userId      String

@@ -119,7 +119,7 @@ export class PrismaProjectVotingRepository implements ProjectVotingRepository {
           `);
           const voter = voters[0];
           if (!voter) return { status: "INACTIVE_VOTER" };
-          // 시험 계정의 표는 받지 않는다. 표가 없으니 집계를 고칠 필요도 없다.
+          // 임시 학생 계정의 표는 받지 않는다. 표가 없으니 집계를 고칠 필요도 없다.
           if (voter.isTestAccount) return { status: "TEST_ACCOUNT" };
           const voterRole = voter.role as UserRole;
 

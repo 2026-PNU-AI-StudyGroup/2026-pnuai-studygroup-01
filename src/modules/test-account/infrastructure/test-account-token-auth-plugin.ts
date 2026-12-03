@@ -7,7 +7,7 @@ import { hashAdvisorToken } from "@/modules/advisor/domain/advisor-access-token"
 import { canSignInWithTestToken } from "@/modules/test-account/application/manage-test-accounts";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
-// 관리자가 만든 시험 학생 계정에 링크로 세션을 여는 better-auth 플러그인. 자문위원 링크 로그인과 같은 꼴이다.
+// 관리자가 만든 임시 학생 계정에 링크로 세션을 여는 better-auth 플러그인. 자문위원 링크 로그인과 같은 꼴이다.
 export function testAccountTokenAuth(): BetterAuthPlugin {
   return {
     id: "test-account-token-auth",

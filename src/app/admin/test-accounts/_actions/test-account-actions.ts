@@ -37,12 +37,12 @@ export async function createTestAccountAction(_state: TestAccountActionState, fo
     return failure(error);
   }
   revalidatePath("/admin/test-accounts");
-  return { status: "success", message: "시험 계정을 만들었습니다. 로그인 링크를 받아 전달해 주세요." };
+  return { status: "success", message: "임시 학생 계정을 만들었습니다. 로그인 링크를 받아 전달해 주세요." };
 }
 
 export async function issueTestAccountLinkAction(_state: TestAccountActionState, formData: FormData): Promise<TestAccountActionState> {
   const userId = userIdSchema.safeParse(formData.get("userId"));
-  if (!userId.success) return { status: "error", message: "시험 계정을 찾지 못했습니다." };
+  if (!userId.success) return { status: "error", message: "임시 학생 계정을 찾지 못했습니다." };
   const { actor, service } = await actorAndService();
   try {
     const { token } = await service.issueLink(actor, userId.data);
@@ -55,7 +55,7 @@ export async function issueTestAccountLinkAction(_state: TestAccountActionState,
 
 export async function revokeTestAccountLinksAction(_state: TestAccountActionState, formData: FormData): Promise<TestAccountActionState> {
   const userId = userIdSchema.safeParse(formData.get("userId"));
-  if (!userId.success) return { status: "error", message: "시험 계정을 찾지 못했습니다." };
+  if (!userId.success) return { status: "error", message: "임시 학생 계정을 찾지 못했습니다." };
   const { actor, service } = await actorAndService();
   try {
     await service.revokeLinks(actor, userId.data);

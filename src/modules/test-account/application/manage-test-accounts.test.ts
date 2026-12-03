@@ -17,13 +17,13 @@ function repo(overrides: Partial<TestAccountRepository> = {}): TestAccountReposi
 }
 
 describe("TestAccountService", () => {
-  it("관리자만 시험 계정을 만들고 이름 앞뒤 공백을 지운다", async () => {
+  it("관리자만 임시 학생 계정을 만들고 이름 앞뒤 공백을 지운다", async () => {
     const repository = repo();
     const service = new TestAccountService(repository);
-    await expect(service.create(student, "시험 학생")).rejects.toThrow("관리자만");
+    await expect(service.create(student, "임시 학생")).rejects.toThrow("관리자만");
     await expect(service.create(admin, "   ")).rejects.toThrow("이름은");
-    expect(await service.create(admin, " 시험 학생 ", now)).toBe("user-1");
-    expect(repository.create).toHaveBeenCalledWith({ name: "시험 학생", actorId: "admin-1", now });
+    expect(await service.create(admin, " 임시 학생 ", now)).toBe("user-1");
+    expect(repository.create).toHaveBeenCalledWith({ name: "임시 학생", actorId: "admin-1", now });
   });
 
   it("링크는 7일 기한으로 해시만 저장하고 원문은 돌려준다", async () => {
@@ -34,7 +34,7 @@ describe("TestAccountService", () => {
     expect(repository.issueLink).toHaveBeenCalledWith({ userId: "user-1", tokenHash: "hash", expiresAt: result.expiresAt, actorId: "admin-1", now });
   });
 
-  it("시험 계정이 아니면 링크를 내주지 않는다", async () => {
+  it("임시 학생 계정이 아니면 링크를 내주지 않는다", async () => {
     const service = new TestAccountService(repo({ issueLink: vi.fn().mockResolvedValue("NOT_FOUND") }));
     await expect(service.issueLink(admin, "real-student")).rejects.toThrow("찾지 못했습니다");
     await expect(service.issueLink(student, "user-1")).rejects.toThrow("관리자만");
@@ -44,7 +44,7 @@ describe("TestAccountService", () => {
 describe("canSignInWithTestToken", () => {
   const ok = { expiresAt: new Date("2026-12-10T00:00:00Z"), revokedAt: null, user: { role: "STUDENT", accountStatus: "ACTIVE", isTestAccount: true } };
 
-  it("살아 있는 링크와 활성 시험 학생이면 들여보낸다", () => {
+  it("살아 있는 링크와 활성 임시 학생이면 들여보낸다", () => {
     expect(canSignInWithTestToken(ok, now)).toBe(true);
   });
 

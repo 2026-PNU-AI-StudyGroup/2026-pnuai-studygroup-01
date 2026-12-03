@@ -37,7 +37,7 @@ async function reconcileProfessorRole(userId: string): Promise<void> {
         isTestAccount: true,
       },
     });
-    // 시험 계정은 교수 대상이 아니고 학번도 없다. 재조정하면 가입 정보 입력에 갇힌다.
+    // 임시 학생 계정은 교수 대상이 아니고 학번도 없다. 재조정하면 가입 정보 입력에 갇힌다.
     if (user?.isTestAccount) return;
     // ADVISOR는 교수 허용목록 대상이 아니므로 재조정에서 제외한다. 제외하지 않으면
     // 자문위원이 토큰 로그인할 때마다 STUDENT로 강등된다.

@@ -276,7 +276,7 @@ export class PrismaTeamArchiveQueryRepository
             endsAt: { lte: new Date() },
             category: { not: HIDDEN_GRADUATION_PROGRAM_CATEGORY },
           },
-          // 시험 계정이 만든 프로젝트는 공개 아카이브와 첫 화면 숫자에서 뺀다.
+          // 임시 학생 계정이 만든 프로젝트는 공개 아카이브와 첫 화면 숫자에서 뺀다.
           author: { isTestAccount: false },
         },
       },
@@ -379,7 +379,7 @@ function closedProjectWhere(
   audience: "STUDENT" | "FACULTY" | "ADMIN" = "STUDENT",
 ): Prisma.ProjectTeamWhereInput {
   const conditions: Prisma.ProjectTeamWhereInput[] = [];
-  // 시험 계정이 만든 프로젝트는 지난 프로젝트 목록에서 뺀다. 관리자는 정리하려면 봐야 하므로 그대로 둔다.
+  // 임시 학생 계정이 만든 프로젝트는 지난 프로젝트 목록에서 뺀다. 관리자는 정리하려면 봐야 하므로 그대로 둔다.
   if (audience !== "ADMIN") conditions.push({ project: { author: { isTestAccount: false } } });
   if (filters.programId) {
     conditions.push({ project: { programId: filters.programId } });

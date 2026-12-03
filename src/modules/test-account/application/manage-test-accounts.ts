@@ -19,7 +19,7 @@ export type TestAccountSummary = {
 export interface TestAccountRepository {
   list(): Promise<TestAccountSummary[]>;
   create(input: { name: string; actorId: string; now: Date }): Promise<string>;
-  /** 살아 있는 이전 링크를 회수하고 새 링크를 남긴다. 시험 계정이 아니면 NOT_FOUND. */
+  /** 살아 있는 이전 링크를 회수하고 새 링크를 남긴다. 임시 학생 계정이 아니면 NOT_FOUND. */
   issueLink(input: { userId: string; tokenHash: string; expiresAt: Date; actorId: string; now: Date }): Promise<"ISSUED" | "NOT_FOUND">;
   revokeLinks(input: { userId: string; actorId: string; now: Date }): Promise<"REVOKED" | "NOT_FOUND">;
 }
@@ -43,7 +43,7 @@ export class TestAccountService {
   ) {}
 
   private assertAdmin(actor: CurrentActor) {
-    if (actor.role !== "ADMIN") throw new TestAccountError("관리자만 시험 계정을 관리할 수 있습니다.");
+    if (actor.role !== "ADMIN") throw new TestAccountError("관리자만 임시 학생 계정을 관리할 수 있습니다.");
   }
 
   async list(actor: CurrentActor) {
@@ -64,12 +64,12 @@ export class TestAccountService {
     const { token, tokenHash } = this.generateToken();
     const expiresAt = new Date(now.getTime() + TEST_ACCOUNT_LINK_TTL_DAYS * 24 * 60 * 60 * 1000);
     const result = await this.repository.issueLink({ userId, tokenHash, expiresAt, actorId: actor.id, now });
-    if (result === "NOT_FOUND") throw new TestAccountError("시험 계정을 찾지 못했습니다.");
+    if (result === "NOT_FOUND") throw new TestAccountError("임시 학생 계정을 찾지 못했습니다.");
     return { token, expiresAt };
   }
 
   async revokeLinks(actor: CurrentActor, userId: string, now = new Date()) {
     this.assertAdmin(actor);
-    if (await this.repository.revokeLinks({ userId, actorId: actor.id, now }) === "NOT_FOUND") throw new TestAccountError("시험 계정을 찾지 못했습니다.");
+    if (await this.repository.revokeLinks({ userId, actorId: actor.id, now }) === "NOT_FOUND") throw new TestAccountError("임시 학생 계정을 찾지 못했습니다.");
   }
 }

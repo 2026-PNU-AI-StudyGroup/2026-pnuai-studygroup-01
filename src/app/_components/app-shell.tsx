@@ -167,7 +167,7 @@ export async function AppShell({ role, userId, userName, currentPath, children, 
   const advisorHasAssignments = role !== "ADVISOR"
     || await hasAdvisorProjectAssignments(prisma, userId);
   const navigation = navigationFor(role, locale, advisorHasAssignments);
-  // 관리자가 만든 시험 학생 계정이면 모든 화면 위에 알린다. 실제 학생으로 착각하지 않게.
+  // 관리자가 만든 임시 학생 계정이면 모든 화면 위에 알린다. 실제 학생으로 착각하지 않게.
   const isTestAccount = role === "STUDENT"
     && (await prisma.user.findUnique({ where: { id: userId }, select: { isTestAccount: true } }))?.isTestAccount === true;
   if (
@@ -260,7 +260,7 @@ export async function AppShell({ role, userId, userName, currentPath, children, 
         <div id="main-content" tabIndex={-1} className={`${styles.mainContent} min-w-0 lg:col-start-2 lg:row-start-2`}>
           {isTestAccount ? (
             <p role="note" className="border-b border-[var(--line)] bg-[var(--warning-subtle)] px-4 py-2 text-center text-[0.8125rem] font-medium text-[var(--warning-ink)]">
-              <UiText>{"시험 계정입니다. 이 계정의 프로젝트와 투표는 공개 목록과 집계에 잡히지 않습니다."}</UiText>
+              <UiText>{"임시 학생 계정입니다. 이 계정의 프로젝트와 투표는 공개 목록과 집계에 잡히지 않습니다."}</UiText>
             </p>
           ) : null}
           <UiText>{children}</UiText>

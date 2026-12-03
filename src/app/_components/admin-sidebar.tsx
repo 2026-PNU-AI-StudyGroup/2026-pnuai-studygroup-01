@@ -6,7 +6,7 @@ import { sidebarGroupLabelClass, sidebarRowClass } from "@/shared/ui/sidebar-row
 const adminNavigationItems = [
   { href: "/admin/professors", label: "교수 권한", icon: "professor" },
   { href: "/admin/users", label: "사용자", icon: "users" },
-  { href: "/admin/test-accounts", label: "시험 계정", hint: "학생 화면 확인용", icon: "users" },
+  { href: "/admin/test-accounts", label: "임시 학생 계정", hint: "학생 화면 확인용", icon: "users" },
   { href: "/admin/categories", label: "대분류 순서", hint: "사이드바에 세우는 차례", icon: "order" },
   { href: "/admin/emails", label: "이메일 전송", hint: "대기열과 실패 작업", icon: "email" },
   { href: "/admin/audit", label: "관리 이력", hint: "주요 변경 기록", icon: "audit" },

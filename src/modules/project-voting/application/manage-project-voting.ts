@@ -141,7 +141,7 @@ export class ProjectVotingService {
       INVALID_CANDIDATE: "공개 이력이 있는 같은 프로그램 프로젝트만 선택할 수 있습니다.",
       SELF_VOTE_FORBIDDEN: "자기 프로젝트에는 투표할 수 없습니다.",
       NOT_INVITED: "초대받은 프로그램에서만 투표할 수 있습니다.",
-      TEST_ACCOUNT: "시험 계정은 투표할 수 없습니다. 투표 집계에 섞이지 않도록 막아 두었습니다.",
+      TEST_ACCOUNT: "임시 학생 계정은 투표할 수 없습니다. 투표 집계에 섞이지 않도록 막아 두었습니다.",
     };
     throw new ProjectVotingOperationError(message[outcome.status]);
   }
