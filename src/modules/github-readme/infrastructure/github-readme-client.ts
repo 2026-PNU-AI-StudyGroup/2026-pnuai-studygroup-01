@@ -42,7 +42,7 @@ function headers(accept: string, token?: string): Record<string, string> {
   };
 }
 
-/** 공개 레포의 README 를 읽어 카드 후보를 만든다. 비로그인 한도는 서버 IP 당 시간당 60회다. */
+/** 공개 repository의 README 를 읽어 카드 후보를 만든다. 비로그인 한도는 서버 IP 당 시간당 60회다. */
 export async function fetchGithubReadme(repo: GithubRepo, options: ReadmeOptions = {}): Promise<ReadmeResult> {
   const request = options.fetch ?? fetch;
   const base = `https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}`;

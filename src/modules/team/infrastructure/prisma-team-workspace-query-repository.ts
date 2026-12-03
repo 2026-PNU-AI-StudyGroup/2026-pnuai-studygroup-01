@@ -75,7 +75,7 @@ export class PrismaTeamWorkspaceQueryRepository
           status: true,
           description: true,
           managerId: true,
-          program: { select: { id: true, name: true, advisorEnabled: true, endsAt: true, recruitmentStartsAt: true, recruitmentEndsAt: true, executionStartsAt: true, executionEndsAt: true, votingPolicy: { select: { startsAt: true, endsAt: true } } } },
+          program: { select: { id: true, name: true, advisorEnabled: true, endsAt: true, recruitmentStartsAt: true, recruitmentEndsAt: true, executionStartsAt: true, executionEndsAt: true, requireGithubRepo: true, votingPolicy: { select: { startsAt: true, endsAt: true } } } },
           manager: {
             select: {
               id: true,
@@ -223,6 +223,7 @@ export class PrismaTeamWorkspaceQueryRepository
         votingStartsAt: team.project.program.votingPolicy?.startsAt ?? null,
         votingEndsAt: team.project.program.votingPolicy?.endsAt ?? null,
       },
+      requireGithubRepo: team.project.program.requireGithubRepo,
       memberCount: team.memberships.length,
       taskCount: team.tasks.length,
       completedTaskCount,

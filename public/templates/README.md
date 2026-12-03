@@ -18,8 +18,8 @@
 ## 실행 방법
 
 ```bash
-git clone https://github.com/계정/레포.git
-cd 레포
+git clone https://github.com/계정/repository.git
+cd repository
 # 설치와 실행 명령
 ```
 

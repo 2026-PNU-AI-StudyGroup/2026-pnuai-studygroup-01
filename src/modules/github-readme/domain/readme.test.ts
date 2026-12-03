@@ -5,13 +5,13 @@ import { isAllowedGithubAssetUrl, parseGithubRepo, readmeImageCandidates, readme
 const source = { owner: "alice", repo: "agent", branch: "main" };
 
 describe("parseGithubRepo", () => {
-  it("레포 주소에서 owner 와 repo 를 뽑는다", () => {
+  it("repository 주소에서 owner 와 repo 를 뽑는다", () => {
     expect(parseGithubRepo("https://github.com/Alice/Agent")).toEqual({ owner: "alice", repo: "agent" });
     expect(parseGithubRepo("https://github.com/alice/agent.git")).toEqual({ owner: "alice", repo: "agent" });
     expect(parseGithubRepo("https://github.com/alice/agent/tree/main/src")).toEqual({ owner: "alice", repo: "agent" });
   });
 
-  it("GitHub 레포가 아니면 null", () => {
+  it("GitHub repository가 아니면 null", () => {
     expect(parseGithubRepo("https://gitlab.com/alice/agent")).toBeNull();
     expect(parseGithubRepo("https://github.com/alice")).toBeNull();
     expect(parseGithubRepo("not a url")).toBeNull();
@@ -78,6 +78,24 @@ describe("readmeImageCandidates", () => {
 });
 
 describe("readmeIntro", () => {
+  it("본문 제목 아래 기술 스택 배지는 남긴다", () => {
+    const markdown = [
+      "# 코드플레이스",
+      "[![build](https://img.shields.io/badge/build-passing-green)](https://github.com)",
+      "",
+      "## 개발 스택",
+      "",
+      "**Backend** &nbsp;",
+      "<img src=\"https://img.shields.io/badge/Python_3.11-3776AB?style=flat-square\"/>",
+    ].join("\n");
+    expect(readmeIntro(markdown)).toBe([
+      "## 개발 스택",
+      "",
+      "**Backend** &nbsp;",
+      "<img src=\"https://img.shields.io/badge/Python_3.11-3776AB?style=flat-square\"/>",
+    ].join("\n"));
+  });
+
   it("제목 아래부터 개발자용 제목 전까지 가져오고 그림은 두고 배지 줄만 뺀다", () => {
     const markdown = [
       "# 일정 비서",

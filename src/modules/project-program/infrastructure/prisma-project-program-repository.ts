@@ -478,6 +478,11 @@ export class PrismaProjectProgramRepository implements ProjectProgramRepository 
     return exists ? "NOT_STUDENT_REGISTRATION" : "NOT_FOUND";
   }
 
+  async setRequireGithubRepo(id: string, enabled: boolean): Promise<"UPDATED" | "NOT_FOUND"> {
+    const result = await this.client.projectProgram.updateMany({ where: { id }, data: { requireGithubRepo: enabled } });
+    return result.count === 1 ? "UPDATED" : "NOT_FOUND";
+  }
+
   async changeIcon(id: string, icon: ProgramIconKey): Promise<boolean> {
     const result = await this.client.projectProgram.updateMany({ where: { id }, data: { icon } });
     return result.count === 1;

@@ -245,9 +245,9 @@ function StudentProjectRegistrationWizard({ action: createTopic, programs, defau
           </FormField> : null}
         </div>
         {previewGithubReadme ? (
-          <FormField id="topic-github" label="GitHub 레포" optional description="공개 레포 주소를 넣으면 README 로 제목과 설명을 채웁니다.">
+          <FormField id="topic-github" label="GitHub repository 주소" optional description="공개 repository 주소를 넣으면 README 로 제목과 설명을 채웁니다.">
             <div className="flex gap-2">
-              <TextInput id="topic-github" type="url" inputMode="url" placeholder="https://github.com/아이디/레포" value={repoUrl} onChange={(event) => setRepoUrl(event.target.value)} />
+              <TextInput id="topic-github" type="url" inputMode="url" placeholder="https://github.com/아이디/repository" value={repoUrl} onChange={(event) => setRepoUrl(event.target.value)} />
               <button type="button" className="button-secondary shrink-0" onClick={loadReadme} disabled={readmePending || !repoUrl.trim()}>
                 <UiText>{readmePending ? "가져오는 중" : "README 가져오기"}</UiText>
               </button>
