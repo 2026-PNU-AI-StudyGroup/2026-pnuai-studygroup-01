@@ -4,6 +4,7 @@ import { testUtils } from "better-auth/plugins";
 
 import { Prisma } from "@/generated/prisma/client";
 import { advisorTokenAuth } from "@/modules/advisor/infrastructure/advisor-token-auth-plugin";
+import { testAccountTokenAuth } from "@/modules/test-account/infrastructure/test-account-token-auth-plugin";
 import {
   canProvisionInstitutionUser,
   normalizeEmail,
@@ -33,8 +34,11 @@ async function reconcileProfessorRole(userId: string): Promise<void> {
         phoneNumber: true,
         contactEmail: true,
         onboardingCompletedAt: true,
+        isTestAccount: true,
       },
     });
+    // 임시 학생 계정은 교수 대상이 아니고 학번도 없다. 재조정하면 가입 정보 입력에 갇힌다.
+    if (user?.isTestAccount) return;
     // ADVISOR는 교수 허용목록 대상이 아니므로 재조정에서 제외한다. 제외하지 않으면
     // 자문위원이 토큰 로그인할 때마다 STUDENT로 강등된다.
     if (!user || user.role === "ADMIN" || user.role === "ADVISOR") return;
@@ -149,6 +153,12 @@ export const auth = betterAuth({
         required: false,
         input: false,
       },
+      isTestAccount: {
+        type: "boolean",
+        required: true,
+        defaultValue: false,
+        input: false,
+      },
     },
   },
   socialProviders: developmentMockAuthEnabled
@@ -161,7 +171,7 @@ export const auth = betterAuth({
           prompt: "select_account",
         },
       },
-  plugins: developmentMockAuthEnabled ? [testUtils(), advisorTokenAuth()] : [advisorTokenAuth()],
+  plugins: developmentMockAuthEnabled ? [testUtils(), advisorTokenAuth(), testAccountTokenAuth()] : [advisorTokenAuth(), testAccountTokenAuth()],
   databaseHooks: {
     user: {
       create: {

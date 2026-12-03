@@ -80,7 +80,8 @@ export type ToggleProgramVoteFailure =
   | "NOT_OPEN"
   | "INVALID_CANDIDATE"
   | "SELF_VOTE_FORBIDDEN"
-  | "NOT_INVITED";
+  | "NOT_INVITED"
+  | "TEST_ACCOUNT";
 
 /** 한도를 세는 묶음. 프로그램 전체이거나 분과 하나. */
 export type VoteScope = { type: "PROGRAM" | "DIVISION"; divisionName: string | null };
@@ -140,6 +141,7 @@ export class ProjectVotingService {
       INVALID_CANDIDATE: "공개 이력이 있는 같은 프로그램 프로젝트만 선택할 수 있습니다.",
       SELF_VOTE_FORBIDDEN: "자기 프로젝트에는 투표할 수 없습니다.",
       NOT_INVITED: "초대받은 프로그램에서만 투표할 수 있습니다.",
+      TEST_ACCOUNT: "임시 학생 계정은 투표할 수 없습니다. 투표 집계에 섞이지 않도록 막아 두었습니다.",
     };
     throw new ProjectVotingOperationError(message[outcome.status]);
   }

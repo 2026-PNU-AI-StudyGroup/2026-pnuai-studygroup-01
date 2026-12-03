@@ -66,6 +66,8 @@ async function listWallThumbnails(client: PrismaClient): Promise<WallThumbnail[]
       project: {
         thumbnailPath: { not: null },
         program: { isPublic: true, category: { contains: WALL_CATEGORY_KEYWORD } },
+        // 임시 학생 계정이 만든 프로젝트는 방문자에게 보이지 않는다.
+        author: { isTestAccount: false },
       },
     },
     orderBy: { confirmedAt: "desc" },

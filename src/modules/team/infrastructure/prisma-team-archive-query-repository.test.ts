@@ -16,7 +16,7 @@ describe("지난 프로젝트 기술 검색", () => {
       where: expect.objectContaining({
         confirmedAt: { not: null },
         project: { program: { isPublic: true, endsAt: { lte: expect.any(Date) } } },
-        AND: [expect.objectContaining({
+        AND: [{ project: { author: { isTestAccount: false } } }, expect.objectContaining({
           OR: expect.arrayContaining([
             { name: { contains: "next", mode: "insensitive" } },
             { project: { title: { contains: "next", mode: "insensitive" } } },
@@ -281,11 +281,14 @@ describe("공개 아카이브 조회", () => {
     expect(findMany).toHaveBeenCalledWith({
       where: {
         confirmedAt: { not: null },
-        project: { program: {
-          isPublic: true,
-          endsAt: { lte: expect.any(Date) },
-          category: { not: "CSE 캡스톤 디자인" },
-        } },
+        project: {
+          program: {
+            isPublic: true,
+            endsAt: { lte: expect.any(Date) },
+            category: { not: "CSE 캡스톤 디자인" },
+          },
+          author: { isTestAccount: false },
+        },
       },
       select: {
         id: true,
