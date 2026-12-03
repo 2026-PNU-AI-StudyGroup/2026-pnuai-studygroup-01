@@ -60,6 +60,27 @@ describe("fetchGithubReadme", () => {
   });
 });
 
+describe("fetchGithubReadme 토큰 거절", () => {
+  it("토큰이 403 으로 막히면 토큰 없이 다시 읽는다", async () => {
+    const fetchStub = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const authorized = Boolean((init?.headers as Record<string, string>).Authorization);
+      if (authorized) return new Response("", { status: 403 });
+      return String(input).endsWith("/readme")
+        ? new Response("# 일정 비서\n\n메일을 읽는 에이전트.")
+        : Response.json({ default_branch: "main", description: null, name: "agent" });
+    }) as unknown as typeof fetch;
+    const result = await fetchGithubReadme(repo, { fetch: fetchStub, token: "expired" });
+    expect(result.ok && result.preview.title).toBe("일정 비서");
+    expect(fetchStub).toHaveBeenCalledTimes(3);
+  });
+
+  it("토큰 없이도 403 이면 한 번만 묻고 UNAVAILABLE", async () => {
+    const fetch = fakeFetch({ "https://api.github.com/repos/alice/agent": () => new Response("", { status: 403 }) });
+    await expect(fetchGithubReadme(repo, { fetch })).resolves.toEqual({ ok: false, reason: "UNAVAILABLE" });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("downloadGithubImage", () => {
   const url = "https://raw.githubusercontent.com/alice/agent/main/a.png";
 
