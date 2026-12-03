@@ -103,7 +103,7 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
     return state;
   }
 
-  // 불러온 뒤 아직 저장하지 않았으면 위 "저장하고 방문자 화면 보기" 가 함께 저장한다.
+  // 불러온 뒤 아직 저장하지 않았으면 위 "방문자 화면" 단추가 함께 저장한다.
   useEffect(() => {
     if (!preview || !selection) return;
     setPendingShowcaseSave(apply);

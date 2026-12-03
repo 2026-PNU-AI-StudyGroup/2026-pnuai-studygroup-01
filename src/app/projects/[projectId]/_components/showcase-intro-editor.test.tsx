@@ -14,6 +14,13 @@ describe("ShowcaseIntroEditor", () => {
     expect(screen.getByRole("textbox")).toHaveValue("README 소개");
   });
 
+  it("글을 고쳤을 때만 방문자 화면 전환이 저장할 폼으로 표시한다", () => {
+    const { container } = render(<ShowcaseIntroEditor teamId={teamId} intro="처음 글" canManage />);
+    expect(container.querySelector("form[data-showcase-form]")).toBeNull();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "고친 글" } });
+    expect(container.querySelector("form[data-showcase-form]")).not.toBeNull();
+  });
+
   it("저장된 글이 그대로면 쓰던 내용을 지우지 않는다", () => {
     const { rerender } = render(<ShowcaseIntroEditor teamId={teamId} intro="처음 글" canManage />);
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "고치는 중" } });

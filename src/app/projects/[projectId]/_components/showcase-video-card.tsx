@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useId, useState } from "react";
 
 import { upsertShowcaseVideoAction, type ReportActionState } from "@/app/projects/[projectId]/_actions/team-report-actions";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
@@ -22,6 +22,8 @@ export function ShowcaseVideoCard({
 }) {
   const titleId = useId();
   const [state, action, pending] = useActionState(upsertShowcaseVideoAction, initialState);
+  // 링크를 고쳤을 때만 "방문자 화면" 전환이 함께 저장한다.
+  const [edited, setEdited] = useState(false);
 
   return (
     <FormSection
@@ -43,13 +45,13 @@ export function ShowcaseVideoCard({
       </div>
 
       {canManage ? (
-        <form action={action} data-showcase-form="" className="grid gap-3">
+        <form action={action} data-showcase-form={edited ? "" : undefined} className="grid gap-3">
           <input type="hidden" name="teamId" value={teamId} />
           <input type="hidden" name="type" value="PRESENTATION_VIDEO" />
           <label className="grid gap-2 text-sm font-medium">
             <UiText>{"YouTube 링크"}</UiText>
-            {/* README 에서 영상을 저장하면 저장된 주소로 다시 그린다. 예전 값이 "저장하고 방문자 화면 보기" 로 되돌아가지 않게. */}
-            <TextInput key={video?.externalUrl ?? ""} name="externalUrl" type="url" required defaultValue={video?.externalUrl} placeholder="https://www.youtube.com/watch?v=..." />
+            {/* README 에서 영상을 저장하면 저장된 주소로 다시 그린다. 예전 값이 "방문자 화면" 단추로 되돌아가지 않게. */}
+            <TextInput key={video?.externalUrl ?? ""} name="externalUrl" type="url" required defaultValue={video?.externalUrl} onChange={() => setEdited(true)} placeholder="https://www.youtube.com/watch?v=..." />
           </label>
           <div className="flex flex-wrap items-center justify-end gap-3">
             <p aria-live="polite" className={`mr-auto text-[0.8125rem] font-medium ${state.status === "error" ? "text-[var(--danger)]" : "text-[var(--success)]"}`}>

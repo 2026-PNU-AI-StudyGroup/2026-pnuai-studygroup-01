@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { AppShell } from "@/app/_components/app-shell";
+import { VisitorViewSwitch } from "@/app/_components/view-switch";
 import { ArchivedProjectDetail } from "@/app/topics/_components/archived-project-detail";
 import { ProjectDetailShell } from "@/app/topics/_components/project-detail-shell";
 import { isTopicRecruiting, ProjectApplicationAction } from "@/app/topics/_components/project-application-action";
@@ -59,7 +60,10 @@ export default async function TopicDetailPage({ params, searchParams }: { params
   const canOpenWorkspace = actor.role !== "ADVISOR"
     && await new TeamWorkspaceQueryService(new PrismaTeamWorkspaceQueryRepository(prisma)).canOpen(actor, topicId);
   if (canOpenWorkspace && actor.role !== "ADMIN" && (await searchParams).view !== "public") redirect(`/projects/${topicId}`);
-  const workspaceLink = canOpenWorkspace
+  // 팀원 학생은 결과물을 고치다 방문자 화면을 확인하러 오므로 편집으로 바로 돌아가는 전환을 둔다.
+  const workspaceLink = canOpenWorkspace && actor.role === "STUDENT"
+    ? <VisitorViewSwitch topicId={topicId} />
+    : canOpenWorkspace
     ? <Link href={`/projects/${topicId}`} className="button-secondary button-compact gap-1.5"><SettingsIcon className="size-4 shrink-0" /><UiText>{"진행 현황"}</UiText></Link>
     : null;
   const audience = actor.role === "ADMIN" ? "ADMIN" : actor.role === "PROFESSOR" ? "FACULTY" : "STUDENT";
