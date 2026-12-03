@@ -27,7 +27,7 @@ vi.mock("@/app/projects/[projectId]/_components/github-showcase-import", () => (
   GithubShowcaseImport: () => null,
 }));
 vi.mock("@/app/projects/[projectId]/_components/first-upload-gate", () => ({
-  FirstUploadGate: ({ show, allowSkip, children }: { show: boolean; allowSkip: boolean; children: React.ReactNode }) => (show ? <p>{allowSkip ? "시작 단계, 탈출구 있음" : "시작 단계, 레포 필수"}</p> : <>{children}</>),
+  FirstUploadGate: ({ show, allowSkip, children }: { show: boolean; allowSkip: boolean; children: React.ReactNode }) => (show ? <p>{allowSkip ? "시작 단계, 탈출구 있음" : "시작 단계, repository 필수"}</p> : <>{children}</>),
 }));
 vi.mock("@/app/projects/[projectId]/_components/bulk-artifact-upload", () => ({
   BulkArtifactUpload: () => <section aria-label="한 번에 올리기" />,
@@ -189,13 +189,13 @@ describe("TeamArtifactsPage", () => {
     expect(screen.queryByRole("button", { name: "결과물 등록" })).not.toBeInTheDocument();
   });
 
-  it("GitHub 레포 필수 프로그램은 시작 단계에 탈출구가 없다", async () => {
+  it("GitHub repository 필수 프로그램은 시작 단계에 탈출구가 없다", async () => {
     vi.setSystemTime(workspace.schedule.executionStartsAt);
     loadTeamReportWorkspace.mockResolvedValue({ actor, workspace: { ...workspace, requireGithubRepo: true }, reportWorkspace: { reports: [], artifacts: [] } });
 
     render(await TeamArtifactsPage({ params: Promise.resolve({ projectId: workspace.id }) }));
 
-    expect(screen.getByText("시작 단계, 레포 필수")).toBeInTheDocument();
+    expect(screen.getByText("시작 단계, repository 필수")).toBeInTheDocument();
   });
 
   it("학생의 결과물 등록 기간 전에는 등록 행동을 숨기고 하나의 빈 상태로 안내한다", async () => {

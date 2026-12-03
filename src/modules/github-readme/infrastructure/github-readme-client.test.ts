@@ -32,7 +32,7 @@ describe("fetchGithubReadme", () => {
     });
   });
 
-  it("레포가 없거나 비공개면 NOT_FOUND", async () => {
+  it("repository가 없거나 비공개면 NOT_FOUND", async () => {
     const fetch = fakeFetch({ "https://api.github.com/repos/alice/agent": () => new Response("", { status: 404 }) });
     await expect(fetchGithubReadme(repo, { fetch })).resolves.toEqual({ ok: false, reason: "NOT_FOUND" });
   });

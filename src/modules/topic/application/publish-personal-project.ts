@@ -39,7 +39,7 @@ export async function publishPersonalProject(
   if (!description || description.length > 10_000) throw new PersonalProjectError("설명을 입력해 주세요.");
   const rawRepoUrl = input.repoUrl?.trim() ?? "";
   const repo = rawRepoUrl ? parseGithubRepo(rawRepoUrl) : null;
-  if (rawRepoUrl && !repo) throw new PersonalProjectError("GitHub 레포 주소를 확인해 주세요. 예: https://github.com/아이디/레포");
+  if (rawRepoUrl && !repo) throw new PersonalProjectError("GitHub repository 주소를 확인해 주세요. 예: https://github.com/아이디/repository");
   const repoUrl = repo ? `https://github.com/${repo.owner}/${repo.repo}` : null;
 
   const outcome = await publisher.publish({

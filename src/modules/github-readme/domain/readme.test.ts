@@ -5,13 +5,13 @@ import { isAllowedGithubAssetUrl, parseGithubRepo, readmeImageCandidates, readme
 const source = { owner: "alice", repo: "agent", branch: "main" };
 
 describe("parseGithubRepo", () => {
-  it("레포 주소에서 owner 와 repo 를 뽑는다", () => {
+  it("repository 주소에서 owner 와 repo 를 뽑는다", () => {
     expect(parseGithubRepo("https://github.com/Alice/Agent")).toEqual({ owner: "alice", repo: "agent" });
     expect(parseGithubRepo("https://github.com/alice/agent.git")).toEqual({ owner: "alice", repo: "agent" });
     expect(parseGithubRepo("https://github.com/alice/agent/tree/main/src")).toEqual({ owner: "alice", repo: "agent" });
   });
 
-  it("GitHub 레포가 아니면 null", () => {
+  it("GitHub repository가 아니면 null", () => {
     expect(parseGithubRepo("https://gitlab.com/alice/agent")).toBeNull();
     expect(parseGithubRepo("https://github.com/alice")).toBeNull();
     expect(parseGithubRepo("not a url")).toBeNull();

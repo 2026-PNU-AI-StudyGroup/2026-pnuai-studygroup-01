@@ -72,7 +72,7 @@ function firstParagraph(lines: readonly string[], start: number): string {
 /**
  * README 에서 카드에 쓸 제목과 요약을 뽑는다.
  *
- * 제목은 첫 `#`/`##` 제목이다. "1. 프로젝트 소개" 처럼 어느 레포에나 있는 제목은 건너뛴다.
+ * 제목은 첫 `#`/`##` 제목이다. "1. 프로젝트 소개" 처럼 어느 repository에나 있는 제목은 건너뛴다.
  * 요약은 제목이 있으면 그 바로 아래 문단, 없으면 "목표" 가 든 소제목 아래 문단, 그것도 없으면
  * 첫 소제목 아래 문단이다. 대회 템플릿이 "개발 목표 및 주요 내용" 에 소개를 적게 되어 있다.
  */
@@ -97,7 +97,7 @@ export function readmeTitleAndSummary(markdown: string): { title: string | null;
   return { title, summary: truncate(scrubPersonalInfo(paragraph), SUMMARY_LENGTH) };
 }
 
-/** README 제목, 레포 설명, 레포 이름 순. Classroom 이 넣은 기본 설명은 의미가 없어 건너뛴다. */
+/** README 제목, repository 설명, repository 이름 순. Classroom 이 넣은 기본 설명은 의미가 없어 건너뛴다. */
 export function pickTitle(input: { readmeTitle: string | null; description: string | null; repoName: string }): string {
   if (input.readmeTitle) return input.readmeTitle;
   const description = input.description?.trim();
@@ -119,7 +119,7 @@ export function normalizeRepoUrl(url: string): string {
 
 export type GithubRepo = { owner: string; repo: string };
 
-/** 레포 주소에서 owner 와 repo 를 뽑는다. 하위 경로와 .git 은 normalizeRepoUrl 이 걷어 낸다. */
+/** repository 주소에서 owner 와 repo 를 뽑는다. 하위 경로와 .git 은 normalizeRepoUrl 이 걷어 낸다. */
 export function parseGithubRepo(url: string): GithubRepo | null {
   const match = normalizeRepoUrl(url).match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)$/);
   if (!match) return null;
@@ -222,7 +222,7 @@ function isDecorationLine(line: string): boolean {
 // README 안 링크 모음. PMS 에서는 눌러도 갈 곳이 없어 통째로 뺀다.
 const TOC_HEADING = /목차|table\s+of\s+contents|^#{1,6}\s*contents\s*$/i;
 
-/** README 안 상대 경로를 GitHub 주소로 바꾼다. 그림은 원본 파일, 문서 링크는 레포 화면으로 간다. */
+/** README 안 상대 경로를 GitHub 주소로 바꾼다. 그림은 원본 파일, 문서 링크는 repository 화면으로 간다. */
 function absolutizeLine(line: string, source: GithubRepo & { branch: string }): string {
   const isRelative = (path: string) => !/^(?:[a-z][a-z\d+.-]*:|\/\/|#|\/)/i.test(path);
   const clean = (path: string) => path.replace(/^\.\//, "");

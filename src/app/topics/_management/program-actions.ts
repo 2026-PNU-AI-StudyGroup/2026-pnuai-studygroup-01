@@ -303,7 +303,7 @@ export async function updateProgramRequireGithubAction(_state: ProgramActionStat
     throw error;
   }
   refreshManagement(programId.data);
-  return { status: "success", message: enabled ? "GitHub 레포를 필수로 했습니다." : "레포 없이도 올릴 수 있게 했습니다." };
+  return { status: "success", message: enabled ? "GitHub repository를 필수로 했습니다." : "repository 없이도 올릴 수 있게 했습니다." };
 }
 
 export async function updateProgramScheduleAction(_state: ProgramActionState, formData: FormData): Promise<ProgramActionState> {
