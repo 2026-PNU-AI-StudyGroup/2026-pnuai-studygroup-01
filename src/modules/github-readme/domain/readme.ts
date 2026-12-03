@@ -201,13 +201,15 @@ function scrubLine(line: string): string {
 
 
 /**
- * 소개 글에서 뺄 줄인지. 배지만 있는 줄, GitHub 첨부 영상 주소 한 줄이다. HTML 주석은 그릴 때 sanitize 가 지운다.
+ * 소개 글에서 뺄 줄인지. 제목 바로 아래 배지만 있는 줄, GitHub 첨부 영상 주소 한 줄이다. HTML 주석은 그릴 때 sanitize 가 지운다.
  * 그림은 README 자리 그대로 둔다. 소개 글이 안전한 HTML 과 그림을 그린다.
+ * 본문 제목(##) 아래 배지는 기술 스택처럼 내용이라 남긴다(dropBadges false).
  */
-function isDecorationLine(line: string): boolean {
+function isDecorationLine(line: string, dropBadges: boolean): boolean {
   if (!line.trim()) return false;
   // GitHub 에 올린 영상과 그림은 주소만 한 줄로 적어도 GitHub 에서는 재생된다. PMS 에서는 글자로만 보인다.
   if (/^\s*<?https:\/\/(?:github\.com\/user-attachments\/|(?:private-)?user-images\.githubusercontent\.com\/)\S*>?\s*$/.test(line)) return true;
+  if (!dropBadges) return false;
   const badges = [...line.matchAll(/!\[[^\]]*\]\(\s*<?([^)\s>]+)[^)]*\)/g), ...line.matchAll(/<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/gi)];
   if (!badges.length || !badges.every((match) => BADGE_IMAGE.test(match[1]!))) return false;
   const rest = line
@@ -256,15 +258,17 @@ export function readmeIntro(markdown: string, source?: GithubRepo & { branch: st
   // 건너뛰는 칸(개발자용 안내, 목차)의 제목 단계. 같거나 더 높은 제목이 나오면 다시 가져온다.
   let skipLevel: number | null = null;
   let inCode = false;
+  let inBody = false;
   for (const line of lines.slice(titleIndex + 1)) {
     if (/^\s*(```|~~~)/.test(line)) inCode = !inCode;
     const heading = inCode ? null : line.match(/^(#{1,6})\s/);
     if (heading) {
+      inBody = true;
       const level = heading[1]!.length;
       if (skipLevel !== null && level <= skipLevel) skipLevel = null;
       if (skipLevel === null && (DEV_SECTION.test(line) || TOC_HEADING.test(line))) skipLevel = level;
     }
-    if (skipLevel !== null || isDecorationLine(line)) continue;
+    if (skipLevel !== null || isDecorationLine(line, !inBody)) continue;
     const scrubbed = scrubLine(line);
     kept.push(source ? absolutizeLine(scrubbed, source) : scrubbed);
   }

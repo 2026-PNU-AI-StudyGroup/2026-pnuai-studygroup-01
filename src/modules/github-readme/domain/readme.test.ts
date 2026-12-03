@@ -78,6 +78,24 @@ describe("readmeImageCandidates", () => {
 });
 
 describe("readmeIntro", () => {
+  it("본문 제목 아래 기술 스택 배지는 남긴다", () => {
+    const markdown = [
+      "# 코드플레이스",
+      "[![build](https://img.shields.io/badge/build-passing-green)](https://github.com)",
+      "",
+      "## 개발 스택",
+      "",
+      "**Backend** &nbsp;",
+      "<img src=\"https://img.shields.io/badge/Python_3.11-3776AB?style=flat-square\"/>",
+    ].join("\n");
+    expect(readmeIntro(markdown)).toBe([
+      "## 개발 스택",
+      "",
+      "**Backend** &nbsp;",
+      "<img src=\"https://img.shields.io/badge/Python_3.11-3776AB?style=flat-square\"/>",
+    ].join("\n"));
+  });
+
   it("제목 아래부터 개발자용 제목 전까지 가져오고 그림은 두고 배지 줄만 뺀다", () => {
     const markdown = [
       "# 일정 비서",
