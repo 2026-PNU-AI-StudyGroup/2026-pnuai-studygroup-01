@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 
 import {
   applyGithubShowcaseAction,
@@ -11,6 +11,7 @@ import {
 } from "@/app/projects/[projectId]/_actions/github-showcase-actions";
 import { registerArtifactAction } from "@/app/projects/[projectId]/_actions/team-report-actions";
 import { FormSection, rowActionClass } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { setPendingShowcaseSave } from "@/app/projects/[projectId]/_lib/pending-showcase-save";
 import type { GithubShowcasePreview } from "@/modules/github-readme/infrastructure/github-showcase-import";
 import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
@@ -81,26 +82,37 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
     });
   }
 
-  function save() {
+  async function apply(): Promise<GithubShowcaseApplyState> {
+    if (!preview || !selection) return { status: "success", message: "" };
+    const state = await applyGithubShowcaseAction({
+      teamId,
+      repoUrl: preview.repoUrl,
+      intro: selection.useIntro ? selection.intro : null,
+      // 주소 대신 README 그림 목록의 순번을 보낸다. 서버가 README 를 다시 읽어 주소를 찾는다.
+      thumbnailIndex: selection.thumbnailUrl === null ? null : preview.imageUrls.indexOf(selection.thumbnailUrl),
+      galleryIndexes: preview.imageUrls.flatMap((url, index) => (selection.gallery.includes(url) ? [index] : [])),
+      useVideo: selection.useVideo && Boolean(preview.youtubeUrl),
+      addSourceCode: selection.addSourceCode,
+    });
+    setResult(state);
+    if (state.status === "success") {
+      setPreview(null);
+      setSelection(null);
+    }
+    return state;
+  }
+
+  // 불러온 뒤 아직 저장하지 않았으면 위 "저장하고 방문자 화면 보기" 가 함께 저장한다.
+  useEffect(() => {
     if (!preview || !selection) return;
+    setPendingShowcaseSave(apply);
+    return () => setPendingShowcaseSave(null);
+  });
+
+  function save() {
     setError("");
     startTransition(async () => {
-      const state = await applyGithubShowcaseAction({
-        teamId,
-        repoUrl: preview.repoUrl,
-        intro: selection.useIntro ? selection.intro : null,
-        // 주소 대신 README 그림 목록의 순번을 보낸다. 서버가 README 를 다시 읽어 주소를 찾는다.
-        thumbnailIndex: selection.thumbnailUrl === null ? null : preview.imageUrls.indexOf(selection.thumbnailUrl),
-        galleryIndexes: preview.imageUrls.flatMap((url, index) => (selection.gallery.includes(url) ? [index] : [])),
-        useVideo: selection.useVideo && Boolean(preview.youtubeUrl),
-        addSourceCode: selection.addSourceCode,
-      });
-      setResult(state);
-      if (state.status === "success") {
-        setPreview(null);
-        setSelection(null);
-        router.refresh();
-      }
+      if ((await apply()).status === "success") router.refresh();
     });
   }
 

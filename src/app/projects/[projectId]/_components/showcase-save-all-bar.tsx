@@ -4,11 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { saveShowcaseBasicsAction } from "@/app/projects/[projectId]/_actions/team-report-actions";
+import { pendingShowcaseSave } from "@/app/projects/[projectId]/_lib/pending-showcase-save";
 import { initialReportActionState } from "@/app/projects/[projectId]/_lib/report-form-shared";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 
 // 소개 글·영상 링크 폼은 각자 저장 버튼을 갖고 있다. 이 버튼은 그 폼들의 값을 한 번에 모아
-// 저장하고 방문자에게 보이는 프로젝트 상세로 보낸다. 사진·대표 이미지·자료는 고르는 즉시 올라가므로
+// 저장하고 방문자에게 보이는 프로젝트 상세로 보낸다. 불러와 두고 저장하지 않은 README 도 함께 저장한다. 사진·대표 이미지·자료는 고르는 즉시 올라가므로
 // 여기서 다시 저장할 것이 없다.
 export function ShowcaseSaveAllBar({ teamId, topicId }: { teamId: string; topicId: string }) {
   const router = useRouter();
@@ -26,8 +27,11 @@ export function ShowcaseSaveAllBar({ teamId, topicId }: { teamId: string; topicI
       }
       data.set("teamId", teamId);
       const result = await saveShowcaseBasicsAction(data);
-      if (result.status === "success") router.push(`/topics/${topicId}?view=public`);
-      else setState(result);
+      if (result.status !== "success") return setState(result);
+      // 불러온 README 는 소개 글 칸보다 나중에 고른 것이라 뒤에 저장해 덮어쓰게 한다.
+      const github = await pendingShowcaseSave()?.();
+      if (github?.status === "error") return setState(github);
+      router.push(`/topics/${topicId}?view=public`);
     });
   }
 
