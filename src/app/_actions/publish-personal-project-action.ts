@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { importGithubThumbnail } from "@/modules/github-readme/infrastructure/github-thumbnail-import";
+import { importGithubShowcaseDefaults } from "@/modules/github-readme/infrastructure/github-showcase-import";
 import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { PersonalProjectError, publishPersonalProject } from "@/modules/topic/application/publish-personal-project";
 import { PrismaPersonalProjectPublisher } from "@/modules/topic/infrastructure/prisma-personal-project-publisher";
@@ -33,9 +33,9 @@ export async function publishPersonalProjectAction(
   if (!parsed.success) return { status: "error", message: "입력 내용을 확인해 주세요." };
   try {
     const result = await publishPersonalProject(actor, parsed.data, new PrismaPersonalProjectPublisher(prisma));
-    // 공개는 끝났다. 대표 이미지는 채우지 못해도 결과는 성공이다.
+    // 공개는 끝났다. README 로 소개, 사진, 영상, 소스 코드를 채우지 못해도 결과는 성공이다.
     if (result.repoUrl) {
-      await importGithubThumbnail(actor, { teamId: result.teamId, repoUrl: result.repoUrl, replace: false }).catch(() => null);
+      await importGithubShowcaseDefaults(actor, { teamId: result.teamId, repoUrl: result.repoUrl }).catch(() => null);
     }
     revalidatePath("/topics");
     revalidatePath("/dashboard");

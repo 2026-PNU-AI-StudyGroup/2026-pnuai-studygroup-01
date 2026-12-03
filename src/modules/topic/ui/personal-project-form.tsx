@@ -64,7 +64,7 @@ export function PersonalProjectForm({ action, previewGithubReadme, program }: {
       ) : null}
       <FormField id="personal-github" label="GitHub repository 주소" optional description="공개 repository 주소를 넣으면 README 로 제목과 설명을 채우고, README 첫 그림을 대표 이미지로 씁니다.">
         <div className="flex gap-2">
-          <TextInput id="personal-github" name="repoUrl" type="url" inputMode="url" placeholder="https://github.com/아이디/repository" value={repoUrl} onChange={(event) => setRepoUrl(event.target.value)} />
+          <TextInput id="personal-github" name="repoUrl" type="url" inputMode="url" placeholder="https://github.com/아이디/repository" value={repoUrl} onChange={(event) => setRepoUrl(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); loadReadme(); } }} />
           <button type="button" className="button-secondary shrink-0" onClick={loadReadme} disabled={readmePending || !repoUrl.trim()}>
             <UiText>{readmePending ? "가져오는 중" : "README 가져오기"}</UiText>
           </button>
