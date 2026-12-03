@@ -111,6 +111,7 @@ describe("GithubShowcaseImport", () => {
     expect(screen.getByText("프로젝트 결과물 올리기")).toBeInTheDocument();
     expect(screen.getByText("README 에서 소개, 사진, 영상을 채웁니다. README 가 없어도 됩니다.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "불러오기" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "README 양식 받기" })).toHaveAttribute("href", "/templates/README.md");
     expect(screen.queryByRole("button", { name: "repository가 없어요" })).not.toBeInTheDocument();
   });
 

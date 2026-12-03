@@ -150,6 +150,8 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
       title={<UiText>{start ? "프로젝트 결과물 올리기" : "GitHub README 에서 가져오기"}</UiText>}
       description={<UiText>{start ? "README 에서 소개, 사진, 영상을 채웁니다. README 가 없어도 됩니다." : "README 를 양식대로 쓰고 repository 주소를 넣으면 소개 글, 사진, 영상을 한 번에 채웁니다."}</UiText>}
       bodyClassName="space-y-4 px-5 py-4"
+      // 양식대로 쓰면 소개, 그림, 영상이 더 잘 채워진다. 교수님이 따로 나눠 주지 않아도 여기서 받는다.
+      aside={<a href="/templates/README.md" download="README.md" className={rowActionClass}><UiText>{"README 양식 받기"}</UiText></a>}
     >
       <div className="flex flex-wrap items-center gap-2">
         <TextInput
