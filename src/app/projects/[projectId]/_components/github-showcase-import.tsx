@@ -60,7 +60,7 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
   const [result, setResult] = useState<GithubShowcaseApplyState | null>(null);
   const [error, setError] = useState("");
   // 링크만 저장할 수 있게 된 사유와 그때 확인한 주소. 주소를 고치면 지운다.
-  const [linkOnly, setLinkOnly] = useState<{ reason: "NO_README" | "NOT_FOUND"; repoUrl: string } | null>(null);
+  const [linkOnly, setLinkOnly] = useState<{ reason: "NO_README" | "NOT_FOUND" | "GITHUB_LIMIT"; message: string; repoUrl: string } | null>(null);
   const [pending, startTransition] = useTransition();
   // README 원문은 HTML 이 섞여 있어 처음에는 그려진 모양으로 보인다.
   const [introPreview, setIntroPreview] = useState(true);
@@ -74,7 +74,7 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
       if (state.status === "error") {
         setPreview(null);
         setSelection(null);
-        if (start && state.reason) setLinkOnly({ reason: state.reason, repoUrl: repoUrl.trim() });
+        if (start && state.reason) setLinkOnly({ reason: state.reason, message: state.message, repoUrl: repoUrl.trim() });
         else setError(state.message);
         return;
       }
@@ -182,7 +182,7 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
       ) : null}
       {linkOnly ? (
         <div className="flex flex-wrap items-center gap-3 rounded-[var(--radius-control)] border border-[var(--line)] px-4 py-3">
-          <p className="min-w-0 flex-1 text-[0.8125rem] text-[var(--ink)]"><UiText>{linkOnly.reason === "NO_README" ? "README 가 없습니다. repository 링크만 저장하고 직접 채울 수 있습니다." : "repository를 읽지 못했습니다. 비공개 repository라면 링크만 저장하고 직접 채울 수 있습니다."}</UiText></p>
+          <p className="min-w-0 flex-1 text-[0.8125rem] text-[var(--ink)]"><UiText>{linkOnly.reason === "GITHUB_LIMIT" ? linkOnly.message : linkOnly.reason === "NO_README" ? "README 가 없습니다. repository 링크만 저장하고 직접 채울 수 있습니다." : "repository를 읽지 못했습니다. 비공개 repository라면 링크만 저장하고 직접 채울 수 있습니다."}</UiText></p>
           <button type="button" className="button-primary button-compact min-h-8 px-3 font-medium" disabled={pending} onClick={saveLinkOnly}>
             <UiText>{pending ? "저장 중" : "링크 저장하고 계속"}</UiText>
           </button>

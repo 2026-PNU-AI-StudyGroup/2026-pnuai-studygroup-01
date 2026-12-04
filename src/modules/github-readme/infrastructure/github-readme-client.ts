@@ -19,7 +19,7 @@ export type ReadmePreview = {
   intro: string;
   youtubeUrl: string | null;
 };
-export type ReadmeFailure = "NOT_FOUND" | "NO_README" | "UNAVAILABLE";
+export type ReadmeFailure = "NOT_FOUND" | "NO_README" | "UNAVAILABLE" | "GITHUB_LIMIT";
 export type ReadmeResult = { ok: true; preview: ReadmePreview } | { ok: false; reason: ReadmeFailure };
 
 export const GITHUB_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
@@ -58,6 +58,27 @@ function isDenied(status: number) {
   return status === 401 || status === 403;
 }
 
+// shortcut: 서버 메모리에 둔다. 운영이 컨테이너 한 대라 충분하다.
+let githubLimitResetAt: number | null = null;
+
+/** GitHub 요청 한도가 다시 차기까지 남은 분. 모르면 한도 창 크기인 60분. */
+export function githubLimitWaitMinutes(now = Date.now()): number {
+  if (githubLimitResetAt === null) return 60;
+  return Math.max(1, Math.ceil((githubLimitResetAt - now) / 60_000));
+}
+
+/** 실패 응답을 사유로 바꾼다. 한도를 다 썼으면 다시 차는 시각을 적어 둔다. */
+function failureOf(response: Response): ReadmeAttempt {
+  const limited = response.status === 429 || (response.status === 403 && response.headers.get("x-ratelimit-remaining") === "0");
+  if (limited) {
+    const reset = Number(response.headers.get("x-ratelimit-reset"));
+    githubLimitResetAt = Number.isFinite(reset) && reset > 0 ? reset * 1000 : Date.now() + 60 * 60_000;
+  }
+  const reason: ReadmeFailure = limited ? "GITHUB_LIMIT" : "UNAVAILABLE";
+  // 토큰 한도가 찼거나 토큰이 막힌 403 은 토큰 없이 한 번 더 시도할 수 있다.
+  return isDenied(response.status) ? { ok: false, reason, denied: true } : { ok: false, reason };
+}
+
 async function fetchReadmeOnce(repo: GithubRepo, options: ReadmeOptions): Promise<ReadmeAttempt> {
   const request = options.fetch ?? fetch;
   const base = `https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}`;
@@ -72,7 +93,7 @@ async function fetchReadmeOnce(repo: GithubRepo, options: ReadmeOptions): Promis
     }
     if (!repoResponse.ok) {
       await discard(repoResponse);
-      return isDenied(repoResponse.status) ? { ok: false, reason: "UNAVAILABLE", denied: true } : { ok: false, reason: "UNAVAILABLE" };
+      return failureOf(repoResponse);
     }
     const meta = (await repoResponse.json()) as { default_branch?: string; description?: string | null; name?: string };
 
@@ -86,7 +107,7 @@ async function fetchReadmeOnce(repo: GithubRepo, options: ReadmeOptions): Promis
     }
     if (!readmeResponse.ok) {
       await discard(readmeResponse);
-      return isDenied(readmeResponse.status) ? { ok: false, reason: "UNAVAILABLE", denied: true } : { ok: false, reason: "UNAVAILABLE" };
+      return failureOf(readmeResponse);
     }
     const markdown = (await readmeResponse.text()).slice(0, README_MAX_CHARS);
 

@@ -10,13 +10,13 @@ import {
   previewGithubShowcase,
   type GithubShowcasePreview,
 } from "@/modules/github-readme/infrastructure/github-showcase-import";
-import { README_FAILURE_MESSAGES } from "@/modules/github-readme/ui/github-readme-messages";
+import { githubFailureMessage, README_FAILURE_MESSAGES } from "@/modules/github-readme/ui/github-readme-messages";
 import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy";
 
 export type GithubShowcasePreviewState =
   | { status: "success"; preview: GithubShowcasePreview }
-  | { status: "error"; message: string; reason?: "NO_README" | "NOT_FOUND" };
+  | { status: "error"; message: string; reason?: "NO_README" | "NOT_FOUND" | "GITHUB_LIMIT" };
 
 export type GithubShowcaseApplyState = { status: "success" | "error"; message: string };
 
@@ -32,8 +32,8 @@ export async function previewGithubShowcaseAction(teamId: string, repoUrl: strin
     const result = await previewGithubShowcase(actor, parsed.data);
     if (result.ok) return { status: "success", preview: result.preview };
     // 시작 단계가 "링크만 저장" 을 내밀 수 있게 사유를 함께 준다. 비공개 repository는 NOT_FOUND 로 온다.
-    if (result.reason === "NO_README" || result.reason === "NOT_FOUND") return { status: "error", message: README_FAILURE_MESSAGES[result.reason], reason: result.reason };
-    return { status: "error", message: result.reason === "FORBIDDEN" ? FORBIDDEN_MESSAGE : README_FAILURE_MESSAGES[result.reason] };
+    if (result.reason === "NO_README" || result.reason === "NOT_FOUND" || result.reason === "GITHUB_LIMIT") return { status: "error", message: githubFailureMessage(result.reason), reason: result.reason };
+    return { status: "error", message: result.reason === "FORBIDDEN" ? FORBIDDEN_MESSAGE : githubFailureMessage(result.reason) };
   } catch (error) {
     console.error("previewGithubShowcaseAction failed", error);
     return { status: "error", message: README_FAILURE_MESSAGES.UNAVAILABLE };
@@ -58,7 +58,7 @@ export async function applyGithubShowcaseAction(input: z.input<typeof applySchem
   if (!parsed.success) return { status: "error", message: "가져올 내용을 다시 확인해 주세요." };
   try {
     const result = await applyGithubShowcase(actor, parsed.data);
-    if (!result.ok) return { status: "error", message: result.reason === "FORBIDDEN" ? FORBIDDEN_MESSAGE : README_FAILURE_MESSAGES[result.reason] };
+    if (!result.ok) return { status: "error", message: result.reason === "FORBIDDEN" ? FORBIDDEN_MESSAGE : githubFailureMessage(result.reason) };
     revalidatePath("/projects", "layout");
     const done = [
       result.intro ? "소개 글" : null,

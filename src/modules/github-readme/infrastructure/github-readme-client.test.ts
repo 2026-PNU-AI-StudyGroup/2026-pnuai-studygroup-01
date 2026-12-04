@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { downloadGithubImage, fetchGithubReadme, GITHUB_IMAGE_MAX_BYTES } from "@/modules/github-readme/infrastructure/github-readme-client";
+import { downloadGithubImage, fetchGithubReadme, GITHUB_IMAGE_MAX_BYTES, githubLimitWaitMinutes } from "@/modules/github-readme/infrastructure/github-readme-client";
 
 const repo = { owner: "alice", repo: "agent" };
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
@@ -78,6 +78,24 @@ describe("fetchGithubReadme 토큰 거절", () => {
     const fetch = fakeFetch({ "https://api.github.com/repos/alice/agent": () => new Response("", { status: 403 }) });
     await expect(fetchGithubReadme(repo, { fetch })).resolves.toEqual({ ok: false, reason: "UNAVAILABLE" });
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("fetchGithubReadme 한도 초과", () => {
+  it("남은 횟수가 0 인 403 은 GITHUB_LIMIT 이고 다시 차는 시각까지 남은 분을 계산한다", async () => {
+    const reset = Math.floor(Date.now() / 1000) + 17 * 60;
+    const fetch = fakeFetch({
+      "https://api.github.com/repos/alice/agent": () => new Response("", { status: 403, headers: { "x-ratelimit-remaining": "0", "x-ratelimit-reset": String(reset) } }),
+    });
+    await expect(fetchGithubReadme(repo, { fetch })).resolves.toEqual({ ok: false, reason: "GITHUB_LIMIT" });
+    expect(githubLimitWaitMinutes()).toBe(17);
+  });
+
+  it("남은 횟수가 있는 403 은 한도 초과가 아니다", async () => {
+    const fetch = fakeFetch({
+      "https://api.github.com/repos/alice/agent": () => new Response("", { status: 403, headers: { "x-ratelimit-remaining": "4945" } }),
+    });
+    await expect(fetchGithubReadme(repo, { fetch })).resolves.toEqual({ ok: false, reason: "UNAVAILABLE" });
   });
 });
 
