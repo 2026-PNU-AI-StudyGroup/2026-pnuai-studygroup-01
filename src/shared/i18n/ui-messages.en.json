@@ -3043,5 +3043,7 @@
   "학생 화면 확인용": "For checking the student view",
   "확인이 끝나면 학생 화면으로 이동합니다.": "You will move to the student view once checked.",
   "{0}(대표)": "{0} (primary)",
-  "이 프로그램의 운영 알림 메일을 담당자에게만 보냅니다. 아무도 고르지 않으면 관리자 전체에게 갑니다. 학생이 혼자 올리는 프로젝트에는 대표 담당자가 담당자로 붙습니다.": "Operational emails for this program go only to its managers. If none are selected, all administrators receive them. Projects students publish on their own are assigned to the primary manager."
+  "이 프로그램의 운영 알림 메일을 담당자에게만 보냅니다. 아무도 고르지 않으면 관리자 전체에게 갑니다. 학생이 혼자 올리는 프로젝트에는 대표 담당자가 담당자로 붙습니다.": "Operational emails for this program go only to its managers. If none are selected, all administrators receive them. Projects students publish on their own are assigned to the primary manager.",
+  "GitHub 요청 한도를 다 썼어요. 잠시 뒤 다시 눌러 주세요.": "The GitHub request limit has been used up. Please try again shortly.",
+  "GitHub 요청 한도를 다 썼어요. {0}분 뒤 다시 눌러 주세요. 링크만 먼저 저장해 두어도 됩니다.": "The GitHub request limit has been used up. Please try again in {0} minutes. You can save just the link for now."
 }

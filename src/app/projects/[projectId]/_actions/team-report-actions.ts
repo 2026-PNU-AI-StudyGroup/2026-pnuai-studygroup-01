@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { importGithubThumbnail } from "@/modules/github-readme/infrastructure/github-thumbnail-import";
-import { GITHUB_THUMBNAIL_MESSAGES } from "@/modules/github-readme/ui/github-readme-messages";
+import { GITHUB_THUMBNAIL_MESSAGES, githubFailureMessage } from "@/modules/github-readme/ui/github-readme-messages";
 import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import {
   ArtifactRegistrationService,
@@ -323,7 +323,7 @@ export async function importGithubThumbnailAction(formData: FormData): Promise<R
       return { status: "success", message: "README 그림을 대표 이미지로 저장했습니다." };
     }
     if (result === "SKIPPED") return { status: "error", message: GITHUB_THUMBNAIL_MESSAGES.NO_IMAGE };
-    return { status: "error", message: GITHUB_THUMBNAIL_MESSAGES[result] };
+    return { status: "error", message: githubFailureMessage(result) };
   } catch (error) {
     const expected = message(error);
     if (expected) return { status: "error", message: expected };
