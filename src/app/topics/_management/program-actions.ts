@@ -239,9 +239,12 @@ export async function updateProgramManagersAction(_state: ProgramActionState, fo
   const admins = requestedIds.length
     ? await prisma.user.findMany({ where: { id: { in: requestedIds }, role: "ADMIN", accountStatus: "ACTIVE" }, select: { id: true } })
     : [];
+  // 대표를 고르지 않았거나 담당에서 뺀 사람을 골랐으면 첫 담당자가 대표다. 한 명뿐이면 그 사람이다.
+  const requestedPrimary = formData.get("primaryManagerId");
+  const primaryId = admins.some(({ id }) => id === requestedPrimary) ? requestedPrimary : admins[0]?.id;
   await prisma.$transaction([
     prisma.programManager.deleteMany({ where: { programId: programId.data } }),
-    prisma.programManager.createMany({ data: admins.map(({ id }) => ({ programId: programId.data, userId: id })) }),
+    prisma.programManager.createMany({ data: admins.map(({ id }) => ({ programId: programId.data, userId: id, isPrimary: id === primaryId })) }),
   ]);
   refreshManagement(programId.data, "settings");
   return {

@@ -508,6 +508,8 @@ model Notification {
 model ProgramManager {
   programId String
   userId    String
+  /// 학생이 혼자 올리는 프로젝트에 담당자로 붙는 사람. 프로그램마다 한 명.
+  isPrimary Boolean        @default(false)
   createdAt DateTime       @default(now())
   program   ProjectProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
   user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
