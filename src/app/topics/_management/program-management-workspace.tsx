@@ -278,12 +278,13 @@ export async function ProgramManagementWorkspace({
       listProgramCategories(),
       prisma.programDivision.findMany({ where: { programId: program.id }, orderBy: { position: "asc" }, select: { id: true, name: true, _count: { select: { topics: true } } } }),
       prisma.user.findMany({ where: { role: "ADMIN", accountStatus: "ACTIVE" }, orderBy: { name: "asc" }, select: { id: true, name: true, email: true } }),
-      prisma.programManager.findMany({ where: { programId: program.id }, select: { userId: true } }),
+      prisma.programManager.findMany({ where: { programId: program.id }, select: { userId: true, isPrimary: true } }),
     ]);
     const tracks = divisions.map((division) => ({ name: division.name }));
     const assignedIds = new Set(managers.map(({ userId }) => userId));
-    const managerCandidates: ProgramManagerCandidate[] = admins.map((admin) => ({ ...admin, assigned: assignedIds.has(admin.id) }));
-    const assignedNames = managerCandidates.filter(({ assigned }) => assigned).map(({ name }) => name);
+    const primaryId = managers.find(({ isPrimary }) => isPrimary)?.userId ?? null;
+    const managerCandidates: ProgramManagerCandidate[] = admins.map((admin) => ({ ...admin, assigned: assignedIds.has(admin.id), primary: admin.id === primaryId }));
+    const assignedNames = managerCandidates.filter(({ assigned }) => assigned).map(({ name, primary }) => (primary ? `${name}(대표)` : name));
     const teamMin = program.projectTeamMinSize ?? 2;
     const teamMax = program.projectTeamMaxSize ?? 6;
     // 칸마다 저장 단추가 따로 있다. 서로 다른 검사(분과 삭제 확인, 직접 지원 전환)를 거쳐서다.
@@ -301,7 +302,7 @@ export async function ProgramManagementWorkspace({
       <SettingsRow
         id="managers"
         title="담당 관리자"
-        description="이 프로그램의 운영 알림 메일을 담당자에게만 보냅니다. 아무도 고르지 않으면 관리자 전체에게 갑니다."
+        description="이 프로그램의 운영 알림 메일을 담당자에게만 보냅니다. 아무도 고르지 않으면 관리자 전체에게 갑니다. 학생이 혼자 올리는 프로젝트에는 대표 담당자가 담당자로 붙습니다."
         aside={<UiText>{assignedNames.length ? `지금 담당: ${assignedNames.join(", ")}` : "지금은 관리자 전체에게 갑니다."}</UiText>}
       >
         <ProgramManagerPanel programId={program.id} candidates={managerCandidates} />

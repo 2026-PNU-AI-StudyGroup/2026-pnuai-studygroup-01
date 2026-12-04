@@ -3041,5 +3041,7 @@
   "정지된 계정": "Suspended account",
   "학교 메일 없이 학생 화면을 볼 수 있는 계정입니다. 로그인 링크는 7일 동안 열리고, 임시 학생 계정이 만든 프로젝트와 투표는 공개 목록과 집계에서 빠집니다.": "These accounts show the student view without a university email. Sign-in links open for 7 days, and projects and votes from temporary student accounts are left out of public lists and counts.",
   "학생 화면 확인용": "For checking the student view",
-  "확인이 끝나면 학생 화면으로 이동합니다.": "You will move to the student view once checked."
+  "확인이 끝나면 학생 화면으로 이동합니다.": "You will move to the student view once checked.",
+  "{0}(대표)": "{0} (primary)",
+  "이 프로그램의 운영 알림 메일을 담당자에게만 보냅니다. 아무도 고르지 않으면 관리자 전체에게 갑니다. 학생이 혼자 올리는 프로젝트에는 대표 담당자가 담당자로 붙습니다.": "Operational emails for this program go only to its managers. If none are selected, all administrators receive them. Projects students publish on their own are assigned to the primary manager."
 }

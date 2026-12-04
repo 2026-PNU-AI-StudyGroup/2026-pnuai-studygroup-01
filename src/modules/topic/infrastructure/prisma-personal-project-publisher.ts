@@ -67,10 +67,10 @@ export class PrismaPersonalProjectPublisher implements PersonalProjectPublisher 
       });
       if (existing) return { status: "ALREADY_IN_PROGRAM" };
 
-      // 담당자: 프로그램 담당자 중 활성 계정 첫 사람, 없으면 프로그램을 만든 관리자.
+      // 담당자: 프로그램 대표 담당자, 대표가 정지됐으면 다른 활성 담당자, 없으면 프로그램을 만든 관리자.
       const manager = await transaction.programManager.findFirst({
         where: { programId: input.programId, user: { accountStatus: "ACTIVE" } },
-        orderBy: { createdAt: "asc" },
+        orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
         select: { userId: true },
       });
 
