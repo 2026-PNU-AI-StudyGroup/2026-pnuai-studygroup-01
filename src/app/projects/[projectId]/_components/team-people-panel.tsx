@@ -27,6 +27,7 @@ const initialState: ProjectTeamMembershipActionState = { status: "idle", message
 
 export function TeamPeoplePanel({
   advisorEnabled,
+  personalProject = false,
   professor,
   assistants,
   members,
@@ -38,6 +39,7 @@ export function TeamPeoplePanel({
   invitations,
 }: {
   advisorEnabled: boolean;
+  personalProject?: boolean;
   professor: TeamWorkspace["professor"];
   assistants: TeamWorkspace["assistants"];
   members: TeamWorkspace["members"];
@@ -108,7 +110,7 @@ export function TeamPeoplePanel({
                       <span className="min-w-0">
                         <span className="flex min-w-0 items-center gap-1.5">
                           <span className="truncate text-sm font-medium text-[var(--ink)] group-hover:text-[var(--primary)]">{member.name}</span>
-                          {member.role === "LEADER" ? <Pill tone="accent">{"팀장"}</Pill> : null}
+                          {member.role === "LEADER" ? <Pill tone="accent">{personalProject ? "등록자" : "팀장"}</Pill> : null}
                         </span>
                         <span className="block truncate text-xs text-[var(--muted)]">{member.email}</span>
                       </span>
@@ -135,7 +137,7 @@ export function TeamPeoplePanel({
                   <div className="space-y-3 px-5 pb-4">
                     {advisorEnabled ? (
                       <div>
-                        <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"지도교수"}</UiText></p>
+                        <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{personalProject ? "담당자" : "지도교수"}</UiText></p>
                         <div className="flex min-w-0 items-center gap-2.5 py-1.5">
                           <PersonAvatar userId={professor.id} updatedAt={professor.profileImage?.updatedAt} className="size-7 shrink-0" />
                           <p className="truncate text-sm">{professor.name}</p>

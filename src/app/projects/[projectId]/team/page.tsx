@@ -39,6 +39,7 @@ export default async function TeamManagementPage({ params }: { params: Promise<{
       />
       <TeamPeoplePanel
         advisorEnabled={workspace.advisorEnabled}
+        personalProject={workspace.personalProject}
         professor={workspace.professor}
         assistants={workspace.assistants}
         members={workspace.members}

@@ -55,6 +55,7 @@ export type TopicSummary = Omit<TopicDraft, "applicationQuestions"> & {
   programStatus: "DRAFT" | "OPEN" | "CLOSED";
   advisorEnabled: boolean;
   studentProjectCreationEnabled: boolean;
+  studentProjectInstantPublish: boolean;
   projectTeamMinSize?: number;
   projectTeamMaxSize?: number;
   programRecruitmentStartsAt: Date | null;

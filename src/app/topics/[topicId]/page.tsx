@@ -128,10 +128,10 @@ export default async function TopicDetailPage({ params, searchParams }: { params
       ? `투표는 ${monthDay.format(topic.programVotingEndsAt)}까지 열려 있습니다.`
       : undefined;
   const executionDaysLeft = daysUntil(topic.programExecutionEndsAt, now);
-  const people: Array<[string, string[]]> = topic.studentProjectCreationEnabled
+  const people: Array<[string, string[]]> = topic.studentProjectCreationEnabled && !topic.studentProjectInstantPublish
     ? [["팀장", teamLeader ? [teamLeader.name] : []], ["팀원", teamMembers.map(({ name }) => name)]]
     : [["등록자", [topic.authorName]], ...(topic.teamMembers?.length ? [["팀원", topic.teamMembers.map(({ name }) => name)] as [string, string[]]] : [])];
-  if (topic.professorName) people.push(["지도교수", [topic.professorName]]);
+  if (topic.professorName) people.push([topic.studentProjectInstantPublish ? "담당자" : "지도교수", [topic.professorName]]);
   const hasApplicationAction = Boolean(topic.ownApplicationStatus || (canApply && recruiting));
 
   return <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath={`/topics/${topic.id}`} crumbs={[{ label: topic.programName, href: `/topics?programId=${encodeURIComponent(topic.programId)}` }, { label: topic.title }]} panel={<ProgramSidebar items={sidebarItems} selectedId={topic.programId} selectedName={topic.programName} title={actor.role === "ADMIN" ? "프로그램 관리" : "프로그램"} showSettings={actor.role === "ADMIN"} categoryOrder={categoryOrder} />}>

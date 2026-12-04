@@ -12,11 +12,13 @@ import type { TeamWorkspace } from "@/modules/team/application/team-workspace-po
  */
 export function TeamRosterSummary({
   advisorEnabled,
+  personalProject = false,
   professor,
   assistants,
   members,
 }: {
   advisorEnabled: boolean;
+  personalProject?: boolean;
   professor: TeamWorkspace["professor"];
   assistants: TeamWorkspace["assistants"];
   members: TeamWorkspace["members"];
@@ -27,7 +29,7 @@ export function TeamRosterSummary({
     <div className="space-y-3 px-5 pb-4">
       {advisorEnabled ? (
         <div>
-          <p className={label}><UiText>{"지도교수"}</UiText></p>
+          <p className={label}><UiText>{personalProject ? "담당자" : "지도교수"}</UiText></p>
           <div className={row}>
             <PersonAvatar userId={professor.id} updatedAt={professor.profileImage?.updatedAt} className="size-7 shrink-0" />
             <p className="truncate text-sm">{professor.name}</p>
@@ -57,7 +59,7 @@ export function TeamRosterSummary({
               <li key={member.id} className={row}>
                 <PersonAvatar userId={member.id} updatedAt={member.profileImage?.updatedAt} className="size-7 shrink-0" />
                 <span className="min-w-0 flex-1 truncate text-sm">{member.name}</span>
-                {member.role === "LEADER" ? <Pill tone="accent">{"팀장"}</Pill> : null}
+                {member.role === "LEADER" ? <Pill tone="accent">{personalProject ? "등록자" : "팀장"}</Pill> : null}
               </li>
             ))}
           </UiUl>

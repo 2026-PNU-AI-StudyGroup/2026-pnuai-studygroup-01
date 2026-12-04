@@ -75,7 +75,7 @@ export class PrismaTeamWorkspaceQueryRepository
           status: true,
           description: true,
           managerId: true,
-          program: { select: { id: true, name: true, advisorEnabled: true, endsAt: true, recruitmentStartsAt: true, recruitmentEndsAt: true, executionStartsAt: true, executionEndsAt: true, requireGithubRepo: true, votingPolicy: { select: { startsAt: true, endsAt: true } } } },
+          program: { select: { id: true, name: true, advisorEnabled: true, studentProjectInstantPublish: true, endsAt: true, recruitmentStartsAt: true, recruitmentEndsAt: true, executionStartsAt: true, executionEndsAt: true, requireGithubRepo: true, votingPolicy: { select: { startsAt: true, endsAt: true } } } },
           manager: {
             select: {
               id: true,
@@ -202,6 +202,7 @@ export class PrismaTeamWorkspaceQueryRepository
       professorName: team.project.manager?.name ?? "승인 대기",
       professor: team.project.manager ?? { id: "", name: "승인 대기", profileImage: null },
       advisorEnabled: team.project.program.advisorEnabled,
+      personalProject: team.project.program.studentProjectInstantPublish,
       access: {
         isPrimaryAdvisor: team.project.managerId === actor.id,
         isAssistant: team.project.assistants.some(({ userId }) => userId === actor.id),

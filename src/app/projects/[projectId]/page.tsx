@@ -318,6 +318,7 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ p
             <CardHead id="team-title" title={<UiText>{"팀"}</UiText>} count={<UiText>{`${workspace.memberCount}명`}</UiText>} action={<HeadLink href={`/projects/${projectId}/team`}><UiText>{"팀 관리"}</UiText></HeadLink>} />
             <TeamRosterSummary
               advisorEnabled={workspace.advisorEnabled}
+              personalProject={workspace.personalProject}
               professor={workspace.professor}
               assistants={workspace.assistants}
               members={workspace.members}
