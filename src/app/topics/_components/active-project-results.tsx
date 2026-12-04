@@ -7,6 +7,7 @@ import { UiDiv } from "@/modules/translation/ui/localized-elements";
 import { isTopicRecruiting, ProjectApplicationAction } from "@/app/topics/_components/project-application-action";
 import { AdminProjectCardActions } from "@/app/topics/_components/admin-project-card-actions";
 import { ProjectCard, ProjectResultsLayout } from "@/app/topics/_components/project-results-layout";
+import { projectCardImage } from "@/app/topics/_components/project-showcase-sections";
 import { ProjectVoteButton, ProjectVoteCountBadge, type ProjectVoteSelection } from "@/app/topics/_components/project-vote-control";
 import { Pill, type PillTone } from "@/modules/project-program/ui/work-screen";
 import { hasTopicsFilters, topicsHref } from "@/app/topics/_lib/topics-query";
@@ -90,8 +91,9 @@ function ProjectRow({ topic, canApply, leaderTeams, now, voteSelection, adminDat
       title={topic.title}
       href={`/topics/${topic.id}`}
       description={<UiText>{topic.description}</UiText>}
-      image={topic.thumbnailPath}
+      image={projectCardImage(topic.thumbnailPath, topic.artifacts)}
       fallback={<ProgramIcon icon={topic.programIcon} />}
+      coverNames={topic.teamMembers?.length ? topic.teamMembers.map(({ name }) => name) : [topic.authorName]}
       meta={(
         <>
           <div className="flex items-baseline justify-between gap-3">

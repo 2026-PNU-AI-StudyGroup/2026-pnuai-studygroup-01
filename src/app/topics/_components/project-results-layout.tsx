@@ -108,13 +108,15 @@ export function ProjectResultsLayout<T>({
  * 목록 카드 한 장의 속. 위에 16:10 대표 이미지, 아래에 이름, 설명, 팀, 알약, 버튼 줄.
  * 이미지가 없으면 옅은 파랑 판에 프로그램 아이콘만 작게 둔다.
  */
-export function ProjectCard({ id, title, href, description, image, fallback, meta, badges, actions }: {
+export function ProjectCard({ id, title, href, description, image, fallback, coverNames = [], meta, badges, actions }: {
   id: string;
   title: string;
   href: string;
   description: ReactNode;
   image?: string | null;
   fallback: ReactNode;
+  /** 사진 없는 표지에서 제목 아래에 쓰는 사람 이름. */
+  coverNames?: string[];
   meta?: ReactNode;
   badges?: ReactNode;
   actions?: ReactNode;
@@ -127,7 +129,14 @@ export function ProjectCard({ id, title, href, description, image, fallback, met
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
         ) : (
-          <span aria-hidden="true" className="grid size-full place-items-center bg-[var(--accent-subtle)] text-[var(--accent-ink)] [&>svg]:size-9 [&>svg]:opacity-60">{fallback}</span>
+          // 사진이 없으면 제목으로 표지를 그린다. 그림 없이 README 만 쓰는 수업은 이 표지가 오래 남는다.
+          <span aria-hidden="true" className="flex size-full flex-col justify-between bg-[var(--accent-subtle)] p-4 text-[var(--accent-ink)]">
+            <span className="[&>svg]:size-6 [&>svg]:opacity-60">{fallback}</span>
+            <span className="flex flex-col gap-1.5">
+              <span className="line-clamp-3 text-[1.375rem] font-bold leading-tight tracking-[-0.01em] [text-wrap:balance]"><UiText>{title}</UiText></span>
+              {coverNames.length > 0 ? <span className="truncate text-sm font-medium opacity-75">{coverNames.slice(0, 3).join(", ")}{coverNames.length > 3 ? <UiText>{` 외 ${coverNames.length - 3}명`}</UiText> : null}</span> : null}
+            </span>
+          </span>
         )}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-3.5">
