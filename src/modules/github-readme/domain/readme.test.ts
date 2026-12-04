@@ -63,13 +63,16 @@ describe("readmeImageCandidates", () => {
     expect(readmeImageCandidates("![a](https://i.imgur.com/a.png)\n![b](../b.png)", source)).toEqual([]);
   });
 
-  it("SVG 와 GIF 는 건너뛰고 확장자 없는 첨부 그림은 남긴다", () => {
+  it("GIF 는 건너뛰고 SVG 와 확장자 없는 첨부 그림은 남긴다", () => {
     const markdown = [
       "<img src=\"./frontend/src/assets/thumbnail.svg\" width=\"830\"/>",
       "![demo](demo.gif)",
       "<img alt=\"arch\" src=\"https://github.com/user-attachments/assets/1752d050\" />",
     ].join("\n");
-    expect(readmeImageCandidates(markdown, source)).toEqual(["https://github.com/user-attachments/assets/1752d050"]);
+    expect(readmeImageCandidates(markdown, source)).toEqual([
+      "https://raw.githubusercontent.com/alice/agent/main/frontend/src/assets/thumbnail.svg",
+      "https://github.com/user-attachments/assets/1752d050",
+    ]);
   });
 
   it("그림이 없으면 빈 목록", () => {

@@ -100,7 +100,9 @@ export default async function TopicDetailPage({ params, searchParams }: { params
   // 방문자가 이 프로젝트에 어떻게 들어오는지 한 자리에 둔다. 교수 제안 프로젝트는 여기서 지원하고,
   // 학생이 팀을 꾸리는 프로그램은 팀 모집에서 합류한다.
   const applicationAction = <ProjectApplicationAction topic={topic} canApply={canApply} recruiting={recruiting} leaderTeams={leaderTeams} />;
-  const joinGuide = actor.role === "STUDENT" && topic.studentProjectCreationEnabled && topic.programExecutionEndsAt > now
+  // 이미 이 팀에 있는 학생에게 합류 안내는 필요 없다.
+  const onThisTeam = topic.authorId === actor.id || Boolean(topic.teamMembers?.some(({ userId }) => userId === actor.id));
+  const joinGuide = actor.role === "STUDENT" && !onThisTeam && topic.studentProjectCreationEnabled && topic.programExecutionEndsAt > now
     ? <Link href="/recruitments" className="button-secondary button-compact"><UiText>{"팀 모집에서 합류"}</UiText></Link>
     : null;
   const { media, embeddedIds, galleryIds } = buildShowcaseMedia({

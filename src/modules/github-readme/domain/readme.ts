@@ -167,11 +167,11 @@ function resolveReadmeImage(src: string, source: GithubRepo & { branch: string }
   return `https://raw.githubusercontent.com/${source.owner}/${source.repo}/${source.branch}/${path}`;
 }
 
-const NON_RASTER_IMAGE = /\.(svg|gif)$/i;
+const NON_RASTER_IMAGE = /\.gif$/i;
 
 /**
- * README 그림 가운데 대표 이미지 후보를 앞에서부터 고른다. 배지, 허용 목록 밖 주소, 대표 이미지로
- * 저장할 수 없는 SVG/GIF 는 건너뛴다. 확장자 없는 주소는 받아 봐야 알 수 있어 여러 개를 돌려준다.
+ * README 그림 가운데 대표 이미지 후보를 앞에서부터 고른다. 배지, 허용 목록 밖 주소, 움직이는 GIF 는
+ * 건너뛴다. SVG 는 받을 때 PNG 로 바꾼다. 확장자 없는 주소는 받아 봐야 알 수 있어 여러 개를 돌려준다.
  */
 export function readmeImageCandidates(markdown: string, source: GithubRepo & { branch: string }, limit = 3): string[] {
   const candidates = [...markdown.matchAll(MARKDOWN_IMAGE), ...markdown.matchAll(HTML_IMAGE)]

@@ -1,3 +1,5 @@
+import sharp from "sharp";
+
 import { detectRasterImageType, type RasterImageType } from "@/modules/file/domain/upload-policy";
 import {
   readmeImageCandidates,
@@ -127,9 +129,33 @@ async function readCapped(body: ReadableStream<Uint8Array>, max: number): Promis
   return bytes;
 }
 
+const SVG_MIN_WIDTH = 300;
+const SVG_MIN_HEIGHT = 100;
+const SVG_OUTPUT_MAX_WIDTH = 1600;
+
+function looksLikeSvg(bytes: Uint8Array): boolean {
+  return /<svg[\s>]/i.test(new TextDecoder().decode(bytes.subarray(0, 2048)));
+}
+
+/**
+ * README 맨 위 배너는 SVG 인 경우가 많다. SVG 는 스크립트를 품을 수 있어 그대로 두지 않고 PNG 로 그려 저장한다.
+ * 아이콘 크기의 작은 SVG 는 사진으로 쓸 수 없어 버린다.
+ */
+async function rasterizeSvg(bytes: Uint8Array): Promise<{ bytes: Uint8Array; contentType: RasterImageType } | null> {
+  try {
+    const image = sharp(Buffer.from(bytes), { density: 144, limitInputPixels: 40_000_000 });
+    const { width = 0, height = 0 } = await image.metadata();
+    if (width < SVG_MIN_WIDTH || height < SVG_MIN_HEIGHT) return null;
+    const png = await image.resize({ width: SVG_OUTPUT_MAX_WIDTH, withoutEnlargement: true }).png().toBuffer();
+    return { bytes: new Uint8Array(png), contentType: "image/png" };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * README 그림을 받는다. 리다이렉트는 손으로 따라가며 매번 허용 주소를 다시 본다.
- * 형식은 앞 바이트로 판단한다(PNG, JPEG, WebP). SVG 는 받지 않는다.
+ * 형식은 앞 바이트로 판단한다(PNG, JPEG, WebP). SVG 는 PNG 로 그려서 돌려준다.
  */
 export async function downloadGithubImage(
   url: string,
@@ -163,7 +189,8 @@ export async function downloadGithubImage(
       const bytes = await readCapped(response.body, GITHUB_IMAGE_MAX_BYTES);
       if (!bytes) return null;
       const contentType = detectRasterImageType(bytes);
-      return contentType ? { bytes, contentType } : null;
+      if (contentType) return { bytes, contentType };
+      return looksLikeSvg(bytes) ? await rasterizeSvg(bytes) : null;
     }
     return null;
   } catch {

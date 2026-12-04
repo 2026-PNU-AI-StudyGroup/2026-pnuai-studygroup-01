@@ -113,7 +113,16 @@ describe("downloadGithubImage", () => {
   it("5MB 를 넘거나 그림이 아니면 null", async () => {
     const big = fakeFetch({ [url]: () => new Response(new Uint8Array(GITHUB_IMAGE_MAX_BYTES + 1)) });
     await expect(downloadGithubImage(url, { fetch: big })).resolves.toBeNull();
-    const svg = fakeFetch({ [url]: () => new Response("<svg xmlns=\"http://www.w3.org/2000/svg\"/>") });
-    await expect(downloadGithubImage(url, { fetch: svg })).resolves.toBeNull();
+    const icon = fakeFetch({ [url]: () => new Response("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\"/>") });
+    await expect(downloadGithubImage(url, { fetch: icon })).resolves.toBeNull();
+    const text = fakeFetch({ [url]: () => new Response("not an image") });
+    await expect(downloadGithubImage(url, { fetch: text })).resolves.toBeNull();
+  });
+
+  it("배너 크기 SVG 는 PNG 로 그려 돌려준다", async () => {
+    const banner = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"830\" height=\"245\"><rect width=\"830\" height=\"245\" fill=\"#0658A0\"/></svg>";
+    const fetch = fakeFetch({ [url]: () => new Response(banner) });
+    const image = await downloadGithubImage(url, { fetch });
+    expect(image?.contentType).toBe("image/png");
   });
 });
