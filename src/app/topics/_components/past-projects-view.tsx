@@ -7,6 +7,7 @@ import { AdminProjectCardActions } from "@/app/topics/_components/admin-project-
 import { ActiveProjectFilters } from "@/app/topics/_components/active-project-filters";
 import { ProjectAwardBadge } from "@/modules/project-program/ui/project-award-badge";
 import { ProjectCard, ProjectResultsLayout } from "@/app/topics/_components/project-results-layout";
+import { projectCardImage } from "@/app/topics/_components/project-showcase-sections";
 import { ProjectVoteButton, ProjectVoteCountBadge } from "@/app/topics/_components/project-vote-control";
 import { hasTopicsFilters, topicsHref } from "@/app/topics/_lib/topics-query";
 import type { ArchivedProject } from "@/modules/team/application/archive-projects";
@@ -66,8 +67,9 @@ export function PastProjectsView({ projects, total, page, totalPages, query, pro
             title={project.topicTitle}
             href={`/topics/${project.topicId}`}
             description={<UiText>{project.topicDescription}</UiText>}
-            image={project.thumbnailPath}
+            image={projectCardImage(project.thumbnailPath, project.artifacts)}
             fallback={<ProgramIcon icon={project.programIcon} />}
+            coverNames={project.memberNames}
             meta={(
               <div className="flex items-baseline justify-between gap-3">
                 <p className="min-w-0 truncate text-[var(--ink)]"><UiText>{teamName}</UiText></p>

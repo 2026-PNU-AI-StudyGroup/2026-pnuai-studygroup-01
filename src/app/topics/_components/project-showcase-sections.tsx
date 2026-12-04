@@ -54,10 +54,17 @@ export function ProjectRepositoryCallout({ repository, primary = false }: {
       className={`${primary ? "button-primary" : "button-secondary"} button-compact gap-1.5`}
     >
       <GithubIcon className="size-4 shrink-0" />
-      <UiText>{"README 보러 가기"}</UiText>
+      <UiText>{"GitHub 바로가기"}</UiText>
       <span className="sr-only"> <UiText>{"새 창"}</UiText></span>
     </a>
   );
+}
+
+/** 목록 카드 그림. 대표 이미지를 안 골랐으면 첫 갤러리 사진을 대신 쓴다. */
+export function projectCardImage(thumbnailPath: string | null | undefined, artifacts: Array<Pick<ShowcaseArtifact, "type" | "fileId" | "externalUrl">>): string | null {
+  if (thumbnailPath) return thumbnailPath;
+  const image = artifacts.find((artifact) => artifact.type === "IMAGE" && (artifact.fileId || artifact.externalUrl));
+  return image ? (image.fileId ? `/api/files/${image.fileId}` : image.externalUrl!) : null;
 }
 
 /** 발표 영상 → 대표 이미지 → 갤러리 사진 → 포스터 순서로 싣는다. */
