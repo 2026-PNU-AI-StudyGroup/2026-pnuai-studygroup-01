@@ -100,7 +100,9 @@ export default async function TopicDetailPage({ params, searchParams }: { params
   // 방문자가 이 프로젝트에 어떻게 들어오는지 한 자리에 둔다. 교수 제안 프로젝트는 여기서 지원하고,
   // 학생이 팀을 꾸리는 프로그램은 팀 모집에서 합류한다.
   const applicationAction = <ProjectApplicationAction topic={topic} canApply={canApply} recruiting={recruiting} leaderTeams={leaderTeams} />;
-  const joinGuide = actor.role === "STUDENT" && topic.studentProjectCreationEnabled && topic.programExecutionEndsAt > now
+  // 이미 이 팀에 있는 학생에게 합류 안내는 필요 없다.
+  const onThisTeam = topic.authorId === actor.id || Boolean(topic.teamMembers?.some(({ userId }) => userId === actor.id));
+  const joinGuide = actor.role === "STUDENT" && !onThisTeam && topic.studentProjectCreationEnabled && topic.programExecutionEndsAt > now
     ? <Link href="/recruitments" className="button-secondary button-compact"><UiText>{"팀 모집에서 합류"}</UiText></Link>
     : null;
   const { media, embeddedIds, galleryIds } = buildShowcaseMedia({
@@ -126,10 +128,10 @@ export default async function TopicDetailPage({ params, searchParams }: { params
       ? `투표는 ${monthDay.format(topic.programVotingEndsAt)}까지 열려 있습니다.`
       : undefined;
   const executionDaysLeft = daysUntil(topic.programExecutionEndsAt, now);
-  const people: Array<[string, string[]]> = topic.studentProjectCreationEnabled
+  const people: Array<[string, string[]]> = topic.studentProjectCreationEnabled && !topic.studentProjectInstantPublish
     ? [["팀장", teamLeader ? [teamLeader.name] : []], ["팀원", teamMembers.map(({ name }) => name)]]
     : [["등록자", [topic.authorName]], ...(topic.teamMembers?.length ? [["팀원", topic.teamMembers.map(({ name }) => name)] as [string, string[]]] : [])];
-  if (topic.professorName) people.push(["지도교수", [topic.professorName]]);
+  if (topic.professorName) people.push([topic.studentProjectInstantPublish ? "담당자" : "지도교수", [topic.professorName]]);
   const hasApplicationAction = Boolean(topic.ownApplicationStatus || (canApply && recruiting));
 
   return <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath={`/topics/${topic.id}`} crumbs={[{ label: topic.programName, href: `/topics?programId=${encodeURIComponent(topic.programId)}` }, { label: topic.title }]} panel={<ProgramSidebar items={sidebarItems} selectedId={topic.programId} selectedName={topic.programName} title={actor.role === "ADMIN" ? "프로그램 관리" : "프로그램"} showSettings={actor.role === "ADMIN"} categoryOrder={categoryOrder} />}>

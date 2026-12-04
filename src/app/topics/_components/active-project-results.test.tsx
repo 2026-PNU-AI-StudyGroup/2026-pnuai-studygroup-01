@@ -47,6 +47,7 @@ function topics(memberCount = 1): PublicTopicPage {
       programStatus: "OPEN",
       advisorEnabled: true,
       studentProjectCreationEnabled: false,
+      studentProjectInstantPublish: false,
       programRecruitmentStartsAt: new Date("2026-07-01T00:00:00Z"),
       programRecruitmentEndsAt: new Date("2026-08-31T00:00:00Z"),
       programExecutionStartsAt: new Date("2026-08-01T00:00:00Z"),

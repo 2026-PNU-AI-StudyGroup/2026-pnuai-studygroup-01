@@ -42,6 +42,8 @@ export type TeamWorkspace = TeamListItem & {
     profileImage: { updatedAt: Date } | null;
   };
   advisorEnabled: boolean;
+  /** 학생이 혼자 올리는 프로그램. 지도교수 대신 담당자, 팀장 대신 등록자로 부른다. */
+  personalProject: boolean;
   access: {
     isPrimaryAdvisor: boolean;
     isAssistant: boolean;

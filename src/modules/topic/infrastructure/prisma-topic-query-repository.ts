@@ -21,8 +21,8 @@ const publicTopicInclude = {
   author: { select: { name: true, role: true } },
   manager: { select: { name: true } },
   division: { select: { id: true, name: true } },
-  program: { select: { name: true, category: true, icon: true, isPublic: true, endsAt: true, advisorEnabled: true, studentProjectCreationEnabled: true, projectTeamMinSize: true, projectTeamMaxSize: true, startsAt: true, recruitmentStartsAt: true, recruitmentEndsAt: true, executionStartsAt: true, executionEndsAt: true, votingPolicy: { select: { startsAt: true, endsAt: true } } } },
-  projectTeam: { select: { name: true, confirmedAt: true, showcaseIntro: true, _count: { select: { memberships: { where: { endedAt: null } } } }, memberships: { where: { endedAt: null }, orderBy: { joinedAt: "asc" as const }, select: { role: true, user: { select: { name: true } } } }, artifacts: { orderBy: [{ position: "asc" as const }, { createdAt: "asc" as const }], select: { id: true, type: true, title: true, fileId: true, externalUrl: true, position: true } } } },
+  program: { select: { name: true, category: true, icon: true, isPublic: true, endsAt: true, advisorEnabled: true, studentProjectCreationEnabled: true, studentProjectInstantPublish: true, projectTeamMinSize: true, projectTeamMaxSize: true, startsAt: true, recruitmentStartsAt: true, recruitmentEndsAt: true, executionStartsAt: true, executionEndsAt: true, votingPolicy: { select: { startsAt: true, endsAt: true } } } },
+  projectTeam: { select: { name: true, confirmedAt: true, showcaseIntro: true, _count: { select: { memberships: { where: { endedAt: null } } } }, memberships: { where: { endedAt: null }, orderBy: { joinedAt: "asc" as const }, select: { role: true, user: { select: { id: true, name: true } } } }, artifacts: { orderBy: [{ position: "asc" as const }, { createdAt: "asc" as const }], select: { id: true, type: true, title: true, fileId: true, externalUrl: true, position: true } } } },
   applicationQuestions: {
     orderBy: { position: "asc" as const },
     select: {
@@ -79,7 +79,7 @@ const managedTopicSelect = {
       },
     },
   },
-  program: { select: { name: true, category: true, icon: true, isPublic: true, endsAt: true, advisorEnabled: true, studentProjectCreationEnabled: true, projectTeamMinSize: true, projectTeamMaxSize: true, recruitmentStartsAt: true, recruitmentEndsAt: true, executionStartsAt: true, executionEndsAt: true, votingPolicy: { select: { startsAt: true, endsAt: true } } } },
+  program: { select: { name: true, category: true, icon: true, isPublic: true, endsAt: true, advisorEnabled: true, studentProjectCreationEnabled: true, studentProjectInstantPublish: true, projectTeamMinSize: true, projectTeamMaxSize: true, recruitmentStartsAt: true, recruitmentEndsAt: true, executionStartsAt: true, executionEndsAt: true, votingPolicy: { select: { startsAt: true, endsAt: true } } } },
 } satisfies Prisma.TopicSelect;
 
 type ManagedTopicRow = Prisma.TopicGetPayload<{
@@ -317,6 +317,7 @@ function toTopicSummary(
     programStatus: program.endsAt <= new Date() ? "CLOSED" : program.isPublic ? "OPEN" : "DRAFT",
     advisorEnabled: program.advisorEnabled,
     studentProjectCreationEnabled: program.studentProjectCreationEnabled,
+    studentProjectInstantPublish: program.studentProjectInstantPublish,
     projectTeamMinSize: program.projectTeamMinSize,
     projectTeamMaxSize: program.projectTeamMaxSize,
     programRecruitmentStartsAt: program.recruitmentStartsAt,
@@ -351,6 +352,7 @@ function toPublicTopic(
     programStatus: program.endsAt <= new Date() ? "CLOSED" : isProgramVisibleTo(program, audience) ? "OPEN" : "DRAFT",
     advisorEnabled: program.advisorEnabled,
     studentProjectCreationEnabled: program.studentProjectCreationEnabled,
+    studentProjectInstantPublish: program.studentProjectInstantPublish,
     projectTeamMinSize: program.projectTeamMinSize,
     projectTeamMaxSize: program.projectTeamMaxSize,
     programRecruitmentStartsAt: program.recruitmentStartsAt,
@@ -367,7 +369,7 @@ function toPublicTopic(
     })),
     teamName: projectTeam?.name ?? null,
     memberCount: projectTeam?._count.memberships ?? 0,
-    teamMembers: projectTeam?.memberships.map(({ role, user }) => ({ name: user.name, role })) ?? [],
+    teamMembers: projectTeam?.memberships.map(({ role, user }) => ({ userId: user.id, name: user.name, role })) ?? [],
     ownApplicationStatus,
   };
 }

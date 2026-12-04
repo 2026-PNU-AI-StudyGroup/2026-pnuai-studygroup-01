@@ -126,7 +126,7 @@ export default async function TeamDiscussionPage({ params, searchParams }: { par
 
         <aside aria-labelledby="discussion-people-title" className={`${cardClass} hidden self-start lg:block`}>
           <CardHead id="discussion-people-title" title={<UiText>{"참여자"}</UiText>} count={<UiText>{`${participantCount}명`}</UiText>} />
-          <TeamRosterSummary advisorEnabled={workspace.advisorEnabled} professor={workspace.professor} assistants={workspace.assistants} members={workspace.members} />
+          <TeamRosterSummary advisorEnabled={workspace.advisorEnabled} personalProject={workspace.personalProject} professor={workspace.professor} assistants={workspace.assistants} members={workspace.members} />
         </aside>
       </div>
     </section>
