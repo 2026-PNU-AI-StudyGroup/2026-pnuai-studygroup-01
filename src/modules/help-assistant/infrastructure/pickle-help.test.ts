@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { referenceForRole } from "@/modules/help-assistant/infrastructure/pickle-help";
+import { fetchWithConnectRetry, referenceForRole } from "@/modules/help-assistant/infrastructure/pickle-help";
 
 const reference = readFileSync("docs/quick-reference.md", "utf8");
 
@@ -24,5 +24,28 @@ describe("referenceForRole", () => {
 
   it("자문위원 장을 찾는다", () => {
     expect(referenceForRole("ADVISOR", reference)).toContain("## 외부 자문위원");
+  });
+});
+
+describe("fetchWithConnectRetry", () => {
+  it("연결 실패는 다시 시도해 성공한 응답을 돌려준다", async () => {
+    const fetcher = vi.fn()
+      .mockRejectedValueOnce(new TypeError("fetch failed"))
+      .mockResolvedValueOnce(new Response("ok"));
+    const response = await fetchWithConnectRetry("https://example.test", {}, 3, fetcher);
+    expect(await response.text()).toBe("ok");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it("세 번 모두 실패하면 마지막 오류를 던진다", async () => {
+    const fetcher = vi.fn().mockRejectedValue(new TypeError("fetch failed"));
+    await expect(fetchWithConnectRetry("https://example.test", {}, 3, fetcher)).rejects.toThrow("fetch failed");
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it("응답을 받았으면 상태가 나빠도 다시 부르지 않는다", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response("busy", { status: 429 }));
+    expect((await fetchWithConnectRetry("https://example.test", {}, 3, fetcher)).status).toBe(429);
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });

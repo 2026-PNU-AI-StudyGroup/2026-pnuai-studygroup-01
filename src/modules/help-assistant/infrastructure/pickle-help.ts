@@ -18,7 +18,11 @@ export class HelpBusyError extends Error {}
 let reference: Promise<string> | undefined;
 /** 빠른 참조는 배포마다 바뀌므로 프로세스당 한 번만 읽는다. */
 function quickReference() {
-  reference ??= readFile(path.join(process.cwd(), "docs/quick-reference.md"), "utf8");
+  // 실패한 읽기는 기억하지 않는다. 그래야 파일을 고친 뒤 재시작 없이 다시 읽는다.
+  reference ??= readFile(path.join(process.cwd(), "docs/quick-reference.md"), "utf8").catch((error) => {
+    reference = undefined;
+    throw error;
+  });
   return reference;
 }
 
@@ -44,10 +48,23 @@ export function helpSystemPrompt(role: UserRole, referenceText: string): string 
   ].join("\n");
 }
 
+/** 연결 단계에서 막혔을 때만 다시 시도한다. 응답을 받은 뒤의 실패는 그대로 돌려준다. */
+export async function fetchWithConnectRetry(url: string, init: RequestInit, attempts = 3, fetcher: typeof fetch = fetch): Promise<Response> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await fetcher(url, init);
+    } catch (error) {
+      // 피클 서버가 가끔 연결을 받지 않는다(운영에서도 10초 연결 시간 초과가 났다가 잠시 뒤 다시 된다).
+      const connectFailed = error instanceof TypeError && attempt < attempts && !init.signal?.aborted;
+      if (!connectFailed) throw error;
+    }
+  }
+}
+
 export async function askHelp(role: UserRole, question: string): Promise<string> {
   const apiKey = process.env.PICKLE_API_KEY?.trim();
   if (!apiKey) throw new HelpUnavailableError("도움말 챗봇이 아직 설정되지 않았습니다.");
-  const response = await fetch(PICKLE_URL, {
+  const init: RequestInit = {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -61,7 +78,8 @@ export async function askHelp(role: UserRole, question: string): Promise<string>
     }),
     // 피클은 바쁘면 최대 1분 기다린 뒤 429 를 준다.
     signal: AbortSignal.timeout(75_000),
-  });
+  };
+  const response = await fetchWithConnectRetry(PICKLE_URL, init);
   if (response.status === 429) throw new HelpBusyError("지금 사용자가 많습니다. 잠시 뒤 다시 시도해 주세요.");
   if (!response.ok) throw new HelpUnavailableError("도움말 챗봇이 응답하지 않습니다. 잠시 뒤 다시 시도해 주세요.");
   const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
