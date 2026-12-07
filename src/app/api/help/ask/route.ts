@@ -1,0 +1,28 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+
+import { askHelp, HELP_QUESTION_MAX, HelpBusyError, HelpUnavailableError, takeHelpQuota } from "@/modules/help-assistant/infrastructure/pickle-help";
+import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { readLimitedJson } from "@/shared/http/read-limited-json";
+
+const inputSchema = z.object({ question: z.string().trim().min(1).max(HELP_QUESTION_MAX) });
+
+/** 도움말 챗봇. 질문과 역할만 피클에 보내고 이름, 이메일은 보내지 않는다. */
+export async function POST(request: Request) {
+  const actor = await getCurrentActor();
+  if (!actor) return NextResponse.json({ message: "로그인이 필요합니다." }, { status: 401 });
+  const parsed = inputSchema.safeParse(await readLimitedJson(request, 8 * 1_024).catch(() => null));
+  if (!parsed.success) return NextResponse.json({ message: `질문은 ${HELP_QUESTION_MAX}자 안으로 적어 주세요.` }, { status: 400 });
+  if (!takeHelpQuota(actor.id)) return NextResponse.json({ message: "오늘 질문 횟수를 다 썼습니다. 내일 다시 이용해 주세요." }, { status: 429 });
+  try {
+    return NextResponse.json({ answer: await askHelp(actor.role, parsed.data.question) });
+  } catch (error) {
+    if (error instanceof HelpBusyError) return NextResponse.json({ message: error.message }, { status: 503 });
+    if (error instanceof HelpUnavailableError) return NextResponse.json({ message: error.message }, { status: 503 });
+    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+      return NextResponse.json({ message: "답변이 너무 오래 걸립니다. 잠시 뒤 다시 시도해 주세요." }, { status: 504 });
+    }
+    console.error("[help] 피클 호출 실패", error);
+    return NextResponse.json({ message: "도움말 챗봇에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요." }, { status: 502 });
+  }
+}
