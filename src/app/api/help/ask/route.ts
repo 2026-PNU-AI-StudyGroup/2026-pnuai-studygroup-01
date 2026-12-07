@@ -2,10 +2,15 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { askHelp, HELP_QUESTION_MAX, HelpBusyError, HelpUnavailableError, takeHelpQuota } from "@/modules/help-assistant/infrastructure/pickle-help";
+import { recordHelpQuestion } from "@/modules/help-assistant/infrastructure/prisma-help-question-log";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { readLimitedJson } from "@/shared/http/read-limited-json";
 
-const inputSchema = z.object({ question: z.string().trim().min(1).max(HELP_QUESTION_MAX) });
+const inputSchema = z.object({
+  question: z.string().trim().min(1).max(HELP_QUESTION_MAX),
+  // 어느 화면에서 막혔는지 보려고 경로만 받는다. 쿼리는 버린다.
+  page: z.string().max(200).regex(/^\//).transform((value) => value.split("?")[0]).optional().catch(undefined),
+});
 
 /** 도움말 챗봇. 질문과 역할만 피클에 보내고 이름, 이메일은 보내지 않는다. */
 export async function POST(request: Request) {
@@ -14,9 +19,13 @@ export async function POST(request: Request) {
   const parsed = inputSchema.safeParse(await readLimitedJson(request, 8 * 1_024).catch(() => null));
   if (!parsed.success) return NextResponse.json({ message: `질문은 ${HELP_QUESTION_MAX}자 안으로 적어 주세요.` }, { status: 400 });
   if (!takeHelpQuota(actor.id)) return NextResponse.json({ message: "오늘 질문 횟수를 다 썼습니다. 내일 다시 이용해 주세요." }, { status: 429 });
+  const { question, page = null } = parsed.data;
   try {
-    return NextResponse.json({ answer: await askHelp(actor.role, parsed.data.question) });
+    const answer = await askHelp(actor.role, question);
+    await recordHelpQuestion({ role: actor.role, page, question, answer, failed: false });
+    return NextResponse.json({ answer });
   } catch (error) {
+    await recordHelpQuestion({ role: actor.role, page, question, answer: null, failed: true });
     if (error instanceof HelpBusyError) return NextResponse.json({ message: error.message }, { status: 503 });
     if (error instanceof HelpUnavailableError) return NextResponse.json({ message: error.message }, { status: 503 });
     if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {

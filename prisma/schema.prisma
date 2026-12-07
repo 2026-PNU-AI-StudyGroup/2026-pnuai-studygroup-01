@@ -1664,3 +1664,18 @@ model FeedbackComment {
   @@index([postId, createdAt])
   @@map("feedback_comment")
 }
+
+/// 도움말 챗봇 질문 기록. 어디가 어려운지 보려고 남긴다. 누가 물었는지는 남기지 않는다.
+model HelpQuestion {
+  id        String   @id @default(uuid())
+  role      UserRole
+  /// 질문한 화면 주소(경로만).
+  page      String?
+  question  String
+  answer    String?
+  failed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("help_question")
+}

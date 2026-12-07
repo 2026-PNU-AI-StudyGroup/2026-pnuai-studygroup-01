@@ -17,7 +17,7 @@ export class HelpBusyError extends Error {}
 
 let reference: Promise<string> | undefined;
 /** 빠른 참조는 배포마다 바뀌므로 프로세스당 한 번만 읽는다. */
-function quickReference() {
+export function quickReference() {
   // 실패한 읽기는 기억하지 않는다. 그래야 파일을 고친 뒤 재시작 없이 다시 읽는다.
   reference ??= readFile(path.join(process.cwd(), "docs/quick-reference.md"), "utf8").catch((error) => {
     reference = undefined;
