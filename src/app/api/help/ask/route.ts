@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
       return NextResponse.json({ message: "답변이 너무 오래 걸립니다. 잠시 뒤 다시 시도해 주세요." }, { status: 504 });
     }
-    console.error("[help] 피클 호출 실패", error);
+    console.error("[help] Pickle request failed", error);
     return NextResponse.json({ message: "도움말 챗봇에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요." }, { status: 502 });
   }
 }

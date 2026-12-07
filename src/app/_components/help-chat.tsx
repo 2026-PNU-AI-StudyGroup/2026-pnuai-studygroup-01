@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import type { SiteLocale } from "@/modules/translation/domain/site-locale";
+import { Textarea } from "@/shared/ui/form-system";
 
 type Message = { from: "me" | "bot"; text: string; failed?: boolean };
 
@@ -18,13 +19,13 @@ export function HelpChat({ locale }: { locale: SiteLocale }) {
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState(false);
   const panelId = useId();
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    inputRef.current?.focus();
+    formRef.current?.querySelector("textarea")?.focus();
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setOpen(false);
@@ -53,7 +54,7 @@ export function HelpChat({ locale }: { locale: SiteLocale }) {
       setMessages((current) => [...current, { from: "bot", text: copy.failed, failed: true }]);
     } finally {
       setPending(false);
-      inputRef.current?.focus();
+      formRef.current?.querySelector("textarea")?.focus();
     }
   }
 
@@ -78,10 +79,9 @@ export function HelpChat({ locale }: { locale: SiteLocale }) {
             ))}
             {pending ? <li className="self-start px-1 text-[var(--muted)]">{copy.waiting}</li> : null}
           </ol>
-          <form onSubmit={ask} className="border-t border-[var(--line)] p-3">
+          <form ref={formRef} onSubmit={ask} className="border-t border-[var(--line)] p-3">
             <div className="flex items-end gap-2">
-              <textarea
-                ref={inputRef}
+              <Textarea
                 value={question}
                 onChange={(event) => setQuestion(event.target.value)}
                 onKeyDown={(event) => {
@@ -92,7 +92,7 @@ export function HelpChat({ locale }: { locale: SiteLocale }) {
                 maxLength={QUESTION_MAX}
                 placeholder={copy.placeholder}
                 aria-label={copy.placeholder}
-                className="min-h-11 flex-1 resize-none rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-[0.875rem] text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--primary)]"
+                className="min-h-11 flex-1 resize-none text-[0.875rem]"
               />
               <button type="submit" disabled={pending || !question.trim()} className="button-primary button-compact">{copy.send}</button>
             </div>
