@@ -10,6 +10,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // 도움말 챗봇이 실행 중에 읽는다. standalone 빌드는 import 하지 않은 파일을 빼므로 직접 넣는다.
+  outputFileTracingIncludes: { "/api/help/ask": ["./docs/quick-reference.md"] },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
