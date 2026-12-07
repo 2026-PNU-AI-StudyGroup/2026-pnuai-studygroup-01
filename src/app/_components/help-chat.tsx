@@ -10,7 +10,7 @@ type Message = { from: "me" | "bot"; text: string; failed?: boolean };
 const QUESTION_MAX = 500;
 
 /** 오른쪽 아래 동그라미. 누르면 빠른 참조를 근거로 답하는 도움말 채팅창이 열린다. */
-export function HelpChat({ locale }: { locale: SiteLocale }) {
+export function HelpChat({ locale, userId }: { locale: SiteLocale; userId: string }) {
   const copy = locale === "ko"
     ? { open: "도움말 열기", close: "도움말 닫기", title: "도움말", hint: "어떤 버튼을 눌러야 할지 물어보세요.", example: "예: 보고서는 어디서 내나요?", placeholder: "질문을 입력하세요", send: "보내기", waiting: "답변을 만드는 중…", failed: "연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.", note: "답이 틀릴 수 있습니다. 중요한 일은 관리자에게 확인하세요." }
     : { open: "Open help", close: "Close help", title: "Help", hint: "Ask which buttons to press.", example: "e.g. Where do I submit a report?", placeholder: "Type a question", send: "Send", waiting: "Writing an answer…", failed: "Could not connect. Please try again shortly.", note: "Answers can be wrong. Check important steps with an administrator." };
@@ -22,6 +22,24 @@ export function HelpChat({ locale }: { locale: SiteLocale }) {
   const formRef = useRef<HTMLFormElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
+  // 창을 닫거나 화면을 옮겨도 대화가 남게 탭 저장소에 둔다. 탭을 닫으면 지워지고, 계정마다 따로 둔다.
+  const storageKey = `help-chat:${userId}`;
+  const [restored, setRestored] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]") as Message[];
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 서버 렌더와 맞추려고 저장소는 붙은 뒤에 읽는다.
+      if (Array.isArray(saved)) setMessages(saved);
+    } catch {
+      // 깨진 기록은 버리고 새로 시작한다.
+    }
+    setRestored(true);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (restored) sessionStorage.setItem(storageKey, JSON.stringify(messages.slice(-40)));
+  }, [messages, restored, storageKey]);
 
   useEffect(() => {
     if (!open) return;
@@ -47,7 +65,7 @@ export function HelpChat({ locale }: { locale: SiteLocale }) {
     setQuestion("");
     setPending(true);
     try {
-      const response = await fetch("/api/help/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: text }) });
+      const response = await fetch("/api/help/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: text, page: window.location.pathname }) });
       const data = (await response.json().catch(() => ({}))) as { answer?: string; message?: string };
       setMessages((current) => [...current, response.ok && data.answer ? { from: "bot", text: data.answer } : { from: "bot", text: data.message ?? copy.failed, failed: true }]);
     } catch {

@@ -273,7 +273,7 @@ export async function AppShell({ role, userId, userName, currentPath, children, 
           return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`snap-color my-1 flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold ${active ? "text-[var(--primary)]" : "text-[var(--muted)]"}`}><NavIcon name={item.icon} active={active} /><UiText>{item.label}</UiText></Link>;
         })}
       </nav>
-      <HelpChat locale={locale} />
+      <HelpChat locale={locale} userId={userId} />
       <AppToaster />
       <PopupAnnouncements />
     </div>
