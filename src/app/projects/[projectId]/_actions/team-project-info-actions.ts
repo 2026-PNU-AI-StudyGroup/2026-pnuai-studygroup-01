@@ -24,6 +24,7 @@ const inputSchema = z.object({
   teamId: z.string().uuid(),
   title: z.string(),
   description: z.string(),
+  serviceUrl: z.string().optional(),
 });
 
 export async function updateTeamProjectInfoAction(

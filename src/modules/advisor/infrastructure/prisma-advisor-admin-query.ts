@@ -55,18 +55,3 @@ export async function listProgramAdvisors(client: PrismaClient, programId: strin
     activeToken: invitation.tokens[0] ?? null,
   }));
 }
-
-export type ProgramTopicForAssignment = {
-  id: string;
-  title: string;
-  team: { name: string; confirmedAt: Date | null } | null;
-};
-
-// 할당 체크박스용: 프로그램의 topic(+팀명) 목록.
-export async function listProgramTopicsForAssignment(client: PrismaClient, programId: string): Promise<ProgramTopicForAssignment[]> {
-  return client.topic.findMany({
-    where: { programId },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, title: true, projectTeam: { select: { name: true, confirmedAt: true } } },
-  }).then((topics) => topics.map(({ projectTeam, ...topic }) => ({ ...topic, team: projectTeam })));
-}

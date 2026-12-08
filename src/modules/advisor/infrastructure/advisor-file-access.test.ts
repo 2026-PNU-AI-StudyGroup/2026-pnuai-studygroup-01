@@ -7,18 +7,24 @@ describe("teamFileAccessWhere", () => {
     expect(teamFileAccessWhere({ id: "u1", role: "ADMIN" })).toEqual({});
   });
 
-  it("ADVISOR는 배정된 topic의 팀만, 심사를 멈춘 프로그램은 빼고 접근한다", () => {
+  it("ADVISOR는 심사하는 프로그램의 팀만, 거두거나 멈춘 초대는 빼고 접근한다", () => {
     expect(teamFileAccessWhere({ id: "adv-1", role: "ADVISOR" })).toEqual({
-      project: { advisors: { some: {
-        userId: "adv-1",
-        topic: { program: { advisorInvitations: { none: { userId: "adv-1", suspendedAt: { not: null } } } } },
-      } } },
+      project: {
+        status: "ACTIVE",
+        author: { isTestAccount: false },
+        projectTeam: { isNot: null },
+        program: { OR: [
+          { judges: { some: { userId: "adv-1" } } },
+          { advisorInvitations: { some: { userId: "adv-1", revokedAt: null, suspendedAt: null } } },
+        ] },
+      },
     });
   });
 
-  it("PROFESSOR/STUDENT는 기존 프로젝트 작업공간 권한 조건을 유지한다", () => {
-    const where = teamFileAccessWhere({ id: "u1", role: "PROFESSOR" });
-    expect(where).toMatchObject({
+  it("PROFESSOR/STUDENT는 기존 작업공간 권한에 심사하는 프로그램의 팀을 더한다", () => {
+    const where = teamFileAccessWhere({ id: "u1", role: "PROFESSOR" }) as { OR: unknown[] };
+    expect(where.OR[1]).toMatchObject({ project: { program: { OR: [{ judges: { some: { userId: "u1" } } }, expect.anything()] } } });
+    expect(where.OR[0]).toMatchObject({
       AND: [
         { OR: [{ project: { program: { endsAt: { gt: expect.any(Date) } } } }, { confirmedAt: { not: null } }] },
         { OR: [{ OR: [{ project: { managerId: "u1" } }, { project: { assistants: { some: { userId: "u1" } } } }] }, { memberships: { some: { userId: "u1", endedAt: null } } }] },

@@ -109,6 +109,7 @@ export type PublicTopicSummary = TopicSummary & {
   authorName: string;
   professorName: string | null;
   sourceUrl?: string | null;
+  serviceUrl?: string | null;
   showcaseIntro?: string | null;
   thumbnailPath?: string | null;
   posterPath?: string | null;

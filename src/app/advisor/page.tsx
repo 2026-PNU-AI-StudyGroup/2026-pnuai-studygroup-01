@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { listAssignedProjects } from "@/modules/advisor/infrastructure/prisma-advisor-workspace-query";
+import { listAssignedProjects, reviewProgress } from "@/modules/advisor/infrastructure/prisma-advisor-workspace-query";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { cardClass, CardHead, Missing, Pill } from "@/modules/project-program/ui/work-screen";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
@@ -11,31 +11,18 @@ import { prisma } from "@/shared/infrastructure/database/prisma";
 import { ExplorerLayout } from "@/shared/ui/explorer-layout";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return getLocalizedMetadata("담당 프로젝트");
+  return getLocalizedMetadata("심사");
 }
 
 // 프로젝트, 팀, 채점, 피드백, 다음 할 일. 목록 폭이 44rem 아래면 나머지 칸이 이름 밑으로 흐른다.
 const rowGrid = "@min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,11rem)_6rem_4.5rem_4rem]";
-
-/** 팀마다 배정된 채점표 수, 이 위원이 저장한 채점표 수, 남긴 피드백 수. 상세 화면과 같은 채점표(보관, 예전 것 제외)만 센다. */
-async function reviewProgress(advisorId: string, teamIds: string[]) {
-  if (!teamIds.length) return new Map<string, { rubrics: number; scored: number; feedback: number }>();
-  const rubric = { archivedAt: null, legacy: false };
-  const [rubrics, scored, feedback] = await Promise.all([
-    prisma.projectTeamRubricEvaluation.groupBy({ by: ["projectTeamId"], where: { projectTeamId: { in: teamIds }, rubric }, _count: { _all: true } }),
-    prisma.advisorEvaluation.groupBy({ by: ["projectTeamId"], where: { advisorId, projectTeamId: { in: teamIds }, rubric }, _count: { _all: true } }),
-    prisma.advisorFeedback.groupBy({ by: ["projectTeamId"], where: { advisorId, projectTeamId: { in: teamIds } }, _count: { _all: true } }),
-  ]);
-  const count = (rows: Array<{ projectTeamId: string; _count: { _all: number } }>, teamId: string) => rows.find((row) => row.projectTeamId === teamId)?._count._all ?? 0;
-  return new Map(teamIds.map((teamId) => [teamId, { rubrics: count(rubrics, teamId), scored: count(scored, teamId), feedback: count(feedback, teamId) }]));
-}
 
 export default async function AdvisorAssignmentsPage() {
   const actor = await getCurrentActor();
   if (!actor) redirect("/sign-in");
 
   const projects = await listAssignedProjects(prisma, actor.id);
-  const progress = await reviewProgress(actor.id, projects.flatMap(({ team }) => team ? [team.id] : []));
+  const progress = await reviewProgress(prisma, actor.id, projects.flatMap(({ team }) => team ? [team.id] : []));
   const unscored = projects.filter(({ team }) => {
     const row = team ? progress.get(team.id) : undefined;
     return row ? row.scored < row.rubrics : false;
@@ -43,22 +30,22 @@ export default async function AdvisorAssignmentsPage() {
   const anyRubric = [...progress.values()].some(({ rubrics }) => rubrics > 0);
   const finding = !projects.length ? undefined : unscored
     ? <b className="font-semibold"><UiText>{`채점이 남은 프로젝트가 ${unscored}개 있습니다.`}</UiText></b>
-    : anyRubric ? <UiText>{"배정된 채점표를 모두 저장했습니다."}</UiText> : <UiText>{"아직 배정된 채점표가 없습니다."}</UiText>;
+    : anyRubric ? <UiText>{"모든 팀의 채점표를 저장했습니다."}</UiText> : <UiText>{"아직 채점표가 준비되지 않았습니다."}</UiText>;
 
   return (
     <ExplorerLayout>
       <div className="@container grid gap-3.5">
         <header>
-          <h1 className="text-2xl font-bold leading-[1.875rem] text-[var(--ink)]"><UiText>{"담당 프로젝트"}</UiText></h1>
+          <h1 className="text-2xl font-bold leading-[1.875rem] text-[var(--ink)]"><UiText>{"심사"}</UiText></h1>
           {finding ? <p className="mt-1.5 text-sm text-[var(--ink)]">{finding}</p> : null}
         </header>
 
         <section aria-labelledby="advisor-assignments-title" className={`${cardClass} @container`}>
-          <CardHead id="advisor-assignments-title" title={<UiText>{"배정된 프로젝트"}</UiText>} count={<>{projects.length}<UiText>{"개"}</UiText></>} />
+          <CardHead id="advisor-assignments-title" title={<UiText>{"채점할 팀"}</UiText>} count={<>{projects.length}<UiText>{"개"}</UiText></>} />
           {projects.length === 0 ? (
             <div role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem]">
-              <h3 className="font-medium text-[var(--ink)]"><UiText>{"할당된 프로젝트가 없습니다"}</UiText></h3>
-              <p className="mt-0.5 text-[var(--muted)]"><UiText>{"관리자가 담당 프로젝트를 배정하면 이곳에 표시됩니다."}</UiText></p>
+              <h3 className="font-medium text-[var(--ink)]"><UiText>{"채점할 팀이 없습니다"}</UiText></h3>
+              <p className="mt-0.5 text-[var(--muted)]"><UiText>{"심사위원으로 지정된 프로그램에 팀이 생기면 이곳에 표시됩니다."}</UiText></p>
             </div>
           ) : (
             <>

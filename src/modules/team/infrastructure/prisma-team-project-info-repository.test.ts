@@ -62,12 +62,13 @@ describe("PrismaTeamProjectInfoRepository", () => {
     await expect(new PrismaTeamProjectInfoRepository(db.value).update("team-1", leader, {
       title: "새 프로젝트",
       description: "새 설명",
+      serviceUrl: "https://indoor.example.com/",
     })).resolves.toBe("UPDATED");
 
     expect(db.updateTeam).not.toHaveBeenCalled();
     expect(db.updateTopic).toHaveBeenCalledWith({
       where: { id: "topic-1" },
-      data: { title: "새 프로젝트", description: "새 설명" },
+      data: { title: "새 프로젝트", description: "새 설명", serviceUrl: "https://indoor.example.com/" },
     });
     expect(db.queryRaw).toHaveBeenCalledTimes(2);
     expect((db.queryRaw.mock.calls[0][0] as { strings: readonly string[] }).strings.join("?"))
@@ -82,6 +83,7 @@ describe("PrismaTeamProjectInfoRepository", () => {
     await expect(new PrismaTeamProjectInfoRepository(db.value).update("team-1", leader, {
       title: "새 프로젝트",
       description: "새 설명",
+      serviceUrl: "https://indoor.example.com/",
     })).resolves.toBe("FORBIDDEN");
 
     expect(db.updateTeam).not.toHaveBeenCalled();
@@ -94,6 +96,7 @@ describe("PrismaTeamProjectInfoRepository", () => {
     await expect(new PrismaTeamProjectInfoRepository(db.value).update("team-1", leader, {
       title: "새 프로젝트",
       description: "새 설명",
+      serviceUrl: "https://indoor.example.com/",
     })).resolves.toBe("NOT_IN_PROGRESS");
 
     expect(db.updateTeam).not.toHaveBeenCalled();
@@ -106,6 +109,7 @@ describe("PrismaTeamProjectInfoRepository", () => {
     await expect(new PrismaTeamProjectInfoRepository(db.value).update("team-1", leader, {
       title: "새 프로젝트",
       description: "새 설명",
+      serviceUrl: "https://indoor.example.com/",
     })).resolves.toBe("NOT_IN_PROGRESS");
 
     expect(db.updateTeam).not.toHaveBeenCalled();

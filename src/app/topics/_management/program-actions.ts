@@ -253,6 +253,27 @@ export async function updateProgramManagersAction(_state: ProgramActionState, fo
   };
 }
 
+/** 학교 계정 심사위원(교수, 관리자)을 통째로 바꾼다. 외부 심사위원은 초대 링크로 따로 부른다. */
+export async function updateProgramJudgesAction(_state: ProgramActionState, formData: FormData): Promise<ProgramActionState> {
+  const currentActor = await actor();
+  if (currentActor.role !== "ADMIN") return { status: "error", message: "관리자만 심사위원을 지정할 수 있습니다." };
+  const programId = programIdSchema.safeParse(formData.get("programId"));
+  if (!programId.success) return { status: "error", message: "프로그램을 다시 확인해 주세요." };
+  const requestedIds = [...new Set(formData.getAll("judgeIds").filter((value): value is string => typeof value === "string" && value.length > 0))];
+  // 정지된 계정이나 학생이 심사위원으로 남지 않게 실제 계정을 다시 확인한다.
+  const judges = requestedIds.length
+    ? await prisma.user.findMany({ where: { id: { in: requestedIds }, role: { in: ["PROFESSOR", "ADMIN"] }, accountStatus: "ACTIVE" }, select: { id: true } })
+    : [];
+  // 점수는 심사위원 표(advisor_evaluation)에 사람별로 남아 있어, 지정을 풀었다 다시 지정해도 그대로 돌아온다.
+  await prisma.$transaction([
+    prisma.programJudge.deleteMany({ where: { programId: programId.data, userId: { notIn: judges.map(({ id }) => id) } } }),
+    prisma.programJudge.createMany({ data: judges.map(({ id }) => ({ programId: programId.data, userId: id, assignedById: currentActor.id })), skipDuplicates: true }),
+  ]);
+  refreshManagement(programId.data, "advisors");
+  revalidatePath("/advisor", "layout");
+  return { status: "success", message: judges.length ? `학교 심사위원 ${judges.length}명을 저장했습니다.` : "학교 심사위원을 비웠습니다." };
+}
+
 export async function updateProgramOperationAction(_state: ProgramActionState, formData: FormData): Promise<ProgramActionState> {
   const programId = programIdSchema.safeParse(formData.get("programId"));
   const input = programOperationSchema.safeParse(Object.fromEntries(formData));

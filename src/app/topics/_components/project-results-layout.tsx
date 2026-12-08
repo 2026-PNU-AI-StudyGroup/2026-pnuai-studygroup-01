@@ -123,7 +123,8 @@ export function ProjectCard({ id, title, href, description, image, fallback, cov
 }) {
   return (
     <>
-      <div className="aspect-[16/10] overflow-hidden border-b border-[var(--line)] bg-[var(--surface-subtle)]">
+      {/* 썸네일도 같은 곳으로 간다. 제목 링크가 이미 있어 탭 순서와 읽기에서는 뺀다. */}
+      <Link href={href} tabIndex={-1} aria-hidden="true" className="block aspect-[16/10] overflow-hidden border-b border-[var(--line)] bg-[var(--surface-subtle)]">
         {image ? (
           // /api/files 는 로그인 쿠키를 요구해 이미지 최적화를 거치지 않는다.
           // eslint-disable-next-line @next/next/no-img-element
@@ -138,7 +139,7 @@ export function ProjectCard({ id, title, href, description, image, fallback, cov
             </span>
           </span>
         )}
-      </div>
+      </Link>
       <div className="flex flex-1 flex-col gap-3 p-3.5">
         <div className="min-w-0">
           <h3 id={id} className="line-clamp-2 text-[0.9375rem] font-semibold leading-snug">

@@ -325,6 +325,15 @@ describe("프로젝트 프로그램 관리", () => {
     }));
   });
 
+  it("보고서 마감이 수행 기간 밖에 남는 일정 변경은 보고서 이름과 함께 막는다", async () => {
+    const value = repository({ updateSchedule: vi.fn(async () => ({ reportsOutsideExecution: ["최종 보고서"] })) });
+    const at = new Date("2026-04-01T00:00:00Z");
+    await expect(new ProjectProgramService(value).updateSchedule({ id: "admin", role: "ADMIN" }, "program-1", {
+      startsAt: at, endsAt: at, projectRegistrationStartsAt: at, projectRegistrationEndsAt: at,
+      recruitmentStartsAt: null, recruitmentEndsAt: null, executionStartsAt: at, executionEndsAt: at,
+    })).rejects.toThrow("보고서 마감이 수행 기간 밖에 남습니다: 최종 보고서.");
+  });
+
   it("관리자가 프로그램 아이콘을 변경한다", async () => {
     const value = repository({ changeIcon: vi.fn(async () => true) });
     await new ProjectProgramService(value).changeIcon({ id: "admin", role: "ADMIN" }, "program-1", "ROCKET");

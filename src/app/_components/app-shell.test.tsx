@@ -47,6 +47,9 @@ vi.mock("@/shared/infrastructure/database/prisma", () => ({
     projectAssistant: {
       count: projectAssistantCountMock,
     },
+    topic: {
+      count: vi.fn(async () => 0),
+    },
   },
 }));
 vi.mock("@/modules/identity/ui/account-popover", () => ({

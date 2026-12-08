@@ -14,7 +14,7 @@ const { getCurrentActor, listAssignedProjects, findAssignedProject, findAdvisorR
 
 vi.mock("next/navigation", () => ({ redirect: vi.fn(), notFound: vi.fn(), useRouter: vi.fn() }));
 vi.mock("@/modules/identity/infrastructure/current-actor", () => ({ getCurrentActor }));
-vi.mock("@/modules/advisor/infrastructure/prisma-advisor-workspace-query", () => ({ listAssignedProjects, findAssignedProject, findAdvisorReview }));
+vi.mock("@/modules/advisor/infrastructure/prisma-advisor-workspace-query", async (importOriginal) => ({ ...(await importOriginal<object>()), listAssignedProjects, findAssignedProject, findAdvisorReview }));
 vi.mock("@/shared/infrastructure/database/prisma", () => ({
   prisma: {
     projectTeamRubricEvaluation: { groupBy: groupBy.rubrics },
@@ -30,7 +30,7 @@ vi.mock("@/shared/ui/artifact-media", () => ({ ARTIFACT_TYPE_LABELS: { LINK: "�
 const advisor = { id: "advisor-1", name: "정민서", email: "advisor@pusan.ac.kr", image: null, role: "ADVISOR" as const };
 const program = { id: "program-1", name: "제7회 해커톤", endsAt: new Date("2099-12-31T00:00:00Z") };
 
-describe("자문위원 담당 프로젝트 화면", () => {
+describe("심사 화면", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getCurrentActor.mockResolvedValue(advisor);
@@ -48,7 +48,7 @@ describe("자문위원 담당 프로젝트 화면", () => {
 
     render(await AdvisorAssignmentsPage());
 
-    expect(screen.getByRole("heading", { level: 1, name: "담당 프로젝트" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "심사" })).toBeInTheDocument();
     expect(screen.getByText("채점이 남은 프로젝트가 1개 있습니다.")).toBeInTheDocument();
     const first = screen.getByRole("heading", { name: "길찾기" }).closest("li")!;
     expect(within(first).getByText("1 / 2")).toBeInTheDocument();
@@ -59,12 +59,12 @@ describe("자문위원 담당 프로젝트 화면", () => {
     expect(groupBy.rubrics).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ projectTeamId: { in: ["team-1", "team-2"] } }) }));
   });
 
-  it("배정이 없으면 표의 틀 안에 한 문장을 남긴다", async () => {
+  it("채점할 팀이 없으면 표의 틀 안에 한 문장을 남긴다", async () => {
     listAssignedProjects.mockResolvedValue([]);
 
     render(await AdvisorAssignmentsPage());
 
-    expect(screen.getByText("할당된 프로젝트가 없습니다")).toBeInTheDocument();
+    expect(screen.getByText("채점할 팀이 없습니다")).toBeInTheDocument();
     expect(groupBy.rubrics).not.toHaveBeenCalled();
   });
 

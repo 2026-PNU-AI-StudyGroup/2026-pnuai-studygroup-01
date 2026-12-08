@@ -86,11 +86,19 @@ describe("AdvisorReviewService", () => {
     });
   });
 
-  it("자문위원이 아닌 actor는 거부한다", async () => {
+  it("심사하는 프로그램의 프로젝트가 아니면 거부한다", async () => {
     const repo = repository();
+    repo.findAssignment.mockResolvedValue(null);
     await expect(new AdvisorReviewService(repo).saveScores({ id: "u-1", role: "STUDENT" }, scoreInput(), now))
       .rejects.toBeInstanceOf(AdvisorOperationError);
-    expect(repo.findAssignment).not.toHaveBeenCalled();
+    expect(repo.saveScores).not.toHaveBeenCalled();
+  });
+
+  it("심사위원으로 지정된 교수도 같은 길로 채점한다", async () => {
+    const repo = repository();
+    await new AdvisorReviewService(repo).saveScores({ id: "prof-1", role: "PROFESSOR" }, scoreInput(), now);
+    expect(repo.findAssignment).toHaveBeenCalledWith("prof-1", expect.any(String));
+    expect(repo.saveScores).toHaveBeenCalled();
   });
 
   it("배정되지 않은 채점표는 거부한다", async () => {

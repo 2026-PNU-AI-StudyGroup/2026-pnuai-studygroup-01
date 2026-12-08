@@ -384,6 +384,16 @@ export class PrismaProjectProgramRepository implements ProjectProgramRepository 
         studentProjectCreationEnabled: transitionToDirect ? false : current.studentProjectCreationEnabled,
         projectTeamMinSize: transitionToDirect ? 1 : current.projectTeamMinSize,
       });
+      const reportsOutside = await transaction.programReportDefinition.findMany({
+        where: {
+          programId: id,
+          archivedAt: null,
+          OR: [{ dueAt: { lt: normalized.executionStartsAt } }, { dueAt: { gt: normalized.executionEndsAt } }],
+        },
+        orderBy: { position: "asc" },
+        select: { title: true },
+      });
+      if (reportsOutside.length) return { reportsOutsideExecution: reportsOutside.map(({ title }) => title) };
       await transaction.projectProgram.update({
         where: { id },
         data: {

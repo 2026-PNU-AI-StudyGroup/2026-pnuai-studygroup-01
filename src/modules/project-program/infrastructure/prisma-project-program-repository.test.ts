@@ -148,6 +148,7 @@ describe("Prisma 프로그램 저장소", () => {
     const transaction = {
       $queryRaw: vi.fn().mockResolvedValue([{ id: "program-1" }]),
       topic: { findFirst: vi.fn().mockResolvedValue(null) },
+      programReportDefinition: { findMany: vi.fn().mockResolvedValue([]) },
       projectProgram: {
         findUnique: vi.fn().mockResolvedValue({ ...current, studentProjectCreationEnabled: true, recruitmentStartsAt: null, recruitmentEndsAt: null }),
         update: vi.fn().mockResolvedValue({ id: "program-1" }),

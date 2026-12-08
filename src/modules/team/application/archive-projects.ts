@@ -22,6 +22,7 @@ export type ArchivedProject = {
   /** memberNames 의 첫 사람이 팀장인지. 계정 없이 옮겨 넣은 명단에는 팀장이 없다. */
   leaderListed: boolean;
   sourceUrl?: string;
+  serviceUrl?: string;
   thumbnailPath?: string;
   posterPath?: string;
   showcaseIntro?: string;

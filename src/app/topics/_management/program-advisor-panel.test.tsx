@@ -1,5 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/app/topics/_management/program-actions", () => ({ updateProgramJudgesAction: vi.fn() }));
 
 import { ProgramAdvisorPanel } from "@/app/topics/_management/program-advisor-panel";
 import type { ProgramAdvisorRow } from "@/modules/advisor/infrastructure/prisma-advisor-admin-query";
@@ -33,7 +35,7 @@ function panel(advisors: ProgramAdvisorRow[]) {
     <ProgramAdvisorPanel
       programId={programId}
       advisors={advisors}
-      topics={[{ id: "70000000-0000-4000-8000-000000000001", title: "실내 길찾기", team: { name: "1팀", confirmedAt: null } }]}
+      judgeCandidates={[{ id: "80000000-0000-4000-8000-000000000001", name: "이교수", email: "lee@example.com", role: "PROFESSOR", assigned: true }]}
       scoreboard={[]}
     />
   );
@@ -58,23 +60,27 @@ describe("ProgramAdvisorPanel", () => {
     expect(within(revokedSection).getByRole("button", { name: "다시 초대" })).toBeEnabled();
   });
 
-  it("현재 심사단 목록과 팀 할당에는 회수한 위원을 넣지 않는다", () => {
+  it("현재 심사단 목록에는 회수한 위원을 넣지 않는다", () => {
     render(panel([serving, withdrawn]));
 
-    const listSection = sectionFor("자문위원 목록");
+    const listSection = sectionFor("외부 심사위원");
     expect(within(listSection).getByText("김위원")).toBeInTheDocument();
     expect(within(listSection).queryByText("박위원")).not.toBeInTheDocument();
+  });
 
-    const assignSection = sectionFor("팀 할당");
-    expect(within(assignSection).getByText("김위원")).toBeInTheDocument();
-    expect(within(assignSection).queryByText("박위원")).not.toBeInTheDocument();
+  it("학교 심사위원은 가입한 교수, 관리자를 체크로 고른다", () => {
+    render(panel([serving]));
+
+    const judgeSection = sectionFor("학교 심사위원");
+    expect(within(judgeSection).getByRole("checkbox", { name: /이교수/ })).toBeChecked();
+    expect(within(judgeSection).getByRole("button", { name: "심사위원 저장" })).toBeEnabled();
   });
 
   it("멈춰 둔 위원은 멈춤으로 표시하고 다시 열기를 내민다", () => {
     // 링크는 살아 있으므로 재발급으로 바꾸지 않는다. 다시 열면 그 링크가 그대로 열린다.
     render(panel([{ ...serving, suspendedAt: new Date("2026-09-10T00:00:00Z") }]));
 
-    const listSection = sectionFor("자문위원 목록");
+    const listSection = sectionFor("외부 심사위원");
     expect(within(listSection).getByText("심사 멈춤")).toBeInTheDocument();
     expect(within(listSection).getByRole("button", { name: "심사 다시 열기" })).toBeEnabled();
     expect(within(listSection).getByRole("button", { name: "링크 재발급" })).toBeDisabled();
@@ -90,7 +96,7 @@ describe("ProgramAdvisorPanel", () => {
     // 전원을 회수한 프로그램에서 목록이 통째로 비면 되살릴 대상조차 볼 수 없다.
     render(panel([withdrawn]));
 
-    expect(screen.getByText("이 프로그램에 초대한 자문위원이 없습니다.")).toBeInTheDocument();
+    expect(screen.getByText("이 프로그램에 초대한 외부 심사위원이 없습니다.")).toBeInTheDocument();
     expect(within(sectionFor("회수한 위원")).getByRole("button", { name: "다시 초대" })).toBeEnabled();
   });
 

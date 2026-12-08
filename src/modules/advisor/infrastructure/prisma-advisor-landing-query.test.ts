@@ -4,7 +4,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import {
   advisorProgramHref,
   findAdvisorLandingPath,
-  hasAdvisorProjectAssignments,
+  hasJudgingProjects,
 } from "@/modules/advisor/infrastructure/prisma-advisor-landing-query";
 
 function clientWith(assignedCount: number, programId: string | null) {
@@ -12,7 +12,7 @@ function clientWith(assignedCount: number, programId: string | null) {
   const findFirst = vi.fn().mockResolvedValue(programId ? { programId } : null);
   return {
     client: {
-      projectAdvisor: { count },
+      topic: { count },
       programAdvisorInvitation: { findFirst },
     } as unknown as PrismaClient,
     count,
@@ -21,14 +21,13 @@ function clientWith(assignedCount: number, programId: string | null) {
 }
 
 describe("findAdvisorLandingPath", () => {
-  it("담당 프로젝트 배정이 있으면 담당 목록으로 보낸다", async () => {
+  it("채점할 팀이 있으면 심사 화면으로 보낸다", async () => {
     const { client } = clientWith(2, "program-1");
 
     await expect(findAdvisorLandingPath(client, "advisor-1")).resolves.toBe("/advisor");
   });
 
-  it("배정이 없으면 불려 온 프로그램 심사 화면으로 보낸다", async () => {
-    // 프로그램 초대만 받은 위원의 담당 목록은 언제나 비어 있어 첫 화면으로 쓸 수 없다.
+  it("채점할 팀이 아직 없으면 불려 온 프로그램 화면으로 보낸다", async () => {
     const { client, findFirst } = clientWith(0, "program-1");
 
     await expect(findAdvisorLandingPath(client, "advisor-1")).resolves.toBe("/topics?programId=program-1");
@@ -43,25 +42,29 @@ describe("findAdvisorLandingPath", () => {
     expect(findFirst.mock.calls[0][0].orderBy).toEqual({ createdAt: "desc" });
   });
 
-  it("배정도 초대도 없으면 목록 화면이 스스로 빈 상태를 세우게 둔다", async () => {
+  it("채점할 팀도 초대도 없으면 목록 화면이 스스로 빈 상태를 세우게 둔다", async () => {
     const { client } = clientWith(0, null);
 
     await expect(findAdvisorLandingPath(client, "advisor-1")).resolves.toBe("/topics");
   });
 });
 
-describe("hasAdvisorProjectAssignments", () => {
-  it("배정 수가 0이면 거짓이다", async () => {
+describe("hasJudgingProjects", () => {
+  it("심사하는 프로그램에 팀이 없으면 거짓이다", async () => {
     const { client, count } = clientWith(0, null);
 
-    await expect(hasAdvisorProjectAssignments(client, "advisor-1")).resolves.toBe(false);
-    expect(count).toHaveBeenCalledWith({ where: { userId: "advisor-1" } });
+    await expect(hasJudgingProjects(client, "advisor-1")).resolves.toBe(false);
+    // 학교 계정 심사위원과 거두거나 멈추지 않은 외부 초대 둘 다 센다.
+    expect(count.mock.calls[0][0].where.program).toEqual({ OR: [
+      { judges: { some: { userId: "advisor-1" } } },
+      { advisorInvitations: { some: { userId: "advisor-1", revokedAt: null, suspendedAt: null } } },
+    ] });
   });
 
-  it("배정이 하나라도 있으면 참이다", async () => {
+  it("채점할 팀이 하나라도 있으면 참이다", async () => {
     const { client } = clientWith(1, null);
 
-    await expect(hasAdvisorProjectAssignments(client, "advisor-1")).resolves.toBe(true);
+    await expect(hasJudgingProjects(client, "advisor-1")).resolves.toBe(true);
   });
 });
 

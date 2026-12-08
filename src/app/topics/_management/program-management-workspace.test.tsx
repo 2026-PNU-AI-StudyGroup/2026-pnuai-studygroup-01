@@ -50,12 +50,12 @@ describe("ProgramManagementHeader", () => {
     expect(screen.queryByRole("navigation", { name: "평가 화면" })).not.toBeInTheDocument();
   });
 
-  it("평가 안에서는 투표, 채점표, 집계, 자문위원을 아래 줄로 나눈다", () => {
+  it("평가 안에서는 투표, 채점표, 집계, 심사위원을 아래 줄로 나눈다", () => {
     render(<ProgramManagementHeader program={program} tab="advisors" pendingApprovalCount={0} />);
 
     expect(within(screen.getByRole("navigation", { name: "프로그램 관리 탭" })).getByRole("link", { name: "평가" })).toHaveAttribute("aria-current", "page");
     const evaluation = screen.getByRole("navigation", { name: "평가 화면" });
-    expect(within(evaluation).getAllByRole("link").map((link) => link.textContent)).toEqual(["투표", "채점표", "집계", "자문위원"]);
-    expect(within(evaluation).getByRole("link", { name: "자문위원" })).toHaveAttribute("aria-current", "page");
+    expect(within(evaluation).getAllByRole("link").map((link) => link.textContent)).toEqual(["투표", "채점표", "집계", "심사위원"]);
+    expect(within(evaluation).getByRole("link", { name: "심사위원" })).toHaveAttribute("aria-current", "page");
   });
 });

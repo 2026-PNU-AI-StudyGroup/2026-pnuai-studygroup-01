@@ -145,7 +145,7 @@ export class PrismaAdvisorAdminRepository implements AdvisorAdminRepository {
    *
    * 멈출 때는 세션을 끊는다. 이미 들어와 있는 화면까지 닫아야 멈춘 것이다. 다만 다른
    * 프로그램 심사가 살아 있으면 세션은 둔다. 회수와 같은 이유다. 멈춘 프로그램은 세션이
-   * 남아도 usableAssignmentWhere 와 hasActiveAdvisorInvitation 에서 걸린다.
+   * 남아도 judgedProgramWhere 와 hasActiveAdvisorInvitation 에서 걸린다.
    */
   async setInvitationSuspended(input: {
     target: AdvisorInvitationTarget;
@@ -280,46 +280,5 @@ export class PrismaAdvisorAdminRepository implements AdvisorAdminRepository {
       } });
       return true;
     });
-  }
-
-  // 전체 교체 방식(프로그램 스코프): 이 프로그램의 topic만 동기화 — 다른 프로그램 할당은 보존.
-  async assignTeams(input: { userId: string; programId: string; topicIds: string[]; grantedById: string }) {
-    await this.client.$transaction(async (transaction) => {
-      await transaction.projectAdvisor.deleteMany({
-        where: { userId: input.userId, topic: { programId: input.programId }, topicId: { notIn: input.topicIds } },
-      });
-      const existing = await transaction.projectAdvisor.findMany({
-        where: { userId: input.userId, topic: { programId: input.programId } },
-        select: { topicId: true },
-      });
-      const have = new Set(existing.map((row) => row.topicId));
-      const candidates = input.topicIds.filter((topicId) => !have.has(topicId));
-      if (candidates.length > 0) {
-        // candidates가 실제로 이 programId 소속 topic인지 확인 후에만 생성 — 타 프로그램 topicId 주입 차단.
-        const validTopics = await transaction.topic.findMany({
-          where: { id: { in: candidates }, programId: input.programId },
-          select: { id: true },
-        });
-        const toAdd = validTopics.map((topic) => topic.id);
-        if (toAdd.length > 0) {
-          await transaction.projectAdvisor.createMany({
-            data: toAdd.map((topicId) => ({
-              id: randomUUID(),
-              topicId,
-              userId: input.userId,
-              grantedById: input.grantedById,
-            })),
-          });
-        }
-      }
-      await transaction.auditLog.create({ data: {
-        actorId: input.grantedById,
-        action: "ADVISOR_TEAMS_ASSIGNED",
-        targetType: "ADVISOR",
-        targetId: input.userId,
-        metadata: { programId: input.programId, topicIds: input.topicIds },
-      } });
-    });
-    return true;
   }
 }

@@ -95,7 +95,7 @@ export type UpdateProjectProgramBasicInfoOutcome =
   | { status: "DIVISION_SYNC_CONFIRMATION_REQUIRED"; impact: ProgramDivisionSyncImpact };
 
 export type ChangeStudentProjectPolicyOutcome = "UPDATED" | "NOT_FOUND" | "TOPICS_EXIST";
-export type UpdateProjectProgramScheduleOutcome = "UPDATED" | "NOT_FOUND" | "TOPICS_EXIST";
+export type UpdateProjectProgramScheduleOutcome = "UPDATED" | "NOT_FOUND" | "TOPICS_EXIST" | { reportsOutsideExecution: string[] };
 export type ProjectProgramScheduleUpdate = Pick<ProjectProgramDetails,
   "startsAt" | "endsAt" | "projectRegistrationStartsAt" | "projectRegistrationEndsAt" |
   "recruitmentStartsAt" | "recruitmentEndsAt" | "executionStartsAt" | "executionEndsAt"
@@ -322,6 +322,10 @@ export class ProjectProgramService {
     const outcome = await this.repository.updateSchedule(id, input);
     if (outcome === "UPDATED") return;
     if (outcome === "TOPICS_EXIST") throw new ProjectProgramOperationError("프로젝트가 하나 이상 등록된 프로그램은 참여 방식을 변경할 수 없습니다.");
+    if (typeof outcome === "object") {
+      // 학생은 수행 기간 안에서만 보고서를 낼 수 있어, 마감이 밖에 남으면 남은 날짜가 보여도 낼 수 없다.
+      throw new ProjectProgramOperationError(`보고서 마감이 수행 기간 밖에 남습니다: ${outcome.reportsOutsideExecution.join(", ")}. 보고서 마감을 먼저 옮기거나 수행 기간을 넓혀 주세요.`);
+    }
     throw new ProjectProgramOperationError("일정을 변경할 프로그램이 없습니다.");
   }
   async updateVotingPolicy(actor: CurrentActor, id: string, input: { votingPolicy: ProgramVotingPolicyDetails | null; confirmVoteReset?: ProgramVoteResetImpact }) {

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { cardClass, CardHead, daysLabel, daysUntil, Pill, pillToneFor } from "@/modules/project-program/ui/work-screen";
 import type { DashboardDeadline } from "@/app/dashboard/_lib/project-dashboard-view";
+import type { SupervisorWorkItem } from "@/app/dashboard/_lib/supervisor-work";
 import type { UserRole } from "@/modules/identity/domain/user-role";
 import type { TeamListItem } from "@/modules/team/application/team-workspace-ports";
 import {
@@ -122,7 +123,7 @@ export function DeadlineList({ deadlines, now, limit = 6 }: { deadlines: Dashboa
         <ul>
           {visible.map((deadline) => {
             const days = daysUntil(deadline.dueAt, now);
-            const href = `/projects/${deadline.projectId}/${deadline.kind === "REPORT" ? "reports" : "tasks"}`;
+            const href = deadline.kind === "REPORT" ? `/projects/${deadline.projectId}/reports?open=${deadline.key.slice("report-".length)}` : `/projects/${deadline.projectId}/tasks`;
             return (
               <li key={deadline.key} className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-3 border-t border-[var(--line)] px-5 py-2.5 transition-colors hover:bg-[#fafbfc] sm:grid-cols-[5rem_minmax(0,1fr)_4.5rem_4rem]">
                 <div className="text-[0.8125rem] leading-[1.125rem] tabular-nums">
@@ -146,6 +147,37 @@ export function DeadlineList({ deadlines, now, limit = 6 }: { deadlines: Dashboa
         </ul>
       ) : <p className="px-5 pb-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"남은 마감이 없습니다"}</UiText></p>}
       {deadlines.length > visible.length ? <p className="border-t border-[var(--line)] px-5 py-2.5 text-xs text-[var(--muted)]"><UiText>{`나머지 ${deadlines.length - visible.length}건은 각 프로젝트의 할 일과 보고서 화면에 있습니다.`}</UiText></p> : null}
+    </section>
+  );
+}
+
+/** 지도하는 쪽이 지금 손댈 일. 누르면 그 프로젝트의 보고서나 평가 탭으로 바로 간다. */
+export function SupervisorWorkList({ items, now, limit = 6 }: { items: SupervisorWorkItem[]; now: Date; limit?: number }) {
+  const visible = items.slice(0, limit);
+  return (
+    <section aria-labelledby="supervisor-work-title" className={cardClass}>
+      <CardHead id="supervisor-work-title" title={<UiText>{"검토와 채점"}</UiText>} count={<>{items.length}<UiText>{"건"}</UiText></>} />
+      <ul>
+        {visible.map((item) => {
+          const review = item.kind === "REPORT_REVIEW";
+          const days = daysUntil(item.at, now);
+          return (
+            <li key={item.key} className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-[var(--line)] px-5 py-2.5 transition-colors hover:bg-[#fafbfc] sm:grid-cols-[minmax(0,1fr)_7rem_4.5rem]">
+              <div className="min-w-0 leading-[1.125rem]">
+                <p className="truncate text-sm font-medium text-[var(--ink)]"><UiText>{item.title}</UiText></p>
+                <p className="truncate text-xs text-[var(--muted)]"><UiText>{item.projectTitle}</UiText></p>
+              </div>
+              <p className="hidden text-xs tabular-nums text-[var(--muted)] sm:block">
+                {review ? <><UiDate value={item.at} mode="date" /> <UiText>{"제출"}</UiText></> : <UiText>{`채점 마감 ${daysLabel(days)}`}</UiText>}
+              </p>
+              <Link href={item.href} className="justify-self-end whitespace-nowrap text-[0.8125rem] font-medium text-[var(--primary)] after:absolute after:inset-0 hover:underline hover:underline-offset-[3px]">
+                <UiText>{review ? "검토" : "채점"}</UiText>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      {items.length > visible.length ? <p className="border-t border-[var(--line)] px-5 py-2.5 text-xs text-[var(--muted)]"><UiText>{`나머지 ${items.length - visible.length}건은 각 프로젝트의 보고서와 평가 화면에 있습니다.`}</UiText></p> : null}
     </section>
   );
 }

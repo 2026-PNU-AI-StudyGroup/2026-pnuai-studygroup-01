@@ -21,10 +21,13 @@ export function ReportDecisionForm({
   teamId,
   reportVersionId,
   triggerClassName = rowActionClass,
+  openOnLoad = false,
 }: {
   teamId: string;
   reportVersionId: string;
   triggerClassName?: string;
+  /** 대시보드 검토 목록에서 바로 넘어오면 검토 창을 열어 둔다. */
+  openOnLoad?: boolean;
 }) {
   const [state, action, pending] = useActionState(
     decideReportAction,
@@ -37,6 +40,13 @@ export function ReportDecisionForm({
   const dialogTitleId = useId();
   const editorTitleId = useId();
   const toastMessage = useDialogSuccessToast(state, editorDialogRef);
+
+  useEffect(() => {
+    if (!openOnLoad || editorDialogRef.current?.open) return;
+    editorDialogRef.current?.showModal();
+    // 새로 고침해도 다시 열리지 않게 주소의 open 을 지운다.
+    window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+  }, [openOnLoad]);
 
   useEffect(() => {
     if (state.status === "success") confirmationDialogRef.current?.close();

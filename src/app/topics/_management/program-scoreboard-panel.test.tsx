@@ -36,7 +36,7 @@ function row(overrides: Partial<ProgramScoreboardRow> & { teamName: string }): P
 }
 
 function cell(overrides: Partial<AdvisorScoreCell> & { advisorId: string }): AdvisorScoreCell {
-  return { advisorName: "박위원", advisorEmail: "park@example.com", total: 0, scoredRubrics: 1, complete: true, ...overrides };
+  return { advisorName: "박위원", advisorEmail: "park@example.com", internal: false, total: 0, scoredRubrics: 1, complete: true, ...overrides };
 }
 
 describe("집계표 줄 세우기", () => {
@@ -157,7 +157,7 @@ describe("집계표 줄 세우기", () => {
     });
     const csv = buildScoreboardCsv([entry], [["adv-1", "박위원"]]);
 
-    expect(csv.startsWith("﻿순위,번호,팀,프로젝트,분과,내부 심사,채점자,박위원,자문 평균,자문 완료,만점,득표,\"환산 점수 (내부 50%, 자문 50%)\",수상\r\n")).toBe(true);
+    expect(csv.startsWith("﻿순위,번호,팀,프로젝트,분과,내부 심사,채점자,박위원,심사위원 평균,심사 완료,만점,득표,\"환산 점수 (내부 50%, 심사위원 50%)\",수상\r\n")).toBe(true);
     expect(csv).toContain('1,7,마팀,"AI, 그리고 교육",미분과,70,김교수,45 (일부),,0/1,100,0,70.0,대상');
   });
 

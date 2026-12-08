@@ -4,6 +4,8 @@ export type AdvisorScoreCell = {
   advisorId: string;
   advisorName: string;
   advisorEmail: string;
+  /** 학교 계정 심사위원(교수, 관리자)인지. 아니면 초대받은 외부 심사위원이다. */
+  internal: boolean;
   /** 저장한 채점표 점수의 합. 다 채점하지 않았으면 지금까지의 합이다. */
   total: number;
   /** 다 채점한 채점표 수. 0 이면 아직 손대지 않은 위원이다. */
@@ -27,7 +29,7 @@ export type ProgramScoreboardRow = {
   staffTotal: number | null;
   staffProgress: { scored: number; total: number };
   staffScorerNames: string[];
-  /** 지금 이 팀에 배정된 위원만. 배정을 풀거나 초대를 거둔 위원의 점수는 빠진다. */
+  /** 지금 이 프로그램의 심사위원만. 지정을 풀거나 초대를 거둔 위원의 점수는 빠진다. */
   advisorScores: AdvisorScoreCell[];
   /** 다 채점한 위원의 평균. 한 명도 없으면 null. */
   advisorAverage: number | null;
@@ -55,7 +57,7 @@ export async function programScoreboard(
   client: PrismaClient,
   programId: string,
 ): Promise<ProgramScoreboardRow[]> {
-  const [teams, tallies] = await Promise.all([
+  const [teams, tallies, judges] = await Promise.all([
     client.projectTeam.findMany({
       // 임시 학생 계정이 만든 프로젝트는 집계표에서 뺀다.
       where: { project: { programId, status: "ACTIVE", author: { isTestAccount: false } }, confirmedAt: { not: null } },
@@ -71,7 +73,6 @@ export async function programScoreboard(
             id: true,
             title: true,
             division: { select: { name: true, position: true } },
-            advisors: { select: { userId: true, user: { select: { name: true, email: true } } } },
           },
         },
         rubricEvaluations: {
@@ -93,7 +94,19 @@ export async function programScoreboard(
       where: { programId },
       _count: { _all: true },
     }),
+    // 심사위원은 프로그램의 모든 팀을 맡는다. 학교 계정 심사위원과 거두지 않은 외부 초대를 합친다.
+    client.projectProgram.findUnique({
+      where: { id: programId },
+      select: {
+        judges: { select: { userId: true, user: { select: { name: true, email: true } } } },
+        advisorInvitations: { where: { revokedAt: null }, select: { userId: true, user: { select: { name: true, email: true } } } },
+      },
+    }),
   ]);
+  const judgePanel = [
+    ...(judges?.judges ?? []).map((judge) => ({ ...judge, internal: true })),
+    ...(judges?.advisorInvitations ?? []).map((judge) => ({ ...judge, internal: false })),
+  ];
 
   const votesByTopic = new Map(tallies.map((row) => [row.topicId, row._count._all]));
 
@@ -115,13 +128,14 @@ export async function programScoreboard(
 
     // 한 위원이 팀당 루브릭 수만큼 행을 가진다. 위원 단위로 합쳐야 많이 채점한 위원이
     // 평균에서 가중되지 않는다.
-    const advisorScores: AdvisorScoreCell[] = team.project.advisors.map(({ userId, user }) => {
+    const advisorScores: AdvisorScoreCell[] = judgePanel.map(({ userId, user, internal }) => {
       const evaluations = team.advisorEvaluations.filter((evaluation) => evaluation.advisorId === userId && criteriaCount.has(evaluation.rubricId));
       const done = evaluations.filter((evaluation) => isComplete(evaluation.rubricId, evaluation.scores.length)).length;
       return {
         advisorId: userId,
         advisorName: user.name,
         advisorEmail: user.email,
+        internal,
         total: evaluations.reduce((sum, evaluation) => sum + evaluation.scores.reduce((subtotal, score) => subtotal + score.points, 0), 0),
         scoredRubrics: done,
         complete: criteriaCount.size > 0 && done === criteriaCount.size,

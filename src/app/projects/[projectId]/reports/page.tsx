@@ -52,6 +52,7 @@ function ReportBlock({
   advisorEnabled,
   isFocus,
   isReviewFocus,
+  openOnLoad,
   now,
 }: {
   teamId: string;
@@ -62,6 +63,7 @@ function ReportBlock({
   advisorEnabled: boolean;
   isFocus: boolean;
   isReviewFocus: boolean;
+  openOnLoad: boolean;
   now: Date;
 }) {
   const state = reportPresentationState(report);
@@ -91,7 +93,7 @@ function ReportBlock({
           {overdue ? <Pill tone="danger">{"기한 초과"}</Pill> : <Pill tone={presentation.tone}>{presentation.label}</Pill>}
           {state === "UNSUBMITTED" && !overdue && report.submissionEnabled ? <span className="text-xs text-[var(--muted)]"><UiText>{daysLabel(daysUntil(report.dueAt, now))}</UiText></span> : null}
           {canSubmit && state !== "REVISION_REQUESTED" ? (
-            <ReportSubmissionForm teamId={teamId} requirements={[submission]} triggerLabel={latest ? "새 버전 제출" : "보고서 제출"} triggerClassName={submitClass} />
+            <ReportSubmissionForm teamId={teamId} requirements={[submission]} triggerLabel={latest ? "새 버전 제출" : "보고서 제출"} triggerClassName={submitClass} openOnLoad={openOnLoad} />
           ) : null}
         </div>
       </div>
@@ -117,11 +119,11 @@ function ReportBlock({
                     {index === 0 && isTeamMember && version.decision.decision === "REVISION_REQUESTED" ? (
                       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
                         <p className="font-medium text-[var(--ink)]"><UiText>{canSubmit ? "요청 사항을 반영한 새 버전을 제출해 주세요." : `제출 기한이 지났습니다. 새 버전 제출 일정은 ${advisorEnabled ? "지도교수" : "프로젝트 관리자"}에게 확인해 주세요.`}</UiText></p>
-                        {canSubmit ? <ReportSubmissionForm teamId={teamId} requirements={[submission]} triggerLabel="수정본 제출" triggerClassName={submitClass} /> : null}
+                        {canSubmit ? <ReportSubmissionForm teamId={teamId} requirements={[submission]} triggerLabel="수정본 제출" triggerClassName={submitClass} openOnLoad={openOnLoad} /> : null}
                       </div>
                     ) : null}
                   </div>
-                ) : canReview && index === 0 ? <div className="mt-2 pl-8"><ReportDecisionForm teamId={teamId} reportVersionId={version.id} triggerClassName={isReviewFocus ? "button-primary button-compact min-h-8 px-3" : undefined} /></div> : null}
+                ) : canReview && index === 0 ? <div className="mt-2 pl-8"><ReportDecisionForm teamId={teamId} reportVersionId={version.id} triggerClassName={isReviewFocus ? "button-primary button-compact min-h-8 px-3" : undefined} openOnLoad={openOnLoad} /></div> : null}
               </li>
             ))}
           </ol>
@@ -157,8 +159,11 @@ function ReportBlock({
   );
 }
 
-export default async function TeamReportsPage({ params }: { params: Promise<{ projectId: string }> }) {
+export default async function TeamReportsPage({ params, searchParams }: { params: Promise<{ projectId: string }>; searchParams?: Promise<{ open?: string | string[] }> }) {
   const { projectId } = await params;
+  // 대시보드에서 "제출", "검토"를 누르면 그 보고서의 창을 바로 연다.
+  const { open } = (await searchParams) ?? {};
+  const openReportId = typeof open === "string" ? open : undefined;
   const { workspace, reportWorkspace } = await loadTeamReportWorkspace(projectId);
   const now = new Date();
   const canReview = workspace.access.canSupervise && workspace.status !== "FORMING";
@@ -221,6 +226,7 @@ export default async function TeamReportsPage({ params }: { params: Promise<{ pr
               isTeamMember={workspace.access.isTeamMember}
               advisorEnabled={workspace.advisorEnabled}
               isFocus={focus?.report.id === report.id}
+              openOnLoad={openReportId === report.id}
               isReviewFocus={canReview && firstWaitingReview?.id === report.id}
               now={now}
             />

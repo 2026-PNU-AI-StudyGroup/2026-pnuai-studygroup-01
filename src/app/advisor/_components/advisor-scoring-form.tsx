@@ -50,7 +50,8 @@ export function AdvisorScoringForm({
               type="number"
               min={0}
               max={criterion.maxPoints}
-              defaultValue={criterion.points ?? 0}
+              defaultValue={criterion.points ?? ""}
+              placeholder="0"
               required
               disabled={readOnly}
               className="form-control min-h-[2.125rem] py-1 text-right text-sm tabular-nums"
