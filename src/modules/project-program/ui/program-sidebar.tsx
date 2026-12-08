@@ -9,7 +9,6 @@ import type { ProgramIconKey } from "@/modules/project-program/domain/program-ic
 import { programCreateHref, programManagementHref } from "@/modules/project-program/ui/program-management-route";
 import { orderProgramSidebarCategories } from "@/modules/project-program/ui/program-sidebar-items";
 import { ResponsiveSectionNavigation } from "@/shared/ui/responsive-section-navigation";
-import { ProgramIcon } from "@/shared/ui/program-icon";
 import { SettingsIcon } from "@/shared/ui/workspace-icons";
 import styles from "./program-sidebar.module.css";
 
@@ -42,26 +41,6 @@ function AddProgramLink({ className }: { className: string }) {
   );
 }
 
-function ProgramMetadata({ program, className }: {
-  program: ProgramSidebarItem;
-  className: string;
-}) {
-  return (
-    <span className={className}>
-      <UiText>{program.category}</UiText>
-      {program.projectCount !== undefined ? (
-        <> · <UiText>{"프로젝트"}</UiText> {program.projectCount}<UiText>{"개"}</UiText></>
-      ) : null}
-      {program.visibility ? (
-        <> · <UiText>{program.visibility === "public" ? "공개" : "비공개"}</UiText></>
-      ) : null}
-      {program.pendingApprovalCount ? (
-        <> · <UiText>{"승인 대기"}</UiText> {program.pendingApprovalCount}<UiText>{"건"}</UiText></>
-      ) : null}
-    </span>
-  );
-}
-
 function VotingProgramCarousel({
   programs,
   selectedId,
@@ -78,51 +57,38 @@ function VotingProgramCarousel({
   const currentProgram = programs[currentIndex];
 
   return (
-    <UiSection id={carouselId} aria-roledescription="carousel" aria-label="투표 진행 프로그램" className="relative overflow-hidden rounded-[var(--radius-panel)] border border-[var(--accent-track)] bg-[var(--accent-subtle)] p-3.5 text-[var(--ink)]">
-      <div className="relative">
-        <div className="flex min-h-6 items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] px-2 py-1 text-xs font-semibold text-[var(--accent-ink)]">
-            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-3.5 fill-none stroke-current stroke-[1.8]"><path d="M5 4.5h10M5 10h10M5 15.5h6" strokeLinecap="round" /><circle cx="3.5" cy="4.5" r=".65" fill="currentColor" /><circle cx="3.5" cy="10" r=".65" fill="currentColor" /><circle cx="3.5" cy="15.5" r=".65" fill="currentColor" /></svg>
-            <UiText>{"투표 진행 중"}</UiText>
+    // 좁은 사이드바라 한 줄에 하나씩 쌓는다. 알약, 아이콘, 오른쪽 마감을 한 줄에 두면 줄이 꺾였다.
+    <UiSection id={carouselId} aria-roledescription="carousel" aria-label="투표 진행 프로그램" className="rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface)] p-3 text-[var(--ink)]">
+      <div className="flex h-5 items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-ink)]">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--primary)]" />
+          <UiText>{"투표 진행 중"}</UiText>
+        </span>
+        {programs.length > 1 ? (
+          <span className="flex items-center gap-0.5 text-[var(--muted)]">
+            <button type="button" aria-controls={carouselId} onClick={() => onMove(-1)} className="grid size-5 cursor-pointer place-items-center rounded transition-colors hover:text-[var(--ink)]">
+              <svg aria-hidden="true" viewBox="0 0 20 20" className="size-3.5 fill-none stroke-current stroke-[1.8]"><path d="m12 4-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <span className="sr-only"><UiText>{"이전 투표 프로그램"}</UiText></span>
+            </button>
+            <span className="text-xs font-medium tabular-nums">{currentIndex + 1}/{programs.length}</span>
+            <button type="button" aria-controls={carouselId} onClick={() => onMove(1)} className="grid size-5 cursor-pointer place-items-center rounded transition-colors hover:text-[var(--ink)]">
+              <svg aria-hidden="true" viewBox="0 0 20 20" className="size-3.5 fill-none stroke-current stroke-[1.8]"><path d="m8 4 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <span className="sr-only"><UiText>{"다음 투표 프로그램"}</UiText></span>
+            </button>
           </span>
-          <p key={`deadline-${currentProgram.id}`} className={`${styles.destinationText} text-right text-xs font-medium text-[var(--muted)]`}><UiText>{"마감"}</UiText> <UiDate value={currentProgram.votingEndsAt!} mode="dateTime" /></p>
-        </div>
-        <div key={currentProgram.id} className={`mt-3 ${styles.destinationText}`}>
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span data-program-mark aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--surface)] text-[var(--primary)]">
-              <ProgramIcon icon={currentProgram.icon} className="size-[1.15rem]" />
-            </span>
-            <div className="min-w-0">
-              <h3 className="truncate text-sm font-bold tracking-[-0.02em]"><UiText>{currentProgram.name}</UiText></h3>
-              <ProgramMetadata program={currentProgram} className="mt-0.5 block truncate text-xs text-[var(--muted)]" />
-            </div>
-          </div>
-        </div>
-        <div className="mt-3">
-          <UiLink
-            href={currentProgram.votingHref ?? currentProgram.href}
-            aria-current={!currentProgram.votingHref && currentProgram.id === selectedId ? "page" : undefined}
-            className="inline-flex min-h-9 w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--primary)] px-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--primary-hover)]"
-          >
-            <UiText>{"투표하러 가기"}</UiText>
-          </UiLink>
-        </div>
+        ) : null}
       </div>
-      {programs.length > 1 ? (
-        <div className="relative mt-1.5 flex h-5 items-center justify-center gap-1">
-          <button type="button" aria-controls={carouselId} onClick={() => onMove(-1)} className="grid size-5 cursor-pointer place-items-center text-[var(--muted)] transition-colors hover:text-[var(--ink)]">
-            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-3.5 fill-none stroke-current stroke-[1.8]"><path d="m12 4-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <span className="sr-only"><UiText>{"이전 투표 프로그램"}</UiText></span>
-          </button>
-          <span className="text-xs font-medium leading-none tabular-nums text-[var(--muted)]">
-            {currentIndex + 1} / {programs.length}
-          </span>
-          <button type="button" aria-controls={carouselId} onClick={() => onMove(1)} className="grid size-5 cursor-pointer place-items-center text-[var(--muted)] transition-colors hover:text-[var(--ink)]">
-            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-3.5 fill-none stroke-current stroke-[1.8]"><path d="m8 4 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <span className="sr-only"><UiText>{"다음 투표 프로그램"}</UiText></span>
-          </button>
-        </div>
-      ) : null}
+      <div key={currentProgram.id} className={`mt-2 ${styles.destinationText}`}>
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug tracking-[-0.01em]"><UiText>{currentProgram.name}</UiText></h3>
+        <p className="mt-1 text-xs tabular-nums text-[var(--muted)]"><UiDate value={currentProgram.votingEndsAt!} mode="dateTime" /> <UiText>{"마감"}</UiText></p>
+      </div>
+      <UiLink
+        href={currentProgram.votingHref ?? currentProgram.href}
+        aria-current={!currentProgram.votingHref && currentProgram.id === selectedId ? "page" : undefined}
+        className="mt-3 inline-flex min-h-8 w-full items-center justify-center rounded-[var(--radius-control)] bg-[var(--primary)] px-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--primary-hover)]"
+      >
+        <UiText>{"투표하러 가기"}</UiText>
+      </UiLink>
     </UiSection>
   );
 }
