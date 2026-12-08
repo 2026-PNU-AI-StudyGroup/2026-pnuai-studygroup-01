@@ -42,6 +42,17 @@ describe("보고서 관리", () => {
     });
   });
 
+  it("제출을 받지 않으면 이유별 문구로 알린다", async () => {
+    const dependencies = writers();
+    vi.mocked(dependencies.submissions.submit).mockResolvedValue({ rejected: "PAST_DUE" });
+    await expect(
+      new ReportSubmissionService(dependencies.submissions).submit(
+        { id: "student-1", role: "STUDENT" },
+        { teamId: "team-1", reportId: "report-1", fileId: "file-1", description: "" },
+      ),
+    ).rejects.toThrow("제출 마감이 지났습니다");
+  });
+
   it("감독 권한이 없는 사용자의 승인 결정을 저장소 경계에서 거부한다", async () => {
     const dependencies = writers();
     vi.mocked(dependencies.decisions.decide).mockResolvedValue(false);

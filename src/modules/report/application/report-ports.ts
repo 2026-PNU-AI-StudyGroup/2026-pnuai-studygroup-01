@@ -52,6 +52,16 @@ export interface ReportWorkspaceReader {
   findWorkspace(teamId: string, actor: CurrentActor): Promise<ReportWorkspace | null>;
 }
 
+/** 제출을 받지 않은 이유. 화면에 이유별 문구를 보여 준다. */
+export type ReportSubmissionRejection =
+  | "PROGRAM_CLOSED"
+  | "TEAM_NOT_CONFIRMED"
+  | "OUTSIDE_EXECUTION"
+  | "NOT_MEMBER"
+  | "REPORT_CLOSED"
+  | "PAST_DUE"
+  | "FILE_NOT_READY";
+
 export interface ReportSubmissionWriter {
   submit(input: {
     teamId: string;
@@ -60,7 +70,7 @@ export interface ReportSubmissionWriter {
     fileId: string;
     description: string;
     submittedAt: Date;
-  }): Promise<{ reportId: string; version: number } | null>;
+  }): Promise<{ reportId: string; version: number } | { rejected: ReportSubmissionRejection }>;
 }
 
 export interface ReportDecisionWriter {

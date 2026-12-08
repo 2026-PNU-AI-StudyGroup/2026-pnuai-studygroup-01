@@ -25,12 +25,12 @@ function ActionMessage({ state }: { state: { status: "idle" | "success" | "error
   return <p role={state.status === "error" ? "alert" : "status"} className={`text-sm ${state.status === "error" ? "text-[var(--danger)]" : "text-[var(--success)]"}`}><UiText>{state.message}</UiText></p>;
 }
 
-export function CreateStudentTeamForm() {
+export function CreateStudentTeamForm({ returnTo = "/teams" }: { returnTo?: string }) {
   const router = useRouter();
   const [state, action, pending] = useActionState(createStudentTeamAction, initialStudentTeamActionState);
   useEffect(() => {
-    if (state.status === "success" && state.teamId) router.replace("/teams");
-  }, [router, state.status, state.teamId]);
+    if (state.status === "success" && state.teamId) router.replace(returnTo);
+  }, [returnTo, router, state.status, state.teamId]);
   return (
     <form action={action} className="grid gap-4" aria-busy={pending}>
       <label className="grid gap-2 text-sm font-medium"><UiText>{"팀 이름"}</UiText><UiInput className="form-control" name="name" required maxLength={80} placeholder="예: 코드웨이브" /></label>

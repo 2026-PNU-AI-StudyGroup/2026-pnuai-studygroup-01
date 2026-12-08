@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import type { CurrentActor } from "@/modules/identity/domain/current-actor";
 import { createReportActivityNotifications } from "@/modules/notification/infrastructure/notification-events";
-import type { ReportSubmissionWriter } from "@/modules/report/application/report-ports";
+import type { ReportSubmissionRejection, ReportSubmissionWriter } from "@/modules/report/application/report-ports";
 
 export class PrismaReportSubmissionRepository
   implements ReportSubmissionWriter
@@ -17,7 +17,7 @@ export class PrismaReportSubmissionRepository
     fileId: string;
     description: string;
     submittedAt: Date;
-  }): Promise<{ reportId: string; version: number } | null> {
+  }): Promise<{ reportId: string; version: number } | { rejected: ReportSubmissionRejection }> {
     return this.client.$transaction(async (transaction) => {
       const programs = await transaction.$queryRaw<Array<{ id: string }>>(Prisma.sql`
         SELECT "project_program"."id"
@@ -31,7 +31,7 @@ export class PrismaReportSubmissionRepository
           AND ${input.submittedAt} < "project_program"."endsAt"
         FOR UPDATE OF "project_program"
       `);
-      if (programs.length !== 1) return null;
+      if (programs.length !== 1) return { rejected: "PROGRAM_CLOSED" as const };
       const authorized = await transaction.$queryRaw<Array<{
         id: string;
         managerId: string | null;
@@ -61,7 +61,27 @@ export class PrismaReportSubmissionRepository
           )
         FOR UPDATE OF "project_team"
       `);
-      if (authorized.length !== 1) return null;
+      if (authorized.length !== 1) {
+        // 어느 조건에 걸렸는지 다시 읽어 이유를 돌려준다.
+        const [team] = await transaction.$queryRaw<Array<{ confirmed: boolean; inExecution: boolean; member: boolean }>>(Prisma.sql`
+          SELECT
+            "project_team"."confirmedAt" IS NOT NULL AS "confirmed",
+            (${input.submittedAt} >= "project_program"."executionStartsAt" AND ${input.submittedAt} <= "project_program"."executionEndsAt") AS "inExecution",
+            EXISTS (
+              SELECT 1 FROM "project_team_membership"
+              WHERE "projectTeamId" = "project_team"."id" AND "userId" = ${input.actor.id} AND "endedAt" IS NULL
+            ) AS "member"
+          FROM "project_team"
+          JOIN "topic" ON "topic"."id" = "project_team"."projectId"
+          JOIN "project_program" ON "project_program"."id" = "topic"."programId"
+          WHERE "project_team"."id" = ${input.teamId}
+        `);
+        if (team && !team.confirmed) return { rejected: "TEAM_NOT_CONFIRMED" as const };
+        const staff = input.actor.role === "ADMIN";
+        if (team && !staff && !team.member) return { rejected: "NOT_MEMBER" as const };
+        if (team && !staff && !team.inExecution) return { rejected: "OUTSIDE_EXECUTION" as const };
+        return { rejected: "PROGRAM_CLOSED" as const };
+      }
       const requirements = await transaction.$queryRaw<Array<{ id: string }>>(Prisma.sql`
         SELECT "report"."id" FROM "report"
         JOIN "program_report_definition" ON "program_report_definition"."id" = "report"."definitionId"
@@ -76,7 +96,16 @@ export class PrismaReportSubmissionRepository
         FOR UPDATE OF "report"
       `);
       const report = requirements[0];
-      if (!report) return null;
+      if (!report) {
+        const [open] = await transaction.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+          SELECT "report"."id" FROM "report"
+          JOIN "program_report_definition" ON "program_report_definition"."id" = "report"."definitionId"
+          WHERE "report"."id" = ${input.reportId}
+            AND "report"."submissionEnabled" = true
+            AND "program_report_definition"."archivedAt" IS NULL
+        `);
+        return { rejected: open ? "PAST_DUE" as const : "REPORT_CLOSED" as const };
+      }
       const files = await transaction.$queryRaw<Array<{ id: string }>>(Prisma.sql`
         SELECT "id" FROM "stored_file"
         WHERE "id" = ${input.fileId}
@@ -86,7 +115,7 @@ export class PrismaReportSubmissionRepository
           AND "status" = 'READY'
         FOR UPDATE
       `);
-      if (files.length !== 1) return null;
+      if (files.length !== 1) return { rejected: "FILE_NOT_READY" as const };
 
       const latest = await transaction.reportVersion.aggregate({
         where: { reportId: report.id },

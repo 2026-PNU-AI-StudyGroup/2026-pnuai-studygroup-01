@@ -52,7 +52,9 @@ export function ProjectRegistrationModal({ programs, defaultProgramId, professor
     router.replace(closeHref);
   }, [closeHref, router]);
 
-  const createTeamHref = "/teams?modal=create";
+  // 팀을 만든 뒤 이 등록 창으로 돌아오게 한다.
+  const registrationHref = `${closeHref}${closeHref.includes("?") ? "&" : "?"}modal=project-registration`;
+  const createTeamHref = `/teams?modal=create&returnTo=${encodeURIComponent(registrationHref)}`;
 
   return (
     <SplitDialog

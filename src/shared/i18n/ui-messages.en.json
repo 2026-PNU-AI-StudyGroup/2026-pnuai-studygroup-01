@@ -3090,5 +3090,12 @@
   "답하지 못한 질문이 나온 메뉴": "Menus with unanswered questions",
   "답하지 못한 질문이 없습니다.": "No unanswered questions.",
   "프로젝트 안쪽 화면": "Project workspace",
-  "아직 질문이 없습니다.": "No questions yet."
+  "아직 질문이 없습니다.": "No questions yet.",
+  "프로그램 운영이 끝나 보고서를 제출할 수 없습니다.": "The program has ended, so reports can no longer be submitted.",
+  "팀이 확정된 뒤에 보고서를 제출할 수 있습니다.": "Reports can be submitted after the team is confirmed.",
+  "프로젝트 수행 기간이 아니라 보고서를 제출할 수 없습니다. 기간은 담당 관리자에게 확인해 주세요.": "Reports can only be submitted during the project period. Check the dates with the program manager.",
+  "이 팀의 팀원만 보고서를 제출할 수 있습니다.": "Only members of this team can submit reports.",
+  "지금은 제출을 받지 않는 보고서입니다.": "This report is not accepting submissions right now.",
+  "제출 마감이 지났습니다. 기한 연장은 담당 관리자에게 요청해 주세요.": "The deadline has passed. Ask the program manager for an extension.",
+  "파일 올리기가 끝나지 않았습니다. 파일을 다시 선택해 주세요.": "The file upload did not finish. Please choose the file again."
 }
