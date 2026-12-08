@@ -14,7 +14,7 @@ const { getCurrentActor, listAssignedProjects, findAssignedProject, findAdvisorR
 
 vi.mock("next/navigation", () => ({ redirect: vi.fn(), notFound: vi.fn(), useRouter: vi.fn() }));
 vi.mock("@/modules/identity/infrastructure/current-actor", () => ({ getCurrentActor }));
-vi.mock("@/modules/advisor/infrastructure/prisma-advisor-workspace-query", () => ({ listAssignedProjects, findAssignedProject, findAdvisorReview }));
+vi.mock("@/modules/advisor/infrastructure/prisma-advisor-workspace-query", async (importOriginal) => ({ ...(await importOriginal<object>()), listAssignedProjects, findAssignedProject, findAdvisorReview }));
 vi.mock("@/shared/infrastructure/database/prisma", () => ({
   prisma: {
     projectTeamRubricEvaluation: { groupBy: groupBy.rubrics },

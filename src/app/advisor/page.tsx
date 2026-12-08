@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { listAssignedProjects } from "@/modules/advisor/infrastructure/prisma-advisor-workspace-query";
+import { listAssignedProjects, reviewProgress } from "@/modules/advisor/infrastructure/prisma-advisor-workspace-query";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { cardClass, CardHead, Missing, Pill } from "@/modules/project-program/ui/work-screen";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
@@ -17,25 +17,12 @@ export async function generateMetadata(): Promise<Metadata> {
 // 프로젝트, 팀, 채점, 피드백, 다음 할 일. 목록 폭이 44rem 아래면 나머지 칸이 이름 밑으로 흐른다.
 const rowGrid = "@min-[44rem]:grid-cols-[minmax(0,1fr)_minmax(0,11rem)_6rem_4.5rem_4rem]";
 
-/** 팀마다 배정된 채점표 수, 이 위원이 저장한 채점표 수, 남긴 피드백 수. 상세 화면과 같은 채점표(보관, 예전 것 제외)만 센다. */
-async function reviewProgress(advisorId: string, teamIds: string[]) {
-  if (!teamIds.length) return new Map<string, { rubrics: number; scored: number; feedback: number }>();
-  const rubric = { archivedAt: null, legacy: false };
-  const [rubrics, scored, feedback] = await Promise.all([
-    prisma.projectTeamRubricEvaluation.groupBy({ by: ["projectTeamId"], where: { projectTeamId: { in: teamIds }, rubric }, _count: { _all: true } }),
-    prisma.advisorEvaluation.groupBy({ by: ["projectTeamId"], where: { advisorId, projectTeamId: { in: teamIds }, rubric }, _count: { _all: true } }),
-    prisma.advisorFeedback.groupBy({ by: ["projectTeamId"], where: { advisorId, projectTeamId: { in: teamIds } }, _count: { _all: true } }),
-  ]);
-  const count = (rows: Array<{ projectTeamId: string; _count: { _all: number } }>, teamId: string) => rows.find((row) => row.projectTeamId === teamId)?._count._all ?? 0;
-  return new Map(teamIds.map((teamId) => [teamId, { rubrics: count(rubrics, teamId), scored: count(scored, teamId), feedback: count(feedback, teamId) }]));
-}
-
 export default async function AdvisorAssignmentsPage() {
   const actor = await getCurrentActor();
   if (!actor) redirect("/sign-in");
 
   const projects = await listAssignedProjects(prisma, actor.id);
-  const progress = await reviewProgress(actor.id, projects.flatMap(({ team }) => team ? [team.id] : []));
+  const progress = await reviewProgress(prisma, actor.id, projects.flatMap(({ team }) => team ? [team.id] : []));
   const unscored = projects.filter(({ team }) => {
     const row = team ? progress.get(team.id) : undefined;
     return row ? row.scored < row.rubrics : false;

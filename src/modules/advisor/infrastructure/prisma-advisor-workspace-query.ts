@@ -21,6 +21,36 @@ export async function listAssignedProjects(client: PrismaClient, advisorId: stri
   return rows.map(({ topic: { projectTeam, ...topic } }) => ({ ...topic, team: projectTeam }));
 }
 
+/** 팀마다 배정된 채점표 수, 이 위원이 저장한 채점표 수, 남긴 피드백 수. 상세 화면과 같은 채점표(보관, 예전 것 제외)만 센다. */
+export async function reviewProgress(client: PrismaClient, advisorId: string, teamIds: string[]) {
+  if (!teamIds.length) return new Map<string, { rubrics: number; scored: number; feedback: number }>();
+  const rubric = { archivedAt: null, legacy: false };
+  const [rubrics, scored, feedback] = await Promise.all([
+    client.projectTeamRubricEvaluation.groupBy({ by: ["projectTeamId"], where: { projectTeamId: { in: teamIds }, rubric }, _count: { _all: true } }),
+    client.advisorEvaluation.groupBy({ by: ["projectTeamId"], where: { advisorId, projectTeamId: { in: teamIds }, rubric }, _count: { _all: true } }),
+    client.advisorFeedback.groupBy({ by: ["projectTeamId"], where: { advisorId, projectTeamId: { in: teamIds } }, _count: { _all: true } }),
+  ]);
+  const count = (rows: Array<{ projectTeamId: string; _count: { _all: number } }>, teamId: string) => rows.find((row) => row.projectTeamId === teamId)?._count._all ?? 0;
+  return new Map(teamIds.map((teamId) => [teamId, { rubrics: count(rubrics, teamId), scored: count(scored, teamId), feedback: count(feedback, teamId) }]));
+}
+
+/** 이 위원이 다음에 열 프로젝트. 지금 것 뒤에서 채점이 남은 첫 프로젝트, 없으면 그냥 다음 프로젝트. */
+export function nextAssignedProject<T extends { id: string; team: { id: string } | null }>(
+  projects: T[],
+  currentId: string,
+  progress: Map<string, { rubrics: number; scored: number }>,
+): { project: T; unscored: boolean } | null {
+  const index = projects.findIndex(({ id }) => id === currentId);
+  const rest = [...projects.slice(index + 1), ...projects.slice(0, Math.max(index, 0))];
+  const unscored = rest.find(({ team }) => {
+    const row = team ? progress.get(team.id) : undefined;
+    return row ? row.scored < row.rubrics : false;
+  });
+  if (unscored) return { project: unscored, unscored: true };
+  const next = projects[index + 1];
+  return next ? { project: next, unscored: false } : null;
+}
+
 // 상세: 할당 검증 포함(비할당이면 null → notFound).
 export async function findAssignedProject(client: PrismaClient, advisorId: string, topicId: string) {
   const assignment = await client.projectAdvisor.findFirst({

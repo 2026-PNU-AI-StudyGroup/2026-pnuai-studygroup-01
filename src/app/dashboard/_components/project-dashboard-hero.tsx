@@ -13,8 +13,9 @@ function DashboardActions({ role, primaryAction }: { role: ProjectDashboardRole;
       <>
         <Link href="/professor/applications" className="button-secondary button-compact gap-1.5">
           <DocumentIcon className="size-4 shrink-0" /><UiText>{"지원 검토"}</UiText></Link>
-        <Link href="/professor/topics" className="button-primary button-compact gap-1.5">
+        <Link href="/professor/topics" className={`${primaryAction ? "button-secondary" : "button-primary"} button-compact gap-1.5`}>
           <ProjectIcon className="size-4 shrink-0" /><UiText>{"프로젝트 관리"}</UiText></Link>
+        {primaryAction}
       </>
     );
   }

@@ -63,7 +63,8 @@ vi.mock("@/app/dashboard/_components/project-dashboard-hero", () => ({
 }));
 vi.mock("@/app/dashboard/_components/project-dashboard-sidebar", () => ({ ProjectDashboardSidebar: () => null }));
 vi.mock("@/app/dashboard/_components/project-application-list", () => ({ ProjectApplicationList: () => null }));
-vi.mock("@/app/dashboard/_components/project-list", () => ({ ProjectList: () => null, DeadlineList: () => null }));
+vi.mock("@/app/dashboard/_components/project-list", () => ({ ProjectList: () => null, DeadlineList: () => null, SupervisorWorkList: () => null }));
+vi.mock("@/app/dashboard/_lib/supervisor-work", () => ({ listSupervisorWork: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/app/_components/project-approval-ledger", () => ({ ProjectApprovalLedger: () => null }));
 vi.mock("@/app/_components/project-assistant-controls", () => ({ ProjectAssistantInvitationDecisionForm: () => null }));
 

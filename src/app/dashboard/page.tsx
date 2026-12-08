@@ -8,7 +8,8 @@ import { redirect } from "next/navigation";
 import { ProjectDashboardHero } from "@/app/dashboard/_components/project-dashboard-hero";
 import { ProjectDashboardSidebar } from "@/app/dashboard/_components/project-dashboard-sidebar";
 import { ProjectApplicationList } from "@/app/dashboard/_components/project-application-list";
-import { DeadlineList, ProjectList } from "@/app/dashboard/_components/project-list";
+import { DeadlineList, ProjectList, SupervisorWorkList } from "@/app/dashboard/_components/project-list";
+import { listSupervisorWork } from "@/app/dashboard/_lib/supervisor-work";
 import { StudentReviewList } from "@/app/dashboard/_components/student-review-list";
 import { ProjectApprovalLedger } from "@/app/_components/project-approval-ledger";
 import {
@@ -177,8 +178,18 @@ export default async function DashboardPage({
   ) : liveTeamIds.length ? (
     <UiText>{"진행 중인 프로젝트에 남은 마감이 없습니다."}</UiText>
   ) : undefined;
+  // 교수와 조교는 학생 마감보다 내가 할 검토와 채점이 먼저다.
+  const supervisorWork = student ? [] : await listSupervisorWork(actor, now);
+  const reviewCount = supervisorWork.filter(({ kind }) => kind === "REPORT_REVIEW").length;
+  const scoringCount = supervisorWork.length - reviewCount;
+  const firstWork = supervisorWork[0];
   const primaryAction = student && nextReport
-    ? <Link href={`/projects/${nextReport.projectId}/reports`} className="button-primary button-compact"><UiText>{"보고서 제출"}</UiText></Link>
+    ? <Link href={`/projects/${nextReport.projectId}/reports?open=${nextReport.key.slice("report-".length)}`} className="button-primary button-compact"><UiText>{"보고서 제출"}</UiText></Link>
+    : firstWork
+      ? <Link href={firstWork.href} className="button-primary button-compact"><UiText>{firstWork.kind === "REPORT_REVIEW" ? "보고서 검토" : "채점하기"}</UiText></Link>
+      : undefined;
+  const workFinding = supervisorWork.length
+    ? <b className="font-semibold"><UiText>{reviewCount && scoringCount ? `검토할 보고서 ${reviewCount}건, 채점할 채점표 ${scoringCount}건이 있습니다.` : reviewCount ? `검토할 보고서 ${reviewCount}건이 있습니다.` : `채점할 채점표 ${scoringCount}건이 있습니다.`}</UiText></b>
     : undefined;
   const invitationCount = teamInvitations.length + assistantInvitations.length;
   const activeCount = teamPage.counts.active;
@@ -203,7 +214,8 @@ export default async function DashboardPage({
 
   return (
     <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath="/dashboard" panel={<ProjectDashboardSidebar counts={counts} selectedView={view} student={actor.role === "STUDENT"} />}>
-      <ProjectDashboardFrame role={actor.role} finding={finding} primaryAction={primaryAction}>
+      <ProjectDashboardFrame role={actor.role} finding={workFinding ?? finding} primaryAction={primaryAction}>
+          {supervisorWork.length && (view === "all" || view === "active") ? <SupervisorWorkList items={supervisorWork} now={now} /> : null}
           {(view === "all" || view === "active") && (liveTeamIds.length > 0 || invitationCount > 0) ? (
             <div className="@container">
               <div className={`grid items-start gap-3.5 ${invitationCount > 0 && liveTeamIds.length > 0 ? "@min-[68rem]:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}>

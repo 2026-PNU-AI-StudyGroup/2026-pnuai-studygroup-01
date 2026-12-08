@@ -28,6 +28,8 @@ type ReportSubmissionFormProps = {
   requirements: Array<{ id: string; title: string; dueAt: Date }>;
   triggerLabel?: string;
   triggerClassName?: string;
+  /** 대시보드 마감 목록에서 바로 넘어오면 창을 열어 둔다. */
+  openOnLoad?: boolean;
 };
 
 export function ReportSubmissionForm({
@@ -35,6 +37,7 @@ export function ReportSubmissionForm({
   requirements,
   triggerLabel = "보고서 제출",
   triggerClassName = "button-primary",
+  openOnLoad = false,
 }: ReportSubmissionFormProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -45,6 +48,13 @@ export function ReportSubmissionForm({
   const uploadControllerRef = useRef<AbortController | null>(null);
   const toastMessage = useDialogSuccessToast(state, dialogRef);
   const canCancelUpload = pending && uploadCancelable;
+
+  useEffect(() => {
+    if (!openOnLoad || dialogRef.current?.open) return;
+    dialogRef.current?.showModal();
+    // 새로 고침해도 다시 열리지 않게 주소의 open 을 지운다.
+    window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+  }, [openOnLoad]);
 
   useEffect(() => () => {
     uploadControllerRef.current?.abort();
