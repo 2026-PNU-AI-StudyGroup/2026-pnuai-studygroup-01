@@ -235,13 +235,13 @@ function CriterionDraftEditor({ rubric, onChange }: { rubric: ProgramCreateRubri
       <div className={styles.criteriaBody}>
         <div className={styles.criteriaRow}>
           <label className={styles.field}><span><UiText>{"항목 이름"}</UiText></span><UiInput value={label} onChange={(event) => setLabel(event.target.value)} maxLength={60} className="form-control" placeholder="예: 문제 정의" /></label>
-          <label className={`${styles.field} ${styles.scoreField}`}><span><UiText>{"배점"}</UiText></span><UiInput value={maxPoints} onChange={(event) => setMaxPoints(Number(event.target.value))} type="number" min={1} max={100} className="form-control" /></label>
-          <button type="button" className={`button-secondary ${styles.addButton}`} onClick={add} disabled={!label.trim()}><AddIcon className="size-4" /><UiText>{"추가"}</UiText></button>
+          <label className={`${styles.field} ${styles.scoreField}`}><span><UiText>{"배점"}</UiText></span><UiInput value={maxPoints || ""} onChange={(event) => setMaxPoints(Number(event.target.value))} type="number" min={1} max={100} className="form-control" /></label>
+          <button type="button" className={`button-secondary ${styles.addButton}`} onClick={add} disabled={!label.trim() || !maxPoints}><AddIcon className="size-4" /><UiText>{"추가"}</UiText></button>
         </div>
         {rubric.criteria.length ? <ol className={styles.criteriaList}>{rubric.criteria.map((criterion, index) => <li key={criterion.id} className={styles.criterionItem}>
           <div className={styles.criteriaRow}>
             <label className={styles.field}><span className="sr-only"><UiText>{"항목 이름"}</UiText></span><UiInput value={criterion.label} onChange={(event) => onChange(rubric.criteria.map((item) => item.id === criterion.id ? { ...item, label: event.target.value } : item))} maxLength={60} required className="form-control" aria-label={`${index + 1}번째 평가 항목 이름`} /></label>
-            <label className={`${styles.field} ${styles.scoreField}`}><span className="sr-only"><UiText>{"배점"}</UiText></span><UiInput value={criterion.maxPoints} onChange={(event) => onChange(rubric.criteria.map((item) => item.id === criterion.id ? { ...item, maxPoints: Number(event.target.value) } : item))} type="number" min={1} max={100} required className="form-control" aria-label={`${index + 1}번째 평가 항목 배점`} /></label>
+            <label className={`${styles.field} ${styles.scoreField}`}><span className="sr-only"><UiText>{"배점"}</UiText></span><UiInput value={criterion.maxPoints || ""} onChange={(event) => onChange(rubric.criteria.map((item) => item.id === criterion.id ? { ...item, maxPoints: Number(event.target.value) } : item))} type="number" min={1} max={100} required className="form-control" aria-label={`${index + 1}번째 평가 항목 배점`} /></label>
             <ItemActions title={criterion.label} index={index} length={rubric.criteria.length} onMove={(direction) => onChange(move(rubric.criteria, index, direction))} onDelete={() => onChange(rubric.criteria.filter(({ id }) => id !== criterion.id))} deleteLabel="삭제" />
           </div>
         </li>)}</ol> : null}
