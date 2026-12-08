@@ -60,6 +60,19 @@ function ReportProgress({ data }: { data?: AdminProjectCardData }) {
   );
 }
 
+/**
+ * 카드 제목 아래 줄. 팀 이름이 따로 있으면 팀 이름, 없으면(개인 프로젝트는 팀 이름이 제목과 같다)
+ * 혼자면 그 사람, 여럿이면 팀장 외 몇 명. 팀이 아직 없으면 null.
+ */
+export function projectTeamLabel(topic: Pick<TopicItem, "title" | "teamName" | "teamMembers">): { name: string; others: number } | null {
+  const teamName = topic.teamName?.trim();
+  if (teamName && teamName !== topic.title.trim()) return { name: teamName, others: 0 };
+  const members = topic.teamMembers ?? [];
+  if (!members.length) return null;
+  const leader = members.find(({ role }) => role === "LEADER") ?? members[0];
+  return { name: leader.name, others: members.length - 1 };
+}
+
 function ProjectRow({ topic, canApply, leaderTeams, now, voteSelection, adminDataEnabled, adminData }: {
   topic: TopicItem;
   canApply: boolean;
@@ -73,6 +86,7 @@ function ProjectRow({ topic, canApply, leaderTeams, now, voteSelection, adminDat
   const voteCandidate = voteSelection.ballot?.candidates.find(({ id }) => id === topic.id);
   const full = topic.memberCount >= topic.capacity;
   const members = `${topic.memberCount} / ${topic.capacity}명`;
+  const teamLabel = projectTeamLabel(topic);
   const status = recruiting
     ? { label: "모집 중", tone: "accent" as const }
     : { label: projectStatusLabel[topic.effectiveStatus], tone: projectStatusTone[topic.effectiveStatus] };
@@ -90,7 +104,9 @@ function ProjectRow({ topic, canApply, leaderTeams, now, voteSelection, adminDat
       id={`topic-${topic.id}`}
       title={topic.title}
       href={`/topics/${topic.id}`}
-      description={<UiText>{topic.description}</UiText>}
+      description={teamLabel
+        ? <>{teamLabel.name}{teamLabel.others > 0 ? <UiText>{` 외 ${teamLabel.others}명`}</UiText> : null}</>
+        : <UiText>{topic.description}</UiText>}
       image={projectCardImage(topic.thumbnailPath, topic.artifacts)}
       fallback={<ProgramIcon icon={topic.programIcon} />}
       coverNames={topic.teamMembers?.length ? topic.teamMembers.map(({ name }) => name) : [topic.authorName]}
@@ -98,9 +114,8 @@ function ProjectRow({ topic, canApply, leaderTeams, now, voteSelection, adminDat
         <>
           <div className="flex items-baseline justify-between gap-3">
             <p className="min-w-0 truncate text-[var(--ink)]">
-              {topic.teamName
-                ? <UiText>{topic.teamName}</UiText>
-                : <span className="text-[var(--muted)]">{topic.professorName ?? <UiText>{topic.divisionName ?? "팀 미구성"}</UiText>}</span>}
+              {/* 팀은 제목 아래 줄에 있으니 여기는 지도교수나 분과만. */}
+              <span className="text-[var(--muted)]">{topic.professorName ?? (topic.divisionName ? <UiText>{topic.divisionName}</UiText> : teamLabel ? null : <UiText>{"팀 미구성"}</UiText>)}</span>
             </p>
             <span className={`flex-none whitespace-nowrap tabular-nums ${full ? "text-[var(--muted)]" : "text-[var(--ink)]"}`}><UiText>{members}</UiText></span>
           </div>

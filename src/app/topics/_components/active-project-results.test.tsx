@@ -11,7 +11,7 @@ vi.mock("@/app/topics/_components/project-vote-control", () => ({
   useProjectVoteSelection: (ballot: unknown) => ({ ballot }),
 }));
 
-import { ActiveProjectResults } from "@/app/topics/_components/active-project-results";
+import { ActiveProjectResults, projectTeamLabel } from "@/app/topics/_components/active-project-results";
 import type { PublicTopicPage } from "@/modules/topic/application/topic-ports";
 import type { ProgramVoteBallot } from "@/modules/project-voting/application/manage-project-voting";
 
@@ -225,5 +225,26 @@ describe("ActiveProjectResults", () => {
     rerender(<ActiveProjectResults topics={emptyTopics} canApply leaderTeams={[]} programId="program-1" query="길찾기" now={now} />);
     expect(screen.getByRole("heading", { name: "조건에 맞는 프로젝트가 없습니다" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "필터 초기화" })).toHaveAttribute("href", "/topics?programId=program-1");
+  });
+});
+
+describe("projectTeamLabel", () => {
+  const leader = { userId: "u1", name: "문진혁", role: "LEADER" as const };
+  const member = { userId: "u2", name: "김하나", role: "MEMBER" as const };
+
+  it("제목과 다른 팀 이름이 있으면 팀 이름을 쓴다", () => {
+    expect(projectTeamLabel({ title: "SnapPrice", teamName: "코드플레이스", teamMembers: [leader, member] })).toEqual({ name: "코드플레이스", others: 0 });
+  });
+
+  it("팀 이름이 제목과 같으면 혼자일 때 그 사람 이름을 쓴다", () => {
+    expect(projectTeamLabel({ title: "SnapPrice", teamName: "SnapPrice", teamMembers: [leader] })).toEqual({ name: "문진혁", others: 0 });
+  });
+
+  it("팀 이름이 없고 여럿이면 팀장 외 몇 명", () => {
+    expect(projectTeamLabel({ title: "SnapPrice", teamName: null, teamMembers: [member, leader] })).toEqual({ name: "문진혁", others: 1 });
+  });
+
+  it("팀이 없으면 null", () => {
+    expect(projectTeamLabel({ title: "SnapPrice", teamName: null, teamMembers: [] })).toBeNull();
   });
 });

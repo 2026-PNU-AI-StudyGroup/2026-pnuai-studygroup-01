@@ -13,6 +13,7 @@ import {
 import { StudentTeamLedger } from "@/app/teams/_components/student-team-ledger";
 import { StudentTeamPageIntro, StudentTeamPanel, StudentTeamSectionLayout } from "@/modules/student-team/ui/student-team-section-layout";
 import { TeamModal } from "@/modules/student-team/ui/team-modal";
+import { announcementReturnHref } from "@/app/_lib/announcement-return-href";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { StudentTeamQueryService } from "@/modules/student-team/application/manage-student-teams";
 import { PrismaStudentTeamQueryRepository } from "@/modules/student-team/infrastructure/prisma-student-team-query-repository";
@@ -28,12 +29,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function StudentTeamsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ modal?: string }>;
+  searchParams: Promise<{ modal?: string; returnTo?: string }>;
 }) {
   const actor = await getCurrentActor();
   if (!actor) redirect("/sign-in");
   if (actor.role !== "STUDENT") redirect("/dashboard");
-  const { modal } = await searchParams;
+  const { modal, returnTo: requestedReturnTo } = await searchParams;
+  // 프로젝트 등록 창에서 왔으면 팀을 만든 뒤 그 창으로 돌아간다.
+  const returnTo = announcementReturnHref(requestedReturnTo, "/teams");
 
   const { teams, invitations } = await new StudentTeamQueryService(
     new PrismaStudentTeamQueryRepository(prisma),
@@ -108,9 +111,9 @@ export default async function StudentTeamsPage({
             <TeamModal
               title="새 팀 만들기"
               description="팀을 만들면 팀장으로 시작합니다. 구성원은 팀을 만든 뒤 초대할 수 있습니다."
-              closeHref="/teams"
+              closeHref={returnTo}
             >
-              <CreateStudentTeamForm />
+              <CreateStudentTeamForm returnTo={returnTo} />
             </TeamModal>
           ) : null}
         </StudentTeamSectionLayout>

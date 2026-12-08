@@ -3,6 +3,7 @@ import type {
   ArtifactWriter,
   ReportDecisionWriter,
   ReportFeedbackWriter,
+  ReportSubmissionRejection,
   ReportSubmissionWriter,
   ReportWorkspaceReader,
 } from "@/modules/report/application/report-ports";
@@ -19,11 +20,21 @@ import {
 } from "@/modules/report/domain/report-policy";
 
 export class ReportOperationNotAllowedError extends Error {
-  constructor() {
-    super("보고서 처리 권한, 제출 기간 또는 파일 상태를 확인해 주세요.");
+  constructor(message = "보고서 처리 권한, 제출 기간 또는 파일 상태를 확인해 주세요.") {
+    super(message);
     this.name = "ReportOperationNotAllowedError";
   }
 }
+
+const submissionRejectionMessage: Record<ReportSubmissionRejection, string> = {
+  PROGRAM_CLOSED: "프로그램 운영이 끝나 보고서를 제출할 수 없습니다.",
+  TEAM_NOT_CONFIRMED: "팀이 확정된 뒤에 보고서를 제출할 수 있습니다.",
+  OUTSIDE_EXECUTION: "프로젝트 수행 기간이 아니라 보고서를 제출할 수 없습니다. 기간은 담당 관리자에게 확인해 주세요.",
+  NOT_MEMBER: "이 팀의 팀원만 보고서를 제출할 수 있습니다.",
+  REPORT_CLOSED: "지금은 제출을 받지 않는 보고서입니다.",
+  PAST_DUE: "제출 마감이 지났습니다. 기한 연장은 담당 관리자에게 요청해 주세요.",
+  FILE_NOT_READY: "파일 올리기가 끝나지 않았습니다. 파일을 다시 선택해 주세요.",
+};
 
 export class ReportQueryService {
   constructor(private readonly workspaceReader: ReportWorkspaceReader) {}
@@ -50,7 +61,7 @@ export class ReportSubmissionService {
       description: normalizeDescription(input.description),
       submittedAt: now,
     });
-    if (!result) throw new ReportOperationNotAllowedError();
+    if ("rejected" in result) throw new ReportOperationNotAllowedError(submissionRejectionMessage[result.rejected]);
     return result;
   }
 }
