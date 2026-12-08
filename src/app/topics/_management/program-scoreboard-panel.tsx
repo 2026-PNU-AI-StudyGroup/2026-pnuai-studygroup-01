@@ -39,7 +39,7 @@ export function ProgramScoreboardPanel({ programId, programName, rows, staffWeig
           </button>
         ) : undefined}
       />
-      <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"내부 채점표, 자문위원 점수, 득표를 한 표로 모읍니다. 열 이름을 눌러 줄을 세웁니다. 환산 점수는 내부 심사와 자문 평균을 각각 만점 대비 100점으로 바꿔 아래 비율로 섞은 값입니다. 채점표를 모두 채점한 점수만 들어가고, 한쪽이 아직 없으면 있는 쪽만으로 냅니다. 득표는 넣지 않습니다. 순위는 분과마다 따로 매깁니다."}</UiText></p>
+      <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"지도교수 채점표, 심사위원 점수, 득표를 한 표로 모읍니다. 열 이름을 눌러 줄을 세웁니다. 환산 점수는 내부 심사와 심사위원 평균을 각각 만점 대비 100점으로 바꿔 아래 비율로 섞은 값입니다. 채점표를 모두 채점한 점수만 들어가고, 한쪽이 아직 없으면 있는 쪽만으로 냅니다. 득표는 넣지 않습니다. 순위는 분과마다 따로 매깁니다."}</UiText></p>
       <WeightForm programId={programId} staffWeight={staffWeight} />
       <ArchiveOrderForm programId={programId} awardFirst={archiveAwardFirst} />
       {rows.length === 0 ? (
@@ -66,7 +66,7 @@ export function ProgramScoreboardPanel({ programId, programName, rows, staffWeig
               {advisorColumns.map(([advisorId, advisorLabel]) => (
                 <th key={advisorId} scope="col" className="px-3 py-2 text-right text-xs font-normal text-[var(--muted)]">{advisorLabel}</th>
               ))}
-              <SortHeader label="자문 평균" columnKey="advisor" sortKey={sortKey} onSort={setSortKey} align="right" />
+              <SortHeader label="심사위원 평균" columnKey="advisor" sortKey={sortKey} onSort={setSortKey} align="right" />
               <SortHeader label="득표" columnKey="vote" sortKey={sortKey} onSort={setSortKey} align="right" />
               {/* 표가 넓어 수상 칸이 가로 스크롤 밖으로 밀린다. 오른쪽에 붙여 늘 보이게 한다. */}
               <th scope="col" className="sticky right-0 border-l border-[var(--line)] bg-[var(--surface)] py-2 pl-3 pr-5 text-xs font-normal text-[var(--muted)]"><UiText>{"수상"}</UiText></th>
@@ -257,7 +257,7 @@ export function divisionRanks(sorted: ProgramScoreboardRow[], staffWeight = 50):
 
 export function buildScoreboardCsv(rows: ProgramScoreboardRow[], advisorColumns: Array<[string, string]>, staffWeight = 50): string {
   const ranks = divisionRanks(rows, staffWeight);
-  const header = ["순위", "번호", "팀", "프로젝트", "분과", "내부 심사", "채점자", ...advisorColumns.map(([, label]) => label), "자문 평균", "자문 완료", "만점", "득표", `환산 점수 (내부 ${staffWeight}%, 자문 ${100 - staffWeight}%)`, "수상"];
+  const header = ["순위", "번호", "팀", "프로젝트", "분과", "내부 심사", "채점자", ...advisorColumns.map(([, label]) => label), "심사위원 평균", "심사 완료", "만점", "득표", `환산 점수 (내부 ${staffWeight}%, 심사위원 ${100 - staffWeight}%)`, "수상"];
   const lines = rows.map((row, index) => {
     const scoreByAdvisor = new Map(row.advisorScores.map((score) => [score.advisorId, score]));
     const combined = combinedScore(row, staffWeight);
@@ -343,7 +343,7 @@ function WeightForm({ programId, staffWeight }: { programId: string; staffWeight
         />
         <span>%</span>
       </span>
-      <span className="tabular-nums text-[var(--muted)]"><UiText>{valid ? `자문위원 ${100 - parsed}%` : "0부터 100 사이"}</UiText></span>
+      <span className="tabular-nums text-[var(--muted)]"><UiText>{valid ? `심사위원 ${100 - parsed}%` : "0부터 100 사이"}</UiText></span>
       <button type="submit" className="button-secondary button-compact min-h-8 px-3 font-medium" disabled={pending || !valid || parsed === staffWeight}>
         <UiText>{pending ? "저장 중" : "비율 저장"}</UiText>
       </button>

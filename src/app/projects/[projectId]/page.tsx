@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
-import { ServiceLinkButton } from "@/app/_components/service-link-button";
+import { ServiceLinkButton } from "@/app/_components/project-link-buttons";
 
 import { announcementDeleteControls } from "@/app/_components/announcement-delete-controls";
 import { ProgramAnnouncementRail } from "@/modules/announcement/ui/program-announcement-rail";

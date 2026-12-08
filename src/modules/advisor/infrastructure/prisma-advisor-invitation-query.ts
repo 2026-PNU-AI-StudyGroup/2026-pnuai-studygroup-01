@@ -14,15 +14,20 @@ export async function hasActiveAdvisorInvitation(
   return invitation !== null;
 }
 
+/** 이 사람이 심사하는 프로그램. 학교 계정 심사위원이거나, 거두거나 멈추지 않은 외부 심사위원 초대가 있다. */
+export function judgedProgramWhere(userId: string): Prisma.ProjectProgramWhereInput {
+  return { OR: [
+    { judges: { some: { userId } } },
+    { advisorInvitations: { some: { userId, revokedAt: null, suspendedAt: null } } },
+  ] };
+}
+
 /**
- * 담당 배정 가운데 지금 쓸 수 있는 것.
- *
- * 심사를 멈춰도 배정은 남긴다. 풀었을 때 다시 배정할 일이 없어야 해서다. 그래서 배정만
- * 보면 멈춘 프로그램의 채점 화면과 파일이 그대로 열린다. 한 프로그램만 불린 위원은 링크와
- * 세션이 함께 막혀 문제가 없지만, 다른 프로그램 링크로 들어온 위원은 여기서만 걸러진다.
+ * 이 사람이 채점하는 프로젝트. 심사위원은 프로그램의 모든 팀을 맡는다.
+ * 집계표처럼 공개된 프로젝트의 팀만, 임시 학생 계정이 만든 것은 뺀다.
  */
-export function usableAssignmentWhere(userId: string): Prisma.ProjectAdvisorWhereInput {
-  return { userId, topic: { program: { advisorInvitations: { none: { userId, suspendedAt: { not: null } } } } } };
+export function judgedTopicWhere(userId: string): Prisma.TopicWhereInput {
+  return { status: "ACTIVE", author: { isTestAccount: false }, projectTeam: { isNot: null }, program: judgedProgramWhere(userId) };
 }
 
 /** 이 위원이 불려 있는 프로그램들. 화면에서 그 밖의 프로그램은 아예 걸러 낸다. */

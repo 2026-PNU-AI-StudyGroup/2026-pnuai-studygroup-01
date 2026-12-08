@@ -135,19 +135,3 @@ export async function revokeAdvisorTokenAction(_state: AdvisorActionState, formD
     throw error;
   }
 }
-
-export async function assignAdvisorTeamsAction(_state: AdvisorActionState, formData: FormData): Promise<AdvisorActionState> {
-  const actor = await getCurrentActor();
-  if (!actor) redirect("/sign-in");
-  const parsed = targetSchema.safeParse({ programId: formData.get("programId"), userId: formData.get("userId") });
-  if (!parsed.success) return { status: "error", message: "할당할 팀을 확인해 주세요." };
-  const topicIds = formData.getAll("topicIds").filter((value): value is string => typeof value === "string" && value.length > 0);
-  try {
-    await service().assignTeams(actor, { userId: parsed.data.userId, programId: parsed.data.programId, topicIds });
-    revalidatePath(programManagementHref(parsed.data.programId, "advisors"));
-    return { status: "success", message: "팀 할당을 저장했습니다." };
-  } catch (error) {
-    if (error instanceof AdvisorOperationError) return { status: "error", message: error.message };
-    throw error;
-  }
-}

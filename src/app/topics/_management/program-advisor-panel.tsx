@@ -3,7 +3,6 @@
 import { useActionState, useState } from "react";
 
 import {
-  assignAdvisorTeamsAction,
   resumeAdvisorAction,
   registerAdvisorAction,
   reinviteAdvisorAction,
@@ -13,10 +12,11 @@ import {
   type AdvisorActionState,
 } from "@/app/topics/_management/advisor-actions";
 import { cardClass, CardHead, Missing, Pill } from "@/modules/project-program/ui/work-screen";
-import type { ProgramAdvisorRow, ProgramTopicForAssignment } from "@/modules/advisor/infrastructure/prisma-advisor-admin-query";
+import { ProgramJudgePanel, type ProgramJudgeCandidate } from "@/app/topics/_management/program-judge-panel";
+import type { ProgramAdvisorRow } from "@/modules/advisor/infrastructure/prisma-advisor-admin-query";
 import type { ProgramScoreboardRow } from "@/modules/rubric/infrastructure/prisma-program-scoreboard-query";
 import { UiDate, UiText } from "@/modules/translation/ui/i18n-provider";
-import { ChoiceCard, FormField, TextInput } from "@/shared/ui/form-system";
+import { FormField, TextInput } from "@/shared/ui/form-system";
 
 const idleState: AdvisorActionState = { status: "idle", message: "" };
 // 줄 안의 버튼은 내용 크기의 낮은 테두리 버튼. 회수도 같은 모양이고 결과는 확인 없이 바로 줄 아래에 적힌다.
@@ -25,12 +25,12 @@ const rowButton = "button-secondary button-compact min-h-8 px-3 font-medium";
 type ProgramAdvisorPanelProps = {
   programId: string;
   advisors: ProgramAdvisorRow[];
-  topics: ProgramTopicForAssignment[];
+  judgeCandidates: ProgramJudgeCandidate[];
   /** 집계표와 같은 줄. 위원별 진행을 여기서 센다. */
   scoreboard: ProgramScoreboardRow[];
 };
 
-export function ProgramAdvisorPanel({ programId, advisors, topics, scoreboard }: ProgramAdvisorPanelProps) {
+export function ProgramAdvisorPanel({ programId, advisors, judgeCandidates, scoreboard }: ProgramAdvisorPanelProps) {
   // 회수한 위원은 심사단이 아니지만 화면에서 지우지는 않는다. 사라지면 다시 부르는 길이
   // 어디에도 없어 막힌 것처럼 보인다. 목록과 팀 할당은 지금 심사단만, 되살리기는 아래 따로.
   const serving = advisors.filter((advisor) => advisor.revokedAt === null);
@@ -38,11 +38,17 @@ export function ProgramAdvisorPanel({ programId, advisors, topics, scoreboard }:
   // 화면의 질문은 "누가 심사단이고 지금 들어올 수 있나"다. 목록 카드가 가장 크고, 초대는 그 머리 바로 아래 한 줄이다.
   return (
     <div className="grid gap-3.5">
+      {/* 심사위원은 학교 계정(교수, 관리자)과 외부 위원 두 갈래다. 둘 다 프로그램의 모든 팀을 채점하고 점수는 집계 탭에 함께 모인다. */}
+      <section aria-labelledby="judge-list-title" className={cardClass}>
+        <CardHead id="judge-list-title" title={<UiText>{"학교 심사위원"}</UiText>} count={<>{judgeCandidates.filter(({ assigned }) => assigned).length}<UiText>{"명"}</UiText></>} />
+        <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"이미 가입한 교수, 관리자 가운데 고릅니다. 지정되면 왼쪽 메뉴의 심사에서 이 프로그램의 모든 팀을 채점합니다."}</UiText></p>
+        <ProgramJudgePanel programId={programId} candidates={judgeCandidates} />
+      </section>
       <section aria-labelledby="advisor-list-title" className={cardClass}>
-        <CardHead id="advisor-list-title" title={<UiText>{"자문위원 목록"}</UiText>} count={<>{serving.length}<UiText>{"명"}</UiText></>} />
+        <CardHead id="advisor-list-title" title={<UiText>{"외부 심사위원"}</UiText>} count={<>{serving.length}<UiText>{"명"}</UiText></>} />
         <RegisterForm programId={programId} />
         {serving.length === 0 ? (
-          <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"이 프로그램에 초대한 자문위원이 없습니다."}</UiText></p>
+          <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"이 프로그램에 초대한 외부 심사위원이 없습니다."}</UiText></p>
         ) : (
           <ul>
             {serving.map((advisor) => <AdvisorRow key={advisor.userId} programId={programId} advisor={advisor} />)}
@@ -52,36 +58,19 @@ export function ProgramAdvisorPanel({ programId, advisors, topics, scoreboard }:
       {revoked.length > 0 ? (
         <section aria-labelledby="advisor-revoked-title" className={cardClass}>
           <CardHead id="advisor-revoked-title" title={<UiText>{"회수한 위원"}</UiText>} count={<>{revoked.length}<UiText>{"명"}</UiText></>} />
-          <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"초대를 거둔 위원입니다. 다시 부르면 새 링크가 발급되고, 담당 팀은 다시 배정해야 합니다."}</UiText></p>
+          <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"초대를 거둔 위원입니다. 다시 부르면 새 링크가 발급됩니다."}</UiText></p>
           <ul>
             {revoked.map((advisor) => <RevokedAdvisorRow key={advisor.userId} programId={programId} advisor={advisor} />)}
           </ul>
         </section>
       ) : null}
-      <section aria-labelledby="advisor-assign-title" className={cardClass}>
-        <CardHead id="advisor-assign-title" title={<UiText>{"팀 할당"}</UiText>} count={serving.length ? <UiText>{`위원 ${serving.length}명, 프로젝트 ${topics.length}개`}</UiText> : undefined} />
-        <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"팀이 있는 프로젝트만 담당자로 배정할 수 있습니다."}</UiText></p>
-        {serving.length === 0 ? (
-          <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"자문위원을 먼저 초대해 주세요."}</UiText></p>
-        ) : topics.length === 0 ? (
-          <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"이 프로그램에 등록된 프로젝트가 없습니다."}</UiText></p>
-        ) : (
-          <div>
-            {serving.map((advisor) => <AssignmentForm key={advisor.userId} programId={programId} advisor={advisor} topics={topics} />)}
-          </div>
-        )}
-      </section>
       <section aria-labelledby="advisor-score-title" className={cardClass}>
-        <CardHead id="advisor-score-title" title={<UiText>{"채점 진행"}</UiText>} count={serving.length ? <UiText>{`위원 ${serving.length}명`}</UiText> : undefined} />
+        <CardHead id="advisor-score-title" title={<UiText>{"채점 진행"}</UiText>} />
         <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"팀이 확정된 공개 프로젝트만 셉니다. 팀에 걸린 채점표를 모두 채점해야 완료입니다. 점수는 집계 탭에서 봅니다."}</UiText></p>
-        <ScoringProgress advisors={serving} scoreboard={scoreboard} />
+        <ScoringProgress scoreboard={scoreboard} />
       </section>
     </div>
   );
-}
-
-function toggleAll(form: HTMLFormElement | null, checked: boolean) {
-  form?.querySelectorAll<HTMLInputElement>('input[type="checkbox"][name="topicIds"]:not(:disabled)').forEach((box) => { box.checked = checked; });
 }
 
 function ActionResult({ state }: { state: AdvisorActionState }) {
@@ -139,7 +128,7 @@ function RegisterForm({ programId }: { programId: string }) {
         <FormField id="advisor-register-email" label="이메일" required>
           <TextInput id="advisor-register-email" name="email" type="email" required />
         </FormField>
-        <button type="submit" className="button-primary max-sm:w-full" disabled={pending}><UiText>{pending ? "초대 중" : "자문위원 초대"}</UiText></button>
+        <button type="submit" className="button-primary max-sm:w-full" disabled={pending}><UiText>{pending ? "초대 중" : "외부 심사위원 초대"}</UiText></button>
       </div>
       <p className="text-xs text-[var(--muted)]"><UiText>{"이 프로그램의 심사에만 쓰이는 링크가 발급됩니다. 다른 프로그램에 있는 위원도 같은 이메일로 부를 수 있습니다."}</UiText></p>
       <ActionResult state={state} />
@@ -247,68 +236,17 @@ function RevokedAdvisorRow({ programId, advisor }: { programId: string; advisor:
   );
 }
 
-function AssignmentForm({ programId, advisor, topics }: { programId: string; advisor: ProgramAdvisorRow; topics: ProgramTopicForAssignment[] }) {
-  const [state, action, pending] = useActionState(assignAdvisorTeamsAction, idleState);
-  const assigned = new Set(advisor.assignedTopicIds);
-  return (
-    <details className="group border-t border-[var(--line)]">
-      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-5 py-3 transition-colors hover:bg-[#fafbfc]">
-        <span className="min-w-0">
-          <strong className="text-sm font-medium text-[var(--ink)]">{advisor.name}</strong>
-          <span className="ml-2 text-xs text-[var(--muted)]">{advisor.email}</span>
-        </span>
-        <span className="flex items-center gap-2 text-[0.8125rem] tabular-nums text-[var(--ink)]">
-          <UiText>{`담당 ${advisor.assignedTopicIds.length}팀`}</UiText>
-          <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 fill-none stroke-[var(--muted)] stroke-[1.6] transition-transform group-open:rotate-180"><path d="m6 8 4 4 4-4" /></svg>
-        </span>
-      </summary>
-      <form action={action} aria-busy={pending} className="grid gap-3 px-5 pb-4">
-        <input type="hidden" name="programId" value={programId} />
-        <input type="hidden" name="userId" value={advisor.userId} />
-        {/* 위원 5명이 30팀을 다 맡는 해커톤에서 하나씩 누르면 150번이다. 한 번에 고르고 푼다. */}
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className={rowButton} onClick={(event) => toggleAll(event.currentTarget.form, true)}><UiText>{"팀 있는 프로젝트 모두 선택"}</UiText></button>
-          <button type="button" className={rowButton} onClick={(event) => toggleAll(event.currentTarget.form, false)}><UiText>{"모두 해제"}</UiText></button>
-        </div>
-        <ul className="grid gap-2">
-          {topics.map((topic) => {
-            const disabled = !topic.team;
-            return (
-              <li key={topic.id}>
-                <ChoiceCard
-                  type="checkbox"
-                  name="topicIds"
-                  value={topic.id}
-                  defaultChecked={assigned.has(topic.id)}
-                  disabled={disabled}
-                  className={disabled ? "opacity-60" : ""}
-                  label={topic.title}
-                  description={topic.team ? `${topic.team.name} · ${topic.team.confirmedAt ? "팀 확정" : "팀 구성 중"}` : "팀 미구성"}
-                />
-                {/* 팀이 사라진 기존 할당은 disabled 체크박스가 전송되지 않으므로 hidden으로 보존한다. */}
-                {disabled && assigned.has(topic.id) ? <input type="hidden" name="topicIds" value={topic.id} /> : null}
-              </li>
-            );
-          })}
-        </ul>
-        <div>
-          <button type="submit" className={rowButton} disabled={pending}><UiText>{pending ? "저장 중" : "할당 저장"}</UiText></button>
-        </div>
-        <ActionResult state={state} />
-      </form>
-    </details>
-  );
-}
-
 /**
  * 위원별 채점 진행. 위원 5명이 30팀을 채점하면 운영자가 묻는 것은 "누가 몇 팀 남았나"다.
- * 점수 자체는 집계 탭에 있다. 여기서는 확정된 팀 중 배정된 팀을 기준으로 다 채점한 팀을 센다.
+ * 점수 자체는 집계 탭에 있다. 여기서는 확정된 팀마다 다 채점했는지를 센다. 학교, 외부 심사위원을 한 표에 둔다.
  */
-function ScoringProgress({ advisors, scoreboard }: { advisors: ProgramAdvisorRow[]; scoreboard: ProgramScoreboardRow[] }) {
-  if (advisors.length === 0) {
-    return <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"자문위원을 먼저 초대해 주세요."}</UiText></p>;
+function ScoringProgress({ scoreboard }: { scoreboard: ProgramScoreboardRow[] }) {
+  const people = new Map<string, { userId: string; name: string; email: string; internal: boolean }>();
+  for (const row of scoreboard) for (const cell of row.advisorScores) people.set(cell.advisorId, { userId: cell.advisorId, name: cell.advisorName, email: cell.advisorEmail, internal: cell.internal });
+  if (people.size === 0) {
+    return <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{scoreboard.length ? "심사위원을 먼저 지정하거나 초대해 주세요." : "확정된 팀이 아직 없습니다."}</UiText></p>;
   }
-  const rows = advisors.map((advisor) => {
+  const rows = [...people.values()].sort((left, right) => Number(right.internal) - Number(left.internal) || left.name.localeCompare(right.name, "ko")).map((advisor) => {
     const cells = scoreboard.flatMap((row) => row.advisorScores.filter((cell) => cell.advisorId === advisor.userId));
     const complete = cells.filter((cell) => cell.complete).length;
     const partial = cells.filter((cell) => !cell.complete && cell.scoredRubrics > 0).length;
@@ -331,6 +269,7 @@ function ScoringProgress({ advisors, scoreboard }: { advisors: ProgramAdvisorRow
             <tr key={advisor.userId} className="border-t border-[var(--line)]">
               <th scope="row" className="px-5 py-2.5 text-left text-sm font-medium text-[var(--ink)]">
                 {advisor.name}
+                <span className="ml-2"><Pill>{advisor.internal ? "학교" : "외부"}</Pill></span>
                 <span className="ml-2 text-xs font-normal text-[var(--muted)]">{advisor.email}</span>
               </th>
               <td className="px-4 py-2.5 text-right tabular-nums">{assigned}</td>

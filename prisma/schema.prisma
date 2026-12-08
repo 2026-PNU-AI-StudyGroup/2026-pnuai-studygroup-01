@@ -312,7 +312,7 @@ model User {
   contactEmail                       String?
   onboardingRequired                 Boolean                             @default(false)
   onboardingCompletedAt              DateTime?
-  privacyConsentAt                 DateTime?
+  privacyConsentAt                   DateTime?
   // 관리자가 만든 임시 학생 계정. 학교 메일 없이 링크로 들어오고, 공개 목록과 투표, 집계에서 빠진다.
   isTestAccount                      Boolean                             @default(false)
   createdAt                          DateTime                            @default(now())
@@ -376,6 +376,8 @@ model User {
   advisorEvaluations                 AdvisorEvaluation[]
   advisorFeedbacks                   AdvisorFeedback[]
   managedPrograms                    ProgramManager[]
+  judgedPrograms                     ProgramJudge[]                      @relation("ProgramJudgeUser")
+  assignedProgramJudges              ProgramJudge[]                      @relation("ProgramJudgeAssigner")
   testAccountTokens                  TestAccountToken[]                  @relation("TestAccountTokenUser")
   issuedTestAccountTokens            TestAccountToken[]                  @relation("TestAccountTokenIssuer")
 
@@ -666,7 +668,7 @@ model ProfessorAllowlist {
 }
 
 model ProjectProgram {
-  id                            String                    @id @default(uuid())
+  id                            String                     @id @default(uuid())
   createdById                   String?
   name                          String
   category                      String
@@ -678,24 +680,24 @@ model ProjectProgram {
   recruitmentEndsAt             DateTime?
   executionStartsAt             DateTime
   executionEndsAt               DateTime
-  advisorEnabled                Boolean                   @default(true)
-  studentProjectCreationEnabled Boolean                   @default(false)
+  advisorEnabled                Boolean                    @default(true)
+  studentProjectCreationEnabled Boolean                    @default(false)
   // 켜면 학생이 만든 프로젝트를 승인 없이 바로 공개하고 1인 팀으로 확정한다(수업 개인 과제).
-  studentProjectInstantPublish  Boolean                   @default(false)
-  requireGithubRepo             Boolean                   @default(false)
+  studentProjectInstantPublish  Boolean                    @default(false)
+  requireGithubRepo             Boolean                    @default(false)
   /// 심사 집계 환산 점수에서 내부 심사 비율(%). 나머지는 자문위원 평균. DB CHECK 0~100.
-  scoreboardStaffWeight         Int                       @default(50)
+  scoreboardStaffWeight         Int                        @default(50)
   /// 지난 프로젝트 목록에서 수상 팀을 먼저 세운다. false 면 팀 번호순.
-  archiveAwardFirst             Boolean                   @default(true)
-  projectTeamMinSize            Int                       @default(2)
-  projectTeamMaxSize            Int                       @default(6)
-  icon                          ProgramIcon               @default(FOLDER)
-  isPublic                      Boolean                   @default(false)
+  archiveAwardFirst             Boolean                    @default(true)
+  projectTeamMinSize            Int                        @default(2)
+  projectTeamMaxSize            Int                        @default(6)
+  icon                          ProgramIcon                @default(FOLDER)
+  isPublic                      Boolean                    @default(false)
   firstPublishedAt              DateTime?
   endProcessedAt                DateTime?
-  createdAt                     DateTime                  @default(now())
-  updatedAt                     DateTime                  @updatedAt
-  createdBy                     User?                     @relation(fields: [createdById], references: [id])
+  createdAt                     DateTime                   @default(now())
+  updatedAt                     DateTime                   @updatedAt
+  createdBy                     User?                      @relation(fields: [createdById], references: [id])
   topics                        Topic[]
   votingPolicy                  ProgramVotingPolicy?
   votes                         ProjectVote[]
@@ -704,6 +706,7 @@ model ProjectProgram {
   rubricDefinitions             RubricDefinition[]
   announcements                 Announcement[]
   managers                      ProgramManager[]
+  judges                        ProgramJudge[]
   advisorInvitations            ProgramAdvisorInvitation[]
 
   @@unique([name, startsAt])
@@ -966,6 +969,21 @@ model ProjectAssistantInvitation {
 // 자문위원을 프로그램 하나에 부른 기록. 초대는 프로그램 단위라 같은 사람이 여러 프로그램에
 // 불려도 계정은 하나로 둔다. 링크(AdvisorAccessToken)는 이 초대에 매달리므로, 링크가 만료돼
 // 재발급을 받아도 "이 프로그램의 자문위원"이라는 사실은 그대로 남는다.
+/// 학교 계정(교수, 관리자) 심사위원. 외부 심사위원은 ProgramAdvisorInvitation 이다. 둘 다 프로그램의 모든 팀을 채점한다.
+model ProgramJudge {
+  programId    String
+  userId       String
+  assignedById String
+  createdAt    DateTime       @default(now())
+  program      ProjectProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  user         User           @relation("ProgramJudgeUser", fields: [userId], references: [id], onDelete: Cascade)
+  assignedBy   User           @relation("ProgramJudgeAssigner", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@id([programId, userId])
+  @@index([userId])
+  @@map("program_judge")
+}
+
 model ProgramAdvisorInvitation {
   id          String               @id @default(uuid())
   programId   String
@@ -1158,37 +1176,37 @@ model TopicApplicationAnswer {
 }
 
 model ProjectTeam {
-  id                 String                        @id @default(uuid())
-  projectId          String                        @unique
-  name               String
-  confirmedAt        DateTime?
-  createdAt          DateTime                      @default(now())
-  updatedAt          DateTime                      @updatedAt
-  project            Topic                         @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  memberships        ProjectTeamMembership[]
-  invitations        ProjectTeamInvitation[]
-  tasks              Task[]
-  progressUpdates    ProgressUpdate[]
-  discussionPosts    DiscussionPost[]
-  storedFiles        StoredFile[]
-  reports            Report[]
-  rubricEvaluations  ProjectTeamRubricEvaluation[]
-  artifacts          Artifact[]
-  recruitmentPosts   RecruitmentPost[]
-  guidanceRequests   ProjectGuidanceRequest[]
-  announcements      Announcement[]
-  showcaseIntro      String?
+  id                  String                        @id @default(uuid())
+  projectId           String                        @unique
+  name                String
+  confirmedAt         DateTime?
+  createdAt           DateTime                      @default(now())
+  updatedAt           DateTime                      @updatedAt
+  project             Topic                         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  memberships         ProjectTeamMembership[]
+  invitations         ProjectTeamInvitation[]
+  tasks               Task[]
+  progressUpdates     ProgressUpdate[]
+  discussionPosts     DiscussionPost[]
+  storedFiles         StoredFile[]
+  reports             Report[]
+  rubricEvaluations   ProjectTeamRubricEvaluation[]
+  artifacts           Artifact[]
+  recruitmentPosts    RecruitmentPost[]
+  guidanceRequests    ProjectGuidanceRequest[]
+  announcements       Announcement[]
+  showcaseIntro       String?
   // 행사에서 팀에 매기는 번호. 프로그램마다 쓰기도 하고 안 쓰기도 해서 비워 둘 수 있다.
   // 예전에는 담을 칸이 없어 이름 앞에 "A-1. " 처럼 적어 왔고, 그 값을 여기로 옮겼다.
-  number             Int?
+  number              Int?
   // 오프라인 심사로 정해지는 수상 내역. 이전 시스템에서 옮겨 온 값도 여기에 들어간다.
-  award              String?
+  award               String?
   // 이전 시스템에서 옮겨 온 득표수. 투표 이력이 없어 집계할 수 없으므로 값만 보관한다.
-  archivedVoteCount  Int?
+  archivedVoteCount   Int?
   /// 계정 없이 옮겨 넣은 팀원 이름. 팀원 계정이 하나도 없을 때만 화면에 쓴다.
-  archivedMemberNames String[]  @default([])
-  advisorEvaluations AdvisorEvaluation[]
-  advisorFeedbacks   AdvisorFeedback[]
+  archivedMemberNames String[]                      @default([])
+  advisorEvaluations  AdvisorEvaluation[]
+  advisorFeedbacks    AdvisorFeedback[]
 
   @@index([confirmedAt])
   @@map("project_team")

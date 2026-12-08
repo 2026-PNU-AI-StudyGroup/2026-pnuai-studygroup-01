@@ -3,10 +3,20 @@ import { describe, expect, it, vi } from "vitest";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { programScoreboard } from "@/modules/rubric/infrastructure/prisma-program-scoreboard-query";
 
+// 학교 심사위원 한 명(박위원)과 외부 심사위원 둘. 모두 프로그램의 모든 팀을 맡는다.
+const panel = {
+  judges: [{ userId: "adv-1", user: { name: "박위원", email: "park@example.com" } }],
+  advisorInvitations: [
+    { userId: "adv-2", user: { name: "최위원", email: "choi@example.com" } },
+    { userId: "adv-3", user: { name: "윤위원", email: "yoon@example.com" } },
+  ],
+};
+
 function clientWith(teams: unknown[], tallies: unknown[]) {
   return {
     projectTeam: { findMany: vi.fn().mockResolvedValue(teams) },
     projectVote: { groupBy: vi.fn().mockResolvedValue(tallies) },
+    projectProgram: { findUnique: vi.fn().mockResolvedValue(panel) },
   } as unknown as PrismaClient;
 }
 
@@ -24,11 +34,6 @@ const team = {
     id: "topic-1",
     title: "졸업 과제",
     division: { name: "인공지능", position: 0 },
-    advisors: [
-      { userId: "adv-1", user: { name: "박위원", email: "park@example.com" } },
-      { userId: "adv-2", user: { name: "최위원", email: "choi@example.com" } },
-      { userId: "adv-3", user: { name: "윤위원", email: "yoon@example.com" } },
-    ],
   },
   rubricEvaluations: [
     { rubricId: "r-common", rubric: common, scores: [{ points: 30, scoredByName: "김교수" }, { points: 20, scoredByName: "김교수" }] },
@@ -40,7 +45,7 @@ const team = {
     { advisorId: "adv-1", rubricId: "r-division", scores: [{ points: 20 }] },
     // 최위원: 공통만 채점, 45점. 평균에서 빠져야 한다.
     { advisorId: "adv-2", rubricId: "r-common", scores: [{ points: 25 }, { points: 20 }] },
-    // 배정이 풀린 위원의 점수는 남아 있어도 세지 않는다.
+    // 지정을 풀거나 초대를 거둔 위원의 점수는 남아 있어도 세지 않는다.
     { advisorId: "adv-gone", rubricId: "r-common", scores: [{ points: 50 }, { points: 30 }] },
     { advisorId: "adv-gone", rubricId: "r-division", scores: [{ points: 20 }] },
   ],
@@ -64,20 +69,20 @@ describe("programScoreboard", () => {
     expect(row.staffProgress).toEqual({ scored: 1, total: 2 });
   });
 
-  it("자문 평균은 채점표를 모두 채점한 위원만으로 낸다", async () => {
+  it("심사위원 평균은 채점표를 모두 채점한 위원만으로 낸다", async () => {
     const [row] = await programScoreboard(clientWith([team], []), "program-1");
 
     expect(row.advisorScores).toEqual([
-      { advisorId: "adv-1", advisorName: "박위원", advisorEmail: "park@example.com", total: 90, scoredRubrics: 2, complete: true },
-      { advisorId: "adv-2", advisorName: "최위원", advisorEmail: "choi@example.com", total: 45, scoredRubrics: 1, complete: false },
-      { advisorId: "adv-3", advisorName: "윤위원", advisorEmail: "yoon@example.com", total: 0, scoredRubrics: 0, complete: false },
+      { advisorId: "adv-1", advisorName: "박위원", advisorEmail: "park@example.com", internal: true, total: 90, scoredRubrics: 2, complete: true },
+      { advisorId: "adv-2", advisorName: "최위원", advisorEmail: "choi@example.com", internal: false, total: 45, scoredRubrics: 1, complete: false },
+      { advisorId: "adv-3", advisorName: "윤위원", advisorEmail: "yoon@example.com", internal: false, total: 0, scoredRubrics: 0, complete: false },
     ]);
     // (90 + 45) / 2 = 67.5 가 아니라 다 채점한 박위원 하나의 90.
     expect(row.advisorAverage).toBe(90);
     expect(row.advisorProgress).toEqual({ complete: 1, assigned: 3 });
   });
 
-  it("배정이 풀린 위원의 점수는 집계에서 뺀다", async () => {
+  it("심사위원이 아닌 사람의 점수는 집계에서 뺀다", async () => {
     const [row] = await programScoreboard(clientWith([team], []), "program-1");
 
     expect(row.advisorScores.map((cell) => cell.advisorId)).not.toContain("adv-gone");

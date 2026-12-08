@@ -11,7 +11,7 @@ import { prisma } from "@/shared/infrastructure/database/prisma";
 import { ExplorerLayout } from "@/shared/ui/explorer-layout";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return getLocalizedMetadata("담당 프로젝트");
+  return getLocalizedMetadata("심사");
 }
 
 // 프로젝트, 팀, 채점, 피드백, 다음 할 일. 목록 폭이 44rem 아래면 나머지 칸이 이름 밑으로 흐른다.
@@ -30,22 +30,22 @@ export default async function AdvisorAssignmentsPage() {
   const anyRubric = [...progress.values()].some(({ rubrics }) => rubrics > 0);
   const finding = !projects.length ? undefined : unscored
     ? <b className="font-semibold"><UiText>{`채점이 남은 프로젝트가 ${unscored}개 있습니다.`}</UiText></b>
-    : anyRubric ? <UiText>{"배정된 채점표를 모두 저장했습니다."}</UiText> : <UiText>{"아직 배정된 채점표가 없습니다."}</UiText>;
+    : anyRubric ? <UiText>{"모든 팀의 채점표를 저장했습니다."}</UiText> : <UiText>{"아직 채점표가 준비되지 않았습니다."}</UiText>;
 
   return (
     <ExplorerLayout>
       <div className="@container grid gap-3.5">
         <header>
-          <h1 className="text-2xl font-bold leading-[1.875rem] text-[var(--ink)]"><UiText>{"담당 프로젝트"}</UiText></h1>
+          <h1 className="text-2xl font-bold leading-[1.875rem] text-[var(--ink)]"><UiText>{"심사"}</UiText></h1>
           {finding ? <p className="mt-1.5 text-sm text-[var(--ink)]">{finding}</p> : null}
         </header>
 
         <section aria-labelledby="advisor-assignments-title" className={`${cardClass} @container`}>
-          <CardHead id="advisor-assignments-title" title={<UiText>{"배정된 프로젝트"}</UiText>} count={<>{projects.length}<UiText>{"개"}</UiText></>} />
+          <CardHead id="advisor-assignments-title" title={<UiText>{"채점할 팀"}</UiText>} count={<>{projects.length}<UiText>{"개"}</UiText></>} />
           {projects.length === 0 ? (
             <div role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem]">
-              <h3 className="font-medium text-[var(--ink)]"><UiText>{"할당된 프로젝트가 없습니다"}</UiText></h3>
-              <p className="mt-0.5 text-[var(--muted)]"><UiText>{"관리자가 담당 프로젝트를 배정하면 이곳에 표시됩니다."}</UiText></p>
+              <h3 className="font-medium text-[var(--ink)]"><UiText>{"채점할 팀이 없습니다"}</UiText></h3>
+              <p className="mt-0.5 text-[var(--muted)]"><UiText>{"심사위원으로 지정된 프로그램에 팀이 생기면 이곳에 표시됩니다."}</UiText></p>
             </div>
           ) : (
             <>

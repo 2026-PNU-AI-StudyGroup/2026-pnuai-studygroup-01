@@ -14,7 +14,6 @@ function repository() {
     issueToken: vi.fn().mockResolvedValue(true),
     revokeTokens: vi.fn().mockResolvedValue(true),
     revokeInvitation: vi.fn().mockResolvedValue(true),
-    assignTeams: vi.fn().mockResolvedValue(true),
   };
 }
 
@@ -195,27 +194,5 @@ describe("AdvisorAdminService", () => {
 
     await expect(service.reissueToken(admin, target)).rejects.toBeInstanceOf(AdvisorOperationError);
     expect(repo.issueToken).not.toHaveBeenCalled();
-  });
-
-  it("assignTeams가 programId·grantedById를 리포지토리에 전달한다", async () => {
-    const repo = repository();
-    const service = new AdvisorAdminService(repo);
-    await service.assignTeams(admin, { userId: "adv-1", programId: "prog-1", topicIds: ["topic-1", "topic-2"] });
-    expect(repo.assignTeams).toHaveBeenCalledWith({
-      userId: "adv-1",
-      programId: "prog-1",
-      topicIds: ["topic-1", "topic-2"],
-      grantedById: admin.id,
-    });
-  });
-
-  it("초대받지 않은 프로그램의 팀은 배정하지 않는다", async () => {
-    const repo = repository();
-    repo.findActiveInvitation.mockResolvedValue(null);
-    const service = new AdvisorAdminService(repo);
-    // 배정이 남으면 회수한 위원에게 제출물이 계속 열린다. 배정 자체를 막는다.
-    await expect(service.assignTeams(admin, { userId: "adv-1", programId: "prog-1", topicIds: ["topic-1"] }))
-      .rejects.toBeInstanceOf(AdvisorOperationError);
-    expect(repo.assignTeams).not.toHaveBeenCalled();
   });
 });

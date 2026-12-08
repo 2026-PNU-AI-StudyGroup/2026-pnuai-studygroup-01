@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { ServiceLinkButton } from "@/app/_components/service-link-button";
+import { ProjectRepositoryCallout, ServiceLinkButton } from "@/app/_components/project-link-buttons";
 import { AppShell } from "@/app/_components/app-shell";
 import { VisitorViewSwitch } from "@/app/_components/view-switch";
 import { ArchivedProjectDetail } from "@/app/topics/_components/archived-project-detail";
@@ -12,7 +12,6 @@ import { ProjectMediaCarousel } from "@/app/topics/_components/project-media-car
 import {
   buildShowcaseMedia,
   ProjectArtifactSection,
-  ProjectRepositoryCallout,
   resolveShowcaseRepository,
 } from "@/app/topics/_components/project-showcase-sections";
 import { LocalizedMarkdown } from "@/modules/translation/ui/localized-markdown";

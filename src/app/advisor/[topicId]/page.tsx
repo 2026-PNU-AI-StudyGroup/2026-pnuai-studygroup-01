@@ -2,9 +2,11 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { ProjectRepositoryCallout, ServiceLinkButton } from "@/app/_components/project-link-buttons";
 import { AdvisorFeedbackForm } from "@/app/advisor/_components/advisor-feedback-form";
 import { AdvisorScoringForm } from "@/app/advisor/_components/advisor-scoring-form";
 import { findAdvisorReview, findAssignedProject, listAssignedProjects, nextAssignedProject, reviewProgress } from "@/modules/advisor/infrastructure/prisma-advisor-workspace-query";
+import { resolveShowcaseRepository } from "@/modules/team/domain/showcase-repository";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { cardClass, CardHead, daysUntil, ObjectHeader, Pill } from "@/modules/project-program/ui/work-screen";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
@@ -15,7 +17,7 @@ import { ARTIFACT_TYPE_LABELS, ArtifactMedia, type ArtifactType } from "@/shared
 import { ExplorerLayout } from "@/shared/ui/explorer-layout";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return getLocalizedMetadata("담당 프로젝트 상세");
+  return getLocalizedMetadata("심사");
 }
 
 export default async function AdvisorProjectDetailPage({ params }: { params: Promise<{ topicId: string }> }) {
@@ -31,6 +33,7 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
   // 목록으로 돌아가지 않고 다음 프로젝트로 바로 넘어간다.
   const next = nextAssignedProject(projects, topic.id, await reviewProgress(prisma, actor.id, projects.flatMap(({ team }) => team ? [team.id] : [])));
   const now = new Date();
+  const repository = topic.team ? resolveShowcaseRepository({ artifacts: topic.team.artifacts, sourceUrl: topic.sourceUrl }) : null;
   const rubrics = review?.rubrics ?? [];
   // 한 번이라도 저장한 채점표는 항목마다 점수가 들어 있다(빈 칸은 저장되지 않는다).
   const savedCount = rubrics.filter(({ criteria }) => criteria.some(({ points }) => points !== null)).length;
@@ -53,11 +56,18 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
           titleAside={topic.team ? undefined : <Pill>{"팀 미구성"}</Pill>}
           meta={<><UiText>{topic.program.name}</UiText>{topic.team ? <>, <UiText>{topic.team.name}</UiText></> : null}</>}
           finding={finding}
-          actions={next ? (
-            <Link href={`/advisor/${next.project.id}`} className={`${next.unscored ? "button-primary" : "button-secondary"} button-compact`}>
-              <UiText>{next.unscored ? "다음 채점할 프로젝트" : "다음 프로젝트"}</UiText>
-            </Link>
-          ) : undefined}
+          actions={(
+            <>
+              {/* 심사는 서비스와 저장소를 직접 열어 보며 한다. 결과물 목록 속에서 찾지 않게 머리에 둔다. */}
+              {topic.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={false} /> : null}
+              {repository ? <ProjectRepositoryCallout repository={repository} /> : null}
+              {next ? (
+                <Link href={`/advisor/${next.project.id}`} className={`${next.unscored ? "button-primary" : "button-secondary"} button-compact`}>
+                  <UiText>{next.unscored ? "다음 채점할 프로젝트" : "다음 프로젝트"}</UiText>
+                </Link>
+              ) : null}
+            </>
+          )}
         />
 
         {!topic.team ? (

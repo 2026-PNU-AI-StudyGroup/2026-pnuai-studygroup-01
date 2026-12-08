@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
 
-import { ServiceLinkButton } from "@/app/_components/service-link-button";
+import { ProjectRepositoryCallout, ServiceLinkButton } from "@/app/_components/project-link-buttons";
 import { ProjectDetailShell } from "@/app/topics/_components/project-detail-shell";
 import { ProjectMediaCarousel } from "@/app/topics/_components/project-media-carousel";
 import { ProjectAwardBadge } from "@/modules/project-program/ui/project-award-badge";
 import {
   buildShowcaseMedia,
   ProjectArtifactSection,
-  ProjectRepositoryCallout,
   resolveShowcaseRepository,
 } from "@/app/topics/_components/project-showcase-sections";
 import { ArchivedProjectVoteAction } from "@/app/topics/_components/project-vote-control";

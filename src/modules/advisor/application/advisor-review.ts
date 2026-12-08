@@ -23,9 +23,9 @@ export class AdvisorReviewService {
   constructor(private readonly repository: AdvisorReviewRepository) {}
 
   private async assignmentOf(actor: CurrentActor, topicId: string) {
-    if (actor.role !== "ADVISOR") throw new AdvisorOperationError("자문위원만 사용할 수 있습니다.");
+    // 교수, 관리자도 심사위원으로 지정되면 같은 길로 채점한다. 심사하는 프로그램인지는 저장소가 거른다.
     const assignment = await this.repository.findAssignment(actor.id, topicId);
-    if (!assignment) throw new AdvisorOperationError("할당된 프로젝트가 아닙니다.");
+    if (!assignment) throw new AdvisorOperationError("심사하는 프로그램의 프로젝트가 아닙니다.");
     return assignment;
   }
 

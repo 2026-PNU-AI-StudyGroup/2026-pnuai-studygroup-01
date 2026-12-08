@@ -18,6 +18,7 @@ import { topicsHref } from "@/app/topics/_lib/topics-query";
 import { ProgramReportRequirementForm } from "@/app/topics/_management/program-report-requirement-form";
 import { ProjectVoteResultsDialog } from "@/app/topics/_components/project-vote-results-dialog";
 import { ProgramAdvisorPanel } from "@/app/topics/_management/program-advisor-panel";
+import type { ProgramJudgeCandidate } from "@/app/topics/_management/program-judge-panel";
 import { ProgramSubmissionDownload } from "@/app/topics/_management/program-submission-download";
 import { RubricManager, type RubricDivisionRow, type RubricRow } from "@/app/topics/_management/rubric-manager";
 import { ProgramBasicInfoPanel, ProgramOperationPanel, ProgramSchedulePanel, ProgramVotingPanel } from "@/app/topics/_management/program-management-forms";
@@ -27,7 +28,7 @@ import { cardClass, CardHead, daysLabel, daysUntil, ObjectHeader, Pill } from "@
 import { schedulePhaseState } from "@/modules/team/ui/task-presentation";
 import { ProjectVotingService } from "@/modules/project-voting/application/manage-project-voting";
 import { PrismaProjectVotingRepository } from "@/modules/project-voting/infrastructure/prisma-project-voting-repository";
-import { listProgramAdvisors, listProgramTopicsForAssignment } from "@/modules/advisor/infrastructure/prisma-advisor-admin-query";
+import { listProgramAdvisors } from "@/modules/advisor/infrastructure/prisma-advisor-admin-query";
 import { programScoreboard } from "@/modules/rubric/infrastructure/prisma-program-scoreboard-query";
 import { ProgramScoreboardPanel } from "@/app/topics/_management/program-scoreboard-panel";
 import { UiDate, UiText } from "@/modules/translation/ui/i18n-provider";
@@ -43,7 +44,7 @@ export const PROGRAM_MANAGEMENT_TABS: Array<{ key: ProgramManagementTab; label: 
   { key: "votes", label: "투표" },
   { key: "rubric", label: "채점표" },
   { key: "results", label: "집계" },
-  { key: "advisors", label: "자문위원" },
+  { key: "advisors", label: "심사위원" },
 ];
 
 /*
@@ -381,12 +382,15 @@ export async function ProgramManagementWorkspace({
       </WorkCard>
     </div>;
   } else if (tab === "advisors") {
-    const [advisors, topics, scoreboard] = await Promise.all([
+    const [advisors, judgeUsers, judges, scoreboard] = await Promise.all([
       listProgramAdvisors(prisma, program.id),
-      listProgramTopicsForAssignment(prisma, program.id),
+      prisma.user.findMany({ where: { role: { in: ["PROFESSOR", "ADMIN"] }, accountStatus: "ACTIVE", isTestAccount: false }, orderBy: [{ role: "desc" }, { name: "asc" }], select: { id: true, name: true, email: true, role: true } }),
+      prisma.programJudge.findMany({ where: { programId: program.id }, select: { userId: true } }),
       programScoreboard(prisma, program.id),
     ]);
-    content = <ProgramAdvisorPanel programId={program.id} advisors={advisors} topics={topics} scoreboard={scoreboard} />;
+    const judgeIds = new Set(judges.map(({ userId }) => userId));
+    const judgeCandidates: ProgramJudgeCandidate[] = judgeUsers.map((user) => ({ ...user, role: user.role === "ADMIN" ? "ADMIN" : "PROFESSOR", assigned: judgeIds.has(user.id) }));
+    content = <ProgramAdvisorPanel programId={program.id} advisors={advisors} judgeCandidates={judgeCandidates} scoreboard={scoreboard} />;
   }
 
   return (

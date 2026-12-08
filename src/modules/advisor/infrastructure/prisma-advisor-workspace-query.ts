@@ -1,24 +1,20 @@
 import type { PrismaClient } from "@/generated/prisma/client";
-import { usableAssignmentWhere } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
+import { judgedTopicWhere } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
 import { findTeamRubrics } from "@/modules/advisor/infrastructure/prisma-advisor-review-repository";
 
-// 자문위원 담당 목록.
-export async function listAssignedProjects(client: PrismaClient, advisorId: string) {
-  const rows = await client.projectAdvisor.findMany({
-    where: usableAssignmentWhere(advisorId),
-    orderBy: { createdAt: "asc" },
+// 심사 목록: 심사하는 프로그램의 모든 팀. 프로그램끼리 묶이게 프로그램, 팀 이름 순.
+export async function listAssignedProjects(client: PrismaClient, judgeId: string) {
+  const rows = await client.topic.findMany({
+    where: judgedTopicWhere(judgeId),
+    orderBy: [{ program: { startsAt: "desc" } }, { programId: "asc" }, { projectTeam: { name: "asc" } }],
     select: {
-      topic: {
-        select: {
-          id: true,
-          title: true,
-          program: { select: { id: true, name: true } },
-          projectTeam: { select: { id: true, name: true, confirmedAt: true } },
-        },
-      },
+      id: true,
+      title: true,
+      program: { select: { id: true, name: true } },
+      projectTeam: { select: { id: true, name: true, confirmedAt: true } },
     },
   });
-  return rows.map(({ topic: { projectTeam, ...topic } }) => ({ ...topic, team: projectTeam }));
+  return rows.map(({ projectTeam, ...topic }) => ({ ...topic, team: projectTeam }));
 }
 
 /** 팀마다 배정된 채점표 수, 이 위원이 저장한 채점표 수, 남긴 피드백 수. 상세 화면과 같은 채점표(보관, 예전 것 제외)만 센다. */
@@ -51,37 +47,35 @@ export function nextAssignedProject<T extends { id: string; team: { id: string }
   return next ? { project: next, unscored: false } : null;
 }
 
-// 상세: 할당 검증 포함(비할당이면 null → notFound).
+// 상세: 심사하는 프로그램의 프로젝트가 아니면 null → notFound.
 export async function findAssignedProject(client: PrismaClient, advisorId: string, topicId: string) {
-  const assignment = await client.projectAdvisor.findFirst({
-    where: { topicId, ...usableAssignmentWhere(advisorId) },
+  const topic = await client.topic.findFirst({
+    where: { id: topicId, ...judgedTopicWhere(advisorId) },
     select: {
-      topic: {
+      id: true,
+      title: true,
+      description: true,
+      serviceUrl: true,
+      sourceUrl: true,
+      program: { select: { id: true, name: true, endsAt: true } },
+      projectTeam: {
         select: {
           id: true,
-          title: true,
-          description: true,
-          program: { select: { id: true, name: true, endsAt: true } },
-          projectTeam: {
+          name: true,
+          showcaseIntro: true,
+          artifacts: {
+            orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+            select: { id: true, type: true, title: true, fileId: true, externalUrl: true, createdAt: true },
+          },
+          reports: {
+            orderBy: { dueAt: "asc" },
             select: {
               id: true,
-              name: true,
-              showcaseIntro: true,
-              artifacts: {
-                orderBy: [{ position: "asc" }, { createdAt: "asc" }],
-                select: { id: true, type: true, title: true, fileId: true, externalUrl: true, createdAt: true },
-              },
-              reports: {
-                orderBy: { dueAt: "asc" },
-                select: {
-                  id: true,
-                  titleSnapshot: true,
-                  versions: {
-                    orderBy: { version: "desc" },
-                    take: 1,
-                    select: { version: true, fileId: true, submittedAt: true, file: { select: { originalName: true } } },
-                  },
-                },
+              titleSnapshot: true,
+              versions: {
+                orderBy: { version: "desc" },
+                take: 1,
+                select: { version: true, fileId: true, submittedAt: true, file: { select: { originalName: true } } },
               },
             },
           },
@@ -89,9 +83,9 @@ export async function findAssignedProject(client: PrismaClient, advisorId: strin
       },
     },
   });
-  if (!assignment) return null;
-  const { projectTeam, ...topic } = assignment.topic;
-  return { ...topic, team: projectTeam };
+  if (!topic) return null;
+  const { projectTeam, ...rest } = topic;
+  return { ...rest, team: projectTeam };
 }
 
 // 상세 화면 폼용: 팀에 배정된 채점표별 항목 + 이 위원이 이미 남긴 점수·피드백.

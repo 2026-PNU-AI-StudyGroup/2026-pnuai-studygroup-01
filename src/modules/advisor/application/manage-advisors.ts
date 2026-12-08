@@ -43,7 +43,6 @@ export interface AdvisorAdminRepository {
   revokeTokens(input: { invitationId: string; revokedAt: Date; actorId: string; target: AdvisorInvitationTarget }): Promise<boolean>;
   /** 초대 자체를 거둔다. 이 프로그램의 팀 배정도 함께 정리한다. */
   revokeInvitation(input: { revokedAt: Date; actorId: string; target: AdvisorInvitationTarget }): Promise<boolean>;
-  assignTeams(input: { userId: string; programId: string; topicIds: string[]; grantedById: string }): Promise<boolean>;
 }
 
 export class AdvisorAdminService {
@@ -155,15 +154,6 @@ export class AdvisorAdminService {
     this.assertAdmin(actor);
     const revoked = await this.repository.revokeInvitation({ revokedAt: new Date(), actorId: actor.id, target });
     if (!revoked) throw new AdvisorOperationError("이 프로그램에 초대된 자문위원이 아닙니다.");
-  }
-
-  async assignTeams(actor: CurrentActor, input: { userId: string; programId: string; topicIds: string[] }) {
-    this.assertAdmin(actor);
-    // 초대가 없는 위원에게 팀을 붙이면 회수해 둔 사람에게 파일이 다시 열린다.
-    const invitation = await this.repository.findActiveInvitation({ programId: input.programId, userId: input.userId });
-    if (!invitation) throw new AdvisorOperationError("이 프로그램에 초대된 자문위원이 아닙니다.");
-    const saved = await this.repository.assignTeams({ ...input, grantedById: actor.id });
-    if (!saved) throw new AdvisorOperationError("팀 할당을 저장하지 못했습니다.");
   }
 
   private async issueTokenFor(

@@ -9,7 +9,7 @@ import { HelpChat } from "@/app/_components/help-chat";
 import { NotificationIndicatorContainer } from "@/app/_components/notification-indicator-container";
 import { PopupAnnouncements } from "@/app/_components/popup-announcements";
 import styles from "@/app/_components/app-shell.module.css";
-import { hasAdvisorProjectAssignments } from "@/modules/advisor/infrastructure/prisma-advisor-landing-query";
+import { hasJudgingProjects } from "@/modules/advisor/infrastructure/prisma-advisor-landing-query";
 import type { UserRole } from "@/modules/identity/domain/user-role";
 import { AccountPopover } from "@/modules/identity/ui/account-popover";
 import { requireCompletedStudentOnboarding } from "@/modules/identity/infrastructure/student-onboarding-guard";
@@ -34,7 +34,9 @@ type NavigationItem = {
   icon: "home" | "search" | "users" | "notice" | "approval" | "settings";
 };
 
-function navigationFor(role: UserRole, locale: SiteLocale, advisorHasAssignments = true): NavigationItem[] {
+function navigationFor(role: UserRole, locale: SiteLocale, judging = false): NavigationItem[] {
+  // 심사위원(교수, 관리자, 외부)은 채점이 가장 먼저 할 일이라 메뉴 맨 위에 따로 둔다.
+  const judge: NavigationItem[] = judging ? [{ href: "/advisor", label: locale === "ko" ? "심사" : "Judging", icon: "approval" }] : [];
   const label = locale === "ko"
     ? {
         explore: "프로젝트 찾기",
@@ -68,6 +70,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, advisorHasAssignments
   }
   if (role === "ADMIN") {
     return [
+      ...judge,
       { href: "/topics", label: label.projectOverview, icon: "search" },
       { href: "/project-approvals", label: label.projectApprovals, icon: "approval" },
       { href: "/announcements", label: label.announcements, icon: "notice" },
@@ -75,18 +78,11 @@ function navigationFor(role: UserRole, locale: SiteLocale, advisorHasAssignments
     ];
   }
   if (role === "ADVISOR") {
-    // 담당 프로젝트는 관리자가 프로젝트를 하나하나 배정해야 채워진다. 프로그램 초대만 받은
-    // 위원에게는 영원히 빈 목록이라, 그 자리를 첫 메뉴로 세워 두면 링크를 타고 들어온
-    // 위원이 처음 누르는 곳이 빈 화면이 된다. 배정이 있을 때만 메뉴에 세운다.
-    if (!advisorHasAssignments) {
-      return [{ href: "/topics", label: label.explore, icon: "search" }];
-    }
-    return [
-      { href: "/advisor", label: locale === "ko" ? "담당 프로젝트" : "My assignments", icon: "home" },
-      { href: "/topics", label: label.explore, icon: "search" },
-    ];
+    // 팀이 아직 없는 프로그램에 불린 위원에게 심사는 빈 화면이라 채점할 팀이 생겨야 세운다.
+    return [...judge, { href: "/topics", label: label.explore, icon: "search" }];
   }
   return [
+    ...judge,
     { href: "/topics", label: label.explore, icon: "search" },
     { href: "/dashboard", label: label.mentoredProjects, icon: "home" },
     { href: "/announcements", label: label.announcements, icon: "notice" },
@@ -164,10 +160,9 @@ export async function AppShell({ role, userId, userName, currentPath, children, 
     locale,
     new ReadStoredTranslationService(new PrismaStoredTranslationReader(prisma)),
   );
-  // 자문위원 메뉴는 담당 프로젝트 배정 여부에 따라 달라진다.
-  const advisorHasAssignments = role !== "ADVISOR"
-    || await hasAdvisorProjectAssignments(prisma, userId);
-  const navigation = navigationFor(role, locale, advisorHasAssignments);
+  // 심사위원으로 지정되어 채점할 팀이 있으면 메뉴에 "심사"가 생긴다.
+  const judging = role !== "STUDENT" && await hasJudgingProjects(prisma, userId);
+  const navigation = navigationFor(role, locale, judging);
   // 관리자가 만든 임시 학생 계정이면 모든 화면 위에 알린다. 실제 학생으로 착각하지 않게.
   const isTestAccount = role === "STUDENT"
     && (await prisma.user.findUnique({ where: { id: userId }, select: { isTestAccount: true } }))?.isTestAccount === true;
