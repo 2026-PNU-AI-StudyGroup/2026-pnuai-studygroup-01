@@ -3097,5 +3097,6 @@
   "이 팀의 팀원만 보고서를 제출할 수 있습니다.": "Only members of this team can submit reports.",
   "지금은 제출을 받지 않는 보고서입니다.": "This report is not accepting submissions right now.",
   "제출 마감이 지났습니다. 기한 연장은 담당 관리자에게 요청해 주세요.": "The deadline has passed. Ask the program manager for an extension.",
-  "파일 올리기가 끝나지 않았습니다. 파일을 다시 선택해 주세요.": "The file upload did not finish. Please choose the file again."
+  "파일 올리기가 끝나지 않았습니다. 파일을 다시 선택해 주세요.": "The file upload did not finish. Please choose the file again.",
+  "보고서 마감이 수행 기간 밖에 남습니다: {0}. 보고서 마감을 먼저 옮기거나 수행 기간을 넓혀 주세요.": "Some report deadlines would fall outside the project period: {0}. Move those deadlines first or widen the project period."
 }
