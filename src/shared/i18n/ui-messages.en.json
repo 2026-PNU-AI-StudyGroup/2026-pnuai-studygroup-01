@@ -3107,5 +3107,10 @@
   "채점할 채점표 {0}건이 있습니다.": "{0} rubrics to score.",
   "검토와 채점": "Reviews and scoring",
   "채점 마감 {0}": "Scoring due {0}",
-  "나머지 {0}건은 각 프로젝트의 보고서와 평가 화면에 있습니다.": "The other {0} are on each project's reports and evaluations pages."
+  "나머지 {0}건은 각 프로젝트의 보고서와 평가 화면에 있습니다.": "The other {0} are on each project's reports and evaluations pages.",
+  "서비스 바로가기": "Open service",
+  "서비스 링크": "Service link",
+  "배포한 서비스 주소를 넣으면 프로젝트 화면 맨 위에 바로가기 버튼이 생깁니다. 비우면 버튼이 사라집니다.": "Add your deployed service URL to show an open button at the top of the project page. Leave it empty to remove the button.",
+  "프로젝트명, 설명, 서비스 링크를 수정합니다.": "Edit the project name, description, and service link.",
+  "서비스 링크는 http:// 또는 https:// 로 시작하는 500자 이하 주소여야 합니다.": "The service link must start with http:// or https:// and be 500 characters or fewer."
 }

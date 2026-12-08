@@ -19,6 +19,7 @@ const teamProjectInfoSelect = {
       id: true,
       title: true,
       description: true,
+      serviceUrl: true,
       status: true,
       managerId: true,
       program: { select: { name: true, endsAt: true } },
@@ -59,6 +60,7 @@ function toProjectInfo(row: NonNullable<TeamProjectInfoRow>, actor: CurrentActor
     teamName: row.name,
     title: row.project.title,
     description: row.project.description,
+    serviceUrl: row.project.serviceUrl,
     status: (() => {
       const status = effectiveProjectStatus({ status: row.project.status, programEndsAt: row.project.program.endsAt, confirmedAt: row.confirmedAt });
       return status === "PENDING_APPROVAL" || status === "REJECTED" ? "FORMING" : status;
@@ -82,7 +84,7 @@ export class PrismaTeamProjectInfoRepository implements TeamProjectInfoRepositor
   update(
     teamId: string,
     actor: CurrentActor,
-    input: { title: string; description: string },
+    input: { title: string; description: string; serviceUrl: string | null },
   ): Promise<TeamProjectInfoUpdateOutcome> {
     return this.client.$transaction(async (transaction) => {
       const lockedTeams = await transaction.$queryRaw<Array<{ id: string }>>(Prisma.sql`
@@ -102,7 +104,7 @@ export class PrismaTeamProjectInfoRepository implements TeamProjectInfoRepositor
       if (!toProjectInfo(row, actor).canEdit) return "FORBIDDEN";
       await transaction.topic.update({
         where: { id: row.project.id },
-        data: { title: input.title, description: input.description },
+        data: { title: input.title, description: input.description, serviceUrl: input.serviceUrl },
       });
       await enqueueTranslations(transaction, [input.title, input.description]);
       return "UPDATED";

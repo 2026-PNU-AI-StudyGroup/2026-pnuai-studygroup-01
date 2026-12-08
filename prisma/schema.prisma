@@ -869,6 +869,8 @@ model Topic {
   status                  TopicStatus
   publishedAt             DateTime?
   sourceUrl               String?
+  /// 학생이 배포한 서비스 주소. 프로젝트 머리에 바로가기 버튼으로 띄운다.
+  serviceUrl              String?
   thumbnailPath           String?
   posterPath              String?
   createdAt               DateTime                     @default(now())

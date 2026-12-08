@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ServiceLinkButton } from "@/app/_components/service-link-button";
 import { ProjectDetailShell } from "@/app/topics/_components/project-detail-shell";
 import { ProjectMediaCarousel } from "@/app/topics/_components/project-media-carousel";
 import { ProjectAwardBadge } from "@/modules/project-program/ui/project-award-badge";
@@ -50,7 +51,7 @@ export function ArchivedProjectDetail({ project, ballot, workspaceLink }: { proj
           ) : undefined}
           meta={<>{project.startYear} <UiText>{project.programName}</UiText>, <UiText>{`${project.teamNumber === null ? "" : `${project.teamNumber}. `}${project.teamName} 팀`}</UiText>{project.divisionName ? <>, <UiText>{project.divisionName}</UiText></> : null}</>}
           finding={project.award ? <UiText>{`${project.programName} ${project.award} 수상작입니다.`}</UiText> : undefined}
-          actions={workspaceLink || repository ? <>{workspaceLink}{repository ? <ProjectRepositoryCallout repository={repository} primary /> : null}</> : undefined}
+          actions={workspaceLink || repository || project.serviceUrl ? <>{project.serviceUrl ? <ServiceLinkButton url={project.serviceUrl} /> : null}{workspaceLink}{repository ? <ProjectRepositoryCallout repository={repository} primary={!project.serviceUrl} /> : null}</> : undefined}
         />
       )}
       kpis={(

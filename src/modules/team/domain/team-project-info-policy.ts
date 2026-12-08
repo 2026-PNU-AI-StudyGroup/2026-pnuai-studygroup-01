@@ -7,10 +7,27 @@ export class InvalidTeamProjectInfoError extends Error {
   }
 }
 
+/** 비우면 지운다. 링크로 바로 열리므로 http, https 주소만 받는다. */
+export function normalizeServiceUrl(value: string | undefined): string | null {
+  const trimmed = value?.trim() ?? "";
+  if (!trimmed) return null;
+  let url: URL | null = null;
+  try {
+    url = new URL(trimmed);
+  } catch {
+    url = null;
+  }
+  if (!url || (url.protocol !== "http:" && url.protocol !== "https:") || trimmed.length > 500) {
+    throw new InvalidTeamProjectInfoError("서비스 링크는 http:// 또는 https:// 로 시작하는 500자 이하 주소여야 합니다.");
+  }
+  return url.toString();
+}
+
 export function normalizeTeamProjectInfo(input: {
   title: string;
   description: string;
-}): { title: string; description: string } {
+  serviceUrl?: string;
+}): { title: string; description: string; serviceUrl: string | null } {
   const title = input.title.trim();
   const description = input.description.trim();
   if (title.length < 1 || title.length > 200) {
@@ -19,7 +36,7 @@ export function normalizeTeamProjectInfo(input: {
   if (description.length < 1 || description.length > 8_000) {
     throw new InvalidTeamProjectInfoError("프로젝트 설명은 1자 이상 8,000자 이하여야 합니다.");
   }
-  return { title, description };
+  return { title, description, serviceUrl: normalizeServiceUrl(input.serviceUrl) };
 }
 
 export function canEditTeamProjectInfo(

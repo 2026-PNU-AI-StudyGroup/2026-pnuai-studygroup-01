@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { ServiceLinkButton } from "@/app/_components/service-link-button";
 import { AppShell } from "@/app/_components/app-shell";
 import { VisitorViewSwitch } from "@/app/_components/view-switch";
 import { ArchivedProjectDetail } from "@/app/topics/_components/archived-project-detail";
@@ -147,8 +148,9 @@ export default async function TopicDetailPage({ params, searchParams }: { params
             finding={finding ? <UiText>{finding}</UiText> : undefined}
             actions={(
               <>
+                {topic.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={!hasApplicationAction} /> : null}
                 {workspaceLink}
-                {repository ? <ProjectRepositoryCallout repository={repository} primary={!hasApplicationAction} /> : null}
+                {repository ? <ProjectRepositoryCallout repository={repository} primary={!hasApplicationAction && !topic.serviceUrl} /> : null}
                 {joinGuide}
                 {hasApplicationAction ? <div className="min-w-32">{applicationAction}</div> : null}
               </>
