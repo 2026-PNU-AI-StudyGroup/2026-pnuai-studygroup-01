@@ -19,6 +19,7 @@ export class PrismaMcpProjectReader implements McpProjectReader {
       },
       orderBy: { createdAt: "desc" },
       select: {
+        id: true,
         showcaseIntro: true,
         project: {
           select: {
@@ -30,7 +31,7 @@ export class PrismaMcpProjectReader implements McpProjectReader {
             program: { select: { name: true, executionStartsAt: true, executionEndsAt: true } },
           },
         },
-        artifacts: { orderBy: { position: "asc" }, select: { type: true, title: true, externalUrl: true } },
+        artifacts: { orderBy: { position: "asc" }, select: { id: true, type: true, title: true, externalUrl: true } },
         reports: {
           orderBy: { dueAt: "asc" },
           select: {
@@ -48,6 +49,7 @@ export class PrismaMcpProjectReader implements McpProjectReader {
 
     return teams.map((team) => ({
       projectId: team.project.id,
+      teamId: team.id,
       title: team.project.title,
       description: team.project.description,
       programName: team.project.program.name,

@@ -2,6 +2,7 @@
 
 export type McpProjectRecord = {
   projectId: string;
+  teamId: string;
   title: string;
   description: string;
   programName: string;
@@ -10,7 +11,7 @@ export type McpProjectRecord = {
   serviceUrl: string | null;
   thumbnailPath: string | null;
   showcaseIntro: string | null;
-  artifacts: Array<{ type: string; title: string; externalUrl: string | null }>;
+  artifacts: Array<{ id: string; type: string; title: string; externalUrl: string | null }>;
   reports: Array<{
     id: string;
     title: string;
@@ -65,7 +66,7 @@ export function describeProject(record: McpProjectRecord, now: Date, baseUrl: st
       intro: record.showcaseIntro ?? "",
       serviceUrl: record.serviceUrl,
       hasThumbnail: Boolean(record.thumbnailPath),
-      artifacts: record.artifacts,
+      artifacts: record.artifacts.map(({ type, title, externalUrl }) => ({ type, title, externalUrl })),
     },
     reports: record.reports.map((report) => ({
       reportId: report.id,
@@ -77,8 +78,9 @@ export function describeProject(record: McpProjectRecord, now: Date, baseUrl: st
       feedbackCount: report.feedbackCount,
     })),
     rules: {
-      intro: "마크다운, 20,000자까지",
+      intro: "마크다운, 50,000자까지",
       serviceUrl: "http:// 또는 https:// 주소",
+      videoUrl: "YouTube 주소",
       githubUrl: "https://github.com/아이디/저장소",
       thumbnail: "JPG, PNG, WebP, 20MB까지",
       editableWhen: "수행 기간 안에서 팀원만",
