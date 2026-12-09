@@ -1,18 +1,20 @@
 {
   "name": "aipms",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "부산대학교 AIPMS 연결(MCP)과 사용법",
-  "author": { "name": "PNU AI StudyGroup" },
+  "author": {
+    "name": "PNU AI StudyGroup"
+  },
   "mcpServers": "./.mcp.json",
   "skills": "./skills/",
   "interface": {
     "displayName": "AIPMS",
-    "shortDescription": "부산대 AIPMS 프로젝트 확인",
+    "shortDescription": "부산대 AIPMS 프로젝트 확인과 쇼케이스 채우기",
     "developerName": "PNU AI StudyGroup",
     "category": "Productivity",
     "defaultPrompt": [
-      "AIPMS 내 프로젝트 보여줘",
-      "다가오는 보고서 마감 알려줘"
+      "AIPMS 내 프로젝트에서 빈 칸 알려줘",
+      "README 보고 AIPMS 소개 글 채워줘"
     ],
     "websiteURL": "https://aipms.pusan.ac.kr/mcp",
     "privacyPolicyURL": "https://aipms.pusan.ac.kr/privacy"

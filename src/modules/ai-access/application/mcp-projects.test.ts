@@ -8,6 +8,7 @@ const now = new Date("2026-12-09T00:00:00Z");
 function record(overrides: Partial<McpProjectRecord> = {}): McpProjectRecord {
   return {
     projectId: "p1",
+    teamId: "t1",
     title: "사다리타기",
     description: "설명",
     programName: "해커톤",
@@ -16,7 +17,7 @@ function record(overrides: Partial<McpProjectRecord> = {}): McpProjectRecord {
     serviceUrl: null,
     thumbnailPath: null,
     showcaseIntro: " ",
-    artifacts: [{ type: "SOURCE_CODE", title: "repo", externalUrl: "https://github.com/a/b" }],
+    artifacts: [{ id: "a1", type: "SOURCE_CODE", title: "repo", externalUrl: "https://github.com/a/b" }],
     reports: [
       { id: "late", title: "결과", dueAt: new Date("2026-12-20T00:00:00Z"), required: true, submissionEnabled: true, submittedVersions: 0, feedbackCount: 1 },
       { id: "soon", title: "중간", dueAt: new Date("2026-12-10T00:00:00Z"), required: true, submissionEnabled: true, submittedVersions: 0, feedbackCount: 0 },
