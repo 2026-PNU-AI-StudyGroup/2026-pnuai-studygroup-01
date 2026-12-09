@@ -11,6 +11,7 @@ function record(overrides: Partial<McpProjectRecord> = {}): McpProjectRecord {
     teamId: "t1",
     title: "사다리타기",
     description: "설명",
+    programId: "prog1",
     programName: "해커톤",
     executionStartsAt: new Date("2026-12-01T00:00:00Z"),
     executionEndsAt: new Date("2026-12-31T00:00:00Z"),
