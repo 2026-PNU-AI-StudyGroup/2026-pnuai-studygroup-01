@@ -30,7 +30,7 @@ function record(overrides: Partial<McpProjectRecord> = {}): McpProjectRecord {
 
 function reader(overrides: Partial<McpProjectReader> = {}): McpProjectReader {
   return {
-    findActiveStudent: async (userId) => (userId === "student" ? { id: "student", role: "STUDENT" } : null),
+    findActiveUser: async (userId) => (userId === "student" ? { id: "student", role: "STUDENT" } : userId === "admin" ? { id: "admin", role: "ADMIN" } : null),
     listAccessibleProjects: async () => [record()],
     ...overrides,
   };
@@ -39,8 +39,9 @@ function reader(overrides: Partial<McpProjectReader> = {}): McpProjectReader {
 describe("McpProjectService", () => {
   const service = new McpProjectService(reader(), "https://aipms.test");
 
-  it("활성 학생이 아니면 거절한다", async () => {
-    await expect(service.resolveStudent("professor")).rejects.toBeInstanceOf(McpAccessDeniedError);
+  it("활성 학생이나 관리자가 아니면 거절한다", async () => {
+    await expect(service.resolveActor("professor")).rejects.toBeInstanceOf(McpAccessDeniedError);
+    await expect(service.resolveActor("admin")).resolves.toEqual({ id: "admin", role: "ADMIN" });
   });
 
   it("빈 쇼케이스 칸, 안 낸 보고서 마감 순서, 피드백 수를 요약한다", async () => {

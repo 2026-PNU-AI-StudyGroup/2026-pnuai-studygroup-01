@@ -42,10 +42,11 @@ export default async function AccountPage() {
       select: { reportActivityEnabled: true, discussionEnabled: true, programActivityEnabled: true, deadlineEnabled: true },
     }),
   ]);
-  const [aiConnections, aiProjectCount] = student
+  const aiUser = student || actor.role === "ADMIN";
+  const [aiConnections, aiProjectCount] = aiUser
     ? await Promise.all([
       new AiConnectionService(new PrismaAiConnectionStore()).list(actor.id),
-      prisma.projectTeam.count({ where: { memberships: { some: { userId: actor.id, endedAt: null } }, project: { program: { aiAccessEnabled: true } } } }),
+      prisma.projectTeam.count({ where: { ...(student ? { memberships: { some: { userId: actor.id, endedAt: null } } } : {}), project: { program: { aiAccessEnabled: true } } } }),
     ])
     : [[], 0];
   // 제목 밑 한 줄: 학생은 비어 있는 연락처 칸, 모두에게는 받고 있는 선택 이메일 수.
@@ -98,7 +99,7 @@ export default async function AccountPage() {
           </SettingsSection>
         ) : null}
 
-        {student ? (
+        {aiUser ? (
           <div id="ai-connection" className="scroll-mt-20">
             <SettingsSection id="ai-connection-heading" title="AI 연결" description="Codex, Claude 같은 AI 도구를 연결하면 말로 시켜서 내 프로젝트를 확인하고 올릴 수 있습니다.">
               <AiConnectionPanel mcpUrl={MCP_RESOURCE} accessibleProjectCount={aiProjectCount} connections={aiConnections} />
