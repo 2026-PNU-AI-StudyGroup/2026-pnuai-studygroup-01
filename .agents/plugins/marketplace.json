@@ -1,0 +1,20 @@
+{
+  "name": "aipms",
+  "interface": {
+    "displayName": "부산대 AIPMS"
+  },
+  "plugins": [
+    {
+      "name": "aipms",
+      "source": {
+        "source": "local",
+        "path": "./plugins/aipms"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

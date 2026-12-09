@@ -34,6 +34,7 @@ export default async function OAuthConsentPage({
       clientName={client.client_name ?? null}
       clientId={clientId}
       redirectTarget={describeRedirect(query.get("redirect_uri"))}
+      expiresAt={Number(query.get("exp")) * 1000 || null}
     />
   );
 }
