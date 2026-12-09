@@ -16,6 +16,10 @@ import { StudentAccountForm } from "@/app/account/_components/student-account-fo
 import { StudentProfileForm } from "@/app/account/_components/student-profile-form";
 import { AccountWithdrawalForm } from "@/app/account/_components/account-withdrawal-form";
 import { EmailPreferenceForm } from "@/app/account/_components/email-preference-form";
+import { AiConnectionPanel } from "@/app/account/_components/ai-connection-panel";
+import { AiConnectionService } from "@/modules/ai-access/application/ai-connections";
+import { PrismaAiConnectionStore } from "@/modules/ai-access/infrastructure/prisma-ai-connection-store";
+import { MCP_RESOURCE } from "@/modules/identity/infrastructure/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
   return getLocalizedMetadata("내 계정");
@@ -38,6 +42,12 @@ export default async function AccountPage() {
       select: { reportActivityEnabled: true, discussionEnabled: true, programActivityEnabled: true, deadlineEnabled: true },
     }),
   ]);
+  const [aiConnections, aiProjectCount] = student
+    ? await Promise.all([
+      new AiConnectionService(new PrismaAiConnectionStore()).list(actor.id),
+      prisma.projectTeam.count({ where: { memberships: { some: { userId: actor.id, endedAt: null } }, project: { program: { aiAccessEnabled: true } } } }),
+    ])
+    : [[], 0];
   // 제목 밑 한 줄: 학생은 비어 있는 연락처 칸, 모두에게는 받고 있는 선택 이메일 수.
   const emptyContacts = student ? [profile?.phone, profile?.kakao, profile?.github, profile?.instagram].filter((value) => !value).length : 0;
   const emailOn = emailPreference ? Object.values(emailPreference).filter(Boolean).length : 0;
@@ -86,6 +96,14 @@ export default async function AccountPage() {
           <SettingsSection id="project-profile-heading" title="연락처" description="운영진과 같은 팀 팀원에게만 공개되며, 사이트 안에서 서로 연락할 때 사용됩니다.">
             <StudentProfileForm profile={profile} />
           </SettingsSection>
+        ) : null}
+
+        {student ? (
+          <div id="ai-connection" className="scroll-mt-20">
+            <SettingsSection id="ai-connection-heading" title="AI 연결" description="Codex, Claude 같은 AI 도구를 연결하면 말로 시켜서 내 프로젝트를 확인하고 올릴 수 있습니다.">
+              <AiConnectionPanel mcpUrl={MCP_RESOURCE} accessibleProjectCount={aiProjectCount} connections={aiConnections} />
+            </SettingsSection>
+          </div>
         ) : null}
 
         <SettingsSection id="email-preference-heading" title="이메일 알림" description="중요 업무 이메일은 항상 학교 이메일로 발송됩니다. 아래 항목만 선택할 수 있습니다.">

@@ -493,6 +493,11 @@ export class PrismaProjectProgramRepository implements ProjectProgramRepository 
     return result.count === 1 ? "UPDATED" : "NOT_FOUND";
   }
 
+  async setAiAccessEnabled(id: string, enabled: boolean): Promise<"UPDATED" | "NOT_FOUND"> {
+    const result = await this.client.projectProgram.updateMany({ where: { id }, data: { aiAccessEnabled: enabled } });
+    return result.count === 1 ? "UPDATED" : "NOT_FOUND";
+  }
+
   async changeIcon(id: string, icon: ProgramIconKey): Promise<boolean> {
     const result = await this.client.projectProgram.updateMany({ where: { id }, data: { icon } });
     return result.count === 1;

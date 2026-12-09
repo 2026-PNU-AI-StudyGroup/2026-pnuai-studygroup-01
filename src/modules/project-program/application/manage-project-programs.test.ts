@@ -30,6 +30,7 @@ function repository(overrides: Partial<ProjectProgramRepository> = {}): ProjectP
     changeStudentProjectPolicy: vi.fn(),
     setStudentProjectInstantPublish: vi.fn(),
     setRequireGithubRepo: vi.fn(async () => "UPDATED" as const),
+    setAiAccessEnabled: vi.fn(async () => "UPDATED" as const),
     changeIcon: vi.fn(),
     findOpen: vi.fn(),
     ...overrides,

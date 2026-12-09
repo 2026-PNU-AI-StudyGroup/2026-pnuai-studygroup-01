@@ -19,6 +19,7 @@ export type ProjectProgramRecord = Omit<ProjectProgramDetails, "projectRegistrat
   votingPolicy?: ProgramVotingPolicyDetails | null;
   studentProjectInstantPublish?: boolean;
   requireGithubRepo?: boolean;
+  aiAccessEnabled?: boolean;
 };
 
 export type ProjectProgramCreateInput = Omit<ProjectProgramDetails, "projectRegistrationStartsAt" | "projectRegistrationEndsAt"> & Partial<Pick<ProjectProgramDetails, "projectRegistrationStartsAt" | "projectRegistrationEndsAt">> & {
@@ -119,6 +120,7 @@ export interface ProjectProgramRepository {
   changeStudentProjectPolicy(id: string, input: { enabled: boolean; minSize: number; maxSize: number; recruitmentStartsAt: Date | null; recruitmentEndsAt: Date | null; advisorEnabled?: boolean }): Promise<ChangeStudentProjectPolicyOutcome>;
   setStudentProjectInstantPublish(id: string, enabled: boolean): Promise<"UPDATED" | "NOT_STUDENT_REGISTRATION" | "NOT_FOUND">;
   setRequireGithubRepo(id: string, enabled: boolean): Promise<"UPDATED" | "NOT_FOUND">;
+  setAiAccessEnabled(id: string, enabled: boolean): Promise<"UPDATED" | "NOT_FOUND">;
   changeIcon(id: string, icon: ProgramIconKey): Promise<boolean>;
   findPublicActive?(id: string): Promise<{
     id: string;
@@ -315,6 +317,11 @@ export class ProjectProgramService {
   async updateRequireGithubRepo(actor: CurrentActor, id: string, enabled: boolean) {
     assertProgramAdmin(actor);
     if (await this.repository.setRequireGithubRepo(id, enabled) === "UPDATED") return;
+    throw new ProjectProgramOperationError("설정할 프로그램이 없습니다.");
+  }
+  async updateAiAccess(actor: CurrentActor, id: string, enabled: boolean) {
+    assertProgramAdmin(actor);
+    if (await this.repository.setAiAccessEnabled(id, enabled) === "UPDATED") return;
     throw new ProjectProgramOperationError("설정할 프로그램이 없습니다.");
   }
   async updateSchedule(actor: CurrentActor, id: string, input: ProjectProgramScheduleUpdate) {

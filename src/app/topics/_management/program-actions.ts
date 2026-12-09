@@ -330,6 +330,21 @@ export async function updateProgramRequireGithubAction(_state: ProgramActionStat
   return { status: "success", message: enabled ? "GitHub repository를 필수로 했습니다." : "repository 없이도 올릴 수 있게 했습니다." };
 }
 
+export async function updateProgramAiAccessAction(_state: ProgramActionState, formData: FormData): Promise<ProgramActionState> {
+  const programId = programIdSchema.safeParse(formData.get("programId"));
+  const aiAccess = z.enum(["true", "false"]).safeParse(formData.get("aiAccess"));
+  if (!programId.success || !aiAccess.success) return { status: "error", message: "설정 값을 확인해 주세요." };
+  const enabled = aiAccess.data === "true";
+  try {
+    await service().updateAiAccess(await actor(), programId.data, enabled);
+  } catch (error) {
+    if (error instanceof InvalidProjectProgramError || error instanceof ProjectProgramOperationError) return { status: "error", message: error.message };
+    throw error;
+  }
+  refreshManagement(programId.data);
+  return { status: "success", message: enabled ? "AI 연결을 켰습니다." : "AI 연결을 껐습니다." };
+}
+
 export async function updateProgramScheduleAction(_state: ProgramActionState, formData: FormData): Promise<ProgramActionState> {
   const programId = programIdSchema.safeParse(formData.get("programId"));
   const input = programScheduleSchema.safeParse(Object.fromEntries(formData));
