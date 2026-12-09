@@ -5,6 +5,7 @@ export type McpProjectRecord = {
   teamId: string;
   title: string;
   description: string;
+  programId: string;
   programName: string;
   executionStartsAt: Date;
   executionEndsAt: Date;

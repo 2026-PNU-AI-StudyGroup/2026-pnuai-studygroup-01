@@ -36,6 +36,14 @@ description: 부산대학교 AIPMS(프로젝트 관리 시스템) 프로젝트�
 - `decide_report`: 승인 또는 수정 요청(의견 필수). 결과와 의견을 보여 주고 확인받은 뒤 처리한다.
 - 보고서에 의견만 남길 때는 `add_report_feedback`, 팀 전체 자료는 `get_download_link`(kind project).
 
+## 관리자
+
+- `get_status_overview`: 프로그램별로 마감 지난 미제출 필수 보고서, 쇼케이스 빈 칸이 있는 프로젝트. 교수도 담당 팀 기준으로 쓸 수 있다.
+- `list_project_approvals`, `decide_project_approval`: 학생 프로젝트 등록 승인과 반려(사유 필수). 한 건씩 확인받고 처리한다.
+- `get_vote_results`: 투표 순위와 득표 수. 누가 누구에게 투표했는지는 없다.
+- `draft_announcement`: 공지 초안을 만들고 작성 화면 링크를 준다. 게시는 사용자가 링크를 열어 직접 한다. 링크는 30분, 만든 사람만 열린다.
+- 전체 자료는 `get_download_link`(kind program, 팀 고르기는 teamIds).
+
 ## 답하는 법
 
 - 먼저 `list_my_projects` 를 부른다. 프로젝트가 여럿이면 어느 것인지 묻기 전에 목록을 보여 준다.

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/app/_components/app-shell";
 import { ScreenTitle } from "@/app/_components/screen-title";
 import { AnnouncementForm } from "@/app/announcements/_components/announcement-form";
+import { findAnnouncementDraft } from "@/modules/ai-access/infrastructure/announcement-drafts";
 import { resolveAnnouncementTargets } from "@/app/announcements/_lib/announcement-audience";
 import {
   canCreateAnnouncement,
@@ -20,17 +21,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return getLocalizedMetadata("새 공지 작성");
 }
 
-export default async function NewAnnouncementPage({ searchParams }: { searchParams: Promise<{ target?: string | string[] }> }) {
+export default async function NewAnnouncementPage({ searchParams }: { searchParams: Promise<{ target?: string | string[]; draft?: string | string[] }> }) {
   const actor = await getCurrentActor();
   if (!actor) redirect("/sign-in");
   if (!canCreateAnnouncement(actor.role)) redirect("/announcements");
   const targets = await resolveAnnouncementTargets(actor);
   // 프로젝트 공지는 프로젝트 화면에서 전달한 소관 팀으로만 작성한다.
-  const requested = (await searchParams).target;
+  const query = await searchParams;
+  // AI 도구가 맡긴 초안. 맡긴 사람만 열 수 있고, 게시는 여기서 사람이 한다.
+  const draft = findAnnouncementDraft(Array.isArray(query.draft) ? query.draft[0] : query.draft, actor.id);
+  const requested = draft?.target || query.target;
   const requestedTarget = Array.isArray(requested) ? requested[0] : requested;
   const initialTeam = targets.teams.find((team) => `team:${team.id}` === requestedTarget);
   if (!initialTeam && !canCreateSystemAnnouncement(actor.role)) redirect("/announcements");
-  const initialTarget = initialTeam ? `team:${initialTeam.id}` : "";
+  const draftProgram = !initialTeam && draft?.target.startsWith("program:") && targets.programs.some((program) => `program:${program.id}` === draft.target);
+  const initialTarget = initialTeam ? `team:${initialTeam.id}` : draftProgram && draft ? draft.target : "";
   const listHref = initialTeam ? `/projects/${initialTeam.projectId}/announcements` : "/announcements";
   const systemScope = !initialTeam;
 
@@ -56,6 +61,8 @@ export default async function NewAnnouncementPage({ searchParams }: { searchPara
               공지 목록에서 들어오면 전체, 프로그램, 프로젝트를 직접 고른다. */}
           <AnnouncementForm
             targets={targets}
+            initialTitle={draft?.title}
+            initialContent={draft?.content}
             initialTarget={initialTarget}
             initialVisibility={systemScope ? "AUTHENTICATED" : "TARGET_MEMBERS"}
             targetLocked={!systemScope}

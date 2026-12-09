@@ -8,7 +8,9 @@ import { uploadService } from "@/app/api/uploads/_lib/upload-service";
 import { McpFileService } from "@/modules/ai-access/application/mcp-files";
 import { McpProjectService } from "@/modules/ai-access/application/mcp-projects";
 import { prisma } from "@/shared/infrastructure/database/prisma";
+import { McpAdminService } from "@/modules/ai-access/application/mcp-admin";
 import { McpReviewService } from "@/modules/ai-access/application/mcp-review";
+import { ExistingAdmin } from "@/modules/ai-access/infrastructure/existing-admin";
 import { McpTeamWorkService } from "@/modules/ai-access/application/mcp-team-work";
 import { ExistingReview } from "@/modules/ai-access/infrastructure/existing-review";
 import { ExistingTeamWork } from "@/modules/ai-access/infrastructure/existing-team-work";
@@ -26,6 +28,7 @@ const service = new McpProjectService(reader, baseUrl);
 const showcase = new McpShowcaseService(reader, new ExistingShowcaseWriter());
 const teamWorkPort = new ExistingTeamWork(prisma);
 const teamWork = new McpTeamWorkService(reader, teamWorkPort, baseUrl);
+const admin = new McpAdminService(reader, new ExistingAdmin(prisma), baseUrl);
 const review = new McpReviewService(reader, teamWorkPort, new ExistingReview(prisma), baseUrl);
 const files = new McpFileService(
   reader,
@@ -62,6 +65,7 @@ const handler = createMcpHandler((context) => {
         "부산대학교 AIPMS(프로젝트 관리 시스템) 연결입니다. 학생은 본인이 팀원인 프로젝트를, 교수는 담당하는 프로젝트를, 관리자는 AI 연결이 켜진 프로그램의 프로젝트 전체를 다룹니다. " +
         "먼저 list_my_projects 로 프로젝트와 빈 칸, 다가오는 마감을 확인하세요. " +
         "파일은 create_upload 로 받은 링크에 curl 로 올리고, 내려받기는 get_download_link 의 링크로 받습니다. " +
+        "관리자는 get_status_overview 로 늦은 보고서와 빈 쇼케이스를 먼저 봅니다. 공지는 draft_announcement 로 초안 링크만 만들고 게시는 사람이 합니다. " +
         "교수는 list_applications 와 list_review_queue 로 처리할 일을 봅니다. 지원서 선정과 보고서 승인은 결과를 사용자에게 보여 주고 확인받은 뒤에만 합니다. " +
         "보고서 내기, 쇼케이스 바꾸기, 팀 게시판 글처럼 남에게 보이는 일은 하기 전에 내용을 사용자에게 보여 주고 확인을 받으세요. 쇼케이스를 바꾸기 전에는 넣을 내용을 사용자에게 먼저 보여 주고 확인을 받으세요. 바꾼 뒤에는 돌려받은 before 와 after 를 알려 주세요.",
     },
@@ -365,6 +369,72 @@ const handler = createMcpHandler((context) => {
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
     },
     (input) => run((actor) => review.decideReport(actor, input), true),
+  );
+
+  server.registerTool(
+    "get_status_overview",
+    {
+      title: "프로그램 현황",
+      description: "프로그램별 팀 수, 마감이 지났는데 안 낸 필수 보고서, 쇼케이스가 비어 있는 프로젝트. 관리자는 AI 연결이 켜진 프로그램 전체, 교수는 담당 팀만.",
+      inputSchema: z.object({ programId: z.string().optional().describe("한 프로그램만 볼 때. 비우면 전부") }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ programId }) => run((actor) => admin.statusOverview(actor, programId, new Date())),
+  );
+
+  server.registerTool(
+    "list_project_approvals",
+    {
+      title: "프로젝트 등록 승인 요청 보기",
+      description: "학생이 등록한 프로젝트의 승인 요청(관리자, 지정 교수). status 를 비우면 전부, PENDING 이면 대기만. 최근 50건. 연락처는 주지 않는다.",
+      inputSchema: z.object({ status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional() }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ status }) => run((actor) => admin.listApprovals(actor, status)),
+  );
+
+  server.registerTool(
+    "decide_project_approval",
+    {
+      title: "프로젝트 등록 승인, 반려",
+      description: "프로젝트 등록 요청을 승인(APPROVE)하거나 반려(REJECT)한다. 반려는 사유 필수. 되돌릴 수 없고 학생에게 알림이 간다. 요청마다 결과를 보여 주고 확인받은 뒤 한 건씩 처리한다.",
+      inputSchema: z.object({
+        requestId: z.string().describe("list_project_approvals 가 준 requestId"),
+        decision: z.enum(["APPROVE", "REJECT"]),
+        comment: z.string().max(1000).default("").describe("검토 의견. 반려면 사유"),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+    },
+    (input) => run((actor) => admin.decideApproval(actor, input), true),
+  );
+
+  server.registerTool(
+    "get_vote_results",
+    {
+      title: "투표 집계",
+      description: "관리자만. 프로그램 투표의 순위와 득표 수, 참여자 수. 누가 누구에게 투표했는지는 주지 않는다.",
+      inputSchema: z.object({ programId: z.string().describe("get_status_overview 가 준 programId") }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ programId }) => run((actor) => admin.voteResults(actor, programId)),
+  );
+
+  server.registerTool(
+    "draft_announcement",
+    {
+      title: "공지 초안 만들기",
+      description:
+        "공지 초안을 맡기고 작성 화면 링크를 준다. 게시는 하지 않는다. 사용자가 링크를 열어 확인하고 직접 게시한다(30분 안). " +
+        "scope: ALL(전체, 관리자만), PROGRAM(id 에 programId), PROJECT(id 에 projectId, 그 팀 공지).",
+      inputSchema: z.object({
+        scope: z.enum(["ALL", "PROGRAM", "PROJECT"]),
+        id: z.string().optional(),
+        title: z.string().min(1).max(200),
+        content: z.string().min(1).max(20000).describe("마크다운 본문"),
+      }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    (input) => run(async (actor) => admin.draftAnnouncement(actor, input)),
   );
 
   return server;
