@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import {
   updateProgramBasicInfoAction,
   updateProgramInstantPublishAction,
-  updateProgramRequireGithubAction,
+  updateProgramRequireGithubAction, updateProgramAiAccessAction,
   updateProgramOperationAction,
   updateProgramScheduleAction,
   updateProgramVotingPolicyAction,
@@ -86,7 +86,7 @@ export function ProgramBasicInfoPanel({ program, categoryOptions, tracks }: {
   </div>;
 }
 
-export function ProgramOperationPanel({ program }: { program: { id: string; advisorEnabled: boolean; studentProjectCreationEnabled: boolean; studentProjectInstantPublish?: boolean; requireGithubRepo?: boolean; projectTeamMinSize: number; projectTeamMaxSize: number } }) {
+export function ProgramOperationPanel({ program }: { program: { id: string; advisorEnabled: boolean; studentProjectCreationEnabled: boolean; studentProjectInstantPublish?: boolean; requireGithubRepo?: boolean; aiAccessEnabled?: boolean; projectTeamMinSize: number; projectTeamMaxSize: number } }) {
   const [registrationMode, setRegistrationMode] = useState(program.studentProjectCreationEnabled);
   const [advisorEnabled, setAdvisorEnabled] = useState(program.advisorEnabled);
   const [teamMinSize, setTeamMinSize] = useState(program.projectTeamMinSize);
@@ -122,6 +122,7 @@ export function ProgramOperationPanel({ program }: { program: { id: string; advi
     </form>
     {program.studentProjectCreationEnabled ? <InstantPublishForm programId={program.id} enabled={program.studentProjectInstantPublish ?? false} /> : null}
     <RequireGithubForm programId={program.id} enabled={program.requireGithubRepo ?? false} />
+    <AiAccessForm programId={program.id} enabled={program.aiAccessEnabled ?? false} />
   </div>;
 }
 
@@ -171,6 +172,30 @@ function RequireGithubForm({ programId, enabled }: { programId: string; enabled:
       <p className="text-sm text-[var(--muted)]"><UiText>{"필수로 하면 결과물을 처음 올릴 때 'repository가 없어요' 를 숨깁니다."}</UiText></p>
     </div>
     <ActionBar state={state} pending={pending} label="repository 설정 저장" />
+  </form>;
+}
+
+function AiAccessForm({ programId, enabled }: { programId: string; enabled: boolean }) {
+  const [value, setValue] = useState(enabled);
+  const [state, action, pending] = useActionState(updateProgramAiAccessAction, initialProgramActionState);
+  const [, startSubmit] = useTransition();
+  // InstantPublishForm 과 같은 까닭으로 onSubmit 으로 보낸다(저장한 선택이 되돌아가지 않게).
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startSubmit(() => action(formData));
+  }
+  return <form onSubmit={submit} aria-busy={pending} className={styles.form}>
+    <input type="hidden" name="programId" value={programId} />
+    <div className={styles.fields}>
+      <fieldset className={formStyles.radioGroup}>
+        <legend><UiText>{"AI 연결(MCP)"}</UiText></legend>
+        <ChoiceCard variant="inline" name="aiAccess" value="false" checked={!value} onChange={() => setValue(false)} required label="끄기 (기본)" />
+        <ChoiceCard variant="inline" name="aiAccess" value="true" checked={value} onChange={() => setValue(true)} required label="켜기 (학생 AI 도구가 프로젝트를 읽고 올림)" />
+      </fieldset>
+      <p className="text-sm text-[var(--muted)]"><UiText>{"켜면 이 프로그램 학생이 Codex, Claude 같은 AI 도구를 부산대 로그인으로 연결해 자기 프로젝트를 다룰 수 있습니다. 끄면 그 자리에서 막힙니다."}</UiText></p>
+    </div>
+    <ActionBar state={state} pending={pending} label="AI 연결 설정 저장" />
   </form>;
 }
 

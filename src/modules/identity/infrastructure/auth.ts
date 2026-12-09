@@ -1,6 +1,9 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { testUtils } from "better-auth/plugins";
+import { jwt, testUtils } from "better-auth/plugins";
+import { cimd } from "@better-auth/cimd";
+import { fetchClientMetadataResource } from "@better-auth/cimd/node";
+import { mcp } from "@better-auth/mcp";
 
 import { Prisma } from "@/generated/prisma/client";
 import { advisorTokenAuth } from "@/modules/advisor/infrastructure/advisor-token-auth-plugin";
@@ -64,8 +67,40 @@ async function reconcileProfessorRole(userId: string): Promise<void> {
   });
 }
 
+// AI 도구(Codex, Claude)가 MCP 로 붙을 때 쓰는 보호 자원 주소. 토큰의 aud 가 이 값이다.
+export const MCP_RESOURCE = `${authEnvironment.BETTER_AUTH_URL.replace(/\/$/, "")}/api/mcp`;
+export const MCP_SCOPES = ["openid", "offline_access", "projects:write"] as const;
+
+// MCP 용 OAuth 제공자. 로그인은 지금 쓰는 부산대 Google 로그인을 그대로 쓴다.
+const mcpPlugins = [
+  // 세션 JWT 는 쓰지 않는다. 액세스 토큰과 서명 키를 나눠 쓰므로 /token 과 헤더를 끈다.
+  jwt({ disableSettingJwtHeader: true }),
+  mcp({
+    loginPage: "/oauth/sign-in",
+    consentPage: "/oauth/consent",
+    resource: MCP_RESOURCE,
+    scopes: [...MCP_SCOPES],
+    // Prisma 는 목록 칸에 null 을 못 쓴다. 자원마다 allowedScopes 를 적어야 저장된다.
+    resources: [{ identifier: MCP_RESOURCE, name: "AIPMS MCP", allowedScopes: [...MCP_SCOPES] }],
+    // CIMD 를 아직 못 쓰는 AI 도구(일부 Codex, Claude Code 버전)를 위해 동적 등록도 연다.
+    // 등록만으로는 아무것도 못 한다. 학생이 로그인하고 허용해야 토큰이 나온다.
+    allowDynamicClientRegistration: true,
+    allowUnauthenticatedClientRegistration: true,
+    clientRegistrationDefaultApplicationType: "infer",
+    clientRegistrationDefaultScopes: [...MCP_SCOPES],
+    // 사람 없이 토큰을 받는 client_credentials 는 쓸 일이 없다. 학생 로그인을 거친 토큰만 낸다.
+    grantTypes: ["authorization_code", "refresh_token"],
+    // 관리용 엔드포인트(클라이언트, 자원 생성과 수정)는 아무도 못 쓰게 막는다. 기본값은 로그인한 누구나다.
+    clientPrivileges: () => false,
+    resourcePrivileges: () => false,
+  }),
+  cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
+];
+
 export const auth = betterAuth({
   appName: "PNU AIPMS",
+  // jwt 플러그인의 세션 JWT 발급 경로. MCP 액세스 토큰과 서명 키가 같아 열어 두면 위험하다.
+  disabledPaths: ["/token"],
   baseURL: authEnvironment.BETTER_AUTH_URL,
   secret: authEnvironment.BETTER_AUTH_SECRET,
   advanced: {
@@ -171,7 +206,9 @@ export const auth = betterAuth({
           prompt: "select_account",
         },
       },
-  plugins: developmentMockAuthEnabled ? [testUtils(), advisorTokenAuth(), testAccountTokenAuth()] : [advisorTokenAuth(), testAccountTokenAuth()],
+  plugins: developmentMockAuthEnabled
+    ? [testUtils(), advisorTokenAuth(), testAccountTokenAuth(), ...mcpPlugins]
+    : [advisorTokenAuth(), testAccountTokenAuth(), ...mcpPlugins],
   databaseHooks: {
     user: {
       create: {
