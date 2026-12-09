@@ -28,6 +28,14 @@ description: 부산대학교 AIPMS(프로젝트 관리 시스템) 프로젝트�
 - `post_team_discussion`: 팀 게시판 글. 팀원과 교수에게 알림이 간다.
 - `list_notifications`: 최근 알림.
 
+## 교수
+
+- `list_applications`, `get_application`: 받은 지원서 목록과 내용, 선정하면 정원이 어떻게 바뀌는지.
+- `decide_application`: 선정 또는 미선정(사유 필수). 지원서마다 결과와 의견을 보여 주고 확인받은 뒤 한 건씩 처리한다.
+- `list_review_queue`: 마지막 버전이 아직 승인되지 않은 보고서. 파일은 `get_download_link` 로 받아 읽고 요약해 준다.
+- `decide_report`: 승인 또는 수정 요청(의견 필수). 결과와 의견을 보여 주고 확인받은 뒤 처리한다.
+- 보고서에 의견만 남길 때는 `add_report_feedback`, 팀 전체 자료는 `get_download_link`(kind project).
+
 ## 답하는 법
 
 - 먼저 `list_my_projects` 를 부른다. 프로젝트가 여럿이면 어느 것인지 묻기 전에 목록을 보여 준다.
