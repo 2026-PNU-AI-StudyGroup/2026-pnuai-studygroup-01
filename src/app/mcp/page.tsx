@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return getLocalizedMetadata("AI 도구에 AIPMS 연결하기");
 }
 
-const PLUGIN_MARKETPLACE = "2026-PNU-AI-StudyGroup/2026-pnuai-studygroup-01";
+const PLUGIN_MARKETPLACE = "2026-PNU-AI-StudyGroup/aipms-mcp";
 const section = "rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface)]";
 const heading = "px-5 pt-4 text-[0.9375rem] font-semibold text-[var(--ink)]";
 
@@ -49,7 +49,7 @@ export default function McpInstallPage() {
           </div>
           <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
             {setups.map((setup) => <CopyRow key={setup.name} name={setup.name} text={setup.text} />)}
-            <CopyRow name="Claude Code 플러그인" text={`/plugin install aipms --marketplace ${PLUGIN_MARKETPLACE}`} />
+            <CopyRow name="Claude Code 플러그인" text={`claude plugin marketplace add ${PLUGIN_MARKETPLACE}\nclaude plugin install aipms@aipms`} />
             <CopyRow name="Codex 플러그인" text={`codex plugin marketplace add ${PLUGIN_MARKETPLACE}\ncodex plugin add aipms@aipms\ncodex mcp login aipms`} />
           </div>
           <p className="px-5 pb-4 pt-1 text-[0.8125rem] text-[var(--muted)]"><UiText>{"플러그인으로 설치하면 연결과 함께 AIPMS 쓰는 법이 들어갑니다. Codex 앱은 플러그인 화면에서 마켓플레이스를 더해도 됩니다. 설정 파일은 Cursor 처럼 mcpServers 를 쓰는 도구에 넣습니다."}</UiText></p>
@@ -68,12 +68,13 @@ export default function McpInstallPage() {
         <section aria-labelledby="mcp-agent" className={section}>
           <h2 id="mcp-agent" className={heading}><UiText>{"AI 도구가 읽는 설치 순서"}</UiText></h2>
           <ol className="list-decimal space-y-1 px-5 pb-4 pl-10 pt-2 leading-6">
-            <li><UiText>{"Claude Code 라면 터미널에서 Claude Code 명령을 실행합니다."}</UiText></li>
-            <li><UiText>{"Codex 라면 터미널에서 Codex 명령을 실행합니다."}</UiText></li>
+            <li><UiText>{"Claude Code 라면 Claude Code 플러그인 명령 두 줄을 터미널에서 실행합니다. 연결과 AIPMS 쓰는 법이 함께 들어갑니다."}</UiText></li>
+            <li><UiText>{"Codex 라면 Codex 플러그인 명령 세 줄을 터미널에서 실행합니다."}</UiText></li>
+            <li><UiText>{"Claude 앱(claude.ai, 데스크톱)은 스스로 설치할 수 없습니다. 사용자에게 이 페이지의 Claude 앱에 연결 버튼을 누르라고 알려 주세요."}</UiText></li>
             <li><UiText>{"그 밖의 도구는 MCP 설정 파일의 mcpServers 에 설정 파일(JSON) 내용을 더합니다."}</UiText></li>
             <li><UiText>{"인증은 사용자가 브라우저에서 직접 합니다. 설치가 끝나면 사용자에게 로그인하고 허용을 누르라고 알려 주세요."}</UiText></li>
           </ol>
-          <p className="border-t border-[var(--line)] px-5 py-3 font-mono text-[0.8125rem] text-[var(--muted)]">{`MCP URL: ${MCP_RESOURCE} (Streamable HTTP, OAuth)`}</p>
+          <p className="border-t border-[var(--line)] px-5 py-3 font-mono text-[0.8125rem] text-[var(--muted)]">{`MCP URL: ${MCP_RESOURCE} (Streamable HTTP, OAuth)`}<br />{`Plugins: https://github.com/${PLUGIN_MARKETPLACE}`}</p>
         </section>
       </main>
     </div>
