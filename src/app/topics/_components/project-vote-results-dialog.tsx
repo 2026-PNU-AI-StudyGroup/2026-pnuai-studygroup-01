@@ -249,7 +249,7 @@ function VoterTable({ voters }: { voters: ProgramVoteResult["voters"] }) {
 function roleLabel(role: ProgramVoteResult["voters"][number]["role"]) {
   if (role === "ADMIN") return "관리자";
   if (role === "PROFESSOR") return "교수";
-  if (role === "ADVISOR") return "자문위원";
+  if (role === "ADVISOR") return "외부 심사위원";
   return "학생";
 }
 

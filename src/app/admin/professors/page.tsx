@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return getLocalizedMetadata("교수 권한 관리");
 }
 
-const roleLabel = { ADMIN: "관리자", PROFESSOR: "교수", ADVISOR: "자문위원", STUDENT: "학생" } as const;
+const roleLabel = { ADMIN: "관리자", PROFESSOR: "교수", ADVISOR: "외부 심사위원", STUDENT: "학생" } as const;
 
 // 이메일, 계정 역할, 담당 프로젝트, 최초 등록, 상태. 좁으면 앞 칸 아래 회색 한 줄로 흐른다.
 const listColumns = "@min-[48rem]:grid-cols-[minmax(0,1fr)_5.5rem_6rem_7rem_7rem]";

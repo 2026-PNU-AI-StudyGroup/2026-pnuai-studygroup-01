@@ -9,8 +9,6 @@ import {
   ShowcaseVideoService,
 } from "@/modules/report/application/manage-reports";
 import { PrismaArtifactRepository } from "@/modules/report/infrastructure/prisma-artifact-repository";
-import { TeamProjectInfoService } from "@/modules/team/application/manage-team-project-info";
-import { PrismaTeamProjectInfoRepository } from "@/modules/team/infrastructure/prisma-team-project-info-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 // 웹 결과물 화면의 서버 액션이 부르는 서비스를 그대로 쓴다. 규칙이 두 군데로 갈라지지 않게.
@@ -41,9 +39,8 @@ export class ExistingShowcaseWriter implements McpShowcaseWriter {
   }
 
   async setServiceUrl(actor: CurrentActor, teamId: string, url: string) {
-    const service = new TeamProjectInfoService(new PrismaTeamProjectInfoRepository(prisma));
-    const current = await service.getForEdit(actor, teamId);
-    await service.update(actor, teamId, { title: current.title, description: current.description, serviceUrl: url });
+    // 웹 결과물 화면의 서비스 링크 칸과 같은 저장 경로.
+    await new ArtifactManagementService(this.artifacts).setServiceUrl(actor, { teamId, serviceUrl: url });
   }
 
   async setThumbnailFile(actor: CurrentActor, teamId: string, uploadId: string) {

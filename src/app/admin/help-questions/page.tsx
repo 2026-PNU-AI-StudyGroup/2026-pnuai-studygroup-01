@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return getLocalizedMetadata("도움말 질문");
 }
 
-const roleLabel: Record<UserRole, string> = { STUDENT: "학생", PROFESSOR: "교수", ADMIN: "관리자", ADVISOR: "자문위원" };
+const roleLabel: Record<UserRole, string> = { STUDENT: "학생", PROFESSOR: "교수", ADMIN: "관리자", ADVISOR: "외부 심사위원" };
 
 // 일시, 역할, 질문과 답, 결과. 좁으면 앞 칸 아래로 흐른다.
 const columns = "@min-[48rem]:grid-cols-[9.5rem_4.5rem_minmax(0,1fr)_5.5rem]";
