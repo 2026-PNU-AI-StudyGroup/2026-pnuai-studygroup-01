@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { PrismaClient } from "@/generated/prisma/client";
-import { PrismaTeamArchiveQueryRepository } from "@/modules/team/infrastructure/prisma-team-archive-query-repository";
+import { mergeMemberNames, PrismaTeamArchiveQueryRepository } from "@/modules/team/infrastructure/prisma-team-archive-query-repository";
 
 describe("지난 프로젝트 기술 검색", () => {
   it("프로젝트와 결과물 제목을 대소문자와 무관하게 검색 조건에 포함한다", async () => {
@@ -340,5 +340,12 @@ describe("공개 아카이브 조회", () => {
         repositoryUrl: "https://github.com/org/team-02",
       },
     ]);
+  });
+});
+
+describe("지난 프로젝트 팀원 이름", () => {
+  it("계정으로 이은 팀원 뒤에 잇지 못한 이름만 붙인다", () => {
+    expect(mergeMemberNames(["노윤지"], ["문진서", "진선우", "노윤지"])).toEqual(["노윤지", "문진서", "진선우"]);
+    expect(mergeMemberNames([], ["문진서"])).toEqual(["문진서"]);
   });
 });

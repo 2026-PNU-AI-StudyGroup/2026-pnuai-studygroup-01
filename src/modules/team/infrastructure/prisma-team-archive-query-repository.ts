@@ -319,12 +319,13 @@ function toArchivedProject(
     advisorEnabled: team.project.program.advisorEnabled,
     // 화면은 첫 사람을 팀장으로 보여 준다. 승인 시 모든 구성원의 합류 시각이 같아
     // 들어온 순서만으로는 팀장이 앞에 온다는 보장이 없다. 팀장을 앞으로 끌어 둔다.
-    // 계정 없이 옮겨 넣은 팀은 적어 둔 이름을 쓴다. 그 명단에는 팀장이 없다.
-    memberNames: team.memberships.length
-      ? [...team.memberships]
+    // 계정 없이 옮겨 넣은 팀은 적어 둔 이름을 쓴다. 일부만 계정으로 이은 팀은 잇지 못한 이름을 뒤에 붙인다.
+    memberNames: mergeMemberNames(
+      [...team.memberships]
         .sort((left, right) => Number(right.role === "LEADER") - Number(left.role === "LEADER"))
-        .map(({ user }) => user.name)
-      : team.archivedMemberNames,
+        .map(({ user }) => user.name),
+      team.archivedMemberNames,
+    ),
     leaderListed: team.memberships.some(({ role }) => role === "LEADER"),
     sourceUrl: team.project.sourceUrl ?? undefined,
     serviceUrl: team.project.serviceUrl ?? undefined,
@@ -421,4 +422,9 @@ function closedProjectWhere(
 function programVisibilityWhere(audience: "STUDENT" | "FACULTY" | "ADMIN") {
   if (audience === "ADMIN") return {};
   return { isPublic: true };
+}
+
+/** 계정 팀원 이름 뒤에 적어 둔 이름 중 아직 없는 것을 붙인다. */
+export function mergeMemberNames(accountNames: string[], archivedNames: string[]) {
+  return [...accountNames, ...archivedNames.filter((name) => !accountNames.includes(name))];
 }
