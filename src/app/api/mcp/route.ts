@@ -7,6 +7,9 @@ import { AiConnectionService } from "@/modules/ai-access/application/ai-connecti
 import { uploadService } from "@/app/api/uploads/_lib/upload-service";
 import { McpFileService } from "@/modules/ai-access/application/mcp-files";
 import { McpProjectService } from "@/modules/ai-access/application/mcp-projects";
+import { prisma } from "@/shared/infrastructure/database/prisma";
+import { McpTeamWorkService } from "@/modules/ai-access/application/mcp-team-work";
+import { ExistingTeamWork } from "@/modules/ai-access/infrastructure/existing-team-work";
 import { McpShowcaseService } from "@/modules/ai-access/application/mcp-showcase";
 import { ExistingShowcaseWriter } from "@/modules/ai-access/infrastructure/existing-showcase-writer";
 import { PrismaAiConnectionStore } from "@/modules/ai-access/infrastructure/prisma-ai-connection-store";
@@ -19,6 +22,7 @@ const baseUrl = MCP_RESOURCE.replace(/\/api\/mcp$/, "");
 const reader = new PrismaMcpProjectReader();
 const service = new McpProjectService(reader, baseUrl);
 const showcase = new McpShowcaseService(reader, new ExistingShowcaseWriter());
+const teamWork = new McpTeamWorkService(reader, new ExistingTeamWork(prisma), baseUrl);
 const files = new McpFileService(
   reader,
   { create: (actor, input) => uploadService().create(actor, { ...input, consumer: input.purpose }) },
@@ -54,7 +58,7 @@ const handler = createMcpHandler((context) => {
         "부산대학교 AIPMS(프로젝트 관리 시스템) 연결입니다. 학생은 본인이 팀원인 프로젝트를, 교수는 담당하는 프로젝트를, 관리자는 AI 연결이 켜진 프로그램의 프로젝트 전체를 다룹니다. " +
         "먼저 list_my_projects 로 프로젝트와 빈 칸, 다가오는 마감을 확인하세요. " +
         "파일은 create_upload 로 받은 링크에 curl 로 올리고, 내려받기는 get_download_link 의 링크로 받습니다. " +
-        "쇼케이스를 바꾸기 전에는 넣을 내용을 사용자에게 먼저 보여 주고 확인을 받으세요. 바꾼 뒤에는 돌려받은 before 와 after 를 알려 주세요.",
+        "보고서 내기, 쇼케이스 바꾸기, 팀 게시판 글처럼 남에게 보이는 일은 하기 전에 내용을 사용자에게 보여 주고 확인을 받으세요. 쇼케이스를 바꾸기 전에는 넣을 내용을 사용자에게 먼저 보여 주고 확인을 받으세요. 바꾼 뒤에는 돌려받은 before 와 after 를 알려 주세요.",
     },
   );
 
@@ -178,6 +182,114 @@ const handler = createMcpHandler((context) => {
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     (input) => run(async (actor) => files.downloadLink(actor, input)),
+  );
+
+  server.registerTool(
+    "get_reports",
+    {
+      title: "보고서와 피드백 보기",
+      description: "프로젝트의 보고서마다 마감, 낸 버전(파일 fileId, 설명), 교수 승인 결과와 의견, 피드백 댓글을 준다. 파일은 get_download_link(kind file)로 받는다.",
+      inputSchema: z.object({ projectId: z.string().describe("list_my_projects 가 준 projectId") }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ projectId }) => run((actor) => teamWork.getReports(actor, projectId)),
+  );
+
+  server.registerTool(
+    "submit_report",
+    {
+      title: "보고서 내기",
+      description:
+        "create_upload(purpose REPORT)로 올린 파일을 보고서의 새 버전으로 낸다. 낸 버전은 지울 수 없고 교수에게 바로 보인다. " +
+        "어떤 보고서에 어떤 파일을 내는지 사용자에게 먼저 확인받는다. 수행 기간과 마감 안에서 팀원만 낼 수 있다.",
+      inputSchema: z.object({
+        projectId: z.string().describe("list_my_projects 가 준 projectId"),
+        reportId: z.string().describe("get_reports 가 준 reportId"),
+        uploadId: z.string().uuid().describe("create_upload 가 준 uploadId"),
+        description: z.string().max(2000).default("").describe("이번 버전 설명(바뀐 점 등)"),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+    },
+    (input) => run((actor) => teamWork.submitReport(actor, input), true),
+  );
+
+  server.registerTool(
+    "add_report_feedback",
+    {
+      title: "보고서에 댓글 달기",
+      description: "보고서 피드백 칸에 댓글을 단다. 교수의 피드백에 답하거나 질문할 때 쓴다. 남에게 보이므로 내용을 먼저 확인받는다.",
+      inputSchema: z.object({
+        projectId: z.string().describe("list_my_projects 가 준 projectId"),
+        reportId: z.string().describe("get_reports 가 준 reportId"),
+        body: z.string().min(1).max(5000),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    (input) => run((actor) => teamWork.addReportFeedback(actor, input), true),
+  );
+
+  server.registerTool(
+    "get_team",
+    {
+      title: "팀과 할 일 보기",
+      description: "팀원(이름, 역할), 할 일(마감, 상태, 담당), 최근 팀 게시판 글을 준다. 연락처는 주지 않는다.",
+      inputSchema: z.object({ projectId: z.string().describe("list_my_projects 가 준 projectId") }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ projectId }) => run((actor) => teamWork.getTeam(actor, projectId)),
+  );
+
+  server.registerTool(
+    "add_task",
+    {
+      title: "할 일 추가",
+      description: "팀 할 일을 추가한다. 담당자는 get_team 의 members userId 로 고른다.",
+      inputSchema: z.object({
+        projectId: z.string().describe("list_my_projects 가 준 projectId"),
+        title: z.string().min(1).max(200),
+        dueAt: z.string().describe("마감, ISO 날짜(예: 2026-12-20T18:00:00+09:00)"),
+        assigneeIds: z.array(z.string()).max(20).optional(),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    (input) => run((actor) => teamWork.addTask(actor, input), true),
+  );
+
+  server.registerTool(
+    "set_task_done",
+    {
+      title: "할 일 완료 표시",
+      description: "할 일을 완료로 표시하거나(done true) 다시 열린 상태로 되돌린다(done false).",
+      inputSchema: z.object({
+        projectId: z.string().describe("list_my_projects 가 준 projectId"),
+        taskId: z.string().describe("get_team 이 준 taskId"),
+        done: z.boolean(),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    (input) => run((actor) => teamWork.setTaskDone(actor, input), true),
+  );
+
+  server.registerTool(
+    "post_team_discussion",
+    {
+      title: "팀 게시판에 글 쓰기",
+      description: "팀 게시판에 글을 올린다. 팀원과 교수에게 보이고 알림이 가므로 내용을 먼저 확인받는다.",
+      inputSchema: z.object({ projectId: z.string().describe("list_my_projects 가 준 projectId"), content: z.string().min(1).max(5000) }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    (input) => run((actor) => teamWork.postDiscussion(actor, input), true),
+  );
+
+  server.registerTool(
+    "list_notifications",
+    {
+      title: "알림 보기",
+      description: "최근 알림(피드백, 승인 결과, 마감, 팀 소식)을 준다. 읽음 표시는 바꾸지 않는다.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    () => run((actor) => teamWork.notifications(actor)),
   );
 
   return server;
