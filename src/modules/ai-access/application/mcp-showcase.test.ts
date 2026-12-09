@@ -33,10 +33,11 @@ function setup(artifacts: McpProjectRecord["artifacts"] = []) {
     setServiceUrl: async (_actor, _teamId, url) => { calls.push(["service", url]); record.serviceUrl = url || null; },
     replaceGithub: async (_actor, teamId, url, oldIds) => {
       calls.push(["github", teamId, url, oldIds]);
-      record.artifacts = [...record.artifacts.filter((artifact) => !oldIds.includes(artifact.id)), { id: "new", type: "SOURCE_CODE", title: "GitHub 저장소", externalUrl: url }];
+      record.artifacts = [...record.artifacts.filter((artifact) => !oldIds.includes(artifact.id)), { id: "new", type: "SOURCE_CODE", title: "GitHub 저장소", externalUrl: url, fileId: null }];
       return { thumbnailFilled: true };
     },
     importThumbnail: async (_actor, teamId, repoUrl) => { calls.push(["thumbnail", teamId, repoUrl]); },
+    setThumbnailFile: async (_actor, teamId, uploadId) => { calls.push(["thumbnailFile", teamId, uploadId]); },
   };
   return { service: new McpShowcaseService(reader, writer), calls };
 }
@@ -49,8 +50,8 @@ describe("McpShowcaseService", () => {
 
   it("GitHub 링크는 첫 소스 코드 링크만 바꾸고 다른 저장소는 둔다", async () => {
     const { service, calls } = setup([
-      { id: "front", type: "SOURCE_CODE", title: "front", externalUrl: "https://github.com/a/front" },
-      { id: "back", type: "SOURCE_CODE", title: "back", externalUrl: "https://github.com/a/back" },
+      { id: "front", type: "SOURCE_CODE", title: "front", externalUrl: "https://github.com/a/front", fileId: null },
+      { id: "back", type: "SOURCE_CODE", title: "back", externalUrl: "https://github.com/a/back", fileId: null },
     ]);
     const result = await service.update(student, "p1", "githubUrl", " https://github.com/a/new ");
     expect(calls).toEqual([["github", "t1", "https://github.com/a/new", ["front"]]]);
@@ -59,7 +60,7 @@ describe("McpShowcaseService", () => {
   });
 
   it("같은 GitHub 링크면 아무것도 하지 않는다", async () => {
-    const { service, calls } = setup([{ id: "a", type: "SOURCE_CODE", title: "repo", externalUrl: "https://github.com/a/b" }]);
+    const { service, calls } = setup([{ id: "a", type: "SOURCE_CODE", title: "repo", externalUrl: "https://github.com/a/b", fileId: null }]);
     await service.update(student, "p1", "githubUrl", "https://github.com/a/b");
     expect(calls).toEqual([]);
   });

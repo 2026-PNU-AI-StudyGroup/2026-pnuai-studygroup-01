@@ -10,12 +10,13 @@ import {
   ZIP_FETCH_CONCURRENCY,
   type ZipEntry,
 } from "@/app/api/teams/[teamId]/submissions/_lib/zip";
+import type { CurrentActor } from "@/modules/identity/domain/current-actor";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 import { objectStorageBucket, s3 } from "@/shared/infrastructure/object-storage/s3";
 
-export async function downloadProgramSubmissions(programId: string, teamIds: string[] | null) {
-  const actor = await getCurrentActor();
+export async function downloadProgramSubmissions(programId: string, teamIds: string[] | null, actorOverride?: CurrentActor) {
+  const actor = actorOverride ?? await getCurrentActor();
   if (!actor) return NextResponse.json({ message: "인증이 필요합니다." }, { status: 401 });
   if (actor.role !== "ADMIN") return new Response(null, { status: 404 });
 

@@ -1,11 +1,20 @@
+import type { Prisma } from "@/generated/prisma/client";
 import type { CurrentActor } from "@/modules/identity/domain/current-actor";
+import { teamActorWhere } from "@/modules/team/infrastructure/prisma-team-workspace-authorization";
 import type { McpProjectReader } from "@/modules/ai-access/application/mcp-projects";
 import { prisma } from "@/shared/infrastructure/database/prisma";
+
+// 관리자는 전부, 교수는 담당하거나 조교로 맡은 팀(웹 작업 공간과 같은 조건), 학생은 지금 팀원인 팀.
+export function mcpTeamAccessWhere(actor: CurrentActor): Prisma.ProjectTeamWhereInput {
+  if (actor.role === "ADMIN") return {};
+  if (actor.role === "PROFESSOR") return teamActorWhere(actor);
+  return { memberships: { some: { userId: actor.id, endedAt: null } } };
+}
 
 export class PrismaMcpProjectReader implements McpProjectReader {
   async findActiveUser(userId: string) {
     const user = await prisma.user.findFirst({
-      where: { id: userId, role: { in: ["STUDENT", "ADMIN"] }, accountStatus: "ACTIVE" },
+      where: { id: userId, role: { in: ["STUDENT", "PROFESSOR", "ADMIN"] }, accountStatus: "ACTIVE" },
       select: { id: true, role: true },
     });
     return user ? { id: user.id, role: user.role } : null;
@@ -14,7 +23,7 @@ export class PrismaMcpProjectReader implements McpProjectReader {
   async listAccessibleProjects(actor: CurrentActor) {
     const teams = await prisma.projectTeam.findMany({
       where: {
-        ...(actor.role === "ADMIN" ? {} : { memberships: { some: { userId: actor.id, endedAt: null } } }),
+        ...mcpTeamAccessWhere(actor),
         project: { program: { aiAccessEnabled: true } },
       },
       orderBy: { createdAt: "desc" },
@@ -31,7 +40,7 @@ export class PrismaMcpProjectReader implements McpProjectReader {
             program: { select: { name: true, executionStartsAt: true, executionEndsAt: true } },
           },
         },
-        artifacts: { orderBy: { position: "asc" }, select: { id: true, type: true, title: true, externalUrl: true } },
+        artifacts: { orderBy: { position: "asc" }, select: { id: true, type: true, title: true, externalUrl: true, fileId: true } },
         reports: {
           orderBy: { dueAt: "asc" },
           select: {

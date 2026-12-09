@@ -46,6 +46,10 @@ export class ExistingShowcaseWriter implements McpShowcaseWriter {
     await service.update(actor, teamId, { title: current.title, description: current.description, serviceUrl: url });
   }
 
+  async setThumbnailFile(actor: CurrentActor, teamId: string, uploadId: string) {
+    await new ArtifactManagementService(this.artifacts).setThumbnail(actor, { teamId, fileId: uploadId });
+  }
+
   async importThumbnail(actor: CurrentActor, teamId: string, repoUrl: string) {
     const result = await importGithubThumbnail(actor, { teamId, repoUrl, replace: true });
     if (result === "FILLED") return;

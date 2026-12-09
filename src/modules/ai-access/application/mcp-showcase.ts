@@ -13,6 +13,8 @@ export interface McpShowcaseWriter {
   setServiceUrl(actor: CurrentActor, teamId: string, url: string): Promise<void>;
   /** README 첫 그림을 대표 이미지로. 실패하면 사람이 읽을 이유를 담아 던진다. */
   importThumbnail(actor: CurrentActor, teamId: string, repoUrl: string): Promise<void>;
+  /** create_upload 로 올린 그림을 대표 이미지로. */
+  setThumbnailFile(actor: CurrentActor, teamId: string, uploadId: string): Promise<void>;
 }
 
 export class McpShowcaseService {
@@ -46,6 +48,12 @@ export class McpShowcaseService {
     if (!repoUrl) throw new Error("GitHub 링크가 없습니다. 먼저 update_showcase 로 githubUrl 을 넣으세요.");
     await this.writer.importThumbnail(actor, record.teamId, repoUrl);
     return { projectId, field: "thumbnail", hadThumbnail: Boolean(record.thumbnailPath), source: repoUrl };
+  }
+
+  async setThumbnailFile(actor: CurrentActor, projectId: string, uploadId: string) {
+    const record = await this.find(actor, projectId);
+    await this.writer.setThumbnailFile(actor, record.teamId, uploadId);
+    return { projectId, field: "thumbnail", hadThumbnail: Boolean(record.thumbnailPath), uploadId };
   }
 
   private async find(actor: CurrentActor, projectId: string) {
