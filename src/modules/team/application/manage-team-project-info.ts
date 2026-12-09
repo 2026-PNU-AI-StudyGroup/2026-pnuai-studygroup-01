@@ -9,7 +9,6 @@ export type TeamProjectInfo = {
   teamName: string;
   title: string;
   description: string;
-  serviceUrl: string | null;
   status: "FORMING" | "IN_PROGRESS" | "COMPLETED" | "CANCELED";
   canEdit: boolean;
 };
@@ -25,7 +24,7 @@ export interface TeamProjectInfoRepository {
   update(
     teamId: string,
     actor: CurrentActor,
-    input: { title: string; description: string; serviceUrl: string | null },
+    input: { title: string; description: string },
   ): Promise<TeamProjectInfoUpdateOutcome>;
 }
 
@@ -64,7 +63,7 @@ export class TeamProjectInfoService {
   async update(
     actor: CurrentActor,
     teamId: string,
-    input: { title: string; description: string; serviceUrl?: string },
+    input: { title: string; description: string },
   ): Promise<void> {
     const normalized = normalizeTeamProjectInfo(input);
     const outcome = await this.repository.update(teamId, actor, normalized);

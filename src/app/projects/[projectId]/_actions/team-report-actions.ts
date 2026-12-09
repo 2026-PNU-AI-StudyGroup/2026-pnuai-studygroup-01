@@ -31,16 +31,19 @@ import {
   reportSubmissionSchema,
   showcaseBasicsSchema,
   showcaseImageSchema,
+  serviceUrlSchema,
   showcaseIntroSchema,
   showcaseVideoSchema,
   teamThumbnailSchema,
 } from "@/modules/report/ui/report-input";
+import { InvalidTeamProjectInfoError } from "@/modules/team/domain/team-project-info-policy";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 export type ReportActionState = { status: "idle" | "error" | "success" | "conflict"; message: string };
 
 function message(error: unknown) {
   return error instanceof InvalidReportInputError ||
+    error instanceof InvalidTeamProjectInfoError ||
     error instanceof ReportOperationNotAllowedError
     ? error.message
     : null;
@@ -264,6 +267,27 @@ export async function saveShowcaseIntroAction(
   }
 }
 
+export async function setServiceUrlAction(
+  _state: ReportActionState,
+  formData: FormData,
+): Promise<ReportActionState> {
+  const actor = await getCurrentOperationalActor();
+  if (!actor) redirect("/sign-in");
+  const parsed = serviceUrlSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", message: "서비스 링크를 확인해 주세요." };
+  try {
+    await new ArtifactManagementService(new PrismaArtifactRepository(prisma)).setServiceUrl(actor, parsed.data);
+    revalidatePath("/projects", "layout");
+    revalidatePath("/topics", "layout");
+    revalidatePath("/advisor", "layout");
+    return { status: "success", message: parsed.data.serviceUrl.trim() ? "서비스 링크를 저장했습니다." : "서비스 링크를 지웠습니다." };
+  } catch (error) {
+    const expected = message(error);
+    if (expected) return { status: "error", message: expected };
+    throw error;
+  }
+}
+
 // 결과물 화면의 "전체 저장"이 쓴다. 소개 글과 영상 링크를 한 요청으로 저장한다.
 // 사진·대표 이미지·자료는 고를 때 바로 올라가므로 여기서 다시 저장할 것이 없다.
 export async function saveShowcaseBasicsAction(formData: FormData): Promise<ReportActionState> {
@@ -271,7 +295,7 @@ export async function saveShowcaseBasicsAction(formData: FormData): Promise<Repo
   if (!actor) redirect("/sign-in");
   const parsed = showcaseBasicsSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "결과물 입력을 확인해 주세요." };
-  const { teamId, intro, externalUrl } = parsed.data;
+  const { teamId, intro, externalUrl, serviceUrl } = parsed.data;
   try {
     const repository = new PrismaArtifactRepository(prisma);
     if (intro !== undefined) {
@@ -279,6 +303,9 @@ export async function saveShowcaseBasicsAction(formData: FormData): Promise<Repo
     }
     if (externalUrl) {
       await new ShowcaseVideoService(repository).save(actor, { teamId, externalUrl });
+    }
+    if (serviceUrl !== undefined) {
+      await new ArtifactManagementService(repository).setServiceUrl(actor, { teamId, serviceUrl });
     }
     revalidatePath("/projects", "layout");
     revalidatePath("/topics", "layout");

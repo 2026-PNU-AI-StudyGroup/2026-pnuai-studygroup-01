@@ -63,7 +63,6 @@ export default async function EditTeamProjectInfoPage({
           projectId={projectId}
           title={project.title}
           description={project.description}
-          serviceUrl={project.serviceUrl}
         />
       </div>
     </section>

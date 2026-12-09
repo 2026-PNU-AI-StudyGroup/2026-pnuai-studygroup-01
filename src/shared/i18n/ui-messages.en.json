@@ -3324,5 +3324,12 @@
   "아직 게시되지 않았다. 사용자가 링크를 열어 내용과 대상을 확인하고 직접 게시한다. 30분 안에 열어야 한다.": "Not published yet. The user opens the link, checks the content and audience, and publishes it. Open it within 30 minutes.",
   "Claude Code 라면 Claude Code 플러그인 명령 두 줄을 터미널에서 실행합니다. 연결과 AIPMS 쓰는 법이 함께 들어갑니다.": "In Claude Code, run the two Claude Code plugin commands in a terminal. This adds the connection and how to use AIPMS.",
   "Codex 라면 Codex 플러그인 명령 세 줄을 터미널에서 실행합니다.": "In Codex, run the three Codex plugin commands in a terminal.",
-  "Claude 앱(claude.ai, 데스크톱)은 스스로 설치할 수 없습니다. 사용자에게 이 페이지의 Claude 앱에 연결 버튼을 누르라고 알려 주세요.": "The Claude app (claude.ai, desktop) cannot install it by itself. Tell the user to press the Connect to Claude app button on this page."
+  "Claude 앱(claude.ai, 데스크톱)은 스스로 설치할 수 없습니다. 사용자에게 이 페이지의 Claude 앱에 연결 버튼을 누르라고 알려 주세요.": "The Claude app (claude.ai, desktop) cannot install it by itself. Tell the user to press the Connect to Claude app button on this page.",
+  "서비스 링크를 확인해 주세요.": "Check the service link.",
+  "서비스 링크를 저장했습니다.": "Saved the service link.",
+  "서비스 링크를 지웠습니다.": "Removed the service link.",
+  "배포한 서비스 주소를 넣으면 프로젝트 상세와 심사 화면 맨 위에 서비스 바로가기 버튼이 생깁니다. 비우면 버튼이 사라집니다.": "Add your deployed service address to show an Open service button at the top of the project page and the judging page. Leave it empty to remove the button.",
+  "서비스 주소": "Service address",
+  "등록된 서비스 링크가 없습니다.": "No service link yet.",
+  "채점 남음 {0}": "{0} left to score"
 }

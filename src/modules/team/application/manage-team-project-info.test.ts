@@ -18,7 +18,6 @@ function repository(overrides: Partial<TeamProjectInfoRepository> = {}): TeamPro
       teamName: "프로젝트 팀",
       title: "기존 프로젝트",
       description: "기존 설명",
-      serviceUrl: null,
       status: "IN_PROGRESS" as const,
       canEdit: true,
     })),
@@ -42,8 +41,7 @@ describe("TeamProjectInfoService", () => {
         teamName: "프로젝트 팀",
         title: "기존 프로젝트",
         description: "기존 설명",
-        serviceUrl: null,
-        status: "IN_PROGRESS" as const,
+          status: "IN_PROGRESS" as const,
         canEdit: false,
       })),
     })).getForEdit(actor, "team-1")).rejects.toBeInstanceOf(TeamProjectInfoForbiddenError);
@@ -67,7 +65,6 @@ describe("TeamProjectInfoService", () => {
     expect(store.update).toHaveBeenCalledWith("team-1", actor, {
       title: "새 프로젝트",
       description: "새 설명",
-      serviceUrl: null,
     });
   });
 
@@ -76,15 +73,5 @@ describe("TeamProjectInfoService", () => {
       title: "프로젝트",
       description: "   ",
     })).rejects.toBeInstanceOf(InvalidTeamProjectInfoError);
-  });
-
-  it("서비스 링크는 http, https 주소만 받고 비우면 지운다", async () => {
-    const store = repository();
-    await new TeamProjectInfoService(store).update(actor, "team-1", { title: "프로젝트", description: "설명", serviceUrl: " https://indoor.example.com " });
-    expect(store.update).toHaveBeenCalledWith("team-1", actor, { title: "프로젝트", description: "설명", serviceUrl: "https://indoor.example.com/" });
-    await expect(new TeamProjectInfoService(store).update(actor, "team-1", { title: "프로젝트", description: "설명", serviceUrl: "javascript:alert(1)" }))
-      .rejects.toBeInstanceOf(InvalidTeamProjectInfoError);
-    await expect(new TeamProjectInfoService(store).update(actor, "team-1", { title: "프로젝트", description: "설명", serviceUrl: "indoor.example.com" }))
-      .rejects.toBeInstanceOf(InvalidTeamProjectInfoError);
   });
 });

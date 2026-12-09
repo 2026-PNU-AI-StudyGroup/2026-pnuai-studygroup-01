@@ -244,6 +244,28 @@ export class PrismaArtifactRepository implements ArtifactWriter {
     });
   }
 
+  // 서비스 링크는 프로젝트(주제)에 붙지만, 결과물과 같은 사람이 같은 기간에 고친다.
+  setServiceUrl(input: {
+    teamId: string;
+    actor: CurrentActor;
+    serviceUrl: string | null;
+    updatedAt: Date;
+  }): Promise<boolean> {
+    return this.client.$transaction(async (transaction) => {
+      const authorized = await this.authorizeTeam(transaction, {
+        teamId: input.teamId,
+        actor: input.actor,
+        at: input.updatedAt,
+      });
+      if (authorized.length !== 1) return false;
+      await transaction.projectTeam.update({
+        where: { id: input.teamId },
+        data: { project: { update: { serviceUrl: input.serviceUrl } } },
+      });
+      return true;
+    });
+  }
+
   // 대표 이미지는 아티팩트 행 없이 이 주소 문자열 하나로만 파일과 이어진다.
   setThumbnail(input: {
     teamId: string;

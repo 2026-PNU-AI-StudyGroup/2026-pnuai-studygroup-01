@@ -11,6 +11,7 @@ import { ShowcaseIntroEditor } from "@/app/projects/[projectId]/_components/show
 import { ShowcaseManager } from "@/app/projects/[projectId]/_components/showcase-manager";
 import { ShowcaseSaveAllBar } from "@/app/projects/[projectId]/_components/showcase-save-all-bar";
 import { ShowcaseVideoCard } from "@/app/projects/[projectId]/_components/showcase-video-card";
+import { ServiceLinkCard } from "@/app/projects/[projectId]/_components/service-link-card";
 import { FormSection, rowActionClass, WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
 import { BulkArtifactUpload } from "@/app/projects/[projectId]/_components/bulk-artifact-upload";
 import { GithubShowcaseImport } from "@/app/projects/[projectId]/_components/github-showcase-import";
@@ -20,6 +21,7 @@ import { loadTeamReportWorkspace } from "@/app/projects/[projectId]/_lib/team-wo
 import { parseGithubRepo } from "@/modules/github-readme/domain/readme";
 import { ARTIFACT_TYPE_LABELS, ArtifactMedia } from "@/shared/ui/artifact-media";
 import { EmptyState } from "@/shared/ui/page-primitives";
+import { prisma } from "@/shared/infrastructure/database/prisma";
 
 type EditableArtifact = {
   id: string;
@@ -38,6 +40,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function TeamArtifactsPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await params;
   const { actor, workspace, reportWorkspace } = await loadTeamReportWorkspace(projectId);
+  // 서비스 링크는 작업 공간 조회에 없어 따로 읽는다.
+  const serviceUrl = (await prisma.topic.findUnique({ where: { id: workspace.topicId }, select: { serviceUrl: true } }))?.serviceUrl ?? null;
   const now = new Date();
   const isStudentRegistrationPeriod = now >= workspace.schedule.executionStartsAt &&
     now <= workspace.schedule.executionEndsAt;
@@ -158,6 +162,7 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
           canManage={canRegisterArtifact}
         />
         <ShowcaseVideoCard teamId={workspace.id} video={showcaseVideo} canManage={canRegisterArtifact} />
+        <ServiceLinkCard teamId={workspace.id} serviceUrl={serviceUrl} canManage={canRegisterArtifact} />
         {canRegisterArtifact ? <ShowcaseManager key={showcaseImages.map((image) => image.id).join(":")} teamId={workspace.id} thumbnailPath={reportWorkspace.thumbnailPath} githubUrl={githubUrl} images={showcaseImages} /> : null}
         {canRegisterArtifact ? <ArtifactRegistrationForm teamId={workspace.id} /> : null}
 

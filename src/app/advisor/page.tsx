@@ -23,10 +23,18 @@ export default async function AdvisorAssignmentsPage() {
 
   const projects = await listAssignedProjects(prisma, actor.id);
   const progress = await reviewProgress(prisma, actor.id, projects.flatMap(({ team }) => team ? [team.id] : []));
-  const unscored = projects.filter(({ team }) => {
+  const isUnscored = ({ team }: (typeof projects)[number]) => {
     const row = team ? progress.get(team.id) : undefined;
     return row ? row.scored < row.rubrics : false;
-  }).length;
+  };
+  const unscored = projects.filter(isUnscored).length;
+  // 목록은 이미 프로그램 순서로 정렬되어 온다. 같은 프로그램끼리 한 칸에 묶는다.
+  const groups = projects.reduce<Array<{ id: string; name: string; projects: typeof projects }>>((result, topic) => {
+    const last = result.at(-1);
+    if (last?.id === topic.program.id) last.projects.push(topic);
+    else result.push({ id: topic.program.id, name: topic.program.name, projects: [topic] });
+    return result;
+  }, []);
   const anyRubric = [...progress.values()].some(({ rubrics }) => rubrics > 0);
   const finding = !projects.length ? undefined : unscored
     ? <b className="font-semibold"><UiText>{`채점이 남은 프로젝트가 ${unscored}개 있습니다.`}</UiText></b>
@@ -40,16 +48,26 @@ export default async function AdvisorAssignmentsPage() {
           {finding ? <p className="mt-1.5 text-sm text-[var(--ink)]">{finding}</p> : null}
         </header>
 
-        <section aria-labelledby="advisor-assignments-title" className={`${cardClass} @container`}>
-          <CardHead id="advisor-assignments-title" title={<UiText>{"채점할 팀"}</UiText>} count={<>{projects.length}<UiText>{"개"}</UiText></>} />
-          {projects.length === 0 ? (
+        {projects.length === 0 ? (
+          <section aria-labelledby="advisor-assignments-title" className={cardClass}>
+            <CardHead id="advisor-assignments-title" title={<UiText>{"채점할 팀"}</UiText>} count={<>0<UiText>{"개"}</UiText></>} />
             <div role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem]">
               <h3 className="font-medium text-[var(--ink)]"><UiText>{"채점할 팀이 없습니다"}</UiText></h3>
               <p className="mt-0.5 text-[var(--muted)]"><UiText>{"심사위원으로 지정된 프로그램에 팀이 생기면 이곳에 표시됩니다."}</UiText></p>
             </div>
-          ) : (
-            <>
-              <div aria-hidden="true" className={`hidden h-9 items-center gap-x-4 px-5 text-xs text-[var(--muted)] @min-[44rem]:grid ${rowGrid}`}>
+          </section>
+        ) : groups.map((group) => {
+          const remaining = group.projects.filter(isUnscored).length;
+          return (
+            // 프로그램마다 접는 칸. 채점이 남은 프로그램은 펼친 채로 열린다.
+            <details key={group.id} open={remaining > 0 || groups.length === 1} className={`${cardClass} @container group/program`}>
+              <summary className="flex cursor-pointer list-none items-center gap-2.5 px-5 py-3.5 [&::-webkit-details-marker]:hidden">
+                <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 fill-none stroke-[var(--muted)] stroke-[1.8] transition-transform group-open/program:rotate-90"><path d="m8 4 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <h2 className="min-w-0 truncate text-base font-semibold leading-[1.375rem] text-[var(--ink)]"><UiText>{group.name}</UiText></h2>
+                <span className="text-[0.8125rem] tabular-nums text-[var(--muted)]">{group.projects.length}<UiText>{"팀"}</UiText></span>
+                {remaining ? <span className="ml-auto"><Pill tone="accent"><UiText>{`채점 남음 ${remaining}`}</UiText></Pill></span> : null}
+              </summary>
+              <div aria-hidden="true" className={`hidden h-9 items-center gap-x-4 border-t border-[var(--line)] px-5 text-xs text-[var(--muted)] @min-[44rem]:grid ${rowGrid}`}>
                 <span><UiText>{"프로젝트"}</UiText></span>
                 <span><UiText>{"팀"}</UiText></span>
                 <span className="text-right"><UiText>{"채점"}</UiText></span>
@@ -57,16 +75,15 @@ export default async function AdvisorAssignmentsPage() {
                 <span />
               </div>
               <ul>
-                {projects.map((topic) => {
+                {group.projects.map((topic) => {
                   const row = topic.team ? progress.get(topic.team.id) : undefined;
-                  const toScore = row ? row.scored < row.rubrics : false;
+                  const toScore = isUnscored(topic);
                   return (
                     <li key={topic.id} className={`group relative grid grid-cols-1 gap-x-4 gap-y-1.5 border-t border-[var(--line)] px-5 py-3 transition-colors hover:bg-[#fafbfc] @min-[44rem]:items-center ${rowGrid}`}>
                       {/* 줄 전체가 상세로 가는 손잡이다. 줄 안에 다른 버튼이 없어 겹치지 않는다. */}
                       <Link href={`/advisor/${topic.id}`} aria-labelledby={`advisor-topic-${topic.id}`} className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--primary)]" />
                       <div className="min-w-0">
                         <h3 id={`advisor-topic-${topic.id}`} className="truncate text-sm font-medium leading-5 text-[var(--ink)] group-hover:text-[var(--primary)] [overflow-wrap:anywhere]"><UiText>{topic.title}</UiText></h3>
-                        <p className="mt-0.5 truncate text-xs text-[var(--muted)]"><UiText>{topic.program.name}</UiText></p>
                       </div>
                       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-[0.8125rem] @min-[44rem]:contents">
                         <div className="flex min-w-0 items-center gap-2">
@@ -94,9 +111,9 @@ export default async function AdvisorAssignmentsPage() {
                   );
                 })}
               </ul>
-            </>
-          )}
-        </section>
+            </details>
+          );
+        })}
       </div>
     </ExplorerLayout>
   );

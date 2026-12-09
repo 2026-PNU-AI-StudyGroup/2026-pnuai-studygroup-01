@@ -26,8 +26,7 @@ export function normalizeServiceUrl(value: string | undefined): string | null {
 export function normalizeTeamProjectInfo(input: {
   title: string;
   description: string;
-  serviceUrl?: string;
-}): { title: string; description: string; serviceUrl: string | null } {
+}): { title: string; description: string } {
   const title = input.title.trim();
   const description = input.description.trim();
   if (title.length < 1 || title.length > 200) {
@@ -36,7 +35,7 @@ export function normalizeTeamProjectInfo(input: {
   if (description.length < 1 || description.length > 8_000) {
     throw new InvalidTeamProjectInfoError("프로젝트 설명은 1자 이상 8,000자 이하여야 합니다.");
   }
-  return { title, description, serviceUrl: normalizeServiceUrl(input.serviceUrl) };
+  return { title, description };
 }
 
 export function canEditTeamProjectInfo(
