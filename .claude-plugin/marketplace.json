@@ -1,0 +1,12 @@
+{
+  "name": "aipms",
+  "owner": { "name": "PNU AI StudyGroup" },
+  "metadata": { "description": "부산대학교 AIPMS(프로젝트 관리 시스템) 플러그인" },
+  "plugins": [
+    {
+      "name": "aipms",
+      "source": "./plugins/aipms",
+      "description": "AIPMS 프로젝트를 Claude Code 에서 확인합니다. 부산대 로그인으로 연결합니다."
+    }
+  ]
+}

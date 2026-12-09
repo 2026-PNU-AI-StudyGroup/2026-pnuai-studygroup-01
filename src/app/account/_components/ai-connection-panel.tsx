@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 
 import { disconnectAiAppAction, type AiConnectionActionState } from "@/app/account/_actions/ai-connection-actions";
+import { claudeConnectorLink, mcpSetups } from "@/modules/ai-access/domain/mcp-setup";
+import { CopyRow } from "@/modules/ai-access/ui/copy-row";
 import { UiDate, UiText } from "@/modules/translation/ui/i18n-provider";
 
 type Connection = { clientId: string; clientName: string | null; connectedAt: Date };
@@ -12,12 +14,8 @@ export function AiConnectionPanel({ mcpUrl, accessibleProjectCount, connections 
   accessibleProjectCount: number;
   connections: Connection[];
 }) {
-  const claudeLink = `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=AIPMS&connectorUrl=${encodeURIComponent(mcpUrl)}`;
-  const setups = [
-    { name: "Codex", text: `codex mcp add aipms --url ${mcpUrl}` },
-    { name: "Claude Code", text: `claude mcp add --transport http aipms ${mcpUrl}` },
-    { name: "설정 파일(JSON)", text: JSON.stringify({ mcpServers: { aipms: { url: mcpUrl } } }, null, 2) },
-  ];
+  const claudeLink = claudeConnectorLink(mcpUrl);
+  const setups = mcpSetups(mcpUrl);
 
   return (
     <div className="divide-y divide-[var(--line)] text-sm">
@@ -37,6 +35,7 @@ export function AiConnectionPanel({ mcpUrl, accessibleProjectCount, connections 
         <p className="text-[0.8125rem] text-[var(--muted)]">
           <UiText>{"명령을 넣은 뒤 처음 쓸 때 부산대 로그인 창이 뜹니다. 로그인하고 허용을 누르세요. Codex 앱은 새 대화창을 열어야 연결이 잡힙니다."}</UiText>
         </p>
+        <a href="/mcp" className="mt-2 inline-block text-[0.8125rem] text-[var(--accent)] underline underline-offset-2"><UiText>{"다른 AI 도구와 자세한 설치 안내"}</UiText></a>
       </div>
       <div className="px-5 py-4">
         <h3 className="font-semibold text-[var(--ink)]"><UiText>{"연결된 앱"}</UiText></h3>
@@ -52,22 +51,6 @@ export function AiConnectionPanel({ mcpUrl, accessibleProjectCount, connections 
   );
 }
 
-function CopyRow({ name, text }: { name: string; text: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <div className="grid gap-2 px-5 py-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-start sm:gap-4">
-      <span className="pt-1.5 text-[var(--muted)]"><UiText>{name}</UiText></span>
-      <pre className="min-w-0 overflow-x-auto rounded-[var(--radius-control)] bg-[var(--workspace)] px-3 py-1.5 font-mono text-[0.8125rem] text-[var(--ink)]">{text}</pre>
-      <button
-        type="button"
-        className="button-secondary button-compact"
-        onClick={() => { void navigator.clipboard?.writeText(text).then(() => setCopied(true)); }}
-      >
-        <UiText>{copied ? "복사함" : "복사"}</UiText>
-      </button>
-    </div>
-  );
-}
 
 function ConnectionRow({ connection }: { connection: Connection }) {
   const [state, action, pending] = useActionState<AiConnectionActionState, FormData>(disconnectAiAppAction, { status: "idle", message: "" });
