@@ -8,7 +8,9 @@ import { uploadService } from "@/app/api/uploads/_lib/upload-service";
 import { McpFileService } from "@/modules/ai-access/application/mcp-files";
 import { McpProjectService } from "@/modules/ai-access/application/mcp-projects";
 import { prisma } from "@/shared/infrastructure/database/prisma";
+import { McpReviewService } from "@/modules/ai-access/application/mcp-review";
 import { McpTeamWorkService } from "@/modules/ai-access/application/mcp-team-work";
+import { ExistingReview } from "@/modules/ai-access/infrastructure/existing-review";
 import { ExistingTeamWork } from "@/modules/ai-access/infrastructure/existing-team-work";
 import { McpShowcaseService } from "@/modules/ai-access/application/mcp-showcase";
 import { ExistingShowcaseWriter } from "@/modules/ai-access/infrastructure/existing-showcase-writer";
@@ -22,7 +24,9 @@ const baseUrl = MCP_RESOURCE.replace(/\/api\/mcp$/, "");
 const reader = new PrismaMcpProjectReader();
 const service = new McpProjectService(reader, baseUrl);
 const showcase = new McpShowcaseService(reader, new ExistingShowcaseWriter());
-const teamWork = new McpTeamWorkService(reader, new ExistingTeamWork(prisma), baseUrl);
+const teamWorkPort = new ExistingTeamWork(prisma);
+const teamWork = new McpTeamWorkService(reader, teamWorkPort, baseUrl);
+const review = new McpReviewService(reader, teamWorkPort, new ExistingReview(prisma), baseUrl);
 const files = new McpFileService(
   reader,
   { create: (actor, input) => uploadService().create(actor, { ...input, consumer: input.purpose }) },
@@ -58,6 +62,7 @@ const handler = createMcpHandler((context) => {
         "부산대학교 AIPMS(프로젝트 관리 시스템) 연결입니다. 학생은 본인이 팀원인 프로젝트를, 교수는 담당하는 프로젝트를, 관리자는 AI 연결이 켜진 프로그램의 프로젝트 전체를 다룹니다. " +
         "먼저 list_my_projects 로 프로젝트와 빈 칸, 다가오는 마감을 확인하세요. " +
         "파일은 create_upload 로 받은 링크에 curl 로 올리고, 내려받기는 get_download_link 의 링크로 받습니다. " +
+        "교수는 list_applications 와 list_review_queue 로 처리할 일을 봅니다. 지원서 선정과 보고서 승인은 결과를 사용자에게 보여 주고 확인받은 뒤에만 합니다. " +
         "보고서 내기, 쇼케이스 바꾸기, 팀 게시판 글처럼 남에게 보이는 일은 하기 전에 내용을 사용자에게 보여 주고 확인을 받으세요. 쇼케이스를 바꾸기 전에는 넣을 내용을 사용자에게 먼저 보여 주고 확인을 받으세요. 바꾼 뒤에는 돌려받은 before 와 after 를 알려 주세요.",
     },
   );
@@ -74,6 +79,8 @@ const handler = createMcpHandler((context) => {
       if (write) {
         revalidatePath("/projects", "layout");
         revalidatePath("/topics", "layout");
+        revalidatePath("/professor", "layout");
+        revalidatePath("/dashboard");
       }
       return json(result);
     } catch (error) {
@@ -290,6 +297,74 @@ const handler = createMcpHandler((context) => {
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     () => run((actor) => teamWork.notifications(actor)),
+  );
+
+  server.registerTool(
+    "list_applications",
+    {
+      title: "받은 지원서 보기",
+      description: "교수(또는 관리자)가 맡은 주제에 들어온 지원서 목록. status 를 비우면 전부, PENDING 이면 아직 처리하지 않은 것만. 최근 50건.",
+      inputSchema: z.object({ status: z.enum(["PENDING", "ACCEPTED", "REJECTED", "WITHDRAWN"]).optional() }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ status }) => run((actor) => review.listApplications(actor, status)),
+  );
+
+  server.registerTool(
+    "get_application",
+    {
+      title: "지원서 자세히 보기",
+      description: "지원서 내용(지원 동기, 기술, 질문 답변, 팀원), 선정하면 정원이 어떻게 바뀌는지(ifAccepted). 이메일은 주지 않는다.",
+      inputSchema: z.object({ applicationId: z.string().uuid().describe("list_applications 가 준 applicationId") }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    ({ applicationId }) => run((actor) => review.getApplication(actor, applicationId)),
+  );
+
+  server.registerTool(
+    "decide_application",
+    {
+      title: "지원서 선정, 미선정",
+      description:
+        "지원서를 선정(ACCEPT)하거나 미선정(REJECT)한다. 되돌릴 수 없고 학생에게 알림이 간다. 미선정은 사유(comment)가 꼭 있어야 한다. " +
+        "지원서마다 결과와 의견을 사용자에게 보여 주고 확인받은 뒤에 부른다. 여러 건을 한 번에 몰아서 처리하지 않는다.",
+      inputSchema: z.object({
+        applicationId: z.string().uuid(),
+        decision: z.enum(["ACCEPT", "REJECT"]),
+        comment: z.string().max(2000).default("").describe("검토 의견. 미선정이면 사유"),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+    },
+    (input) => run((actor) => review.decideApplication(actor, input), true),
+  );
+
+  server.registerTool(
+    "list_review_queue",
+    {
+      title: "승인 기다리는 보고서",
+      description: "담당하는 팀에서 마지막으로 낸 버전이 아직 승인되지 않은 보고서 목록. 파일은 get_download_link(kind file, fileId)로 받아 읽는다.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    () => run((actor) => review.reviewQueue(actor)),
+  );
+
+  server.registerTool(
+    "decide_report",
+    {
+      title: "보고서 승인, 수정 요청",
+      description:
+        "보고서 버전을 승인(APPROVED)하거나 수정 요청(REVISION_REQUESTED)한다. 수정 요청은 의견(comment)이 꼭 있어야 한다. 학생에게 알림이 가고 되돌릴 수 없다. " +
+        "결과와 의견을 사용자에게 보여 주고 확인받은 뒤에 부른다.",
+      inputSchema: z.object({
+        projectId: z.string(),
+        reportVersionId: z.string().uuid().describe("list_review_queue 나 get_reports 가 준 reportVersionId"),
+        decision: z.enum(["APPROVED", "REVISION_REQUESTED"]),
+        comment: z.string().max(2000).default(""),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+    },
+    (input) => run((actor) => review.decideReport(actor, input), true),
   );
 
   return server;
