@@ -6,15 +6,15 @@ import {
 } from "@/modules/ai-access/domain/mcp-project-view";
 
 export interface McpProjectReader {
-  /** 활성 학생이면 그 사람을, 아니면 null. */
-  findActiveStudent(userId: string): Promise<CurrentActor | null>;
-  /** 이 학생이 지금 팀원인 프로젝트 가운데 AI 연결이 켜진 프로그램의 것. */
-  listAccessibleProjects(userId: string): Promise<McpProjectRecord[]>;
+  /** 활성 학생이나 관리자면 그 사람을, 아니면 null. */
+  findActiveUser(userId: string): Promise<CurrentActor | null>;
+  /** AI 연결이 켜진 프로그램의 프로젝트. 학생은 지금 팀원인 것만, 관리자는 전부. */
+  listAccessibleProjects(actor: CurrentActor): Promise<McpProjectRecord[]>;
 }
 
 export class McpAccessDeniedError extends Error {
   constructor() {
-    super("AIPMS MCP 는 활성 학생 계정만 쓸 수 있습니다.");
+    super("AIPMS MCP 는 활성 학생과 관리자 계정만 쓸 수 있습니다.");
   }
 }
 
@@ -30,19 +30,19 @@ export class McpProjectService {
     private readonly baseUrl: string,
   ) {}
 
-  async resolveStudent(userId: string): Promise<CurrentActor> {
-    const student = await this.reader.findActiveStudent(userId);
-    if (!student) throw new McpAccessDeniedError();
-    return student;
+  async resolveActor(userId: string): Promise<CurrentActor> {
+    const actor = await this.reader.findActiveUser(userId);
+    if (!actor) throw new McpAccessDeniedError();
+    return actor;
   }
 
   async listMyProjects(actor: CurrentActor, now: Date) {
-    const records = await this.reader.listAccessibleProjects(actor.id);
+    const records = await this.reader.listAccessibleProjects(actor);
     return records.map((record) => summarizeProject(record, now, this.baseUrl));
   }
 
   async getProject(actor: CurrentActor, projectId: string, now: Date) {
-    const records = await this.reader.listAccessibleProjects(actor.id);
+    const records = await this.reader.listAccessibleProjects(actor);
     const record = records.find((candidate) => candidate.projectId === projectId);
     if (!record) throw new McpProjectNotFoundError();
     return describeProject(record, now, this.baseUrl);

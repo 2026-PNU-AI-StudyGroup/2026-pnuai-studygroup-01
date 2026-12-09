@@ -1,19 +1,20 @@
+import type { CurrentActor } from "@/modules/identity/domain/current-actor";
 import type { McpProjectReader } from "@/modules/ai-access/application/mcp-projects";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 export class PrismaMcpProjectReader implements McpProjectReader {
-  async findActiveStudent(userId: string) {
+  async findActiveUser(userId: string) {
     const user = await prisma.user.findFirst({
-      where: { id: userId, role: "STUDENT", accountStatus: "ACTIVE" },
-      select: { id: true },
+      where: { id: userId, role: { in: ["STUDENT", "ADMIN"] }, accountStatus: "ACTIVE" },
+      select: { id: true, role: true },
     });
-    return user ? { id: user.id, role: "STUDENT" as const } : null;
+    return user ? { id: user.id, role: user.role } : null;
   }
 
-  async listAccessibleProjects(userId: string) {
+  async listAccessibleProjects(actor: CurrentActor) {
     const teams = await prisma.projectTeam.findMany({
       where: {
-        memberships: { some: { userId, endedAt: null } },
+        ...(actor.role === "ADMIN" ? {} : { memberships: { some: { userId: actor.id, endedAt: null } } }),
         project: { program: { aiAccessEnabled: true } },
       },
       orderBy: { createdAt: "desc" },

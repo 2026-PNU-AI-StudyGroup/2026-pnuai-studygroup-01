@@ -30,18 +30,18 @@ const handler = createMcpHandler((context) => {
     { name: "aipms", version: "1.0.0" },
     {
       instructions:
-        "부산대학교 AIPMS(프로젝트 관리 시스템) 연결입니다. 학생 본인이 팀원인 프로젝트를 읽습니다. " +
+        "부산대학교 AIPMS(프로젝트 관리 시스템) 연결입니다. 학생은 본인이 팀원인 프로젝트를, 관리자는 AI 연결이 켜진 프로그램의 프로젝트 전체를 읽습니다. " +
         "먼저 list_my_projects 로 프로젝트와 빈 칸, 다가오는 마감을 확인하세요.",
     },
   );
 
-  async function run<T>(work: (actor: Awaited<ReturnType<typeof service.resolveStudent>>) => Promise<T>) {
+  async function run<T>(work: (actor: Awaited<ReturnType<typeof service.resolveActor>>) => Promise<T>) {
     try {
       if (!takeMcpQuota(userId)) throw new Error("요청이 너무 잦습니다. 1분 뒤에 다시 시도하세요.");
       if (!(await connections.isConnected(userId, clientId))) {
         throw new Error("연결이 끊겼습니다. AI 도구에서 AIPMS 연결을 다시 하세요.");
       }
-      const actor = await service.resolveStudent(userId);
+      const actor = await service.resolveActor(userId);
       return json(await work(actor));
     } catch (error) {
       return failure(error);
@@ -53,7 +53,7 @@ const handler = createMcpHandler((context) => {
     {
       title: "내 프로젝트 보기",
       description:
-        "내가 팀원인 AIPMS 프로젝트 목록. 프로젝트마다 비어 있는 쇼케이스 칸(missingShowcaseFields), 아직 안 낸 보고서 마감(upcomingReports), 받은 피드백 수를 준다.",
+        "내가 다룰 수 있는 AIPMS 프로젝트 목록(학생은 내 팀, 관리자는 AI 연결이 켜진 프로그램 전체). 프로젝트마다 비어 있는 쇼케이스 칸(missingShowcaseFields), 아직 안 낸 보고서 마감(upcomingReports), 받은 피드백 수를 준다.",
       inputSchema: z.object({}),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
