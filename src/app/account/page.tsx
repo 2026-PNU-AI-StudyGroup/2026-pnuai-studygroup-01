@@ -1,3 +1,4 @@
+import { mcpTeamAccessWhere } from "@/modules/ai-access/infrastructure/prisma-mcp-project-reader";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import type { Metadata } from "next";
@@ -42,11 +43,11 @@ export default async function AccountPage() {
       select: { reportActivityEnabled: true, discussionEnabled: true, programActivityEnabled: true, deadlineEnabled: true },
     }),
   ]);
-  const aiUser = student || actor.role === "ADMIN";
+  const aiUser = student || actor.role === "ADMIN" || actor.role === "PROFESSOR";
   const [aiConnections, aiProjectCount] = aiUser
     ? await Promise.all([
       new AiConnectionService(new PrismaAiConnectionStore()).list(actor.id),
-      prisma.projectTeam.count({ where: { ...(student ? { memberships: { some: { userId: actor.id, endedAt: null } } } : {}), project: { program: { aiAccessEnabled: true } } } }),
+      prisma.projectTeam.count({ where: { ...mcpTeamAccessWhere(actor), project: { program: { aiAccessEnabled: true } } } }),
     ])
     : [[], 0];
   // 제목 밑 한 줄: 학생은 비어 있는 연락처 칸, 모두에게는 받고 있는 선택 이메일 수.

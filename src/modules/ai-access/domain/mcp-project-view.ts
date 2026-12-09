@@ -11,7 +11,7 @@ export type McpProjectRecord = {
   serviceUrl: string | null;
   thumbnailPath: string | null;
   showcaseIntro: string | null;
-  artifacts: Array<{ id: string; type: string; title: string; externalUrl: string | null }>;
+  artifacts: Array<{ id: string; type: string; title: string; externalUrl: string | null; fileId: string | null }>;
   reports: Array<{
     id: string;
     title: string;
@@ -66,7 +66,7 @@ export function describeProject(record: McpProjectRecord, now: Date, baseUrl: st
       intro: record.showcaseIntro ?? "",
       serviceUrl: record.serviceUrl,
       hasThumbnail: Boolean(record.thumbnailPath),
-      artifacts: record.artifacts.map(({ type, title, externalUrl }) => ({ type, title, externalUrl })),
+      artifacts: record.artifacts.map(({ type, title, externalUrl, fileId }) => ({ type, title, externalUrl, fileId })),
     },
     reports: record.reports.map((report) => ({
       reportId: report.id,
@@ -84,6 +84,7 @@ export function describeProject(record: McpProjectRecord, now: Date, baseUrl: st
       githubUrl: "https://github.com/아이디/저장소",
       thumbnail: "JPG, PNG, WebP, 20MB까지",
       editableWhen: "수행 기간 안에서 팀원만",
+      files: "fileId 가 있는 결과물은 get_download_link 로 받는다",
     },
   };
 }

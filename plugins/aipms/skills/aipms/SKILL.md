@@ -14,10 +14,13 @@ description: 부산대학교 AIPMS(프로젝트 관리 시스템) 프로젝트�
 
 ## 도구
 
-- `list_my_projects`: 다룰 수 있는 프로젝트 목록. 프로젝트마다 비어 있는 쇼케이스 칸(`missingShowcaseFields`), 아직 안 낸 보고서 마감(`upcomingReports`), 피드백 수를 준다. 학생은 내 팀, 관리자는 AI 연결이 켜진 프로그램 전체를 본다.
+- `list_my_projects`: 다룰 수 있는 프로젝트 목록. 프로젝트마다 비어 있는 쇼케이스 칸(`missingShowcaseFields`), 아직 안 낸 보고서 마감(`upcomingReports`), 피드백 수를 준다. 학생은 내 팀, 교수는 담당하거나 조교로 맡은 팀, 관리자는 AI 연결이 켜진 프로그램 전체를 본다.
 - `get_project`: 한 프로젝트의 설명, 수행 기간, 쇼케이스 상태, 보고서별 제출 여부를 준다.
 - `update_showcase`: 쇼케이스 한 칸을 바꾼다. `intro`(소개 글, 마크다운), `videoUrl`(YouTube), `githubUrl`(GitHub 저장소, 대표 이미지가 비면 README 첫 그림으로 채움), `serviceUrl`(서비스 링크, 빈 값이면 지움).
 - `set_thumbnail_from_github`: 단 GitHub 저장소 README 의 첫 그림을 대표 이미지로 바꾼다.
+- `create_upload`: 파일을 올릴 15분짜리 링크를 받는다. 크기와 sha256 을 먼저 구하고, 돌려받은 `command` 를 실행한다.
+- `set_thumbnail`: `create_upload` 로 올린 그림을 대표 이미지로 바꾼다.
+- `get_download_link`: 파일 하나, 프로젝트 전체 zip, 프로그램 전체 zip(관리자)을 받을 15분짜리 링크를 만든다.
 
 ## 답하는 법
 
@@ -31,4 +34,14 @@ description: 부산대학교 AIPMS(프로젝트 관리 시스템) 프로젝트�
 - 바꾸기 전에 넣을 내용을 사용자에게 먼저 보여 주고 확인을 받는다. 덮어쓰는 도구다.
 - 소개 글은 지어내지 않는다. 사용자가 가진 README, 발표 자료, 코드를 읽고 쓴다. 저장소가 지금 폴더에 있으면 README 와 코드를 읽어 무엇을 하는 서비스인지, 어떤 기술을 썼는지, 어떻게 써 보는지 순서로 정리한다.
 - 바꾼 뒤에는 돌려받은 `before` 와 `after` 를 짧게 알리고 프로젝트 `url` 을 준다.
-- 대표 이미지 파일을 직접 올리는 일과 보고서 내기는 아직 웹 화면에서 한다.
+- 보고서 내기는 아직 웹 화면에서 한다.
+
+## 파일 올리기
+
+1. 파일 크기(byte)와 sha256 을 구한다. macOS, Linux 는 `wc -c` 와 `sha256sum`(또는 `shasum -a 256`), Windows PowerShell 은 `(Get-Item 파일).Length` 와 `(Get-FileHash 파일).Hash`.
+2. `create_upload` 를 부르고, 돌려받은 `command` 를 파일이 있는 폴더에서 실행한다.
+3. `{"status":"ready"}` 가 오면 `uploadId` 를 다음 도구에 넘긴다. 실패하면 크기, 형식, sha256 을 다시 확인한다.
+
+## 내려받기
+
+- 받은 링크는 사용자에게 그대로 주거나 `curl -L -o 이름.zip "링크"` 로 받는다. 15분이 지나면 다시 만든다.

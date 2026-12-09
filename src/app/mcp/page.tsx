@@ -30,7 +30,7 @@ export default function McpInstallPage() {
       <main className="mx-auto grid max-w-[50rem] gap-5 px-5 pb-16 pt-8 text-sm sm:px-8">
         <ScreenTitle id="mcp-title" title={<UiText>{"AI 도구에 AIPMS 연결하기"}</UiText>} />
         <p className="-mt-2 leading-6 text-[var(--muted)]">
-          <UiText>{"Claude, Codex 같은 AI 도구에 AIPMS 를 연결하면 \"내 프로젝트 마감 알려줘\"처럼 말로 프로젝트를 확인할 수 있습니다. 부산대 학생 계정과 관리자 계정이 쓸 수 있고, 프로그램 관리자가 AI 연결을 켠 프로그램만 보입니다."}</UiText>
+          <UiText>{"Claude, Codex 같은 AI 도구에 AIPMS 를 연결하면 \"내 프로젝트 마감 알려줘\", \"README 보고 소개 글 채워줘\"처럼 말로 프로젝트를 확인하고 채울 수 있습니다. 부산대 학생, 교수, 관리자 계정이 쓸 수 있고, 프로그램 관리자가 AI 연결을 켠 프로그램만 보입니다."}</UiText>
         </p>
 
         <section aria-labelledby="mcp-quick" className={section}>
