@@ -94,6 +94,23 @@ services:
     command: ["./node_modules/.bin/tsx", "scripts/import-github-archive.ts", "--confirm"]
     restart: "no"
 
+  # 커밋하지 않는 파일 묶음(bundle.json 과 보고서, 발표자료, 영상)을 지난 프로그램으로 넣는다.
+  # 묶음 폴더를 서버에 올린 뒤 /bundle 로 붙여 돌린다. 다시 돌려도 중복이 생기지 않는다.
+  # 실행: docker compose -f compose.production.yaml --env-file .env.production run --rm --build -v ~/pbl-bundle:/bundle:ro import-bundle
+  import-bundle:
+    build:
+      context: .
+      target: demo-seeder
+    env_file: ${ENV_FILE:-.env.production}
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    command: ["./node_modules/.bin/tsx", "scripts/import-file-bundle.ts", "--confirm"]
+    restart: "no"
+
   app:
     build:
       context: .
