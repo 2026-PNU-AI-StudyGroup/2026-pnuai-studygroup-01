@@ -21,6 +21,12 @@ description: 부산대학교 AIPMS(프로젝트 관리 시스템) 프로젝트�
 - `create_upload`: 파일을 올릴 15분짜리 링크를 받는다. 크기와 sha256 을 먼저 구하고, 돌려받은 `command` 를 실행한다.
 - `set_thumbnail`: `create_upload` 로 올린 그림을 대표 이미지로 바꾼다.
 - `get_download_link`: 파일 하나, 프로젝트 전체 zip, 프로그램 전체 zip(관리자)을 받을 15분짜리 링크를 만든다.
+- `get_reports`: 보고서 마감, 낸 버전, 교수 승인 결과와 의견, 피드백 댓글.
+- `submit_report`: `create_upload`(purpose REPORT)로 올린 파일을 보고서 새 버전으로 낸다. 지울 수 없으니 먼저 확인받는다.
+- `add_report_feedback`: 보고서 피드백에 댓글.
+- `get_team`, `add_task`, `set_task_done`: 팀원, 할 일 보기와 추가, 완료 표시.
+- `post_team_discussion`: 팀 게시판 글. 팀원과 교수에게 알림이 간다.
+- `list_notifications`: 최근 알림.
 
 ## 답하는 법
 
@@ -34,7 +40,7 @@ description: 부산대학교 AIPMS(프로젝트 관리 시스템) 프로젝트�
 - 바꾸기 전에 넣을 내용을 사용자에게 먼저 보여 주고 확인을 받는다. 덮어쓰는 도구다.
 - 소개 글은 지어내지 않는다. 사용자가 가진 README, 발표 자료, 코드를 읽고 쓴다. 저장소가 지금 폴더에 있으면 README 와 코드를 읽어 무엇을 하는 서비스인지, 어떤 기술을 썼는지, 어떻게 써 보는지 순서로 정리한다.
 - 바꾼 뒤에는 돌려받은 `before` 와 `after` 를 짧게 알리고 프로젝트 `url` 을 준다.
-- 보고서 내기는 아직 웹 화면에서 한다.
+- 보고서 내기, 게시판 글, 댓글은 남에게 보이므로 내용을 보여 주고 확인받은 뒤에 한다.
 
 ## 파일 올리기
 
