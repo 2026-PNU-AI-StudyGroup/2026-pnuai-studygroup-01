@@ -3210,8 +3210,6 @@
   "\"AIPMS 내 프로젝트 보여줘\"처럼 물어보세요.": "Ask something like \"Show my AIPMS projects\".",
   "연결은 AIPMS 내 계정 > AI 연결에서 언제든 끊을 수 있습니다. 끊으면 바로 막힙니다.": "You can disconnect any time in AIPMS My account > AI connection. Access stops immediately.",
   "AI 도구가 읽는 설치 순서": "Setup steps for AI tools",
-  "Claude Code 라면 터미널에서 Claude Code 명령을 실행합니다.": "In Claude Code, run the Claude Code command in the terminal.",
-  "Codex 라면 터미널에서 Codex 명령을 실행합니다.": "In Codex, run the Codex command in the terminal.",
   "그 밖의 도구는 MCP 설정 파일의 mcpServers 에 설정 파일(JSON) 내용을 더합니다.": "For other tools, add the config file (JSON) content to mcpServers in the MCP config file.",
   "인증은 사용자가 브라우저에서 직접 합니다. 설치가 끝나면 사용자에게 로그인하고 허용을 누르라고 알려 주세요.": "The user signs in in the browser themselves. After installing, tell the user to sign in and press Allow.",
   "내 프로젝트 읽기(AI 연결이 켜진 프로그램만, 관리자는 그 프로그램 전체)": "Read my projects (only programs with AI access on; admins see every project in them)",
@@ -3323,5 +3321,8 @@
   "AI 연결이 켜진 프로그램만 볼 수 있습니다.": "Only programs with AI access on can be viewed.",
   "투표가 없는 프로그램입니다.": "This program has no vote.",
   "AI 연결이 켜진 프로그램의 programId 를 주세요.": "Give the programId of a program with AI access on.",
-  "아직 게시되지 않았다. 사용자가 링크를 열어 내용과 대상을 확인하고 직접 게시한다. 30분 안에 열어야 한다.": "Not published yet. The user opens the link, checks the content and audience, and publishes it. Open it within 30 minutes."
+  "아직 게시되지 않았다. 사용자가 링크를 열어 내용과 대상을 확인하고 직접 게시한다. 30분 안에 열어야 한다.": "Not published yet. The user opens the link, checks the content and audience, and publishes it. Open it within 30 minutes.",
+  "Claude Code 라면 Claude Code 플러그인 명령 두 줄을 터미널에서 실행합니다. 연결과 AIPMS 쓰는 법이 함께 들어갑니다.": "In Claude Code, run the two Claude Code plugin commands in a terminal. This adds the connection and how to use AIPMS.",
+  "Codex 라면 Codex 플러그인 명령 세 줄을 터미널에서 실행합니다.": "In Codex, run the three Codex plugin commands in a terminal.",
+  "Claude 앱(claude.ai, 데스크톱)은 스스로 설치할 수 없습니다. 사용자에게 이 페이지의 Claude 앱에 연결 버튼을 누르라고 알려 주세요.": "The Claude app (claude.ai, desktop) cannot install it by itself. Tell the user to press the Connect to Claude app button on this page."
 }
