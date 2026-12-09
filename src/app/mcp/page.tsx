@@ -50,8 +50,9 @@ export default function McpInstallPage() {
           <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
             {setups.map((setup) => <CopyRow key={setup.name} name={setup.name} text={setup.text} />)}
             <CopyRow name="Claude Code 플러그인" text={`/plugin install aipms --marketplace ${PLUGIN_MARKETPLACE}`} />
+            <CopyRow name="Codex 플러그인" text={`codex plugin marketplace add ${PLUGIN_MARKETPLACE}\ncodex plugin add aipms@aipms\ncodex mcp login aipms`} />
           </div>
-          <p className="px-5 pb-4 pt-1 text-[0.8125rem] text-[var(--muted)]"><UiText>{"플러그인으로 설치하면 연결과 함께 AIPMS 쓰는 법이 Claude Code 에 들어갑니다. 설정 파일은 Cursor 처럼 mcpServers 를 쓰는 도구에 넣습니다."}</UiText></p>
+          <p className="px-5 pb-4 pt-1 text-[0.8125rem] text-[var(--muted)]"><UiText>{"플러그인으로 설치하면 연결과 함께 AIPMS 쓰는 법이 들어갑니다. Codex 앱은 플러그인 화면에서 마켓플레이스를 더해도 됩니다. 설정 파일은 Cursor 처럼 mcpServers 를 쓰는 도구에 넣습니다."}</UiText></p>
         </section>
 
         <section aria-labelledby="mcp-after" className={section}>

@@ -9,7 +9,7 @@ description: 부산대학교 AIPMS(프로젝트 관리 시스템) 프로젝트�
 
 ## 처음
 
-- aipms 도구가 인증을 요구하면 사용자에게 `/mcp` 에서 aipms 를 고르고 Authenticate 를 누르라고 알린다. 부산대 Google 로그인 뒤 허용 화면에서 허용을 10분 안에 눌러야 한다.
+- aipms 도구가 인증을 요구하면 사용자에게 알린다. Claude Code 는 `/mcp` 에서 aipms 를 고르고 Authenticate, Codex 는 `codex mcp login aipms`. 부산대 Google 로그인 뒤 허용 화면에서 허용을 10분 안에 눌러야 한다.
 - 목록이 비면 대개 둘 중 하나다. 프로그램 관리자가 그 프로그램의 AI 연결을 켜지 않았거나, 사용자가 그 프로그램 팀에 들어가 있지 않다.
 
 ## 도구

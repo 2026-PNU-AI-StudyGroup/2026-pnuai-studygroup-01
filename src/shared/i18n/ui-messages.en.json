@@ -3208,7 +3208,6 @@
   "Claude 앱에 연결": "Connect in the Claude app",
   "Claude 앱과 claude.ai 는 버튼을 누르고 커넥터 창에서 연결을 누르면 됩니다.": "For the Claude app and claude.ai, press the button and then Connect in the connector window.",
   "Claude Code 플러그인": "Claude Code plugin",
-  "플러그인으로 설치하면 연결과 함께 AIPMS 쓰는 법이 Claude Code 에 들어갑니다. 설정 파일은 Cursor 처럼 mcpServers 를 쓰는 도구에 넣습니다.": "Installing the plugin adds the connection plus guidance on using AIPMS to Claude Code. Put the config file into tools that use mcpServers, such as Cursor.",
   "설치한 뒤": "After installing",
   "처음 쓸 때 부산대 Google 로그인 창이 뜹니다. Claude Code 는 /mcp 에서 aipms 를 고르고 Authenticate 를 누르세요.": "The first time you use it, a PNU Google sign-in window opens. In Claude Code, choose aipms in /mcp and press Authenticate.",
   "\"AI 도구 연결을 허용할까요?\" 화면에서 허용을 누릅니다. 10분 안에 눌러야 합니다.": "On the \"Allow the AI tool to connect?\" screen, press Allow within 10 minutes.",
@@ -3220,5 +3219,7 @@
   "그 밖의 도구는 MCP 설정 파일의 mcpServers 에 설정 파일(JSON) 내용을 더합니다.": "For other tools, add the config file (JSON) content to mcpServers in the MCP config file.",
   "인증은 사용자가 브라우저에서 직접 합니다. 설치가 끝나면 사용자에게 로그인하고 허용을 누르라고 알려 주세요.": "The user signs in in the browser themselves. After installing, tell the user to sign in and press Allow.",
   "내 프로젝트 읽기(AI 연결이 켜진 프로그램만, 관리자는 그 프로그램 전체)": "Read my projects (only programs with AI access on; admins see every project in them)",
-  "요청이 만료되었습니다. AI 도구에서 연결을 다시 시작하세요.": "The request has expired. Start the connection again from your AI tool."
+  "요청이 만료되었습니다. AI 도구에서 연결을 다시 시작하세요.": "The request has expired. Start the connection again from your AI tool.",
+  "Codex 플러그인": "Codex plugin",
+  "플러그인으로 설치하면 연결과 함께 AIPMS 쓰는 법이 들어갑니다. Codex 앱은 플러그인 화면에서 마켓플레이스를 더해도 됩니다. 설정 파일은 Cursor 처럼 mcpServers 를 쓰는 도구에 넣습니다.": "Installing the plugin adds the connection plus guidance on using AIPMS. In the Codex app you can also add the marketplace from the plugins screen. Put the config file into tools that use mcpServers, such as Cursor."
 }
