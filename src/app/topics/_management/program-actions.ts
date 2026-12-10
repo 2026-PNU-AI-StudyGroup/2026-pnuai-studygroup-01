@@ -420,7 +420,12 @@ export async function createProgramAction(_state: ProgramActionState, formData: 
     rubricDefinitions: parseJsonArray(formData.get("rubricDefinitions")),
     reportDefinitions: parseJsonArray(formData.get("reportDefinitions")),
   });
-  if (!parsed.success || !settings.success || !definitions.success) return { status: "error", message: "프로그램 내용과 일정·채점표·보고서 설정을 확인해 주세요." };
+  const switches = z.object({ instantPublish: z.enum(["true", "false"]).default("false"), requireGithub: z.enum(["true", "false"]).default("false"), aiAccess: z.enum(["true", "false"]).default("false") }).safeParse({
+    instantPublish: formData.get("instantPublish") ?? undefined,
+    requireGithub: formData.get("requireGithub") ?? undefined,
+    aiAccess: formData.get("aiAccess") ?? undefined,
+  });
+  if (!parsed.success || !settings.success || !definitions.success || !switches.success) return { status: "error", message: "프로그램 내용과 일정·채점표·보고서 설정을 확인해 주세요." };
   if (!parsed.data.studentProjectCreationEnabled && (!settings.data.recruitmentStartsAt || !settings.data.recruitmentEndsAt)) {
     return { status: "error", message: "등록 프로젝트 직접 지원 방식에서는 프로젝트 모집 기간을 입력해 주세요." };
   }
@@ -450,6 +455,11 @@ export async function createProgramAction(_state: ProgramActionState, formData: 
         resultsVisibleAfterVoting: settings.data.resultsVisibleAfterVoting,
       } : null,
     });
+    // 관리 화면과 같은 저장 경로로 켠다. shortcut: 만들기와 한 트랜잭션이 아니어서 여기서 실패하면 프로그램은 남고 옵션만 꺼진 채 오류가 뜬다. 관리 화면에서 다시 켜면 된다.
+    const currentActor = await actor();
+    if (parsed.data.studentProjectCreationEnabled && switches.data.instantPublish === "true") await service().updateInstantPublish(currentActor, programId, true);
+    if (switches.data.requireGithub === "true") await service().updateRequireGithubRepo(currentActor, programId, true);
+    if (switches.data.aiAccess === "true") await service().updateAiAccess(currentActor, programId, true);
   }
   catch (error) { if (error instanceof InvalidProjectProgramError || error instanceof ProjectProgramOperationError) return { status: "error", message: error.message }; throw error; }
   revalidatePath("/topics");

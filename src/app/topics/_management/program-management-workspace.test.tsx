@@ -46,16 +46,16 @@ describe("ProgramManagementHeader", () => {
     const tabs = screen.getByRole("navigation", { name: "프로그램 관리 탭" });
     expect(within(tabs).getAllByRole("link").map((link) => link.textContent)).toEqual(["설정", "보고서", "평가"]);
     expect(within(tabs).getByRole("link", { name: "설정" })).toHaveAttribute("aria-current", "page");
-    expect(within(tabs).getByRole("link", { name: "평가" })).toHaveAttribute("href", "/topics/manage/program-1/votes");
+    expect(within(tabs).getByRole("link", { name: "평가" })).toHaveAttribute("href", "/topics/manage/program-1/rubric");
     expect(screen.queryByRole("navigation", { name: "평가 화면" })).not.toBeInTheDocument();
   });
 
-  it("평가 안에서는 투표, 채점표, 집계, 심사위원을 아래 줄로 나눈다", () => {
+  it("평가 안에서는 채점표, 심사위원, 집계, 투표를 아래 줄로 나눈다", () => {
     render(<ProgramManagementHeader program={program} tab="advisors" pendingApprovalCount={0} />);
 
     expect(within(screen.getByRole("navigation", { name: "프로그램 관리 탭" })).getByRole("link", { name: "평가" })).toHaveAttribute("aria-current", "page");
     const evaluation = screen.getByRole("navigation", { name: "평가 화면" });
-    expect(within(evaluation).getAllByRole("link").map((link) => link.textContent)).toEqual(["투표", "채점표", "집계", "심사위원"]);
+    expect(within(evaluation).getAllByRole("link").map((link) => link.textContent)).toEqual(["채점표", "심사위원", "집계", "투표"]);
     expect(within(evaluation).getByRole("link", { name: "심사위원" })).toHaveAttribute("aria-current", "page");
   });
 });

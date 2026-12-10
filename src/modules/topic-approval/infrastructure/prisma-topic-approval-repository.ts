@@ -370,8 +370,10 @@ export class PrismaTopicApprovalRepository implements TopicApprovalRepository {
       SELECT topic."programId" AS "programId", COUNT(*)::integer AS "count"
       FROM "topic_approval_request" AS request
       INNER JOIN "topic" AS topic ON topic."id" = request."topicId"
+      INNER JOIN "project_program" AS program ON program."id" = topic."programId"
       WHERE request."status" = 'PENDING'
         AND request."route" = 'ADMIN'
+        AND program."endsAt" > NOW()
       GROUP BY topic."programId"
     `);
     return rows.map(({ programId, count }) => ({ programId, count: Number(count) }));

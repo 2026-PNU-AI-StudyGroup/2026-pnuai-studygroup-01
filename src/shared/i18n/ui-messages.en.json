@@ -3343,5 +3343,12 @@
   "주제 관리 페이지": "Topic management pages",
   "팀 작업 공간": "Team workspace",
   "프로젝트를 공개했습니다. 학생이 바로 볼 수 있습니다.": "The project is published. Students can see it now.",
-  "프로젝트 공개": "Publish project"
+  "프로젝트 공개": "Publish project",
+  "AI 도구가 맡긴 초안이 만료되었거나 다른 계정의 초안입니다. 초안은 30분 동안만 남습니다. AI 도구에 다시 만들어 달라고 하거나 아래에서 직접 작성해 주세요.": "The draft from your AI tool has expired or belongs to another account. Drafts last only 30 minutes. Ask the AI tool to make it again, or write the announcement below.",
+  "모든 분과와 미분과 프로젝트에 적용": "Applies to all divisions and projects without a division",
+  "이 분과에만 적용": "Applies to this division only",
+  "6. 투표 (선택)": "6. Voting (optional)",
+  "4. 보고서 (선택)": "4. Reports (optional)",
+  "기본 정보와 운영 설정, 일정을 정하면 등록할 수 있습니다. 보고서, 채점표, 투표는 선택이고 나중에 관리 화면에서 더해도 됩니다.": "Set the basics, operation and schedule to create the program. Reports, rubrics and voting are optional and can be added later in management.",
+  "프로젝트 등록을 반려합니다. 되돌릴 수 없고 학생에게 알림이 갑니다. 계속할까요?": "This rejects the project registration. It cannot be undone and the student will be notified. Continue?"
 }
