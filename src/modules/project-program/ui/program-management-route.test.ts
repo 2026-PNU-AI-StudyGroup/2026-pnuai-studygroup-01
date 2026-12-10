@@ -25,7 +25,7 @@ describe("program management route", () => {
     expect(resolveProgramManagementTab("tracks")).toEqual({ tab: "settings", legacy: "tracks" });
     expect(resolveProgramManagementTab("operation")).toEqual({ tab: "settings", legacy: "operation" });
     expect(resolveProgramManagementTab("schedule")).toEqual({ tab: "settings", legacy: "schedule" });
-    expect(legacyProgramManagementAnchor("tracks")).toBe("#divisions");
+    expect(legacyProgramManagementAnchor("tracks")).toBe("#basic");
     expect(legacyProgramManagementAnchor("schedule")).toBe("#schedule");
     expect(legacyProgramManagementAnchor(null)).toBe("");
   });

@@ -80,9 +80,13 @@ export default async function ProjectApprovalsPage({ searchParams }: { searchPar
         description={totalPending
           ? <><b className="font-semibold"><UiText>{`검토 대기 ${totalPending}건`}</UiText></b>{busiestName && busiest ? <UiText>{`, 가장 많은 곳은 ${busiestName} ${busiest.count}건입니다.`}</UiText> : null}</>
           : <UiText>{"검토를 기다리는 승인 요청이 없습니다."}</UiText>}
-        actions={totalPending && selectedStatus !== "PENDING"
-          ? <Link href={projectApprovalsHref({ programId: selectedProgramId, status: "PENDING" })} className="button-primary button-compact"><UiText>{"검토 대기만 보기"}</UiText></Link>
-          : undefined}
+        actions={<>
+          {/* 프로그램 화면의 승인 대기 배지로 들어왔으면 그 프로그램으로 돌아갈 길을 둔다. */}
+          {selectedProgramId ? <Link href={`/topics?programId=${encodeURIComponent(selectedProgramId)}`} className="button-secondary button-compact"><UiText>{"프로젝트 목록"}</UiText></Link> : null}
+          {totalPending && selectedStatus !== "PENDING"
+            ? <Link href={projectApprovalsHref({ programId: selectedProgramId, status: "PENDING" })} className="button-primary button-compact"><UiText>{"검토 대기만 보기"}</UiText></Link>
+            : null}
+        </>}
       >
         <ApprovalRequestList
           requests={requests.items}

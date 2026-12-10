@@ -29,7 +29,8 @@ export default async function NewAnnouncementPage({ searchParams }: { searchPara
   // 프로젝트 공지는 프로젝트 화면에서 전달한 소관 팀으로만 작성한다.
   const query = await searchParams;
   // AI 도구가 맡긴 초안. 맡긴 사람만 열 수 있고, 게시는 여기서 사람이 한다.
-  const draft = findAnnouncementDraft(Array.isArray(query.draft) ? query.draft[0] : query.draft, actor.id);
+  const draftId = Array.isArray(query.draft) ? query.draft[0] : query.draft;
+  const draft = findAnnouncementDraft(draftId, actor.id);
   const requested = draft?.target || query.target;
   const requestedTarget = Array.isArray(requested) ? requested[0] : requested;
   const initialTeam = targets.teams.find((team) => `team:${team.id}` === requestedTarget);
@@ -57,6 +58,7 @@ export default async function NewAnnouncementPage({ searchParams }: { searchPara
               : `${initialTeam.name} 구성원이 확인해야 할 프로젝트 운영 안내를 작성합니다.`}</UiText>}
             actions={<Link className="button-secondary button-compact gap-1.5" href={listHref}><ChevronIcon className="size-4 shrink-0 rotate-180" /><UiText>{"목록으로"}</UiText></Link>}
           />
+          {draftId && !draft ? <p role="alert" className="rounded-[var(--radius-control)] border border-[var(--line)] bg-[var(--warning-subtle)] px-4 py-3 text-sm text-[var(--warning-ink)]"><UiText>{"AI 도구가 맡긴 초안이 만료되었거나 다른 계정의 초안입니다. 초안은 30분 동안만 남습니다. AI 도구에 다시 만들어 달라고 하거나 아래에서 직접 작성해 주세요."}</UiText></p> : null}
           {/* 프로젝트 화면에서 대상을 지정해 들어온 경우에만 대상을 고정한다.
               공지 목록에서 들어오면 전체, 프로그램, 프로젝트를 직접 고른다. */}
           <AnnouncementForm

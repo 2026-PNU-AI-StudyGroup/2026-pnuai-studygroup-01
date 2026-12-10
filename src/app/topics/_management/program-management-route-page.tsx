@@ -105,11 +105,12 @@ export async function ProgramManagementRoutePage({
     redirect(`${programManagementHref(selectedProgramId, tab)}${query}${legacyProgramManagementAnchor(legacy)}`);
   }
 
+  // 관리 화면에서는 다른 프로그램을 눌러도 보던 탭 그대로 연다(집계를 보다 옮기면 그 프로그램의 집계).
   const sidebarItems = buildAdminProgramSidebarItems(
     programs,
     now,
     pendingApprovalCounts,
-  );
+  ).map((item) => ({ ...item, href: programManagementHref(item.id, tab) }));
   return (
     <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath={programManagementHref(selectedProgramId, tab)} panel={<ProgramSidebar items={sidebarItems} selectedId={selectedProgramId} title="프로그램 관리" showSettings selectedItemLinkable categoryOrder={categoryOrder} />}>
       <ExplorerLayout>

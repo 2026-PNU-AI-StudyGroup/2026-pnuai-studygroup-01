@@ -135,7 +135,7 @@ describe("ProgramManagementRoutePage", () => {
     { programId: "program-1", tabSegments: ["settings"], href: "/topics/manage/program-1" },
     { programId: "program-1", tabSegments: ["unknown"], href: "/topics/manage/program-1" },
     { programId: "missing", tabSegments: ["votes"], href: "/topics/manage/program-1/votes" },
-    { programId: "program-1", tabSegments: ["tracks"], href: "/topics/manage/program-1#divisions" },
+    { programId: "program-1", tabSegments: ["tracks"], href: "/topics/manage/program-1#basic" },
     { programId: "program-1", tabSegments: ["operation"], href: "/topics/manage/program-1#operation" },
   ])("비정식 주소를 $href로 정규화한다", async ({ programId, tabSegments, href }) => {
     redirect.mockImplementationOnce((target: string) => {
