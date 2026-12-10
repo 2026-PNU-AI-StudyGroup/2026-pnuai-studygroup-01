@@ -50,6 +50,8 @@ export function ReceivedApplicationList({
 }) {
   const allCount = Object.values(page.counts).reduce((sum, count) => sum + count, 0);
   const filtered = Boolean(status || query);
+  // 상세에서 "목록으로" 누르면 걸어 둔 검색과 상태가 그대로 남게 들고 간다.
+  const listSearch = applicationsHref({ status, query }).slice("/professor/applications".length);
 
   return (
     <UiSection aria-label="지원서 목록" className={`${cardClass} @container`}>
@@ -139,7 +141,7 @@ export function ReceivedApplicationList({
                     <UiText>{application.status === "PENDING" ? "검토" : "보기"}</UiText>
                   </span>
                   <UiLink
-                    href={`/professor/applications/${application.id}`}
+                    href={`/professor/applications/${application.id}${listSearch}`}
                     className="absolute inset-0 z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--primary)]"
                     aria-label={`${application.studentName}의 ${application.topicTitle} 지원서 상세 보기`}
                   />

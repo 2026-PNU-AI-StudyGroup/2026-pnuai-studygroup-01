@@ -6,7 +6,7 @@ import { UiNav } from "@/modules/translation/ui/localized-elements";
 import { sidebarGroupLabelClass, sidebarRowClass } from "@/shared/ui/sidebar-row";
 
 const professorNavigationItems = [
-  { href: "/professor/topics", label: "프로젝트 주제", hint: "등록·공개·일정", icon: "topic" },
+  { href: "/professor/topics", label: "주제 관리", hint: "등록·공개·일정", icon: "topic" },
   { href: "/professor/applications", label: "지원 검토", icon: "application" },
 ] as const;
 

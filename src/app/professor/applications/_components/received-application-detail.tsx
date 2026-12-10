@@ -15,8 +15,12 @@ const statusTone = { PENDING: "accent", ACCEPTED: "success", REJECTED: "danger",
  */
 export function ReceivedApplicationDetail({
   application,
+  listHref = "/professor/applications",
+  nextHref,
 }: {
   application: ProfessorTopicApplicationSummary;
+  listHref?: string;
+  nextHref?: string;
 }) {
   const team = application.applicationKind === "TEAM";
   const impact = application.decisionImpact;
@@ -43,7 +47,10 @@ export function ReceivedApplicationDetail({
           </>
         )}
         finding={finding}
-        actions={<Link href="/professor/applications" className="button-secondary button-compact"><UiText>{"목록으로"}</UiText></Link>}
+        actions={<>
+          <Link href={listHref} className="button-secondary button-compact"><UiText>{"목록으로"}</UiText></Link>
+          {nextHref ? <Link href={nextHref} className={`${application.status === "PENDING" ? "button-secondary" : "button-primary"} button-compact`}><UiText>{"다음 검토 대기 지원"}</UiText></Link> : null}
+        </>}
       />
 
       <div className="grid items-start gap-3.5 @min-[60rem]:grid-cols-[minmax(0,1fr)_22rem]">

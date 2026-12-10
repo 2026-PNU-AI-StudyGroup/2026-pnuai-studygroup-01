@@ -95,7 +95,7 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ p
     prisma.report.findMany({
       where: { projectTeamId: workspace.id, required: true, submissionEnabled: true },
       orderBy: [{ dueAt: "asc" }, { id: "asc" }],
-      select: { id: true, titleSnapshot: true, dueAt: true, versions: { take: 1, select: { id: true } } },
+      select: { id: true, titleSnapshot: true, dueAt: true, versions: { orderBy: { version: "desc" }, take: 1, select: { id: true, decision: { select: { id: true } } } } },
     }),
   ]);
   const now = new Date();
@@ -105,6 +105,7 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ p
   const reportRows = reports.map((report) => ({
     ...report,
     submitted: report.versions.length > 0,
+    awaitingReview: report.versions.length > 0 && !report.versions[0].decision,
     overdue: report.versions.length === 0 && report.dueAt < now,
   }));
   const submittedReports = reportRows.filter(({ submitted }) => submitted).length;
@@ -182,6 +183,8 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ p
             {/* 작업 공간을 여는 사람은 프로젝트 상세로 가도 이리로 돌아온다. 방문자 눈에 어떻게 보이는지는 여기서 연다. */}
             {topic?.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={false} /> : null}
             <Link href={`/topics/${workspace.topicId}?view=public`} className="button-secondary button-compact"><UiText>{"방문자 화면 보기"}</UiText></Link>
+            {/* 모집 마감, 내용 편집, 조교 관리는 주제 관리 화면에 있다. */}
+            {workspace.access.canSupervise && !workspace.access.isAssistant ? <Link href={`/professor/topics/${workspace.topicId}`} className="button-secondary button-compact"><UiText>{"주제 관리"}</UiText></Link> : null}
             {workspace.status === "FORMING" && workspace.access.canSupervise ? <ConfirmTeamForm teamId={workspace.id} buttonClassName="button-primary button-compact" /> : null}
             {nextReport && workspace.access.canContribute ? <Link href={`/projects/${projectId}/reports`} className="button-primary button-compact"><UiText>{"보고서 제출"}</UiText></Link> : null}
           </>
@@ -302,10 +305,12 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ p
                   {visibleReports.map((report) => (
                     <li key={report.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2 text-[0.8125rem] [&+li]:border-t [&+li]:border-[var(--line)]">
                       <span className="min-w-0">
-                        <span className="block truncate text-[var(--ink)]"><UiText>{report.titleSnapshot}</UiText></span>
+                        <Link href={`/projects/${projectId}/reports?open=${report.id}`} className="block truncate text-[var(--ink)] hover:text-[var(--primary)]"><UiText>{report.titleSnapshot}</UiText></Link>
                         <span className="block text-xs tabular-nums text-[var(--muted)]"><UiDate value={report.dueAt} /></span>
                       </span>
-                      {report.submitted
+                      {report.awaitingReview && workspace.access.canSupervise
+                        ? <Pill tone="accent">{"검토 대기"}</Pill>
+                        : report.submitted
                         ? <Pill>{"제출"}</Pill>
                         : report.overdue
                           ? <Pill tone="danger">{"기한 초과"}</Pill>

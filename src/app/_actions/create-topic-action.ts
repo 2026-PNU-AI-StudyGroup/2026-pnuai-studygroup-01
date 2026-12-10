@@ -83,5 +83,5 @@ export async function createTopicAction(
   }
 
   revalidatePath("/professor/topics");
-  return { status: "success", message: "프로젝트 초안이 저장되었습니다." };
+  return { status: "success", message: "프로젝트를 공개했습니다. 학생이 바로 볼 수 있습니다." };
 }

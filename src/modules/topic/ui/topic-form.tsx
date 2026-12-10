@@ -667,7 +667,7 @@ function TopicFormEditor({ action: createTopic, programs, defaultProgramId, succ
           </button>
         ) : (
           <button type="submit" disabled={pending || (!initialTopic && programs.length === 0)} className="button-primary max-sm:w-full">
-            <UiText>{pending ? "저장 중" : initialTopic ? "변경 저장" : studentApproval ? "승인 요청 보내기" : "초안 저장"}</UiText>
+            <UiText>{pending ? "저장 중" : initialTopic ? "변경 저장" : studentApproval ? "승인 요청 보내기" : "프로젝트 공개"}</UiText>
           </button>
         )}
       </div>
