@@ -1,4 +1,4 @@
-import type { ProjectMediaItem } from "@/app/topics/_components/project-media-carousel";
+import type { ProjectMediaItem } from "@/app/_components/project-media-carousel";
 import { cardClass, CardHead } from "@/modules/project-program/ui/work-screen";
 import { resolveShowcaseRepository } from "@/modules/team/domain/showcase-repository";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
@@ -18,11 +18,11 @@ export type ShowcaseArtifact = {
 };
 
 const ARTIFACT_TYPE_LABEL = {
-  PRESENTATION_VIDEO: "발표 영상",
+  PRESENTATION_VIDEO: "시연 영상",
   SOURCE_CODE: "소스 코드",
   POSTER: "포스터",
   OTHER: "기타",
-  IMAGE: "이미지",
+  IMAGE: "사진",
 } as const;
 
 export function toYoutubeEmbedUrl(url: string | null | undefined): string | null {
@@ -84,7 +84,7 @@ export function ProjectArtifactSection({ artifacts, sourceUrl, embeddedIds, gall
   const rowClass = "flex min-w-0 items-center gap-3 py-2.5 text-sm [&+li]:border-t [&+li]:border-[var(--line)]";
   return (
     <section aria-labelledby="project-artifacts" className={cardClass}>
-      <CardHead id="project-artifacts" title={<UiText>{"공개 결과물"}</UiText>} count={hasResults ? <>{(github ? 1 : 0) + (plainSourceUrl ? 1 : 0) + rest.length}<UiText>{"개"}</UiText></> : undefined} />
+      <CardHead id="project-artifacts" title={<UiText>{"자료"}</UiText>} count={hasResults ? <>{(github ? 1 : 0) + (plainSourceUrl ? 1 : 0) + rest.length}<UiText>{"개"}</UiText></> : undefined} />
       {hasResults ? (
         <ul className="px-5 pb-2">
           {github ? (

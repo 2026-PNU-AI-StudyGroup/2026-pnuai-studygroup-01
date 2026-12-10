@@ -119,9 +119,9 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
       />
 
       {firstUpload ? null : <KpiStrip items={[
-        { label: "소개 글", value: intro.length, unit: "자" },
         { label: "시연 영상", value: showcaseVideo?.externalUrl ? 1 : 0, unit: "개" },
         { label: "사진", value: showcaseImages.length, unit: "장", note: <UiText>{reportWorkspace.thumbnailPath ? "대표 이미지 있음" : "대표 이미지 없음"}</UiText> },
+        { label: "소개 글", value: intro.length, unit: "자" },
         { label: "자료", value: documentCount, unit: "건", note: <UiText>{"소스 코드, 포스터, 기타"}</UiText> },
       ]} />}
 
@@ -145,7 +145,7 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
         </aside>
       ) : null}
 
-      {/* 프로젝트 상세에 실리는 순서대로 둔다. 소개 글, 영상, 이미지, 나머지 자료. 묶음마다 왼쪽에 이름과 설명. */}
+      {/* 방문자 화면과 심사 화면에 실리는 순서 그대로 둔다. 서비스 링크(머리 버튼), 시연 영상, 사진, 소개 글, 자료. */}
       {/* 결과물이 빈 학생 팀은 GitHub 링크 한 칸짜리 시작 단계부터. 무엇이든 저장하면 아래 편집 화면이 된다. */}
       <FirstUploadGate show={firstUpload} teamId={workspace.id} allowSkip={!workspace.requireGithubRepo}>
       <div className="@container grid gap-6">
@@ -156,19 +156,19 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
           </details>
         ) : null}
         {canRegisterArtifact ? <BulkArtifactUpload teamId={workspace.id} hasThumbnail={Boolean(reportWorkspace.thumbnailPath)} /> : null}
+        <ServiceLinkCard teamId={workspace.id} serviceUrl={serviceUrl} canManage={canRegisterArtifact} />
+        <ShowcaseVideoCard teamId={workspace.id} video={showcaseVideo} canManage={canRegisterArtifact} />
+        {canRegisterArtifact ? <ShowcaseManager key={showcaseImages.map((image) => image.id).join(":")} teamId={workspace.id} thumbnailPath={reportWorkspace.thumbnailPath} githubUrl={githubUrl} images={showcaseImages} /> : null}
         <ShowcaseIntroEditor
           teamId={workspace.id}
           intro={reportWorkspace.showcaseIntro ?? workspace.topicDescription}
           canManage={canRegisterArtifact}
         />
-        <ShowcaseVideoCard teamId={workspace.id} video={showcaseVideo} canManage={canRegisterArtifact} />
-        <ServiceLinkCard teamId={workspace.id} serviceUrl={serviceUrl} canManage={canRegisterArtifact} />
-        {canRegisterArtifact ? <ShowcaseManager key={showcaseImages.map((image) => image.id).join(":")} teamId={workspace.id} thumbnailPath={reportWorkspace.thumbnailPath} githubUrl={githubUrl} images={showcaseImages} /> : null}
         {canRegisterArtifact ? <ArtifactRegistrationForm teamId={workspace.id} /> : null}
 
         <FormSection
           id="artifact-list-title"
-          title={<UiText>{"등록한 자료"}</UiText>}
+          title={<UiText>{"자료"}</UiText>}
           description={<>{visibleArtifacts.length}<UiText>{"건"}</UiText></>}
           bodyClassName=""
         >

@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 
 import { ProjectRepositoryCallout, ServiceLinkButton } from "@/app/_components/project-link-buttons";
 import { ProjectDetailShell } from "@/app/topics/_components/project-detail-shell";
-import { ProjectMediaCarousel } from "@/app/topics/_components/project-media-carousel";
+import { ProjectMediaCarousel } from "@/app/_components/project-media-carousel";
 import { ProjectAwardBadge } from "@/modules/project-program/ui/project-award-badge";
 import {
   buildShowcaseMedia,
   ProjectArtifactSection,
   resolveShowcaseRepository,
-} from "@/app/topics/_components/project-showcase-sections";
+} from "@/app/_components/project-showcase-sections";
 import { ArchivedProjectVoteAction } from "@/app/topics/_components/project-vote-control";
 import { cardClass, CardHead, KpiStrip, ObjectHeader, Thumb } from "@/modules/project-program/ui/work-screen";
 import type { ProgramVoteBallot } from "@/modules/project-voting/application/manage-project-voting";
@@ -56,7 +56,7 @@ export function ArchivedProjectDetail({ project, ballot, workspaceLink }: { proj
       kpis={(
         <KpiStrip items={[
           { label: "팀원", value: project.memberNames.length, unit: "명" },
-          { label: "공개 결과물", value: project.artifacts.length, unit: "개" },
+          { label: "결과물", value: project.artifacts.length, unit: "개" },
           // 정확한 득표수는 관리자에게만 온다. 다른 사람에게는 모르는 값이라 줄표로 둔다.
           { label: "득표", value: project.archivedVoteCount ?? null, unit: "표" },
         ]} />

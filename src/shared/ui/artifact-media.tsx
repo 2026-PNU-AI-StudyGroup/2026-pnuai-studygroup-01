@@ -3,11 +3,11 @@ import { ArtifactPoster } from "@/shared/ui/artifact-poster";
 import { DocumentIcon, ExternalLinkIcon } from "@/shared/ui/workspace-icons";
 
 export const ARTIFACT_TYPE_LABELS = {
-  PRESENTATION_VIDEO: "발표 영상",
+  PRESENTATION_VIDEO: "시연 영상",
   SOURCE_CODE: "소스 코드",
   POSTER: "포스터",
   OTHER: "기타",
-  IMAGE: "이미지",
+  IMAGE: "사진",
 } as const;
 
 export type ArtifactType = keyof typeof ARTIFACT_TYPE_LABELS;
