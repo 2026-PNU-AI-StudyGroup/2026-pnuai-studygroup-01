@@ -1,10 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { getCurrentActorMock, redirectMock, findUnique } = vi.hoisted(() => ({
+const { getCurrentActorMock, redirectMock, findUnique, membershipCount } = vi.hoisted(() => ({
   getCurrentActorMock: vi.fn(),
   redirectMock: vi.fn(),
   findUnique: vi.fn(),
+  membershipCount: vi.fn(),
 }));
 
 vi.mock("@/modules/identity/infrastructure/current-actor", () => ({
@@ -14,7 +15,7 @@ vi.mock("next/navigation", () => ({ redirect: redirectMock }));
 // next/font 는 빌드할 때 바뀌는 호출이라 테스트에서는 빈 글꼴로 갈음한다.
 vi.mock("next/font/google", () => ({ League_Spartan: () => ({ variable: "", className: "" }) }));
 vi.mock("@/shared/infrastructure/database/prisma", () => ({
-  prisma: { user: { findUnique } },
+  prisma: { user: { findUnique }, projectTeamMembership: { count: membershipCount } },
 }));
 
 import Home from "@/app/page";
@@ -42,15 +43,22 @@ describe("Home", () => {
     expect(screen.queryByText("프로젝트 흐름")).not.toBeInTheDocument();
   });
 
-  it("로그인 사용자를 프로젝트 찾기로 보낸다", async () => {
-    getCurrentActorMock.mockResolvedValue({ id: "user", role: "STUDENT" });
+  async function landingFor(role: string, options: { activeProjects?: number; next?: string } = {}) {
+    getCurrentActorMock.mockResolvedValue({ id: "user", role });
     findUnique.mockResolvedValue({
       privacyConsentAt: new Date("2026-01-01"),
       onboardingRequired: false,
       onboardingCompletedAt: null,
     });
+    membershipCount.mockResolvedValue(options.activeProjects ?? 0);
+    // 실제 redirect 는 던져서 멈춘다. 첫 번째 목적지만 본다.
+    redirectMock.mockImplementation((path: string) => { throw new Error(`REDIRECT ${path}`); });
+    await expect(Home({ searchParams: Promise.resolve(options.next ? { next: options.next } : {}) })).rejects.toThrow("REDIRECT");
+    return redirectMock.mock.calls[0]?.[0];
+  }
 
-    await Home({});
+  it("진행 중인 팀이 없는 학생은 프로젝트 찾기로 보낸다", async () => {
+    expect(await landingFor("STUDENT")).toBe("/topics");
 
     expect(findUnique).toHaveBeenCalledWith({
       where: { id: "user" },
@@ -60,7 +68,18 @@ describe("Home", () => {
         onboardingCompletedAt: true,
       },
     });
-    expect(redirectMock).toHaveBeenCalledWith("/topics");
+  });
+
+  it("진행 중인 팀이 있는 학생과 교수는 할 일이 모인 화면으로 보낸다", async () => {
+    expect(await landingFor("STUDENT", { activeProjects: 1 })).toBe("/dashboard");
+    redirectMock.mockReset();
+    expect(await landingFor("PROFESSOR")).toBe("/dashboard");
+  });
+
+  it("가려던 화면이 있으면 그리로 돌려보내고 다른 사이트 주소는 무시한다", async () => {
+    expect(await landingFor("ADMIN", { next: "/projects/p1/reports" })).toBe("/projects/p1/reports");
+    redirectMock.mockReset();
+    expect(await landingFor("ADMIN", { next: "//evil.com" })).toBe("/topics");
   });
 
   it("명시적으로 허용한 목 인증 배포에서는 Google 로그인을 비활성화한다", async () => {

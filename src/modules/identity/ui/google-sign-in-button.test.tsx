@@ -10,13 +10,13 @@ vi.mock("@/modules/identity/infrastructure/auth-client", () => ({
 import { GoogleSignInButton } from "@/modules/identity/ui/google-sign-in-button";
 
 describe("Google 로그인 진입", () => {
-  it("로그인 후 전체 주제 탐색으로 이동한다", async () => {
+  it("로그인 후 첫 화면이 역할에 맞는 화면으로 보낸다", async () => {
     render(<GoogleSignInButton />);
     fireEvent.click(screen.getByRole("button", { name: "부산대학교 Google 계정으로 로그인" }));
 
     await waitFor(() => expect(social).toHaveBeenCalledWith({
       provider: "google",
-      callbackURL: "/topics",
+      callbackURL: "/",
     }));
   });
 

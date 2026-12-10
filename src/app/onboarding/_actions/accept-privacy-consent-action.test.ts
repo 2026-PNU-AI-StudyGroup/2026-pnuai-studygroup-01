@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   cookieGet: vi.fn(),
   cookieDelete: vi.fn(),
   hasActiveAdvisorInvitation: vi.fn(),
+  findAdvisorLandingPath: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
@@ -18,6 +19,10 @@ vi.mock("next/headers", () => ({
 vi.mock("@/modules/identity/infrastructure/current-actor", () => ({ getCurrentActor: mocks.getCurrentActor }));
 vi.mock("@/modules/advisor/infrastructure/prisma-advisor-invitation-query", () => ({
   hasActiveAdvisorInvitation: mocks.hasActiveAdvisorInvitation,
+}));
+vi.mock("@/modules/advisor/infrastructure/prisma-advisor-landing-query", () => ({
+  advisorProgramHref: (programId: string) => `/topics?programId=${programId}`,
+  findAdvisorLandingPath: mocks.findAdvisorLandingPath,
 }));
 vi.mock("@/shared/infrastructure/database/prisma", () => ({
   prisma: { user: { updateMany: mocks.updateMany } },
@@ -58,10 +63,22 @@ describe("acceptPrivacyConsentAction", () => {
     expect(mocks.updateMany).not.toHaveBeenCalled();
   });
 
-  it("초대 링크로 들어온 자문위원은 동의 직후 그 프로그램 심사 화면으로 간다", async () => {
+  it("초대 링크로 들어온 외부 심사위원은 채점할 팀이 있으면 동의 직후 심사 화면으로 간다", async () => {
     mocks.getCurrentActor.mockResolvedValue({ id: "advisor-1", role: "ADVISOR" });
     mocks.cookieGet.mockReturnValue({ value: "program-1" });
     mocks.hasActiveAdvisorInvitation.mockResolvedValue(true);
+    mocks.findAdvisorLandingPath.mockResolvedValue("/advisor");
+
+    await expect(acceptPrivacyConsentAction(consentForm())).rejects.toThrow("REDIRECT");
+
+    expect(mocks.redirect).toHaveBeenCalledWith("/advisor");
+  });
+
+  it("채점할 팀이 아직 없으면 동의 직후 초대받은 프로그램 화면으로 간다", async () => {
+    mocks.getCurrentActor.mockResolvedValue({ id: "advisor-1", role: "ADVISOR" });
+    mocks.cookieGet.mockReturnValue({ value: "program-1" });
+    mocks.hasActiveAdvisorInvitation.mockResolvedValue(true);
+    mocks.findAdvisorLandingPath.mockResolvedValue("/topics?programId=program-other");
 
     await expect(acceptPrivacyConsentAction(consentForm())).rejects.toThrow("REDIRECT");
 
