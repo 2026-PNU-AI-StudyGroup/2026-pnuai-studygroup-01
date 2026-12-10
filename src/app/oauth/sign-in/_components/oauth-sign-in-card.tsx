@@ -29,7 +29,7 @@ export function OAuthSignInCard({ developmentLogin }: { developmentLogin: boolea
           <UiText>{"로그인하면 연결을 허용할지 묻는 화면이 나옵니다."}</UiText>
         </p>
         <div className="mt-4 space-y-2">
-          <GoogleSignInButton disabled={developmentLogin} />
+          <GoogleSignInButton disabled={developmentLogin} callbackURL="/topics" />
           {developmentLogin ? (
             <button type="button" className="button-primary w-full" disabled={pending} onClick={signInAsDevelopmentStudent}>
               <UiText>{"개발용 학생 계정으로 로그인"}</UiText>

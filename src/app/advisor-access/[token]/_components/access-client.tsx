@@ -24,11 +24,9 @@ export function AdvisorAccessClient({ token }: { token: string }) {
           setFailed(true);
           return;
         }
-        // 초대는 프로그램 하나를 가리킨다. 어디로 불려 왔는지 알고 들어왔으니 그 프로그램
-        // 화면으로 곧장 데려간다. 프로그램을 못 받으면 담당 프로젝트 목록으로 떨어뜨린다.
-        const body = await response.json().catch(() => null) as { programId?: string } | null;
         if (cancelled) return;
-        router.replace(body?.programId ? `/topics?programId=${encodeURIComponent(body.programId)}` : "/advisor");
+        // 첫 화면이 동의 여부와 채점할 팀을 보고 심사 화면이나 프로그램 화면으로 나눠 보낸다.
+        router.replace("/");
       })
       .catch(() => {
         if (!cancelled) setFailed(true);

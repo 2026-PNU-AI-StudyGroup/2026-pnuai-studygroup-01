@@ -5,7 +5,15 @@ import { useState } from "react";
 
 import { authClient } from "@/modules/identity/infrastructure/auth-client";
 
-export function GoogleSignInButton({ disabled = false }: { disabled?: boolean }) {
+import { safeNextPath } from "@/shared/navigation/safe-next-path";
+
+/** 로그인 뒤에는 첫 화면이 역할에 맞는 화면으로 나눠 보낸다. 가려던 주소(?next=)가 있으면 그것을 넘긴다. */
+function defaultCallbackURL(): string {
+  const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+  return next ? `/?next=${encodeURIComponent(next)}` : "/";
+}
+
+export function GoogleSignInButton({ disabled = false, callbackURL }: { disabled?: boolean; callbackURL?: string }) {
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isPending, setIsPending] = useState(false);
   const [showDisabledHelp, setShowDisabledHelp] = useState(false);
@@ -21,7 +29,7 @@ export function GoogleSignInButton({ disabled = false }: { disabled?: boolean })
 
     const { error } = await authClient.signIn.social({
       provider: "google",
-      callbackURL: "/topics",
+      callbackURL: callbackURL ?? defaultCallbackURL(),
     });
 
     if (error) {
