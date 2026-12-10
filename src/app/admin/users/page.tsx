@@ -33,14 +33,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return getLocalizedMetadata("사용자 관리");
 }
 
-const roleLabel = { STUDENT: "학생", PROFESSOR: "교수", ADMIN: "관리자", ADVISOR: "자문위원" } as const;
+const roleLabel = { STUDENT: "학생", PROFESSOR: "교수", ADMIN: "관리자", ADVISOR: "외부 심사위원" } as const;
 
 const roleFilterLabel: Record<UserListRoleFilter, string> = {
   ALL: "전체",
   STUDENT: "학생",
   PROFESSOR: "교수",
   ADMIN: "관리자",
-  ADVISOR: "자문위원",
+  ADVISOR: "외부 심사위원",
 };
 
 const statusFilterLabel: Record<UserListStatusFilter, string> = {

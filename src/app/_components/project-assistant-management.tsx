@@ -11,7 +11,7 @@ const roleLabel = {
   STUDENT: "학생",
   PROFESSOR: "교수",
   ADMIN: "관리자",
-  ADVISOR: "자문위원",
+  ADVISOR: "외부 심사위원",
 } as const;
 
 // 공용 해제, 취소 버튼(button-quiet)을 줄 안의 낮은 글자 버튼으로 줄인다.

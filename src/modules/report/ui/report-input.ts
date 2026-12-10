@@ -72,6 +72,12 @@ export const showcaseBasicsSchema = z.object({
   teamId: z.string().uuid(),
   intro: z.string().max(SHOWCASE_INTRO_MAX_LENGTH).optional(),
   externalUrl: z.string().trim().max(2_048).optional(),
+  serviceUrl: z.string().max(2_048).optional(),
+});
+
+export const serviceUrlSchema = z.object({
+  teamId: z.string().uuid(),
+  serviceUrl: z.string().max(2_048),
 });
 
 export const teamThumbnailSchema = z.object({

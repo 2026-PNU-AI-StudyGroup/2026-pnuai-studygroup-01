@@ -1,4 +1,5 @@
 import type { CurrentActor } from "@/modules/identity/domain/current-actor";
+import { normalizeServiceUrl } from "@/modules/team/domain/team-project-info-policy";
 import type {
   ArtifactWriter,
   ReportDecisionWriter,
@@ -165,6 +166,19 @@ export class ArtifactManagementService {
       teamId: input.teamId,
       actor,
       intro: intro || null,
+      updatedAt: now,
+    });
+    if (!updated) throw new ReportOperationNotAllowedError();
+  }
+
+  async setServiceUrl(actor: CurrentActor, input: {
+    teamId: string;
+    serviceUrl: string;
+  }, now = new Date()) {
+    const updated = await this.artifactWriter.setServiceUrl({
+      teamId: input.teamId,
+      actor,
+      serviceUrl: normalizeServiceUrl(input.serviceUrl),
       updatedAt: now,
     });
     if (!updated) throw new ReportOperationNotAllowedError();

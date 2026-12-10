@@ -301,8 +301,8 @@ export function ProgramSidebar({ items, selectedId, selectedName, title = "프�
         </div>
         <UiNav aria-label="프로그램 선택 모바일">
           <div className="space-y-4">
-            {voteBox}
             {programList("mobile")}
+            {voteBox}
           </div>
         </UiNav>
       </ResponsiveSectionNavigation>
@@ -316,9 +316,9 @@ export function ProgramSidebar({ items, selectedId, selectedName, title = "프�
           ) : null}
         </div>
         <UiNav aria-label="프로그램 선택">
-          {/* 투표는 기간이 짧아 놓치면 끝이다. 프로그램 목록이 길어도 묻히지 않게 맨 위에 둔다. */}
-          {voteBox ? <div className="mb-4">{voteBox}</div> : null}
           {programList("desktop")}
+          {/* 맨 위에 두면 프로그램 목록이 통째로 밀려 내려가 불편하다(사용자 의견). 투표 중인 프로그램은 목록에도 "투표 중"이 붙는다. */}
+          {voteBox ? <div className="mt-4">{voteBox}</div> : null}
         </UiNav>
       </div>
     </div>

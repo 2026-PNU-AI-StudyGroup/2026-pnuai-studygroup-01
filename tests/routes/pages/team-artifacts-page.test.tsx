@@ -40,6 +40,14 @@ vi.mock("@/app/projects/[projectId]/_components/showcase-video-card", () => ({
   ShowcaseVideoCard: () => null,
 }));
 
+vi.mock("@/shared/infrastructure/database/prisma", () => ({
+  prisma: { topic: { findUnique: async () => ({ serviceUrl: null }) } },
+}));
+
+vi.mock("@/app/projects/[projectId]/_components/service-link-card", () => ({
+  ServiceLinkCard: () => null,
+}));
+
 vi.mock("@/app/projects/[projectId]/_components/showcase-save-all-bar", () => ({
   ShowcaseSaveAllBar: () => <button type="button">전체 저장</button>,
 }));

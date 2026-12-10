@@ -881,8 +881,6 @@
   "운영진이 등록한 성명과 이메일 주소로 본인을 확인합니다. 따로 입력하실 정보는 없습니다.": "We identify you by the name and email address the operations team registered. There is nothing for you to fill in.",
   "이 프로그램에 다시 초대했습니다. 담당 팀은 해제된 상태이니 팀 할당을 다시 저장해 주세요. 초대 링크를 복사해 전달하세요.": "Invited to this program again. Their project assignments were released, so save the assignments again. Copy the invitation link and send it over.",
   "이 프로그램에서 회수한 자문위원이 아닙니다.": "This advisor was not withdrawn from this program.",
-  "자문위원 계정은 직접 탈퇴할 수 없으며, 운영진이 초대를 회수하면 접속 권한이 사라집니다.": "Advisor accounts cannot be closed by the advisor. Access ends when the operations team withdraws the invitation.",
-  "자문위원 심사 운영에 필요한 범위에서 개인정보를 처리합니다. 아래 내용에 동의해야 심사를 시작할 수 있습니다.": "We process personal data only as far as running the advisory review requires. You must agree to the following before you can begin reviewing.",
   "지원한 팀에서 나가 지원이 철회되었습니다.": "Withdrawn because the applicant left the team that applied.",
   "이미 등록된 자문위원입니다. 초대 링크가 필요하면 목록에서 다시 발급해 주세요.": "This advisor is already registered. Reissue the invitation link from the list if they need a new one.",
   "이 팀으로 낸 심사 대기 중인 지원에서 함께 빠집니다. 이미 승인된 프로젝트 팀 구성은 바뀌지 않습니다.": "You are also removed from any pending applications this team submitted. Project teams already approved do not change.",
@@ -1372,7 +1370,6 @@
   "자기 프로젝트에는 투표할 수 없습니다.": "You cannot vote in your own project.",
   "자동 미선정": "Automatically Not Selected",
   "자문위원": "Advisor",
-  "자문위원 계정은 스스로 탈퇴할 수 없습니다. 참여를 끝내려면 운영진에게 초대 회수를 요청해 주세요.": "Advisor accounts cannot be withdrawn by the advisor. To end your participation, ask the program staff to revoke your invitation.",
   "자문위원 등록": "Register advisor",
   "자문위원 목록": "Advisor list",
   "자문위원 이름과 이메일을 확인해 주세요.": "Please check the advisor's name and email.",
@@ -3324,5 +3321,15 @@
   "아직 게시되지 않았다. 사용자가 링크를 열어 내용과 대상을 확인하고 직접 게시한다. 30분 안에 열어야 한다.": "Not published yet. The user opens the link, checks the content and audience, and publishes it. Open it within 30 minutes.",
   "Claude Code 라면 Claude Code 플러그인 명령 두 줄을 터미널에서 실행합니다. 연결과 AIPMS 쓰는 법이 함께 들어갑니다.": "In Claude Code, run the two Claude Code plugin commands in a terminal. This adds the connection and how to use AIPMS.",
   "Codex 라면 Codex 플러그인 명령 세 줄을 터미널에서 실행합니다.": "In Codex, run the three Codex plugin commands in a terminal.",
-  "Claude 앱(claude.ai, 데스크톱)은 스스로 설치할 수 없습니다. 사용자에게 이 페이지의 Claude 앱에 연결 버튼을 누르라고 알려 주세요.": "The Claude app (claude.ai, desktop) cannot install it by itself. Tell the user to press the Connect to Claude app button on this page."
+  "Claude 앱(claude.ai, 데스크톱)은 스스로 설치할 수 없습니다. 사용자에게 이 페이지의 Claude 앱에 연결 버튼을 누르라고 알려 주세요.": "The Claude app (claude.ai, desktop) cannot install it by itself. Tell the user to press the Connect to Claude app button on this page.",
+  "서비스 링크를 확인해 주세요.": "Check the service link.",
+  "서비스 링크를 저장했습니다.": "Saved the service link.",
+  "서비스 링크를 지웠습니다.": "Removed the service link.",
+  "배포한 서비스 주소를 넣으면 프로젝트 상세와 심사 화면 맨 위에 서비스 바로가기 버튼이 생깁니다. 비우면 버튼이 사라집니다.": "Add your deployed service address to show an Open service button at the top of the project page and the judging page. Leave it empty to remove the button.",
+  "서비스 주소": "Service address",
+  "등록된 서비스 링크가 없습니다.": "No service link yet.",
+  "채점 남음 {0}": "{0} left to score",
+  "외부 심사위원 계정은 직접 탈퇴할 수 없으며, 운영진이 초대를 회수하면 접속 권한이 사라집니다.": "External judge accounts cannot be closed by the judge. Access ends when the operations team withdraws the invitation.",
+  "외부 심사위원 심사 운영에 필요한 범위에서 개인정보를 처리합니다. 아래 내용에 동의해야 심사를 시작할 수 있습니다.": "We process personal data only as far as running external judging requires. You must agree to the following before you can begin reviewing.",
+  "외부 심사위원 계정은 스스로 탈퇴할 수 없습니다. 참여를 끝내려면 운영진에게 초대 회수를 요청해 주세요.": "External judge accounts cannot be withdrawn by the judge. To end your participation, ask the program staff to revoke your invitation."
 }

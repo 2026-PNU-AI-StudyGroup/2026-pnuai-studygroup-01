@@ -163,7 +163,6 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ p
                 programName={workspace.programName}
                 title={workspace.topicTitle}
                 description={workspace.topicDescription}
-                serviceUrl={topic?.serviceUrl ?? null}
                 disabled={!canEditProjectInfo}
               />
             ) : null}

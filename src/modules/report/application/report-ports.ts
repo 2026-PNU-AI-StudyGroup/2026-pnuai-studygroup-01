@@ -136,6 +136,12 @@ export interface ArtifactWriter {
     intro: string | null;
     updatedAt: Date;
   }): Promise<boolean>;
+  setServiceUrl(input: {
+    teamId: string;
+    actor: CurrentActor;
+    serviceUrl: string | null;
+    updatedAt: Date;
+  }): Promise<boolean>;
   reorderArtifacts(input: {
     teamId: string;
     actor: CurrentActor;
