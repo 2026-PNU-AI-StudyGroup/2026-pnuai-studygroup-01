@@ -57,6 +57,8 @@ export async function findAssignedProject(client: PrismaClient, advisorId: strin
       description: true,
       serviceUrl: true,
       sourceUrl: true,
+      thumbnailPath: true,
+      posterPath: true,
       program: { select: { id: true, name: true, endsAt: true } },
       projectTeam: {
         select: {
@@ -65,7 +67,7 @@ export async function findAssignedProject(client: PrismaClient, advisorId: strin
           showcaseIntro: true,
           artifacts: {
             orderBy: [{ position: "asc" }, { createdAt: "asc" }],
-            select: { id: true, type: true, title: true, fileId: true, externalUrl: true, createdAt: true },
+            select: { id: true, type: true, title: true, fileId: true, externalUrl: true, position: true, createdAt: true },
           },
           reports: {
             orderBy: { dueAt: "asc" },

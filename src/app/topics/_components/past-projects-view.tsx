@@ -7,7 +7,7 @@ import { AdminProjectCardActions } from "@/app/topics/_components/admin-project-
 import { ActiveProjectFilters } from "@/app/topics/_components/active-project-filters";
 import { ProjectAwardBadge } from "@/modules/project-program/ui/project-award-badge";
 import { ProjectCard, ProjectResultsLayout } from "@/app/topics/_components/project-results-layout";
-import { projectCardImage } from "@/app/topics/_components/project-showcase-sections";
+import { projectCardImage } from "@/app/_components/project-showcase-sections";
 import { ProjectVoteButton, ProjectVoteCountBadge } from "@/app/topics/_components/project-vote-control";
 import { hasTopicsFilters, topicsHref } from "@/app/topics/_lib/topics-query";
 import type { ArchivedProject } from "@/modules/team/application/archive-projects";

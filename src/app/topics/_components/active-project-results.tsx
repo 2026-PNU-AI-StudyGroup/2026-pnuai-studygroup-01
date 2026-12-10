@@ -7,7 +7,7 @@ import { UiDiv } from "@/modules/translation/ui/localized-elements";
 import { isTopicRecruiting, ProjectApplicationAction } from "@/app/topics/_components/project-application-action";
 import { AdminProjectCardActions } from "@/app/topics/_components/admin-project-card-actions";
 import { ProjectCard, ProjectResultsLayout } from "@/app/topics/_components/project-results-layout";
-import { projectCardImage } from "@/app/topics/_components/project-showcase-sections";
+import { projectCardImage } from "@/app/_components/project-showcase-sections";
 import { ProjectVoteButton, ProjectVoteCountBadge, type ProjectVoteSelection } from "@/app/topics/_components/project-vote-control";
 import { Pill, type PillTone } from "@/modules/project-program/ui/work-screen";
 import { hasTopicsFilters, topicsHref } from "@/app/topics/_lib/topics-query";

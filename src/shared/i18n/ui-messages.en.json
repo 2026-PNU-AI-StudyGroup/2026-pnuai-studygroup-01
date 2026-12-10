@@ -3331,5 +3331,11 @@
   "채점 남음 {0}": "{0} left to score",
   "외부 심사위원 계정은 직접 탈퇴할 수 없으며, 운영진이 초대를 회수하면 접속 권한이 사라집니다.": "External judge accounts cannot be closed by the judge. Access ends when the operations team withdraws the invitation.",
   "외부 심사위원 심사 운영에 필요한 범위에서 개인정보를 처리합니다. 아래 내용에 동의해야 심사를 시작할 수 있습니다.": "We process personal data only as far as running external judging requires. You must agree to the following before you can begin reviewing.",
-  "외부 심사위원 계정은 스스로 탈퇴할 수 없습니다. 참여를 끝내려면 운영진에게 초대 회수를 요청해 주세요.": "External judge accounts cannot be withdrawn by the judge. To end your participation, ask the program staff to revoke your invitation."
+  "외부 심사위원 계정은 스스로 탈퇴할 수 없습니다. 참여를 끝내려면 운영진에게 초대 회수를 요청해 주세요.": "External judge accounts cannot be withdrawn by the judge. To end your participation, ask the program staff to revoke your invitation.",
+  "프로젝트 소개 글은 결과물 화면에서 고칩니다.": "Edit the project introduction on the results screen.",
+  "프로젝트명을 수정합니다.": "Edit the project name.",
+  "저장하지 않은 내용이 있습니다": "You have unsaved changes",
+  "이 화면을 떠나면 고친 내용이 사라집니다. 저장하려면 머물러서 저장 버튼을 누르세요.": "Your edits will be lost if you leave this screen. To keep them, stay and press Save.",
+  "저장하지 않고 떠나기": "Leave without saving",
+  "머무르기": "Stay"
 }

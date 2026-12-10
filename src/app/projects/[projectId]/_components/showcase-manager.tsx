@@ -166,7 +166,7 @@ export function ShowcaseManager({
   return (
     <FormSection
       id={titleId}
-      title={<UiText>{"쇼케이스 이미지"}</UiText>}
+      title={<UiText>{"사진"}</UiText>}
       description={<UiText>{"가로형 3:2 비율, 권장 크기 600×400 이상"}</UiText>}
       bodyClassName="space-y-5 px-5 py-4"
     >

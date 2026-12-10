@@ -8,12 +8,13 @@ import { VisitorViewSwitch } from "@/app/_components/view-switch";
 import { ArchivedProjectDetail } from "@/app/topics/_components/archived-project-detail";
 import { ProjectDetailShell } from "@/app/topics/_components/project-detail-shell";
 import { isTopicRecruiting, ProjectApplicationAction } from "@/app/topics/_components/project-application-action";
-import { ProjectMediaCarousel } from "@/app/topics/_components/project-media-carousel";
+import { ProjectMediaCarousel } from "@/app/_components/project-media-carousel";
+import { ArchivedProjectVoteAction } from "@/app/topics/_components/project-vote-control";
 import {
   buildShowcaseMedia,
   ProjectArtifactSection,
   resolveShowcaseRepository,
-} from "@/app/topics/_components/project-showcase-sections";
+} from "@/app/_components/project-showcase-sections";
 import { LocalizedMarkdown } from "@/modules/translation/ui/localized-markdown";
 import { ProgramSidebar } from "@/app/topics/_components/program-sidebar";
 import { ProgramScheduleCard } from "@/app/topics/_components/project-portal-chrome";
@@ -88,7 +89,7 @@ export default async function TopicDetailPage({ params, searchParams }: { params
   const now = new Date();
   const recruiting = isTopicRecruiting(topic, now);
   const canApply = actor.role === "STUDENT" && !topic.studentProjectCreationEnabled;
-  const [sidebarItems, categoryOrder, leaderTeams] = await Promise.all([
+  const [sidebarItems, categoryOrder, leaderTeams, ballot] = await Promise.all([
     actor.role === "ADMIN"
       ? new ProjectProgramService(new PrismaProjectProgramRepository(prisma)).listAll(actor).then((programs) => buildAdminProgramSidebarItems(programs, now))
       : loadProgramSidebarItems("active", {}, audience),
@@ -96,7 +97,10 @@ export default async function TopicDetailPage({ params, searchParams }: { params
     canApply && recruiting && !topic.ownApplicationStatus
       ? new PrismaStudentTeamRecruitmentQueryRepository(prisma).listLeaderTeams(actor.id)
       : Promise.resolve([]),
+    new ProjectVotingService(new PrismaProjectVotingRepository(prisma)).getBallot(actor, topic.programId),
   ]);
+  // 지난 프로젝트 상세처럼 진행 중 상세에서도 바로 투표한다. 목록으로 돌아가지 않아도 된다.
+  const canVoteHere = ballot?.phase === "OPEN" && ballot.candidates.some(({ id }) => id === topic.id);
   // 방문자가 이 프로젝트에 어떻게 들어오는지 한 자리에 둔다. 교수 제안 프로젝트는 여기서 지원하고,
   // 학생이 팀을 꾸리는 프로그램은 팀 모집에서 합류한다.
   const applicationAction = <ProjectApplicationAction topic={topic} canApply={canApply} recruiting={recruiting} leaderTeams={leaderTeams} />;
@@ -159,12 +163,18 @@ export default async function TopicDetailPage({ params, searchParams }: { params
         kpis={(
           <KpiStrip items={[
             { label: "팀원", value: topic.memberCount, unit: "명", note: <UiText>{`정원 ${topic.capacity}명`}</UiText> },
-            { label: "공개 결과물", value: topic.artifacts.length, unit: "개" },
+            { label: "결과물", value: topic.artifacts.length, unit: "개" },
             { label: "수행 종료까지", value: Math.max(0, executionDaysLeft), unit: "일", note: <UiDate value={topic.programExecutionEndsAt} /> },
           ]} />
         )}
         side={(
           <>
+            {canVoteHere ? (
+              <section aria-labelledby="project-vote-title" className={`${cardClass} pb-4`}>
+                <CardHead id="project-vote-title" title={<UiText>{"투표"}</UiText>} />
+                <div className="px-5"><ArchivedProjectVoteAction ballot={ballot ?? undefined} topicId={topic.id} /></div>
+              </section>
+            ) : null}
             <section aria-labelledby="project-people-title" className={cardClass}>
               <CardHead id="project-people-title" title={<UiText>{"팀"}</UiText>} count={<UiText>{`${topic.memberCount}명`}</UiText>} />
               <dl className="px-5 pb-3 text-[0.8125rem]">
