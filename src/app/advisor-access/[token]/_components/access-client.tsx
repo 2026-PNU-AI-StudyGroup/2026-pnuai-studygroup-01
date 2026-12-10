@@ -40,9 +40,9 @@ export function AdvisorAccessClient({ token }: { token: string }) {
   return (
     <main className="grid min-h-screen place-items-center bg-[var(--workspace)] px-4">
       <section aria-labelledby="advisor-access-title" className={`${cardClass} w-full max-w-sm px-6 py-5`}>
-        <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"AIPMS 자문위원"}</UiText></p>
+        <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"AIPMS 외부 심사위원"}</UiText></p>
         <h1 id="advisor-access-title" className="mt-1 text-lg font-semibold leading-6 text-[var(--ink)]">
-          <UiText>{failed ? "초대 링크를 열 수 없습니다" : "자문위원 확인 중입니다."}</UiText>
+          <UiText>{failed ? "초대 링크를 열 수 없습니다" : "외부 심사위원 확인 중입니다."}</UiText>
         </h1>
         <p role={failed ? "alert" : "status"} className="mt-1.5 text-sm text-[var(--muted)]">
           <UiText>{failed ? "초대 링크가 만료되었거나 회수되었습니다. 관리자에게 재발급을 요청해 주세요." : "확인이 끝나면 초대받은 프로그램 화면으로 이동합니다."}</UiText>

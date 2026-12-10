@@ -10,7 +10,7 @@ export const takeHelpQuota = createUserQuota(24 * 60 * 60_000, 30);
 export const HELP_QUESTION_MAX = 500;
 
 const PICKLE_URL = "https://llm.pcl.kr/v1/chat/completions";
-const ROLE_LABEL: Record<UserRole, string> = { STUDENT: "학생", PROFESSOR: "교수", ADMIN: "관리자", ADVISOR: "외부 자문위원" };
+const ROLE_LABEL: Record<UserRole, string> = { STUDENT: "학생", PROFESSOR: "교수", ADMIN: "관리자", ADVISOR: "외부 심사위원" };
 
 export class HelpUnavailableError extends Error {}
 export class HelpBusyError extends Error {}

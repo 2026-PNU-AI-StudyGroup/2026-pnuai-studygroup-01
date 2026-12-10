@@ -44,7 +44,7 @@ export type ProgramScoreboardRow = {
  *
  * 세 갈래가 따로 살고 있어 지금까지 가로질러 볼 방법이 없었다.
  * 내부 채점표(`ProjectTeamRubricEvaluation`)는 팀·루브릭당 한 벌이고 누가 넣었는지는
- * `scoredByName` 에만 남는다. 자문위원 채점(`AdvisorEvaluation`)은 위원마다 한 벌이다.
+ * `scoredByName` 에만 남는다. 외부 심사위원 채점(`AdvisorEvaluation`)은 위원마다 한 벌이다.
  * 득표는 아예 다른 표에 있다.
  *
  * 채점표가 둘인 팀에서 하나만 채점한 위원의 합을 그대로 평균에 넣으면 그 팀 점수가 반으로

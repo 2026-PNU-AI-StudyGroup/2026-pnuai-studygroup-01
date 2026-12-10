@@ -95,7 +95,7 @@ export function normalizeProgramVotingPolicy(input: ProgramVotingPolicyDetails):
   }
   const staffVoteLimit = input.staffVoteLimit ?? 5;
   if (!Number.isSafeInteger(staffVoteLimit) || staffVoteLimit < 1) {
-    throw new InvalidProjectProgramError("자문위원·관리자 1인당 최대 투표 수는 1 이상이어야 합니다.");
+    throw new InvalidProjectProgramError("외부 심사위원·관리자 1인당 최대 투표 수는 1 이상이어야 합니다.");
   }
   if (input.voteLimitScope !== undefined && input.voteLimitScope !== "PROGRAM" && input.voteLimitScope !== "DIVISION") {
     throw new InvalidProjectProgramError("투표 한도 적용 범위를 다시 선택해 주세요.");

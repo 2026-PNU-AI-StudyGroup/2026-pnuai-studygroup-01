@@ -102,7 +102,7 @@ describe("acceptPrivacyConsentAction", () => {
     expect(mocks.cookieDelete).toHaveBeenCalledWith(ADVISOR_INVITE_PROGRAM_COOKIE);
   });
 
-  it("자문위원이 아닌 사용자의 쿠키는 심사 화면 근거로 쓰지 않는다", async () => {
+  it("외부 심사위원이 아닌 사용자의 쿠키는 심사 화면 근거로 쓰지 않는다", async () => {
     // 쿠키는 서버만 쓰지만, 역할까지 확인해야 다른 역할이 남은 쿠키를 타고 들어오지 못한다.
     mocks.cookieGet.mockReturnValue({ value: "program-1" });
     mocks.hasActiveAdvisorInvitation.mockResolvedValue(true);

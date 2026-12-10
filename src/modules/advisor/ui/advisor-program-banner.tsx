@@ -1,8 +1,10 @@
+import Link from "next/link";
+
 import type { AdvisorProgramBanner } from "@/modules/advisor/infrastructure/prisma-advisor-workspace-banner-query";
 import { UiDate, UiText } from "@/modules/translation/ui/i18n-provider";
 
 /**
- * 초대 링크로 들어온 자문위원에게 "여기가 어디이고 무엇을 하면 되는지"를 알리는 머리띠.
+ * 초대 링크로 들어온 외부 심사위원에게 "여기가 어디이고 무엇을 하면 되는지"를 알리는 머리띠.
  *
  * 외부 위원은 이 시스템에 계정을 만든 적도, 둘러본 적도 없다. 링크 하나를 받아 들어와서
  * 곧장 심사한다. 그래서 이름·프로그램·기한·남은 표를 화면 맨 위에 한 번에 세워 둔다.
@@ -17,12 +19,18 @@ export function AdvisorProgramBannerView({ banner, now }: { banner: AdvisorProgr
       aria-labelledby="advisor-banner-title"
       className="mb-6 rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface)] p-5"
     >
-      <p className="text-[0.8125rem] font-medium text-[var(--muted)]">
-        <UiText>{"자문위원 심사"}</UiText>
-      </p>
-      <h2 id="advisor-banner-title" className="mt-1 text-lg font-semibold leading-6 [overflow-wrap:anywhere]">
-        <UiText>{`${banner.advisorName} 위원님 · ${banner.programName}`}</UiText>
-      </h2>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[0.8125rem] font-medium text-[var(--muted)]">
+            <UiText>{"외부 심사위원 심사"}</UiText>
+          </p>
+          <h2 id="advisor-banner-title" className="mt-1 text-lg font-semibold leading-6 [overflow-wrap:anywhere]">
+            <UiText>{`${banner.advisorName} 위원님 · ${banner.programName}`}</UiText>
+          </h2>
+        </div>
+        {/* 프로젝트를 둘러보다가도 채점하러 바로 간다. */}
+        {banner.candidateCount > 0 ? <Link href="/advisor" className="button-primary button-compact shrink-0"><UiText>{"심사하러 가기"}</UiText></Link> : null}
+      </div>
       <p className="muted mt-1 text-sm leading-6">
         <UiText>{banner.programCategory}</UiText>
         <span aria-hidden="true">{" · "}</span>

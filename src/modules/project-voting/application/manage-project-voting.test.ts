@@ -120,7 +120,7 @@ describe("프로그램 프로젝트 투표", () => {
     )).rejects.toThrow(new ProjectVotingOperationError("자기 프로젝트에는 투표할 수 없습니다."));
   });
 
-  describe("자문위원·관리자 투표 한도", () => {
+  describe("외부 심사위원·관리자 투표 한도", () => {
     const staffBallot = {
       ...ballot,
       policy: { ...ballot.policy, voteLimit: 3, staffVoteLimit: 5 },
@@ -134,7 +134,7 @@ describe("프로그램 프로젝트 투표", () => {
 
     // 한도 자체를 지키는 일은 저장소가 트랜잭션 안에서 한다(prisma-project-voting-repository.test.ts).
     // 여기서는 화면에 내려보내는 유효 한도만 확인한다.
-    it("getBallot은 자문위원에게 staffVoteLimit을 유효 한도로 준다", async () => {
+    it("getBallot은 외부 심사위원에게 staffVoteLimit을 유효 한도로 준다", async () => {
       const service = new ProjectVotingService(staffRepository(), () => now);
       expect((await service.getBallot(user("ADVISOR"), "program-1"))?.policy.voteLimit).toBe(5);
       expect((await service.getBallot(user("STUDENT"), "program-1"))?.policy.voteLimit).toBe(3);

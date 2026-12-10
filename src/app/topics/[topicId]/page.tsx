@@ -43,6 +43,7 @@ import { ProgramIcon } from "@/shared/ui/program-icon";
 import { ExplorerLayout } from "@/shared/ui/explorer-layout";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 import { SettingsIcon } from "@/shared/ui/workspace-icons";
+import { judgedTopicWhere } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
 
 const monthDay = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" });
 
@@ -89,7 +90,7 @@ export default async function TopicDetailPage({ params, searchParams }: { params
   const now = new Date();
   const recruiting = isTopicRecruiting(topic, now);
   const canApply = actor.role === "STUDENT" && !topic.studentProjectCreationEnabled;
-  const [sidebarItems, categoryOrder, leaderTeams, ballot] = await Promise.all([
+  const [sidebarItems, categoryOrder, leaderTeams, ballot, judging] = await Promise.all([
     actor.role === "ADMIN"
       ? new ProjectProgramService(new PrismaProjectProgramRepository(prisma)).listAll(actor).then((programs) => buildAdminProgramSidebarItems(programs, now))
       : loadProgramSidebarItems("active", {}, audience),
@@ -98,6 +99,8 @@ export default async function TopicDetailPage({ params, searchParams }: { params
       ? new PrismaStudentTeamRecruitmentQueryRepository(prisma).listLeaderTeams(actor.id)
       : Promise.resolve([]),
     new ProjectVotingService(new PrismaProjectVotingRepository(prisma)).getBallot(actor, topic.programId),
+    // 이 프로젝트를 채점하는 심사위원이면 상세에서 바로 채점 화면으로 간다.
+    prisma.topic.count({ where: { id: topicId, ...judgedTopicWhere(actor.id) } }).then((count) => count > 0),
   ]);
   // 지난 프로젝트 상세처럼 진행 중 상세에서도 바로 투표한다. 목록으로 돌아가지 않아도 된다.
   const canVoteHere = ballot?.phase === "OPEN" && ballot.candidates.some(({ id }) => id === topic.id);
@@ -153,6 +156,7 @@ export default async function TopicDetailPage({ params, searchParams }: { params
               <>
                 {topic.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={!hasApplicationAction} /> : null}
                 {workspaceLink}
+                {judging ? <Link href={`/advisor/${topic.id}`} className="button-secondary button-compact"><UiText>{"채점하기"}</UiText></Link> : null}
                 {repository ? <ProjectRepositoryCallout repository={repository} primary={!hasApplicationAction && !topic.serviceUrl} /> : null}
                 {joinGuide}
                 {hasApplicationAction ? <div className="min-w-32">{applicationAction}</div> : null}

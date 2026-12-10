@@ -49,7 +49,7 @@ export class AdvisorAdminService {
   constructor(private readonly repository: AdvisorAdminRepository) {}
 
   private assertAdmin(actor: CurrentActor) {
-    if (actor.role !== "ADMIN") throw new AdvisorOperationError("관리자만 자문위원을 관리할 수 있습니다.");
+    if (actor.role !== "ADMIN") throw new AdvisorOperationError("관리자만 외부 심사위원을 관리할 수 있습니다.");
   }
 
   async invite(actor: CurrentActor, input: { programId: string; name: string; email: string }) {
@@ -58,7 +58,7 @@ export class AdvisorAdminService {
     // 주인이 구글로 로그인할 때 이미 다른 방식으로 만들어진 계정과 부딪혀 들어오지 못한다.
     // 게다가 역할이 자문위원으로 굳어 학생이나 교수로 되돌아가지도 않는다.
     if (isPusanEmail(input.email)) {
-      throw new AdvisorOperationError("부산대학교 계정은 자문위원으로 등록할 수 없습니다. 교내 구성원은 구글 로그인으로 접속한 뒤 권한을 지정해 주세요.");
+      throw new AdvisorOperationError("부산대학교 계정은 외부 심사위원으로 등록할 수 없습니다. 교내 구성원은 구글 로그인으로 접속한 뒤 권한을 지정해 주세요.");
     }
     const invited = await this.repository.inviteAdvisor({ ...input, actorId: actor.id });
     if (invited.status === "EMAIL_TAKEN") {
@@ -67,10 +67,10 @@ export class AdvisorAdminService {
     // 같은 프로그램에 다시 초대하면 새 링크가 나가면서 예전 링크와 접속이 끊긴다. 채점 중인
     // 위원이 그 순간 튕기고 적던 점수가 날아간다. 재발급은 목록에서 따로 하도록 막는다.
     if (invited.status === "ALREADY_INVITED") {
-      throw new AdvisorOperationError("이미 이 프로그램에 초대된 자문위원입니다. 초대 링크가 필요하면 목록에서 다시 발급해 주세요.");
+      throw new AdvisorOperationError("이미 이 프로그램에 초대된 외부 심사위원입니다. 초대 링크가 필요하면 목록에서 다시 발급해 주세요.");
     }
     if (invited.status === "ACCOUNT_DISABLED") {
-      throw new AdvisorOperationError("탈퇴한 계정은 자문위원으로 다시 초대할 수 없습니다.");
+      throw new AdvisorOperationError("탈퇴한 계정은 외부 심사위원으로 다시 초대할 수 없습니다.");
     }
     const inviteToken = await this.issueTokenFor(actor, {
       invitationId: invited.invitationId,
@@ -89,13 +89,13 @@ export class AdvisorAdminService {
     this.assertAdmin(actor);
     const revived = await this.repository.reinviteAdvisor({ ...target, actorId: actor.id });
     if (revived.status === "NOT_FOUND") {
-      throw new AdvisorOperationError("이 프로그램에서 회수한 자문위원이 아닙니다.");
+      throw new AdvisorOperationError("이 프로그램에서 회수한 외부 심사위원이 아닙니다.");
     }
     if (revived.status === "ALREADY_INVITED") {
-      throw new AdvisorOperationError("이미 이 프로그램에 초대된 자문위원입니다. 초대 링크가 필요하면 목록에서 다시 발급해 주세요.");
+      throw new AdvisorOperationError("이미 이 프로그램에 초대된 외부 심사위원입니다. 초대 링크가 필요하면 목록에서 다시 발급해 주세요.");
     }
     if (revived.status === "ACCOUNT_DISABLED") {
-      throw new AdvisorOperationError("탈퇴한 계정은 자문위원으로 다시 초대할 수 없습니다.");
+      throw new AdvisorOperationError("탈퇴한 계정은 외부 심사위원으로 다시 초대할 수 없습니다.");
     }
     return this.issueTokenFor(actor, { invitationId: revived.invitationId, target });
   }
@@ -103,7 +103,7 @@ export class AdvisorAdminService {
   async reissueToken(actor: CurrentActor, target: AdvisorInvitationTarget) {
     this.assertAdmin(actor);
     const invitation = await this.repository.findActiveInvitation(target);
-    if (!invitation) throw new AdvisorOperationError("이 프로그램에 초대된 자문위원이 아닙니다.");
+    if (!invitation) throw new AdvisorOperationError("이 프로그램에 초대된 외부 심사위원이 아닙니다.");
     // 재발급은 살아 있는 초대의 링크만 바꾼다. 계정을 여는 일은 초대가 한다. 비활성 계정에
     // 링크를 내주면 위원에게는 "만료되었거나 회수되었습니다" 만 보이므로 여기서 끊고,
     // 계정까지 여는 자리(초대 회수 뒤 다시 초대)로 안내한다.
@@ -112,7 +112,7 @@ export class AdvisorAdminService {
     }
     // 멈춰 둔 심사에 새 링크를 내주면 그것도 열리지 않는다. 먼저 다시 열어야 한다.
     if (invitation.suspendedAt !== null) {
-      throw new AdvisorOperationError("심사를 멈춰 둔 자문위원입니다. 다시 열면 기존 링크가 그대로 열립니다.");
+      throw new AdvisorOperationError("심사를 멈춰 둔 외부 심사위원입니다. 다시 열면 기존 링크가 그대로 열립니다.");
     }
     const now = new Date();
     await this.repository.revokeTokens({ invitationId: invitation.id, revokedAt: now, actorId: actor.id, target });
@@ -136,7 +136,7 @@ export class AdvisorAdminService {
       suspendedAt: new Date(),
       actorId: actor.id,
     });
-    if (!suspended) throw new AdvisorOperationError("이 프로그램에 초대된 자문위원이 아닙니다.");
+    if (!suspended) throw new AdvisorOperationError("이 프로그램에 초대된 외부 심사위원이 아닙니다.");
   }
 
   /** 멈춰 둔 심사를 다시 연다. 위원이 가진 그 링크가 그대로 열린다. */
@@ -147,13 +147,13 @@ export class AdvisorAdminService {
       suspendedAt: null,
       actorId: actor.id,
     });
-    if (!resumed) throw new AdvisorOperationError("이 프로그램에 초대된 자문위원이 아닙니다.");
+    if (!resumed) throw new AdvisorOperationError("이 프로그램에 초대된 외부 심사위원이 아닙니다.");
   }
 
   async revoke(actor: CurrentActor, target: AdvisorInvitationTarget) {
     this.assertAdmin(actor);
     const revoked = await this.repository.revokeInvitation({ revokedAt: new Date(), actorId: actor.id, target });
-    if (!revoked) throw new AdvisorOperationError("이 프로그램에 초대된 자문위원이 아닙니다.");
+    if (!revoked) throw new AdvisorOperationError("이 프로그램에 초대된 외부 심사위원이 아닙니다.");
   }
 
   private async issueTokenFor(

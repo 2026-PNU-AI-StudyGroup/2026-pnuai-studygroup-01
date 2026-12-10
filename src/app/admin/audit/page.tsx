@@ -62,13 +62,13 @@ const actionLabel: Record<AuditAction, string> = {
   PROGRAM_RUBRIC_UPDATED: "프로그램 채점표 변경",
   PROGRAM_RUBRIC_ARCHIVED: "프로그램 채점표 삭제",
   PROGRAM_DIVISION_RUBRIC_MODE_CHANGED: "분과 채점표 모드 변경",
-  ADVISOR_REGISTERED: "자문위원 등록",
+  ADVISOR_REGISTERED: "외부 심사위원 등록",
   TEST_ACCOUNT_CREATED: "임시 학생 계정 생성",
   TEST_ACCOUNT_LINK_ISSUED: "임시 학생 계정 링크 발급",
   TEST_ACCOUNT_LINK_REVOKED: "임시 학생 계정 링크 회수",
-  ADVISOR_TOKEN_ISSUED: "자문위원 초대 링크 발급",
-  ADVISOR_TOKEN_REVOKED: "자문위원 초대 링크 회수",
-  ADVISOR_TEAMS_ASSIGNED: "자문위원 팀 할당",
+  ADVISOR_TOKEN_ISSUED: "외부 심사위원 초대 링크 발급",
+  ADVISOR_TOKEN_REVOKED: "외부 심사위원 초대 링크 회수",
+  ADVISOR_TEAMS_ASSIGNED: "외부 심사위원 팀 할당",
 };
 
 // 권한을 거두거나 막은 변경만 노란 알약. 나머지는 회색이다.

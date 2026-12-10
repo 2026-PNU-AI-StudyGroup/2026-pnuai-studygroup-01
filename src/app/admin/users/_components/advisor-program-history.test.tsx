@@ -25,14 +25,14 @@ describe("AdvisorProgramHistory", () => {
   it("참여 중과 회수된 프로그램을 함께 세우고 상태를 구분한다", () => {
     render(<AdvisorProgramHistory name="정민서" history={[serving, withdrawn]} />);
 
-    const list = screen.getByRole("list", { name: "정민서 자문위원 참여 프로그램" });
+    const list = screen.getByRole("list", { name: "정민서 외부 심사위원 참여 프로그램" });
     expect(within(list).getByText("2026학년도 CSE 졸업과제")).toBeInTheDocument();
     expect(within(list).getByText("제7회 PNU 창의융합AI해커톤")).toBeInTheDocument();
     expect(within(list).getByText("참여 중")).toBeInTheDocument();
     expect(within(list).getByText("회수됨")).toBeInTheDocument();
   });
 
-  it("프로그램 이름이 그 프로그램 자문위원 화면으로 가는 링크다", () => {
+  it("프로그램 이름이 그 프로그램 외부 심사위원 화면으로 가는 링크다", () => {
     // 잠그거나 다시 부르는 일은 그쪽에서 한다. 어느 프로그램인지 알아도 찾아가는 것이 일이었다.
     render(<AdvisorProgramHistory name="정민서" history={[serving, withdrawn]} />);
 

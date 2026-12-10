@@ -23,7 +23,7 @@ export function UserStatusForm({ userId, name, isActive, activeResponsibilityCou
         <UiText>
           {isActive
             ? "계정 상태는 프로그램 초대로 관리합니다."
-            : "프로그램 자문위원 화면에서 다시 초대하면 계정도 함께 활성화됩니다."}
+            : "프로그램 외부 심사위원 화면에서 다시 초대하면 계정도 함께 활성화됩니다."}
         </UiText>
       </p>
     );

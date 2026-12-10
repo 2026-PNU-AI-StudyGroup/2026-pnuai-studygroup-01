@@ -83,7 +83,7 @@ export default async function TeamEvaluationsPage({ params }: { params: Promise<
       : rows.length ? <UiText>{`평가표 ${rows.length}개의 채점이 모두 끝났습니다.`}</UiText> : null
     : released.length
       ? <>{released.map((row) => <UiText key={row.id}>{`${row.rubric.title} 총점은 ${row.total} / ${row.maximum}점입니다.`}</UiText>).flatMap((node, index) => index ? [" ", node] : [node])}</>
-      : advisorFeedback.length ? <UiText>{`자문위원 피드백 ${advisorFeedback.length}건이 있습니다.`}</UiText> : null;
+      : advisorFeedback.length ? <UiText>{`외부 심사위원 피드백 ${advisorFeedback.length}건이 있습니다.`}</UiText> : null;
   const hasSide = advisorFeedback.length > 0 || (isStaff && advisorEvaluations.length > 0);
 
   return (
@@ -133,7 +133,7 @@ export default async function TeamEvaluationsPage({ params }: { params: Promise<
           <div className="grid min-w-0 gap-3.5">
             {advisorFeedback.length ? (
               <section aria-labelledby="advisor-feedback-title" className={cardClass}>
-                <CardHead id="advisor-feedback-title" title={<UiText>{"자문위원 피드백"}</UiText>} count={<>{advisorFeedback.length}<UiText>{"건"}</UiText></>} />
+                <CardHead id="advisor-feedback-title" title={<UiText>{"외부 심사위원 피드백"}</UiText>} count={<>{advisorFeedback.length}<UiText>{"건"}</UiText></>} />
                 <ul>
                   {advisorFeedback.map((feedback) => (
                     <li key={feedback.id} className="border-t border-[var(--line)] px-5 py-3">
@@ -146,7 +146,7 @@ export default async function TeamEvaluationsPage({ params }: { params: Promise<
             ) : null}
             {isStaff && advisorEvaluations.length ? (
               <section aria-labelledby="advisor-scores-title" className={cardClass}>
-                <CardHead id="advisor-scores-title" title={<UiText>{"자문위원 점수"}</UiText>} count={<UiText>{"채점 총점"}</UiText>} />
+                <CardHead id="advisor-scores-title" title={<UiText>{"외부 심사위원 점수"}</UiText>} count={<UiText>{"채점 총점"}</UiText>} />
                 <ul className="text-[0.8125rem]">
                   {advisorEvaluations.map((evaluation) => (
                     <li key={evaluation.id} className="flex min-h-10 items-center justify-between gap-3 border-t border-[var(--line)] px-5">

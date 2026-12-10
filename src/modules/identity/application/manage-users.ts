@@ -93,7 +93,7 @@ export class UserAdministrationService {
     if (outcome === "SELF_DEMOTION") throw new UserAdministrationError("현재 로그인한 관리자 계정의 권한은 해제할 수 없습니다.");
     if (outcome === "LAST_ADMIN") throw new UserAdministrationError("마지막 관리자 계정의 권한은 해제할 수 없습니다.");
     if (outcome === "WITHDRAWN") throw new UserAdministrationError("탈퇴한 계정의 권한은 변경할 수 없습니다.");
-    if (outcome === "EXTERNAL_ADVISOR") throw new UserAdministrationError("외부 자문위원 계정은 관리자로 지정할 수 없습니다.");
+    if (outcome === "EXTERNAL_ADVISOR") throw new UserAdministrationError("외부 심사위원 계정은 관리자로 지정할 수 없습니다.");
     return outcome;
   }
 }
