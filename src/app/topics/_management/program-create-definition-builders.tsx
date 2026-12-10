@@ -78,8 +78,8 @@ export function ProgramCreateRubricBuilder({ divisionNames, rubrics, onChange }:
   const settingsTriggerRef = useRef<HTMLButtonElement | null>(null);
   const editingRubric = rubrics.find((rubric) => rubric.id === editingRubricId) ?? null;
   const scopeOptions = [
-    { value: "", label: "공통 채점표", description: "모든 트랙과 미분류 프로젝트에 적용" },
-    ...divisionNames.map((name) => ({ value: name, label: name, description: "이 트랙에만 적용" })),
+    { value: "", label: "공통 채점표", description: "모든 분과와 미분과 프로젝트에 적용" },
+    ...divisionNames.map((name) => ({ value: name, label: name, description: "이 분과에만 적용" })),
   ];
 
   function addRubric() {
@@ -169,8 +169,8 @@ function RubricSettingsDialog({ rubric, divisionNames, onSave, onRequestClose }:
   const currentDraft = draft;
 
   const scopeOptions = [
-    { value: "", label: "공통 채점표", description: "모든 트랙과 미분류 프로젝트에 적용" },
-    ...divisionNames.map((name) => ({ value: name, label: name, description: "이 트랙에만 적용" })),
+    { value: "", label: "공통 채점표", description: "모든 분과와 미분과 프로젝트에 적용" },
+    ...divisionNames.map((name) => ({ value: name, label: name, description: "이 분과에만 적용" })),
   ];
   const hasCriteria = currentDraft.criteria.length > 0;
   const canSave = Boolean(currentDraft.title.trim() && currentDraft.gradingDueAt && hasCriteria);

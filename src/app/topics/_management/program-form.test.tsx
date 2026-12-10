@@ -43,10 +43,12 @@ describe("ProgramForm", () => {
     expect(document.querySelector('input[name="rubricDefinitions"]')).toHaveValue("[]");
     expect(document.querySelector('input[name="reportDefinitions"]')).toHaveValue("[]");
 
+    fireEvent.click(screen.getByRole("button", { name: "보고서" }));
+    expect(screen.getByRole("heading", { name: "4. 보고서 (선택)" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "채점표" }));
     expect(screen.getByRole("heading", { name: "5. 채점표 (선택)" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "보고서" }));
-    expect(screen.getByRole("heading", { name: "6. 보고서 (선택)" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "투표" }));
+    expect(screen.getByRole("heading", { name: "6. 투표 (선택)" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "기본 정보" }));
     fireEvent.click(screen.getByRole("button", { name: "다음" }));
@@ -106,7 +108,7 @@ describe("ProgramForm", () => {
     const nextButton = screen.getByRole("button", { name: "다음" });
     fireEvent.click(nextButton);
 
-    expect(screen.getByRole("heading", { name: "6. 보고서 (선택)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "6. 투표 (선택)" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "프로그램 등록" })).not.toBe(nextButton);
     expect(screen.queryByText(/채점표에 평가 항목을 하나 이상 추가/)).not.toBeInTheDocument();
   });
@@ -158,12 +160,12 @@ describe("ProgramForm", () => {
     renderForm();
     fireEvent.click(screen.getByRole("button", { name: "운영 설정" }));
 
-    expect(screen.getByRole("radio", { name: "등록 프로젝트 직접 지원" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "관계자가 등록, 학생이 지원 (졸업과제 등)" })).toBeChecked();
     expect(screen.getByRole("spinbutton", { name: "팀 최대 인원" })).toHaveValue(6);
     expect(screen.queryByRole("spinbutton", { name: "팀 최소 인원" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /팀 최대 인원 (줄이기|늘리기)/ })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("radio", { name: "학생 팀 프로젝트 등록" }));
+    fireEvent.click(screen.getByRole("radio", { name: "학생이 등록, 관계자가 승인 (해커톤 등)" }));
     expect(screen.getByRole("spinbutton", { name: "팀 최소 인원" })).toHaveValue(2);
     expect(screen.getByRole("spinbutton", { name: "팀 최대 인원" })).toHaveValue(6);
     expect(screen.getByRole("group", { name: "팀 인원" })).toHaveTextContent("~");
@@ -183,7 +185,7 @@ describe("ProgramForm", () => {
     const actionBar = document.querySelector("[data-program-form-actions]");
     expect(actionBar).toContainElement(screen.getByRole("button", { name: "다음" }));
     expect(screen.queryByRole("button", { name: "프로그램 등록" })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "보고서" }));
+    fireEvent.click(screen.getByRole("button", { name: "투표" }));
     expect(actionBar).toContainElement(screen.getByRole("button", { name: "프로그램 등록" }));
     fireEvent.click(screen.getByRole("button", { name: "프로그램 등록" }));
     expect(screen.getByRole("heading", { name: "1. 기본 정보" })).toBeInTheDocument();

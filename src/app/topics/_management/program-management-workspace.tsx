@@ -41,10 +41,11 @@ import type { ReactNode } from "react";
 export const PROGRAM_MANAGEMENT_TABS: Array<{ key: ProgramManagementTab; label: string }> = [
   { key: "settings", label: "설정" },
   { key: "reports", label: "보고서" },
-  { key: "votes", label: "투표" },
+  // 평가 안은 하는 순서대로: 채점표를 만들고, 심사위원을 정하고, 점수를 모아 보고, 투표를 연다.
   { key: "rubric", label: "채점표" },
-  { key: "results", label: "집계" },
   { key: "advisors", label: "심사위원" },
+  { key: "results", label: "집계" },
+  { key: "votes", label: "투표" },
 ];
 
 /*
@@ -54,7 +55,7 @@ export const PROGRAM_MANAGEMENT_TABS: Array<{ key: ProgramManagementTab; label: 
 const TOP_TABS: Array<{ key: ProgramManagementTab; label: string }> = [
   { key: "settings", label: "설정" },
   { key: "reports", label: "보고서" },
-  { key: "votes", label: "평가" },
+  { key: "rubric", label: "평가" },
 ];
 
 function isEvaluationTab(tab: ProgramManagementTab) {
@@ -124,7 +125,7 @@ export function ProgramManagementHeader({ program, tab, pendingApprovalCount, fi
       />
       <UiNav aria-label="프로그램 관리 탭" className="flex gap-5 overflow-x-auto border-b border-[var(--line)]">
         {TOP_TABS.map((entry) => {
-          const active = entry.key === "votes" ? isEvaluationTab(tab) : entry.key === tab;
+          const active = entry.key === "rubric" ? isEvaluationTab(tab) : entry.key === tab;
           return (
             <Link
               key={entry.key}
@@ -237,7 +238,7 @@ export async function ProgramCreateWorkspace({ cancelHref }: { cancelHref: strin
     <div className="grid gap-4">
       <header>
         <h1 className="text-2xl font-bold leading-[1.875rem] text-[var(--ink)]"><UiText>{"새 프로그램"}</UiText></h1>
-        <p className="mt-1.5 text-sm text-[var(--muted)]"><UiText>{"기본 정보와 운영 설정, 일정을 정하면 등록할 수 있습니다. 투표, 채점표, 보고서는 나중에 관리 화면에서 더해도 됩니다."}</UiText></p>
+        <p className="mt-1.5 text-sm text-[var(--muted)]"><UiText>{"기본 정보와 운영 설정, 일정을 정하면 등록할 수 있습니다. 보고서, 채점표, 투표는 선택이고 나중에 관리 화면에서 더해도 됩니다."}</UiText></p>
       </header>
       <ProgramForm categoryOptions={categoryOptions} cancelHref={cancelHref} />
     </div>
