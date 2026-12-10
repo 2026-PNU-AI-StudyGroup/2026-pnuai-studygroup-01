@@ -255,9 +255,9 @@ export function ProgramVotingPanel({ programId, votingPolicy, divisionCount }: {
               </div>
             </div>
             <div className={formStyles.voteLimit}>
-              <strong><UiText>{"자문위원·관리자 1인당 최대 투표 수"}</UiText></strong>
+              <strong><UiText>{"외부 심사위원·관리자 1인당 최대 투표 수"}</UiText></strong>
               <div className={formStyles.voteLimitControl}>
-                <NumberField id="management-staff-vote-limit" name="staffVoteLimit" min={1} max={100} value={staffVoteLimit} onValueChange={(next) => setStaffVoteLimit(String(next))} aria-label="자문위원·관리자 1인당 최대 투표 수" required />
+                <NumberField id="management-staff-vote-limit" name="staffVoteLimit" min={1} max={100} value={staffVoteLimit} onValueChange={(next) => setStaffVoteLimit(String(next))} aria-label="외부 심사위원·관리자 1인당 최대 투표 수" required />
                 <span aria-hidden="true"><UiText>{"표"}</UiText></span>
               </div>
             </div>

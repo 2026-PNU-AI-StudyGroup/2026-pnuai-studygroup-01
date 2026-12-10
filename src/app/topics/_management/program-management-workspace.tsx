@@ -338,7 +338,7 @@ export async function ProgramManagementWorkspace({
         description="투표 기간, 1인당 표 수, 한도 적용 기준과 결과 공개 시점입니다."
         aside={(
           <div className="grid gap-2.5">
-            <p><UiText>{policy ? `${policy.voteLimitScope === "DIVISION" ? "분과마다" : "프로그램 전체에서"} 학생과 교수 ${policy.voteLimit}표, 자문위원과 관리자 ${policy.staffVoteLimit}표` : "투표를 쓰지 않습니다."}</UiText></p>
+            <p><UiText>{policy ? `${policy.voteLimitScope === "DIVISION" ? "분과마다" : "프로그램 전체에서"} 학생과 교수 ${policy.voteLimit}표, 외부 심사위원과 관리자 ${policy.staffVoteLimit}표` : "투표를 쓰지 않습니다."}</UiText></p>
             {votingResults ? <div className="[&>button]:min-h-8 [&>button]:px-3 [&>button]:py-1 [&>button]:text-[0.8125rem] [&>button]:font-medium"><ProjectVoteResultsDialog view={{ mode: "ADMIN", results: votingResults }} triggerLabel="득표현황" /></div> : null}
           </div>
         )}

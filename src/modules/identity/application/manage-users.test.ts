@@ -49,7 +49,7 @@ describe("관리자 권한 관리", () => {
   it("외부 자문위원과 탈퇴 계정의 권한 변경을 차단한다", async () => {
     const advisorRepository = { setAdminRole: vi.fn().mockResolvedValue("EXTERNAL_ADVISOR") } as unknown as UserAdministrationRepository;
     await expect(new UserAdministrationService(advisorRepository).setAdminRole(admin, "advisor-1", true))
-      .rejects.toThrow("외부 자문위원 계정은 관리자로 지정할 수 없습니다.");
+      .rejects.toThrow("외부 심사위원 계정은 관리자로 지정할 수 없습니다.");
     const withdrawnRepository = { setAdminRole: vi.fn().mockResolvedValue("WITHDRAWN") } as unknown as UserAdministrationRepository;
     await expect(new UserAdministrationService(withdrawnRepository).setAdminRole(admin, "student-9", true))
       .rejects.toThrow("탈퇴한 계정의 권한은 변경할 수 없습니다.");

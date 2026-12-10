@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import { saveAdvisorScoresAction, type AdvisorReviewState } from "@/app/advisor/_actions/advisor-review-actions";
@@ -17,6 +18,7 @@ export function AdvisorScoringForm({
   dueAt,
   criteria,
   readOnly,
+  next,
 }: {
   topicId: string;
   rubricId: string;
@@ -24,6 +26,8 @@ export function AdvisorScoringForm({
   dueAt: Date;
   criteria: Array<{ id: string; label: string; maxPoints: number; points: number | null }>;
   readOnly: boolean;
+  /** 저장한 뒤 바로 넘어갈 곳. 맨 위 버튼까지 다시 올라가지 않게 저장 버튼 옆에 둔다. */
+  next?: { href: string; label: string };
 }) {
   const [state, action, pending] = useActionState(saveAdvisorScoresAction, initialState);
   const [points, setPoints] = useState(() => Object.fromEntries(criteria.map((criterion) => [criterion.id, criterion.points ?? 0])));
@@ -75,8 +79,11 @@ export function AdvisorScoringForm({
         {readOnly ? (
           <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"채점 기간이 종료되었습니다."}</UiText></p>
         ) : (
-          <button className="button-primary button-compact" disabled={pending}><UiText>{pending ? "저장 중" : "점수 저장"}</UiText></button>
+          <button className={`${state.status === "success" && next ? "button-secondary" : "button-primary"} button-compact`} disabled={pending}><UiText>{pending ? "저장 중" : "점수 저장"}</UiText></button>
         )}
+        {state.status === "success" && next ? (
+          <Link href={next.href} className="button-primary button-compact"><UiText>{next.label}</UiText></Link>
+        ) : null}
       </div>
     </form>
   );

@@ -2,7 +2,7 @@ import type { UserRole } from "@/modules/identity/domain/user-role";
 
 export type QuickReferenceTask = { role: UserRole; task: string; path: string };
 
-const SECTION_ROLE: Record<string, UserRole> = { "학생": "STUDENT", "교수": "PROFESSOR", "관리자": "ADMIN", "외부 자문위원": "ADVISOR" };
+const SECTION_ROLE: Record<string, UserRole> = { "학생": "STUDENT", "교수": "PROFESSOR", "관리자": "ADMIN", "외부 심사위원": "ADVISOR" };
 
 /** 빠른 참조 표의 "할 일 | 버튼 순서" 줄을 역할별로 뽑는다. */
 export function parseQuickReferenceTasks(markdown: string): QuickReferenceTask[] {
@@ -50,7 +50,7 @@ export function menuForPage(page: string | null, role: UserRole): string {
     case "project-approvals": return "프로젝트 승인";
     case "admin": return "운영 관리";
     case "professor": return "주제 관리";
-    case "advisor": return "담당 프로젝트";
+    case "advisor": return "심사";
     case "account": return "내 계정";
     case "notifications": return "알림";
     default: return "기타";

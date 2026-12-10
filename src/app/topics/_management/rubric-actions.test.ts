@@ -43,9 +43,9 @@ describe("채점표 관리 액션", () => {
     });
   });
 
-  it("자문위원 평가가 있으면 채점표 삭제를 차단한다", async () => {
+  it("외부 심사위원 평가가 있으면 채점표 삭제를 차단한다", async () => {
     transaction.$queryRaw.mockResolvedValue([{ id: programId, startsAt: new Date(), endsAt: new Date() }]);
-    transaction.rubricDefinition.findFirst.mockResolvedValue({ title: "외부 자문위원 기술 검토" });
+    transaction.rubricDefinition.findFirst.mockResolvedValue({ title: "외부 심사위원 기술 검토" });
     transaction.rubricScore.findFirst.mockResolvedValue(null);
     transaction.advisorEvaluation.findFirst.mockResolvedValue({ id: "advisor-evaluation-1" });
 

@@ -22,8 +22,8 @@ describe("referenceForRole", () => {
     expect(text).not.toContain("## 학생");
   });
 
-  it("자문위원 장을 찾는다", () => {
-    expect(referenceForRole("ADVISOR", reference)).toContain("## 외부 자문위원");
+  it("외부 심사위원 장을 찾는다", () => {
+    expect(referenceForRole("ADVISOR", reference)).toContain("## 외부 심사위원");
   });
 });
 

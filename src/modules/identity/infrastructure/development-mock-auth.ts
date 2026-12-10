@@ -18,7 +18,7 @@ export const DEVELOPMENT_MOCK_ACCOUNTS = {
   },
   ADVISOR: {
     id: "30000000-0000-4000-8000-000000000001",
-    label: "자문위원 화면 열기",
+    label: "외부 심사위원 화면 열기",
     description: "담당 프로젝트의 평가와 피드백 화면을 확인합니다.",
   },
 } as const satisfies Record<UserRole, { id: string; label: string; description: string }>;

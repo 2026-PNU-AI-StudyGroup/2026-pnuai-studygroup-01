@@ -23,7 +23,7 @@ describe("WithdrawAccountService", () => {
 
   // 자문위원이 탈퇴하면 토큰 로그인·관리자 목록·재등록·재활성화 네 경로가 모두 막혀
   // 관리자도 되살릴 수 없다. 저장소에 닿기 전에 막는다.
-  it("자문위원은 스스로 탈퇴할 수 없다", async () => {
+  it("외부 심사위원은 스스로 탈퇴할 수 없다", async () => {
     const { service, withdraw } = serviceWith("WITHDRAWN");
     await expect(service.execute(actorOf("ADVISOR"))).rejects.toThrow(AccountWithdrawalError);
     expect(withdraw).not.toHaveBeenCalled();

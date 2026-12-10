@@ -30,7 +30,7 @@ export function AdvisorProgramHistory({ name, history }: { name: string; history
       <summary className="cursor-pointer list-none text-right text-xs font-medium text-[var(--primary)] hover:underline hover:underline-offset-[3px]">
         <UiText>{serving > 0 ? `더보기 · 참여 중 ${serving}개 / 전체 ${history.length}개` : `더보기 · 지난 프로그램 ${history.length}개`}</UiText>
       </summary>
-      <ul aria-label={`${name} 자문위원 참여 프로그램`} className="mt-2 grid gap-1.5">
+      <ul aria-label={`${name} 외부 심사위원 참여 프로그램`} className="mt-2 grid gap-1.5">
         {history.map((row) => (
           <li key={row.programId} className="flex flex-wrap items-center gap-2 text-xs">
             {row.revokedAt !== null ? (

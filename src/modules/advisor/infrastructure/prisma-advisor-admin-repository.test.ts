@@ -372,7 +372,7 @@ describe("PrismaAdvisorAdminRepository.reinviteAdvisor", () => {
     await expect(repository.reinviteAdvisor(reinvite)).resolves.toEqual({ status: "NOT_FOUND" });
   });
 
-  it("자문위원이 아닌 계정은 거절한다", async () => {
+  it("외부 심사위원이 아닌 계정은 거절한다", async () => {
     const { client } = clientForReinvite({ revokedAt: new Date("2026-09-01T00:00:00Z"), role: "STUDENT" });
     const repository = new PrismaAdvisorAdminRepository(client);
 

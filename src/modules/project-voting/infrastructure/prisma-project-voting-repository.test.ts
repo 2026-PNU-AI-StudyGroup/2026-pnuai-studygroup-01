@@ -112,7 +112,7 @@ describe("PrismaProjectVotingRepository 표 반영", () => {
   const addInput = { programId: "program-1", voterId: "voter-1", topicId: "topic-2", intent: "ADD" as const, votedAt: new Date("2026-08-10T00:00:00Z") };
   const removeInput = { ...addInput, intent: "REMOVE" as const };
 
-  it("자문위원에게는 staffVoteLimit을 적용해 한 표 더 받는다", async () => {
+  it("외부 심사위원에게는 staffVoteLimit을 적용해 한 표 더 받는다", async () => {
     const { client, transaction } = voteClient("ADVISOR", 1, 5);
     await expect(new PrismaProjectVotingRepository(client).setVote(addInput)).resolves.toMatchObject({
       status: "SAVED",
@@ -125,7 +125,7 @@ describe("PrismaProjectVotingRepository 표 반영", () => {
 
   // 화면에서 감추는 것만으로는 부족하다. 링크를 아는 위원이 다른 프로그램에 직접 요청을
   // 보낼 수 있으므로 표를 쓰는 자리에서 초대를 다시 확인한다.
-  it("초대받지 않은 프로그램에서는 자문위원의 표를 받지 않는다", async () => {
+  it("초대받지 않은 프로그램에서는 외부 심사위원의 표를 받지 않는다", async () => {
     const { client, transaction } = voteClient("ADVISOR", 1, 5, { advisorInvited: false });
     await expect(new PrismaProjectVotingRepository(client).setVote(addInput))
       .resolves.toEqual({ status: "NOT_INVITED" });

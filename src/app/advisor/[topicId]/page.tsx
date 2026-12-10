@@ -32,7 +32,15 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
     listAssignedProjects(prisma, actor.id),
   ]);
   // 목록으로 돌아가지 않고 다음 프로젝트로 바로 넘어간다.
-  const next = nextAssignedProject(projects, topic.id, await reviewProgress(prisma, actor.id, projects.flatMap(({ team }) => team ? [team.id] : [])));
+  const progress = await reviewProgress(prisma, actor.id, projects.flatMap(({ team }) => team ? [team.id] : []));
+  const next = nextAssignedProject(projects, topic.id, progress);
+  // 채점표가 붙은 팀 가운데 아직 다 저장하지 않은 팀. 전체에서 몇 번째인지, 다 끝났는지 알려 준다.
+  const scorable = [...progress.values()].filter(({ rubrics }) => rubrics > 0);
+  const remainingTeams = scorable.filter(({ rubrics, scored }) => scored < rubrics).length;
+  const allScored = scorable.length > 0 && remainingTeams === 0;
+  const nextStep = next?.unscored
+    ? { href: `/advisor/${next.project.id}`, label: "다음 채점할 프로젝트" }
+    : allScored ? { href: "/advisor", label: "심사 목록으로" } : undefined;
   const now = new Date();
   const repository = topic.team ? resolveShowcaseRepository({ artifacts: topic.team.artifacts, sourceUrl: topic.sourceUrl }) : null;
   const showcaseArtifacts = (topic.team?.artifacts ?? []).map(({ fileId, externalUrl, ...artifact }) => ({ ...artifact, fileId: fileId ?? undefined, externalUrl: externalUrl ?? undefined }));
@@ -47,6 +55,7 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
     <>
       <b className="font-semibold"><UiText>{savedCount === rubrics.length ? `채점표 ${rubrics.length}개를 모두 저장했습니다.` : `채점표 ${rubrics.length}개 중 ${savedCount}개를 저장했습니다.`}</UiText></b>
       {dueDays !== null ? <>{" "}<UiText>{dueDays === 0 ? "채점 마감이 오늘입니다." : `채점 마감까지 ${dueDays}일 남았습니다.`}</UiText></> : null}
+      {scorable.length ? <>{" "}<UiText>{allScored ? `전체 ${scorable.length}팀 채점을 모두 마쳤습니다.` : `전체 ${scorable.length}팀 중 ${remainingTeams}팀이 남았습니다.`}</UiText></> : null}
     </>
   ) : programEnded ? <UiText>{"프로그램이 종료되어 더 이상 작성할 수 없습니다."}</UiText> : undefined;
 
@@ -61,6 +70,7 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
           finding={finding}
           actions={(
             <>
+              <Link href="/advisor" className="button-secondary button-compact"><UiText>{"심사 목록"}</UiText></Link>
               {/* 심사는 서비스와 저장소를 직접 열어 보며 한다. 결과물 목록 속에서 찾지 않게 머리에 둔다. */}
               {topic.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={false} /> : null}
               {repository ? <ProjectRepositoryCallout repository={repository} /> : null}
@@ -133,6 +143,7 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
                   dueAt={rubric.gradingDueAt}
                   criteria={rubric.criteria}
                   readOnly={now > rubric.gradingDueAt}
+                  next={nextStep}
                 />
               )) : (
                 <section aria-labelledby="advisor-project-scoring" className={cardClass}>

@@ -27,7 +27,7 @@ describe("AdvisorAdminService", () => {
     expect(repo.inviteAdvisor).toHaveBeenCalledOnce();
   });
 
-  it("부산대학교 계정은 자문위원으로 초대하지 않는다", async () => {
+  it("부산대학교 계정은 외부 심사위원으로 초대하지 않는다", async () => {
     const repo = repository();
     const service = new AdvisorAdminService(repo);
     await expect(service.invite(admin, { programId: "prog-1", name: "김교수", email: "prof@pusan.ac.kr" }))
