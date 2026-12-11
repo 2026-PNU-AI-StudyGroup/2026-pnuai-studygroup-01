@@ -489,7 +489,7 @@ function TopicFormEditor({ action: createTopic, programs, defaultProgramId, succ
         <FormField id="topic-title" label="프로젝트명">
           <TextInput id="topic-title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} required />
         </FormField>
-        <FormField id="topic-description" label="설명">
+        <FormField id="topic-description" label="프로젝트 소개">
           <Textarea id="topic-description" name="description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={10000} required rows={4} />
         </FormField>
         <input type="hidden" name="recruitmentEnabled" value={String(recruitmentEnabled)} />
@@ -506,7 +506,7 @@ function TopicFormEditor({ action: createTopic, programs, defaultProgramId, succ
         <FormField id="topic-role-expectations" label="예상 역할">
           <UiTextarea id="topic-role-expectations" name="roleExpectations" value={roleExpectations} onChange={(e) => setRoleExpectations(e.target.value)} maxLength={500} required rows={3} className="form-control" placeholder="예: 프론트엔드 구현과 사용자 테스트" />
         </FormField>
-        <FormField id="topic-availability" label="활동 가능 시간 조건">
+        <FormField id="topic-availability" label="활동 조건">
           <UiTextarea id="topic-availability" name="availabilityRequirement" value={availabilityRequirement} onChange={(e) => setAvailabilityRequirement(e.target.value)} maxLength={500} required rows={3} className="form-control" placeholder="예: 매주 수요일 18시 정기 회의 참여" />
         </FormField>
       </FormSection>

@@ -142,8 +142,6 @@ vi.mock("@/app/topics/_components/project-search-form", () => ({ ProjectSearchFo
 vi.mock("@/app/topics/_components/admin-project-operations-summary", () => ({ AdminProjectOperationsSummary: () => null }));
 vi.mock("@/app/topics/_components/project-registration-modal", () => ({ ProjectRegistrationModal: () => null }));
 vi.mock("@/app/topics/_components/student-project-registration-link", () => ({ StudentProjectRegistrationLink: () => null }));
-vi.mock("@/modules/announcement/ui/program-announcement-create-modal", () => ({ ProgramAnnouncementCreateModal: () => null }));
-vi.mock("@/app/topics/_actions/create-program-announcement-action", () => ({ createProgramAnnouncementAction: vi.fn() }));
 
 const emptyPage = { items: [], total: 0, page: 1, totalPages: 1 };
 const emptyArchive = { projects: [], programs: [], total: 0, page: 1, totalPages: 1 };

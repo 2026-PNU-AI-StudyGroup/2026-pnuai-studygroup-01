@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return getLocalizedMetadata("프로젝트 관리");
 }
 
-// 프로젝트, 검토 대기, 정원, 모집 마감, 상태, 할 일. 목록 폭이 48rem 아래면 프로젝트 이름 밑으로 흐른다.
+// 프로젝트, 검토 대기, 모집 인원, 모집 마감, 상태, 할 일. 목록 폭이 48rem 아래면 프로젝트 이름 밑으로 흐른다.
 // 할 일 칸(모집 마감 버튼, 관리자의 재검토 요청 양식)은 내용 폭이라, 머리글과 줄이 subgrid 로 한 격자를 나눠 써야 칸이 맞는다.
 const tableGrid = "@min-[48rem]:grid @min-[48rem]:grid-cols-[minmax(0,1fr)_5rem_4rem_6.5rem_4.5rem_auto] @min-[48rem]:gap-x-4";
 const subgridRow = "@min-[48rem]:col-span-full @min-[48rem]:grid @min-[48rem]:grid-cols-subgrid";
@@ -70,7 +70,7 @@ export default async function ProfessorTopicsPage({ searchParams }: { searchPara
           <div aria-hidden="true" className={`hidden h-9 items-center px-5 text-xs text-[var(--muted)] ${subgridRow}`}>
             <span><UiText>{"프로젝트"}</UiText></span>
             <span className="text-right"><UiText>{"검토 대기"}</UiText></span>
-            <span className="text-right"><UiText>{"정원"}</UiText></span>
+            <span className="text-right"><UiText>{"모집 인원"}</UiText></span>
             <span className="text-right"><UiText>{"모집 마감"}</UiText></span>
             <span><UiText>{"상태"}</UiText></span>
             <span />

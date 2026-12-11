@@ -34,11 +34,14 @@ export default async function NewAnnouncementPage({ searchParams }: { searchPara
   const requested = draft?.target || query.target;
   const requestedTarget = Array.isArray(requested) ? requested[0] : requested;
   const initialTeam = targets.teams.find((team) => `team:${team.id}` === requestedTarget);
-  if (!initialTeam && !canCreateSystemAnnouncement(actor.role)) redirect("/announcements");
-  const draftProgram = !initialTeam && draft?.target.startsWith("program:") && targets.programs.some((program) => `program:${program.id}` === draft.target);
-  const initialTarget = initialTeam ? `team:${initialTeam.id}` : draftProgram && draft ? draft.target : "";
-  const listHref = initialTeam ? `/projects/${initialTeam.projectId}/announcements` : "/announcements";
+  // 프로그램 화면의 "새 공지 작성"은 그 프로그램을 대상으로 들고 온다. 교수도 소관 프로그램이면 쓸 수 있다.
+  const initialProgram = initialTeam ? undefined : targets.programs.find((program) => `program:${program.id}` === requestedTarget);
+  if (!initialTeam && !initialProgram && !canCreateSystemAnnouncement(actor.role)) redirect("/announcements");
+  const initialTarget = initialTeam ? `team:${initialTeam.id}` : initialProgram ? `program:${initialProgram.id}` : "";
+  const listHref = initialTeam ? `/projects/${initialTeam.projectId}/announcements` : initialProgram && !draft ? `/topics?programId=${encodeURIComponent(initialProgram.id)}` : "/announcements";
   const systemScope = !initialTeam;
+  // 관리자가 아니면 대상을 바꿀 수 없다(고른 프로그램이나 팀 하나뿐이다).
+  const lockedLabel = initialTeam?.name ?? (initialProgram && !canCreateSystemAnnouncement(actor.role) ? initialProgram.name : undefined);
 
   return (
     <AppShell
@@ -67,8 +70,8 @@ export default async function NewAnnouncementPage({ searchParams }: { searchPara
             initialContent={draft?.content}
             initialTarget={initialTarget}
             initialVisibility={systemScope ? "AUTHENTICATED" : "TARGET_MEMBERS"}
-            targetLocked={!systemScope}
-            targetLabel={systemScope ? undefined : initialTeam.name}
+            targetLocked={Boolean(lockedLabel)}
+            targetLabel={lockedLabel}
           />
         </div>
       </ExplorerLayout>

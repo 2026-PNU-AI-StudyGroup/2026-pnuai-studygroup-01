@@ -30,8 +30,6 @@ import {
   canWriteAnnouncementTarget,
 } from "@/modules/announcement/application/manage-announcements";
 import { canCreateAnnouncement } from "@/modules/announcement/domain/announcement-policy";
-import { ProgramAnnouncementCreateModal } from "@/modules/announcement/ui/program-announcement-create-modal";
-import { createProgramAnnouncementAction } from "@/app/topics/_actions/create-program-announcement-action";
 import { resolveAnnouncementAudience } from "@/modules/announcement/infrastructure/announcement-audience";
 import { PrismaAnnouncementRepository } from "@/modules/announcement/infrastructure/prisma-announcement-repository";
 import { announcementDeleteControls } from "@/app/_components/announcement-delete-controls";
@@ -195,11 +193,12 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
     if (!programId) return [];
     return announcementService.listForProgram(await announcementAudiencePromise, programId);
   };
-  const programAnnouncementCreateHref = async (programId: string | undefined, closeHref: string) => {
+  const programAnnouncementCreateHref = async (programId: string | undefined) => {
     if (!programId || !canCreateAnnouncement(actor.role)) return undefined;
     const audience = await announcementAudiencePromise;
     if (!canWriteAnnouncementTarget(actor, audience, { teamId: null, programId })) return undefined;
-    return `${closeHref}${closeHref.includes("?") ? "&" : "?"}modal=announcement-new`;
+    // 공지 작성은 한 화면(공지 작성)에서 한다. 이 프로그램을 대상으로 골라 둔 채 연다.
+    return `/announcements/new?target=${encodeURIComponent(`program:${programId}`)}`;
   };
   let content: ReactNode;
   let panel: ReactNode;
@@ -286,7 +285,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
       programId ? votingService.getBallot(actor, programId) : Promise.resolve(undefined),
       loadVotingResults(programId),
       listProgramAnnouncements(programId),
-      programAnnouncementCreateHref(programId, closeAnnouncementHref),
+      programAnnouncementCreateHref(programId),
     ]);
     const adminProjectData = actor.role === "ADMIN"
       ? await adminProjectCardDataService.execute(actor, archive.projects.map(({ topicId }) => topicId))
@@ -317,7 +316,6 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
               returnHref={closeAnnouncementHref}
             />
           )}
-          overlays={firstSearchParam(params.modal) === "announcement-new" && announcementCreateHref && programId && selectedProgram ? <ProgramAnnouncementCreateModal programId={programId} programName={selectedProgram.name} closeHref={closeAnnouncementHref} createAction={createProgramAnnouncementAction} /> : null}
         >
           <PastProjectsView {...archive} query={query} programId={programId} divisionId={divisionId} divisions={selectedProgram?.divisions ?? []} ballot={ballot ?? undefined} votingResults={votingResults ?? undefined} adminProjectData={adminProjectData} search={<ProjectSearchForm view="past" programId={programId} query={query} divisionId={divisionId} />} />
         </ProjectExplorerView>
@@ -385,7 +383,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
       programId ? votingService.getBallot(actor, programId) : Promise.resolve(undefined),
       loadVotingResults(programId),
       listProgramAnnouncements(programId),
-      programAnnouncementCreateHref(programId, closeRegistrationHref),
+      programAnnouncementCreateHref(programId),
       registrationRequested ? programService.listStudentCreatableOpen() : Promise.resolve([]),
       registrationRequested
         ? approvalService.listProfessors()
@@ -464,7 +462,6 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
                   closeHref={closeRegistrationHref}
                 />
               ) : null}
-              {firstSearchParam(params.modal) === "announcement-new" && announcementCreateHref && programId && selectedProgram ? <ProgramAnnouncementCreateModal programId={programId} programName={selectedProgram.name} closeHref={closeRegistrationHref} createAction={createProgramAnnouncementAction} /> : null}
             </>
           )}
         >

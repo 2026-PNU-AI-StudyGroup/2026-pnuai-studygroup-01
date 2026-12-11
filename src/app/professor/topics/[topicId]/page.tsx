@@ -96,7 +96,7 @@ export default async function ManagedTopicPage({ params }: { params: Promise<{ t
                         </dd>
                       </div>
                       <div className="flex items-baseline justify-between gap-3 border-t border-[var(--line)] py-2">
-                        <dt className="text-[var(--muted)]"><UiText>{"모집 정원"}</UiText></dt>
+                        <dt className="text-[var(--muted)]"><UiText>{"모집 인원"}</UiText></dt>
                         <dd className="tabular-nums text-[var(--ink)]">{topic.capacity}<UiText>{"명"}</UiText></dd>
                       </div>
                       <div className="flex items-baseline justify-between gap-3 border-t border-[var(--line)] py-2">
