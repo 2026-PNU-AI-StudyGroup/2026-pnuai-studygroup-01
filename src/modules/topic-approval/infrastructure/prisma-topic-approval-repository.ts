@@ -7,7 +7,7 @@ import { createTopicApprovalNotification } from "@/modules/notification/infrastr
 import { enqueueEmailEvents } from "@/modules/email/infrastructure/email-events";
 import type { PendingApprovalCountByProgram, TopicApprovalListFilter, TopicApprovalRepository, TopicApprovalRequestPage } from "@/modules/topic-approval/application/manage-topic-approvals";
 import type { TopicDraft } from "@/modules/topic/application/topic-ports";
-import { professorAccountWhere } from "@/modules/identity/infrastructure/professor-access-lookup";
+import { adminHasProfessorAccess, professorAccountWhere } from "@/modules/identity/infrastructure/professor-access-lookup";
 import { enqueueTranslations } from "@/modules/translation/application/translation-queue";
 
 const DECISION_ATTEMPTS = 3;
@@ -19,8 +19,11 @@ function visibleApprovalRequest(actor: TopicApprovalViewer): Prisma.TopicApprova
   if (actor.role === "PROFESSOR") {
     return { route: "PROFESSOR", requestedProfessorId: actor.id };
   }
-  // 교수 권한도 가진 관리자는 학생이 자기를 검토 교수로 고른 요청도 함께 본다.
-  return { OR: [{ route: "ADMIN" }, { route: "PROFESSOR", requestedProfessorId: actor.id }] };
+  // 교수 권한도 가진 관리자는 학생이 자기를 검토 교수로 고른 요청도 함께 본다. 회수되면 다시 안 보인다.
+  if (actor.role === "ADMIN" && actor.professorAccess) {
+    return { OR: [{ route: "ADMIN" }, { route: "PROFESSOR", requestedProfessorId: actor.id }] };
+  }
+  return { route: "ADMIN" };
 }
 
 // 프로그램 운영 알림 수신자. 담당 관리자를 지정한 프로그램은 그 사람들에게만 보내고,
@@ -399,6 +402,12 @@ export class PrismaTopicApprovalRepository implements TopicApprovalRepository {
         });
         if (!initialRequest || initialRequest.status !== "PENDING") return "UNAVAILABLE";
         if (!canDecideApprovalRequest(initialRequest, input)) return "FORBIDDEN";
+        // 교수 권한을 회수당한 관리자는 그 전에 자기 앞으로 온 요청도 결정하지 못한다.
+        if (
+          initialRequest.route === "PROFESSOR"
+          && input.actorRole === "ADMIN"
+          && !await adminHasProfessorAccess(transaction, input.actorId)
+        ) return "FORBIDDEN";
 
         if (input.decision === "REJECT") {
           const request = await lockApprovalRequest(transaction, input.requestId);

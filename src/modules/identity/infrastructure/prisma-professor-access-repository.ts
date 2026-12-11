@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { activeResponsibilityTopicCount } from "@/modules/identity/infrastructure/professor-access-lookup";
 import { adminProfessorOwnTopicWhere } from "@/modules/project-assistant/infrastructure/project-supervisor-authorization";
 
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
@@ -26,7 +27,11 @@ export class PrismaProfessorAccessRepository implements ProfessorAccessRepositor
       where: { email: { in: entries.map(({ email }) => email) } },
       select: { id: true, email: true, name: true, role: true },
     });
-    const userIds = users.map(({ id }) => id);
+    // 관리자는 승인만 해도 담당자로 남으므로 따로 직접 맡은 주제만 센다.
+    const userIds = users.filter(({ role }) => role !== "ADMIN").map(({ id }) => id);
+    const adminCounts = new Map(await Promise.all(users
+      .filter(({ role }) => role === "ADMIN")
+      .map(async (user) => [user.id, await activeResponsibilityTopicCount(this.client, user)] as const)));
     const activeTopics = userIds.length ? await this.client.topic.findMany({
         where: { managerId: { in: userIds }, status: "ACTIVE" },
         select: { id: true, managerId: true },
@@ -41,7 +46,7 @@ export class PrismaProfessorAccessRepository implements ProfessorAccessRepositor
     }
     const accountByEmail = new Map(users.map(({ id, email, ...account }) => [email, {
       account,
-      activeResponsibilityCount: responsibilityIdsByUserId.get(id)?.size ?? 0,
+      activeResponsibilityCount: adminCounts.get(id) ?? responsibilityIdsByUserId.get(id)?.size ?? 0,
     }]));
     return entries.map((entry) => ({
       ...entry,

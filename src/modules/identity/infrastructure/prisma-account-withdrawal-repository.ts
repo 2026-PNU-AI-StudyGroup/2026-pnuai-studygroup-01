@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import { activeResponsibilityTopicCount } from "@/modules/identity/infrastructure/professor-access-lookup";
 import type { AccountWithdrawalRepository, WithdrawAccountOutcome } from "@/modules/identity/application/withdraw-account";
 import { enqueueEmailEvents } from "@/modules/email/infrastructure/email-events";
 
@@ -27,10 +28,8 @@ export class PrismaAccountWithdrawalRepository implements AccountWithdrawalRepos
         const activeAdmins = await transaction.user.count({ where: { role: "ADMIN", accountStatus: "ACTIVE" } });
         if (activeAdmins <= 1) return "LAST_ADMIN";
       }
-      if (user.role === "PROFESSOR") {
-        const activeProjects = await transaction.topic.count({ where: { managerId: user.id, status: "ACTIVE", program: { endsAt: { gt: withdrawnAt } } } });
-        if (activeProjects > 0) return "ACTIVE_PROJECTS";
-      }
+      // 교수, 그리고 교수 권한 관리자는 직접 맡은 진행 중 프로젝트가 있으면 탈퇴하지 못한다.
+      if (await activeResponsibilityTopicCount(transaction, user, { program: { endsAt: { gt: withdrawnAt } } }) > 0) return "ACTIVE_PROJECTS";
       if (user.role === "STUDENT") {
         const preTeamLeadership = await transaction.studentTeam.count({ where: { leaderId: user.id, deletedAt: null } });
         if (preTeamLeadership > 0) return "STUDENT_TEAM_LEADER";
