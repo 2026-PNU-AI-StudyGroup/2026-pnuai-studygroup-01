@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import { activeProfessorAccessEmails, activeResponsibilityTopicCount } from "@/modules/identity/infrastructure/professor-access-lookup";
 import { enqueueEmailEvents } from "@/modules/email/infrastructure/email-events";
 import type { ManagedUserPage, SetAdminRoleOutcome, UserAdministrationRepository, UserListFilters } from "@/modules/identity/application/manage-users";
 
@@ -42,6 +43,11 @@ export class PrismaUserAdministrationRepository implements UserAdministrationRep
       : [];
     const lastSignInByUserId = new Map(lastSignIns.map((row) => [row.userId, row._max.createdAt]));
     const professorIds = users.filter(({ role }) => role === "PROFESSOR").map(({ id }) => id);
+    // 교수 권한 관리자는 직접 맡은 주제만 담당으로 센다. 관리자는 몇 명뿐이라 한 명씩 센다.
+    const professorAccessEmails = users.some(({ role }) => role === "ADMIN") ? await activeProfessorAccessEmails(this.client) : new Set<string>();
+    const adminProfessorCounts = new Map(await Promise.all(users
+      .filter(({ role, email }) => role === "ADMIN" && professorAccessEmails.has(email))
+      .map(async (user) => [user.id, await activeResponsibilityTopicCount(this.client, user)] as const)));
     const activeTopics = professorIds.length
       ? await this.client.topic.findMany({
         where: { managerId: { in: professorIds }, status: "ACTIVE" },
@@ -65,7 +71,7 @@ export class PrismaUserAdministrationRepository implements UserAdministrationRep
       accountStatus: user.accountStatus,
       createdAt: user.createdAt,
       lastSignedInAt: lastSignInByUserId.get(user.id) ?? undefined,
-      activeResponsibilityCount: responsibilityIdsByUserId.get(user.id)?.size ?? 0,
+      activeResponsibilityCount: adminProfessorCounts.get(user.id) ?? responsibilityIdsByUserId.get(user.id)?.size ?? 0,
     }));
     return { items, page, totalPages, total };
   }
@@ -87,13 +93,8 @@ export class PrismaUserAdministrationRepository implements UserAdministrationRep
         const activeAdmins = await transaction.user.count({ where: { role: "ADMIN", accountStatus: "ACTIVE" } });
         if (activeAdmins <= 1) return "LAST_ADMIN";
       }
-      if (!input.isActive && target.role === "PROFESSOR") {
-        const [activeTopicCount, activeTeamCount] = await Promise.all([
-          transaction.topic.count({ where: { managerId: target.id, status: "ACTIVE" } }),
-          Promise.resolve(0),
-        ]);
-        if (activeTopicCount > 0 || activeTeamCount > 0) return "ACTIVE_PROJECTS";
-      }
+      // 교수, 그리고 교수 권한 관리자는 직접 맡은 진행 중 프로젝트가 있으면 비활성화하지 않는다.
+      if (!input.isActive && await activeResponsibilityTopicCount(transaction, target) > 0) return "ACTIVE_PROJECTS";
       const updated = await transaction.user.updateMany({
         where: { id: target.id, accountStatus: { not: input.isActive ? "ACTIVE" : "DISABLED" } },
         data: { accountStatus: input.isActive ? "ACTIVE" : "DISABLED" },

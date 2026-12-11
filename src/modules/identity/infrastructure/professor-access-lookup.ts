@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { adminProfessorOwnTopicWhere } from "@/modules/project-assistant/infrastructure/project-supervisor-authorization";
 
 type AllowlistClient = Pick<Prisma.TransactionClient, "professorAllowlist">;
 
@@ -33,4 +34,18 @@ export async function adminHasProfessorAccess(
   const user = await client.user.findUnique({ where: { id: userId }, select: { role: true, email: true } });
   if (user?.role !== "ADMIN") return false;
   return await client.professorAllowlist.count({ where: { email: user.email, revokedAt: null } }) > 0;
+}
+
+// 계정이 지금 맡고 있는 진행 중 주제 수(비활성화, 탈퇴, 권한 회수 전에 확인한다).
+// 교수는 담당 주제 전부, 교수 권한 관리자는 직접 맡은 주제만 센다. 그 밖의 관리자는 0.
+export async function activeResponsibilityTopicCount(
+  client: Pick<Prisma.TransactionClient, "user" | "professorAllowlist" | "topic">,
+  user: { id: string; role: string },
+  topicWhere: Prisma.TopicWhereInput = {},
+): Promise<number> {
+  if (user.role === "PROFESSOR") {
+    return client.topic.count({ where: { ...topicWhere, managerId: user.id, status: "ACTIVE" } });
+  }
+  if (user.role !== "ADMIN" || !await adminHasProfessorAccess(client, user.id)) return 0;
+  return client.topic.count({ where: { ...topicWhere, status: "ACTIVE", ...adminProfessorOwnTopicWhere(user.id) } });
 }
