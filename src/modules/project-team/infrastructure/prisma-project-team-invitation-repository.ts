@@ -18,6 +18,7 @@ import {
   normalizeInvitationEmail,
 } from "@/modules/project-team/domain/project-team-invitation-policy";
 import { activeProjectTeamMembershipInProgram } from "@/modules/project-team/domain/project-team-membership-scope";
+import { mixesTestAndRealAccounts } from "@/modules/test-account/infrastructure/test-account-mixing";
 
 type LockedTeam = {
   id: string;
@@ -234,6 +235,8 @@ export class PrismaProjectTeamInvitationRepository implements ProjectTeamInvitat
         select: { role: true, accountStatus: true },
       });
       if (!invitee || !canJoinProjectTeam(invitee)) return "NOT_STUDENT";
+      const project = await transaction.projectTeam.findUniqueOrThrow({ where: { id: team.id }, select: { project: { select: { authorId: true } } } });
+      if (await mixesTestAndRealAccounts(transaction, project.project.authorId, [input.inviteeId])) return "NOT_FOUND";
       const otherTeamMembership = await transaction.projectTeamMembership.findFirst({
         where: {
           userId: input.inviteeId,
