@@ -61,7 +61,7 @@ export function ArtifactContentField({ method }: { method: ArtifactMethod }) {
       ) : (
         <label className="grid gap-2 text-sm font-medium">
           <UiText>{"결과물 파일"}</UiText>
-          <span className="muted text-xs font-normal"><UiText>{"문서·압축 · 최대 100MB"}</UiText></span>
+          <span className="muted text-xs font-normal"><UiText>{"문서, 압축, 최대 100MB"}</UiText></span>
           <FileInput aria-label="결과물 파일" name="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.zip" />
         </label>
       )}

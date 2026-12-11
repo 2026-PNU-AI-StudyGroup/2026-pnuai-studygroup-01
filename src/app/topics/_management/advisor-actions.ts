@@ -40,8 +40,8 @@ export async function registerAdvisorAction(_state: AdvisorActionState, formData
       // 다른 프로그램에서 쓰던 계정이면 폼에 적은 이름 대신 그 계정 이름이 그대로 쓰인다.
       // 말없이 넘어가면 운영자는 이름이 잘못 들어간 줄 안다.
       message: result.reusedAccount
-        ? "다른 프로그램에 있던 외부 심사위원을 이 프로그램에도 초대했습니다. 이름은 기존 계정 것을 씁니다. 초대 링크를 복사해 전달하세요."
-        : "외부 심사위원을 이 프로그램에 초대했습니다. 초대 링크를 복사해 전달하세요.",
+        ? "기존 계정 이름으로 초대했습니다. 링크를 복사해 전달하세요."
+        : "초대했습니다. 링크를 복사해 전달하세요.",
       inviteLink: inviteLink(result.inviteToken),
     };
   } catch (error) {
@@ -79,7 +79,7 @@ export async function reinviteAdvisorAction(_state: AdvisorActionState, formData
       status: "success",
       // 회수가 팀 배정을 지웠고 초대만으로는 돌아오지 않는다. 말없이 넘어가면 운영자는
       // 예전 담당 팀이 그대로 붙어 있는 줄 안다.
-      message: "이 프로그램에 다시 초대했습니다. 담당 팀은 해제된 상태이니 팀 할당을 다시 저장해 주세요. 초대 링크를 복사해 전달하세요.",
+      message: "다시 초대했습니다. 담당 팀을 다시 저장해 주세요.",
       inviteLink: inviteLink(token),
     };
   } catch (error) {
@@ -98,7 +98,7 @@ export async function suspendAdvisorAction(_state: AdvisorActionState, formData:
     revalidatePath(programManagementHref(parsed.data.programId, "advisors"));
     return {
       status: "success",
-      message: "심사를 멈췄습니다. 링크와 담당 팀은 그대로라 다시 열면 기존 링크가 그대로 열립니다.",
+      message: "심사를 멈췄습니다.",
     };
   } catch (error) {
     if (error instanceof AdvisorOperationError) return { status: "error", message: error.message };
@@ -114,7 +114,7 @@ export async function resumeAdvisorAction(_state: AdvisorActionState, formData: 
   try {
     await service().resume(actor, parsed.data);
     revalidatePath(programManagementHref(parsed.data.programId, "advisors"));
-    return { status: "success", message: "심사를 다시 열었습니다. 위원이 가진 기존 링크가 그대로 열립니다." };
+    return { status: "success", message: "심사를 다시 열었습니다." };
   } catch (error) {
     if (error instanceof AdvisorOperationError) return { status: "error", message: error.message };
     throw error;
@@ -129,7 +129,7 @@ export async function revokeAdvisorTokenAction(_state: AdvisorActionState, formD
   try {
     await service().revoke(actor, parsed.data);
     revalidatePath(programManagementHref(parsed.data.programId, "advisors"));
-    return { status: "success", message: "이 프로그램 초대를 회수했습니다. 담당 팀 배정도 함께 해제했습니다." };
+    return { status: "success", message: "초대를 회수하고 담당 팀을 해제했습니다." };
   } catch (error) {
     if (error instanceof AdvisorOperationError) return { status: "error", message: error.message };
     throw error;

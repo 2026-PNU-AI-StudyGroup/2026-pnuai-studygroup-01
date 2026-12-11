@@ -36,7 +36,7 @@ const stateView = {
 function focusSentence({ kind, report }: StudentReportFocus, requiredCount: number, now: Date): string {
   const due = `${monthDay.format(report.dueAt)}(${daysLabel(daysUntil(report.dueAt, now))})`;
   if (kind === "REVISION") return `${report.title} 수정 요청을 받았습니다. ${due}까지 수정본을 내 주세요.`;
-  if (kind === "SUBMIT") return `다음 마감은 ${report.title}, ${due}입니다.`;
+  if (kind === "SUBMIT") return `${report.title} ${due} 마감`;
   if (kind === "REVISION_BLOCKED") return `${report.title} 수정 요청이 남아 있지만 제출 기한이 지났습니다.`;
   if (kind === "SUBMIT_BLOCKED") return `${report.title} 제출 기한이 지났습니다.`;
   if (kind === "WAITING") return `${report.title} 검토를 기다리는 중입니다.`;
@@ -192,7 +192,7 @@ export default async function TeamReportsPage({ params, searchParams }: { params
     focusText ? <UiText key="focus">{focusText}</UiText> : null,
     !focus && canReview && waitingReviewCount ? <UiText key="review">{`검토를 기다리는 제출본이 ${waitingReviewCount}건입니다.`}</UiText> : null,
     noSubmittableReports
-      ? <span key="closed" role="status" className="text-[var(--muted)]"><strong className="font-medium"><UiText>{"현재 제출 가능한 보고서가 없습니다"}</UiText></strong>{". "}<UiText>{"기존 제출·검토 이력은 아래에서 확인할 수 있습니다."}</UiText></span>
+      ? <span key="closed" role="status" className="text-[var(--muted)]"><UiText>{"현재 제출 가능한 보고서가 없습니다"}</UiText></span>
       : null,
   ].filter(Boolean);
   const finding = reportWorkspace.reports.length && parts.length

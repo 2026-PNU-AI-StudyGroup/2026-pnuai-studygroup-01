@@ -200,7 +200,7 @@ function scheduleFinding(program: ScheduleProgram, now: Date): ReactNode {
 function SettingsRow({ id, title, description, aside, children }: {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   aside?: ReactNode;
   children: ReactNode;
 }) {
@@ -208,7 +208,7 @@ function SettingsRow({ id, title, description, aside, children }: {
     <section id={id} aria-labelledby={`${id}-title`} className="grid scroll-mt-24 gap-3 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
       <div className="min-w-0">
         <h2 id={`${id}-title`} className="text-base font-semibold leading-[1.375rem] text-[var(--ink)]"><UiText>{title}</UiText></h2>
-        <p className="mt-1 text-[0.8125rem] leading-5 text-[var(--muted)]"><UiText>{description}</UiText></p>
+        {description ? <p className="mt-1 text-[0.8125rem] leading-5 text-[var(--muted)]"><UiText>{description}</UiText></p> : null}
         {aside ? <div className="mt-3 text-[0.8125rem] text-[var(--ink)]">{aside}</div> : null}
       </div>
       <div className="min-w-0">{children}</div>
@@ -238,7 +238,7 @@ export async function ProgramCreateWorkspace({ cancelHref }: { cancelHref: strin
     <div className="grid gap-4">
       <header>
         <h1 className="text-2xl font-bold leading-[1.875rem] text-[var(--ink)]"><UiText>{"새 프로그램"}</UiText></h1>
-        <p className="mt-1.5 text-sm text-[var(--muted)]"><UiText>{"기본 정보와 운영 설정, 일정을 정하면 등록할 수 있습니다. 보고서, 채점표, 투표는 선택이고 나중에 관리 화면에서 더해도 됩니다."}</UiText></p>
+        <p className="mt-1.5 text-sm text-[var(--muted)]"><UiText>{"보고서, 채점표, 투표는 나중에 더해도 됩니다."}</UiText></p>
       </header>
       <ProgramForm categoryOptions={categoryOptions} cancelHref={cancelHref} />
     </div>
@@ -296,31 +296,43 @@ export async function ProgramManagementWorkspace({
       <SettingsRow
         id="basic"
         title="기본 정보"
-        description="분류, 이름, 공개 여부, 아이콘과 분과입니다. 분과를 지우면 저장하기 전에 영향을 먼저 알려 줍니다."
-        aside={<UiText>{divisions.length ? `분과 ${divisions.length}개: ${divisions.map((division) => `${division.name} ${division._count.topics}개`).join(", ")}` : "분과 없음"}</UiText>}
+        aside={divisions.length ? (
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <b className="font-semibold"><UiText>{`분과 ${divisions.length}개`}</UiText></b>
+            {divisions.map((division) => <Pill key={division.id} tone="plain">{`${division.name} ${division._count.topics}개`}</Pill>)}
+          </span>
+        ) : <UiText>{"분과 없음"}</UiText>}
       >
         <ProgramBasicInfoPanel program={{ id: program.id, name: program.name, category: program.category, icon: program.icon, isPublic: program.isPublic === true, endsAt: program.endsAt }} categoryOptions={categoryOptions} tracks={tracks} />
       </SettingsRow>
       <SettingsRow
         id="managers"
         title="담당 관리자"
-        description="이 프로그램의 운영 알림 메일을 담당자에게만 보냅니다. 아무도 고르지 않으면 관리자 전체에게 갑니다. 학생이 혼자 올리는 프로젝트에는 대표 담당자가 담당자로 붙습니다."
-        aside={<UiText>{assignedNames.length ? `지금 담당: ${assignedNames.join(", ")}` : "지금은 관리자 전체에게 갑니다."}</UiText>}
+        description="알림 메일 받는 사람. 비우면 관리자 전체에게 보냅니다."
+        aside={assignedNames.length ? (
+          <span className="inline-flex flex-wrap items-center gap-2">
+            {assignedNames.map((name) => <Pill key={name} tone="accent">{name}</Pill>)}
+          </span>
+        ) : <Pill tone="plain">{"관리자 전체"}</Pill>}
       >
         <ProgramManagerPanel programId={program.id} candidates={managerCandidates} />
       </SettingsRow>
       <SettingsRow
         id="operation"
         title="운영 설정"
-        description="지도교수 유무, 프로젝트 참여 방식, 팀 인원입니다."
-        aside={<UiText>{`${participationLabel(program.studentProjectCreationEnabled)}, ${program.studentProjectCreationEnabled ? `팀 ${teamMin}~${teamMax}명` : `팀 최대 ${teamMax}명`}, ${program.advisorEnabled ? "지도교수 있음" : "지도교수 없음"}`}</UiText>}
+        aside={(
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <Pill tone="accent">{participationLabel(program.studentProjectCreationEnabled)}</Pill>
+            <Pill tone="plain">{program.studentProjectCreationEnabled ? `팀 ${teamMin}~${teamMax}명` : `팀 최대 ${teamMax}명`}</Pill>
+            <Pill tone="plain">{program.advisorEnabled ? "지도교수 있음" : "지도교수 없음"}</Pill>
+          </span>
+        )}
       >
         <ProgramOperationPanel program={{ id: program.id, advisorEnabled: program.advisorEnabled, studentProjectCreationEnabled: program.studentProjectCreationEnabled, studentProjectInstantPublish: program.studentProjectInstantPublish, requireGithubRepo: program.requireGithubRepo, aiAccessEnabled: program.aiAccessEnabled, projectTeamMinSize: teamMin, projectTeamMaxSize: teamMax }} />
       </SettingsRow>
       <SettingsRow
         id="schedule"
         title="일정"
-        description="운영 기간 안에 프로젝트 등록, 모집, 수행 기간을 둡니다. 지금 걸린 기간은 머리 아래 한 줄에 있습니다."
       >
         <ProgramSchedulePanel targetMode={targetMode} program={{ id: program.id, startsAt: program.startsAt, endsAt: program.endsAt, registrationStartsAt: program.projectRegistrationStartsAt ?? program.startsAt, registrationEndsAt: program.projectRegistrationEndsAt ?? program.endsAt, recruitmentStartsAt: program.recruitmentStartsAt, recruitmentEndsAt: program.recruitmentEndsAt, executionStartsAt: program.executionStartsAt, executionEndsAt: program.executionEndsAt, studentProjectCreationEnabled: program.studentProjectCreationEnabled }} />
       </SettingsRow>
@@ -336,10 +348,15 @@ export async function ProgramManagementWorkspace({
       <SettingsRow
         id="voting"
         title="투표"
-        description="투표 기간, 1인당 표 수, 한도 적용 기준과 결과 공개 시점입니다."
         aside={(
           <div className="grid gap-2.5">
-            <p><UiText>{policy ? `${policy.voteLimitScope === "DIVISION" ? "분과마다" : "프로그램 전체에서"} 학생과 교수 ${policy.voteLimit}표, 외부 심사위원과 관리자 ${policy.staffVoteLimit}표` : "투표를 쓰지 않습니다."}</UiText></p>
+            {policy ? (
+              <span className="inline-flex flex-wrap items-center gap-2">
+                <Pill tone="accent">{policy.voteLimitScope === "DIVISION" ? "분과별" : "프로그램 전체"}</Pill>
+                <Pill tone="plain">{`학생, 교수 ${policy.voteLimit}표`}</Pill>
+                <Pill tone="plain">{`심사위원, 관리자 ${policy.staffVoteLimit}표`}</Pill>
+              </span>
+            ) : <p><UiText>{"투표를 쓰지 않습니다."}</UiText></p>}
             {votingResults ? <div className="[&>button]:min-h-8 [&>button]:px-3 [&>button]:py-1 [&>button]:text-[0.8125rem] [&>button]:font-medium"><ProjectVoteResultsDialog view={{ mode: "ADMIN", results: votingResults }} triggerLabel="득표현황" /></div> : null}
           </div>
         )}

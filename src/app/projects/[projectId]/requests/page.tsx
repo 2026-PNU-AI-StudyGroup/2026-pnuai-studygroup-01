@@ -74,19 +74,16 @@ export default async function ProjectGuidanceRequestsPage({
   const restriction = canCreate || !workspace.access.isTeamMember
     ? null
     : workspace.status === "FORMING"
-      ? "팀 확정 후 새 요청을 보낼 수 있습니다."
-      : "종료된 프로젝트에서는 요청 이력만 확인할 수 있습니다.";
-  const pendingSentence = workspace.access.canSupervise
-    ? `답변할 요청이 ${requestPage.pendingTotal}건입니다.`
-    : `지도교수 답변을 기다리는 요청이 ${requestPage.pendingTotal}건입니다.`;
-  // 학생이 새 요청을 쓸 수 있으면 다시 보내는 규칙을 회색으로 덧붙인다.
-  const parts = [
-    requestPage.pendingTotal > 0 ? <b key="pending" className="font-semibold"><UiText>{pendingSentence}</UiText></b> : null,
-    nextMeeting ? <UiText key="meeting">{`다음 회의는 ${meetingTime.format(nextMeeting)}입니다.`}</UiText> : null,
-    restriction ? <span key="restriction" className="text-[var(--muted)]"><UiText>{restriction}</UiText></span> : null,
-    canCreate ? <span key="rule" className="text-[var(--muted)]"><UiText>{"같은 유형의 요청은 교수 답변을 받은 뒤 다시 보낼 수 있습니다."}</UiText></span> : null,
-  ].filter(Boolean);
-  const finding = parts.length ? <p>{parts.flatMap((part, index) => index ? [" ", part] : [part])}</p> : undefined;
+      ? "팀 확정 후 요청 가능"
+      : "종료된 프로젝트";
+  // 답변 대기 수는 아래 요청 이력 머리 칩에 있다. 여기엔 다음 회의와 막힌 이유만.
+  const finding = nextMeeting || restriction || canCreate ? (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      {nextMeeting ? <Pill tone="accent">{`다음 회의 ${meetingTime.format(nextMeeting)}`}</Pill> : null}
+      {restriction ? <Pill tone="warning">{restriction}</Pill> : null}
+      {canCreate ? <span className="text-[var(--muted)]"><UiText>{"같은 유형은 답변을 받은 뒤 다시 요청"}</UiText></span> : null}
+    </span>
+  ) : undefined;
 
   return (
     <section aria-labelledby="guidance-request-title" className="mx-auto grid max-w-6xl gap-5">

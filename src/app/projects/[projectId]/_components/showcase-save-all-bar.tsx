@@ -74,7 +74,7 @@ export function ShowcaseSaveAllBar({ teamId, topicId }: { teamId: string; topicI
       <ConfirmationDialog
         open={leaveHref !== null}
         title="저장하지 않은 내용이 있습니다"
-        description="이 화면을 떠나면 고친 내용이 사라집니다. 저장하려면 머물러서 저장 버튼을 누르세요."
+        description="떠나면 고친 내용이 사라집니다."
         confirmLabel="저장하지 않고 떠나기"
         cancelLabel="머무르기"
         onConfirm={() => { const href = leaveHref; setLeaveHref(null); if (href) router.push(href); }}

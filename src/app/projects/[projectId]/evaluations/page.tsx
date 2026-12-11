@@ -79,11 +79,26 @@ export default async function TeamEvaluationsPage({ params }: { params: Promise<
   const released = rows.filter((row) => row.complete);
   const finding = isStaff
     ? unscored.length
-      ? <><b className="font-semibold"><UiText>{`채점이 남은 평가표가 ${unscored.length}개입니다.`}</UiText></b>{" "}<UiText>{`${unscored[0].rubric.title} 채점 마감은 ${monthDay.format(unscored[0].rubric.gradingDueAt)}(${daysLabel(daysUntil(unscored[0].rubric.gradingDueAt, now))})입니다.`}</UiText></>
-      : rows.length ? <UiText>{`평가표 ${rows.length}개의 채점이 모두 끝났습니다.`}</UiText> : null
+      ? (
+        <span className="inline-flex flex-wrap items-center gap-2">
+          <b className="font-semibold"><UiText>{unscored[0].rubric.title}</UiText></b>
+          <Pill tone="accent">{`${monthDay.format(unscored[0].rubric.gradingDueAt)}, ${daysLabel(daysUntil(unscored[0].rubric.gradingDueAt, now))}`}</Pill>
+          <Pill tone="warning">{`남은 채점 ${unscored.length}개`}</Pill>
+        </span>
+      )
+      : rows.length ? <Pill tone="success">{`채점 완료 ${rows.length}개`}</Pill> : null
     : released.length
-      ? <>{released.map((row) => <UiText key={row.id}>{`${row.rubric.title} 총점은 ${row.total} / ${row.maximum}점입니다.`}</UiText>).flatMap((node, index) => index ? [" ", node] : [node])}</>
-      : advisorFeedback.length ? <UiText>{`외부 심사위원 피드백 ${advisorFeedback.length}건이 있습니다.`}</UiText> : null;
+      ? (
+        <span className="inline-flex flex-wrap items-center gap-2">
+          {released.map((row) => (
+            <span key={row.id} className="inline-flex items-center gap-1.5">
+              <b className="font-semibold"><UiText>{row.rubric.title}</UiText></b>
+              <Pill tone="strong">{`${row.total} / ${row.maximum}점`}</Pill>
+            </span>
+          ))}
+        </span>
+      )
+      : advisorFeedback.length ? <Pill tone="accent">{`심사위원 피드백 ${advisorFeedback.length}건`}</Pill> : null;
   const hasSide = advisorFeedback.length > 0 || (isStaff && advisorEvaluations.length > 0);
 
   return (

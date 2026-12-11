@@ -10,6 +10,7 @@ import { StudentProfileService } from "@/modules/identity/application/manage-stu
 import { PrismaStudentProfileRepository } from "@/modules/identity/infrastructure/prisma-student-profile-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 import { AppShell } from "@/app/_components/app-shell";
+import { Pill } from "@/modules/project-program/ui/work-screen";
 
 import { AccountSectionLayout, SettingsSection } from "@/app/account/_components/account-section-layout";
 import { ProfilePhotoEditor } from "@/app/account/_components/profile-photo-editor";
@@ -54,17 +55,17 @@ export default async function AccountPage() {
   const emptyContacts = student ? [profile?.phone, profile?.kakao, profile?.github, profile?.instagram].filter((value) => !value).length : 0;
   const emailOn = emailPreference ? Object.values(emailPreference).filter(Boolean).length : 0;
   const finding = (
-    <>
-      {emptyContacts ? <><b className="font-semibold"><UiText>{`연락처 4칸 중 ${emptyContacts}칸이 비어 있습니다.`}</UiText></b>{" "}</> : null}
-      <UiText>{`선택 이메일 알림 4가지 중 ${emailOn}가지를 받고 있습니다.`}</UiText>
-    </>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      {emptyContacts ? <Pill tone="warning">{`빈 연락처 ${emptyContacts}칸`}</Pill> : null}
+      <Pill tone="plain">{`이메일 알림 ${emailOn}/4`}</Pill>
+    </span>
   );
   const row = "grid gap-1 py-2.5 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4 [&+div]:border-t [&+div]:border-[var(--line)]";
 
   return (
     <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath="/account" crumbs={[{ label: "내 계정" }]}>
       <AccountSectionLayout finding={finding}>
-        <SettingsSection id="account-summary-heading" title="기본 정보" description={actor.role === "ADVISOR" ? undefined : "부산대학교 Google 계정으로 확인한 이름과 이메일입니다."}>
+        <SettingsSection id="account-summary-heading" title="기본 정보">
           <div className="px-5 py-4">
             <ProfilePhotoEditor userId={actor.id} initialUpdatedAt={profileImage?.updatedAt ?? null} />
           </div>
@@ -89,26 +90,26 @@ export default async function AccountPage() {
         </SettingsSection>
 
         {student ? (
-          <SettingsSection id="academic-info-heading" title="학사 정보" description="학과·학번·학년과 자주 쓰는 이메일입니다. 팀 구성원 정보에 표시됩니다.">
+          <SettingsSection id="academic-info-heading" title="학사 정보" description={<Pill tone="plain">{"팀원에게 공개"}</Pill>}>
             <StudentAccountForm info={{ department: account?.department ?? "", studentNumber: account?.studentNumber ?? "", grade: account?.grade ?? null, contactEmail: account?.contactEmail ?? "" }} />
           </SettingsSection>
         ) : null}
 
         {student ? (
-          <SettingsSection id="project-profile-heading" title="연락처" description="운영진과 같은 팀 팀원에게만 공개되며, 사이트 안에서 서로 연락할 때 사용됩니다.">
+          <SettingsSection id="project-profile-heading" title="연락처" description={<Pill tone="plain">{"팀원과 운영진만 공개"}</Pill>}>
             <StudentProfileForm profile={profile} />
           </SettingsSection>
         ) : null}
 
         {aiUser ? (
           <div id="ai-connection" className="scroll-mt-20">
-            <SettingsSection id="ai-connection-heading" title="AI 연결" description="Codex, Claude 같은 AI 도구를 연결하면 말로 시켜서 내 프로젝트를 확인하고 올릴 수 있습니다.">
+            <SettingsSection id="ai-connection-heading" title="AI 연결" description="Codex, Claude 같은 AI 도구로 내 프로젝트를 다룹니다.">
               <AiConnectionPanel mcpUrl={MCP_RESOURCE} accessibleProjectCount={aiProjectCount} connections={aiConnections} />
             </SettingsSection>
           </div>
         ) : null}
 
-        <SettingsSection id="email-preference-heading" title="이메일 알림" description="중요 업무 이메일은 항상 학교 이메일로 발송됩니다. 아래 항목만 선택할 수 있습니다.">
+        <SettingsSection id="email-preference-heading" title="이메일 알림" description="중요 업무 메일은 항상 옵니다.">
           <EmailPreferenceForm preference={emailPreference} />
         </SettingsSection>
 

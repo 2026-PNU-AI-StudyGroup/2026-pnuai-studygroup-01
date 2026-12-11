@@ -88,7 +88,6 @@ export function TeamProjectInfoEditDialog({
           <div className="min-w-0">
             <p className="eyebrow truncate"><UiText>{programName}</UiText></p>
             <h2 id={titleId} className="mt-1.5 text-xl font-bold tracking-[-0.03em]"><UiText>{"프로젝트 정보 수정"}</UiText></h2>
-            <p className="muted mt-1.5 text-sm"><UiText>{"프로젝트명을 수정합니다."}</UiText></p>
           </div>
           <UiButton type="button" onClick={() => dialogRef.current?.close()} disabled={pending} aria-label="프로젝트 정보 수정 닫기" className="button-quiet min-w-11 shrink-0 px-0"><CloseIcon className="size-5" /></UiButton>
         </header>

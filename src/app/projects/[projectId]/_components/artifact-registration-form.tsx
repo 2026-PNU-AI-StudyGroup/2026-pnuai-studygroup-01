@@ -41,7 +41,7 @@ export function ArtifactRegistrationForm({ teamId }: { teamId: string }) {
     <FormSection
       id={titleId}
       title={<UiText>{"자료 추가"}</UiText>}
-      description={<UiText>{"공개 링크 또는 파일 중 한 방식으로 결과물을 추가합니다."}</UiText>}
+      description={<UiText>{"링크 또는 파일"}</UiText>}
     >
       <form
         className="grid gap-4"

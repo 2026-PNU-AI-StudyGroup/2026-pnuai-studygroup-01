@@ -41,7 +41,7 @@ export function ProgramAdvisorPanel({ programId, advisors, judgeCandidates, scor
       {/* 심사위원은 학교 계정(교수, 관리자)과 외부 위원 두 갈래다. 둘 다 프로그램의 모든 팀을 채점하고 점수는 집계 탭에 함께 모인다. */}
       <section aria-labelledby="judge-list-title" className={cardClass}>
         <CardHead id="judge-list-title" title={<UiText>{"학교 심사위원"}</UiText>} count={<>{judgeCandidates.filter(({ assigned }) => assigned).length}<UiText>{"명"}</UiText></>} />
-        <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"이미 가입한 교수, 관리자 가운데 고릅니다. 지정되면 왼쪽 메뉴의 심사에서 이 프로그램의 모든 팀을 채점합니다."}</UiText></p>
+        <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"가입한 교수, 관리자 중에서 고릅니다."}</UiText></p>
         <ProgramJudgePanel programId={programId} candidates={judgeCandidates} />
       </section>
       <section aria-labelledby="advisor-list-title" className={cardClass}>
@@ -58,7 +58,7 @@ export function ProgramAdvisorPanel({ programId, advisors, judgeCandidates, scor
       {revoked.length > 0 ? (
         <section aria-labelledby="advisor-revoked-title" className={cardClass}>
           <CardHead id="advisor-revoked-title" title={<UiText>{"회수한 위원"}</UiText>} count={<>{revoked.length}<UiText>{"명"}</UiText></>} />
-          <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"초대를 거둔 위원입니다. 다시 부르면 새 링크가 발급됩니다."}</UiText></p>
+          <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"다시 부르면 새 링크가 발급됩니다."}</UiText></p>
           <ul>
             {revoked.map((advisor) => <RevokedAdvisorRow key={advisor.userId} programId={programId} advisor={advisor} />)}
           </ul>
@@ -66,7 +66,7 @@ export function ProgramAdvisorPanel({ programId, advisors, judgeCandidates, scor
       ) : null}
       <section aria-labelledby="advisor-score-title" className={cardClass}>
         <CardHead id="advisor-score-title" title={<UiText>{"채점 진행"}</UiText>} />
-        <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"팀이 확정된 공개 프로젝트만 셉니다. 팀에 걸린 채점표를 모두 채점해야 완료입니다. 점수는 집계 탭에서 봅니다."}</UiText></p>
+        <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"채점표를 모두 채점해야 완료입니다."}</UiText></p>
         <ScoringProgress scoreboard={scoreboard} />
       </section>
     </div>
@@ -130,7 +130,7 @@ function RegisterForm({ programId }: { programId: string }) {
         </FormField>
         <button type="submit" className="button-primary max-sm:w-full" disabled={pending}><UiText>{pending ? "초대 중" : "외부 심사위원 초대"}</UiText></button>
       </div>
-      <p className="text-xs text-[var(--muted)]"><UiText>{"이 프로그램의 심사에만 쓰이는 링크가 발급됩니다. 다른 프로그램에 있는 위원도 같은 이메일로 부를 수 있습니다."}</UiText></p>
+      <p className="text-xs text-[var(--muted)]"><UiText>{"이 프로그램 전용 링크가 발급됩니다."}</UiText></p>
       <ActionResult state={state} />
     </form>
   );
@@ -187,11 +187,11 @@ function AdvisorRow({ programId, advisor }: { programId: string; advisor: Progra
         </div>
       </div>
       {suspended ? (
-        <p className="text-xs text-[var(--muted)]"><UiText>{"심사를 멈춰 두었습니다. 링크와 담당 팀은 그대로라 다시 열면 기존 링크가 그대로 열립니다."}</UiText></p>
+        <p className="text-xs text-[var(--muted)]"><UiText>{"심사 멈춤, 다시 열면 기존 링크가 그대로 열립니다."}</UiText></p>
       ) : null}
       {accountDisabled ? (
         // 사용자 관리에는 자문위원 활성화 버튼을 두지 않는다. 되살리는 길은 이 화면뿐이다.
-        <p className="text-xs text-[var(--muted)]"><UiText>{"계정이 비활성 상태입니다. 초대를 회수한 뒤 다시 초대하면 계정도 함께 활성화되고 새 링크가 발급됩니다."}</UiText></p>
+        <p className="text-xs text-[var(--muted)]"><UiText>{"계정 비활성, 회수 후 다시 초대하면 활성화됩니다."}</UiText></p>
       ) : null}
       <ActionResult state={state} />
     </li>

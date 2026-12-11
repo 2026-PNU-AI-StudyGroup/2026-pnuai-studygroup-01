@@ -48,7 +48,7 @@ export function ProgramReportRequirementForm({ programId, definitions }: { progr
         <span />
       </div>
       <ol>{definitions.map((definition, index) => <DefinitionRow key={definition.id} definition={definition} programId={programId} index={index} count={definitions.length} onEdit={(next) => setEditor({ mode: "edit", definition: next })} />)}</ol>
-    </> : <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"설정된 제출 보고서가 없습니다. 보고서를 추가하면 팀별 제출 현황에 칸이 생깁니다."}</UiText></p>}
+    </> : <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"설정된 제출 보고서가 없습니다."}</UiText></p>}
     {editor ? <ReportDefinitionDialog programId={programId} editor={editor} onRequestClose={() => setEditor(null)} /> : null}
   </section>;
 }

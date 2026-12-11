@@ -51,13 +51,13 @@ export default async function ProfessorsPage({ searchParams }: { searchParams: P
       <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath="/admin/professors" crumbs={[{ label: "교수 권한" }]} panel={<AdminSidebar currentPath="/admin/professors" />}>
         <AdminWorkspace
           title="교수 권한"
-          description={latest ? <><UiText>{"마지막 변경"}</UiText>{": "}<span className="tabular-nums"><UiDate value={latest.createdAt} mode="dateTime" /></span>, {latest.targetEmail} <UiText>{latest.action === "PROFESSOR_ACCESS_GRANTED" ? "권한 부여" : "권한 회수"}</UiText>, <UiText>{"처리자"}</UiText>{" "}{latest.actorName}.</> : undefined}
+          description={latest ? <span className="inline-flex flex-wrap items-center gap-2"><b className="font-semibold"><UiText>{"마지막 변경"}</UiText></b><span className="tabular-nums"><UiDate value={latest.createdAt} mode="dateTime" /></span><span>{latest.targetEmail}</span><Pill tone={latest.action === "PROFESSOR_ACCESS_GRANTED" ? "success" : "warning"}>{latest.action === "PROFESSOR_ACCESS_GRANTED" ? "권한 부여" : "권한 회수"}</Pill><span>{latest.actorName}</span></span> : undefined}
           tabs={<Tabs tab="history" />}
         >
           <section aria-labelledby="professor-audit-title" className={`${cardClass} @container`}>
             <CardHead id="professor-audit-title" title={<UiText>{"권한 변경 기록"}</UiText>} count={<><UiText>{"최근"}</UiText>{" "}{entries.length}<UiText>{"건"}</UiText></>} />
             {entries.length === 0 ? (
-              <p className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"아직 권한 변경 기록이 없습니다. 권한을 바꾸면 기록이 자동으로 남습니다."}</UiText></p>
+              <p className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"아직 권한 변경 기록이 없습니다."}</UiText></p>
             ) : (
               <>
                 <div aria-hidden="true" className={`${adminHeadRow} ${historyColumns}`}>
@@ -95,7 +95,7 @@ export default async function ProfessorsPage({ searchParams }: { searchParams: P
       <AdminWorkspace
         title="교수 권한"
         description={active.length
-          ? <><b className="font-semibold"><UiText>{`권한이 있는 이메일 ${active.length}개`}</UiText></b><UiText>{`, 그중 ${notSignedIn}개는 아직 로그인 전입니다.`}</UiText></>
+          ? <span className="inline-flex flex-wrap items-center gap-2"><b className="font-semibold"><UiText>{`권한이 있는 이메일 ${active.length}개`}</UiText></b>{notSignedIn ? <Pill tone="warning">{`로그인 전 ${notSignedIn}개`}</Pill> : null}</span>
           : <UiText>{"교수 권한이 있는 이메일이 없습니다."}</UiText>}
         tabs={<Tabs tab="list" activeCount={active.length} />}
       >
@@ -103,7 +103,7 @@ export default async function ProfessorsPage({ searchParams }: { searchParams: P
           <CardHead id="professor-list-title" title={<UiText>{"교수 이메일"}</UiText>} count={<>{entries.length}<UiText>{"개"}</UiText></>} />
           <ProfessorAccessForm />
           {entries.length === 0 ? (
-            <p className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"등록된 교수 이메일이 없습니다. 교수 계정이 로그인하기 전에 이메일을 등록하세요."}</UiText></p>
+            <p className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"등록된 교수 이메일이 없습니다. 로그인 전에 등록하세요."}</UiText></p>
           ) : (
             <>
               <div aria-hidden="true" className={`${adminHeadRow} ${listColumns}`}>

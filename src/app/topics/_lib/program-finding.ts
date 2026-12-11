@@ -26,10 +26,10 @@ export type ProgramFindingInput = {
 const monthDay = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" });
 
 /**
- * 사업 머리의 한 줄. alert 는 손봐야 할 일(굵게), phase 는 지금 걸린 기간이다.
+ * 사업 머리의 한 줄. alert 는 손봐야 할 일(굵게), phase 는 지금 걸린 기간을 칩 하나씩으로 나눈 것이다.
  * 둘 다 화면에 있는 같은 값에서 만든다.
  */
-export function programFinding({ now, program, operations, pendingApprovals = 0, recruitingCount }: ProgramFindingInput): { alert?: string; phase?: string } {
+export function programFinding({ now, program, operations, pendingApprovals = 0, recruitingCount }: ProgramFindingInput): { alert?: string; phase?: string[] } {
   const at = (value: DateValue | null | undefined) => (value ? new Date(value) : undefined);
   const open = (start?: Date, end?: Date) => Boolean(start && end && start <= now && now < end);
   const md = (date: Date) => monthDay.format(date);
@@ -54,24 +54,24 @@ export function programFinding({ now, program, operations, pendingApprovals = 0,
   const executionEnd = at(program.executionEndsAt);
   const end = at(program.endsAt);
 
-  let phase: string | undefined;
+  let phase: string[] | undefined;
   if (voteEnd && open(voteStart, voteEnd)) {
-    phase = `투표는 ${md(voteEnd)}까지 열려 있습니다.`;
+    phase = [`투표 ${md(voteEnd)}까지`];
   } else if (!program.studentProjectCreationEnabled && recruitEnd && open(recruitStart, recruitEnd)) {
     phase = recruitingCount === undefined
-      ? `모집은 ${md(recruitEnd)}에 마감합니다.`
-      : `지금 지원할 수 있는 프로젝트가 ${recruitingCount}개입니다. 모집은 ${md(recruitEnd)}에 마감합니다.`;
+      ? [`모집 ${md(recruitEnd)} 마감`]
+      : [`지원 가능 ${recruitingCount}개`, `모집 ${md(recruitEnd)} 마감`];
   } else if (program.studentProjectCreationEnabled && registrationEnd && open(registrationStart, registrationEnd)) {
-    phase = `프로젝트 등록은 ${md(registrationEnd)}까지입니다.`;
+    phase = [`등록 ${md(registrationEnd)}까지`];
   } else if (executionStart && executionStart > now) {
-    phase = `수행은 ${md(executionStart)}에 시작합니다.`;
+    phase = [`수행 ${md(executionStart)} 시작`];
   } else if (executionEnd && executionEnd > now) {
     const left = daysUntil(executionEnd, now);
-    phase = left === 0 ? "수행 기간이 오늘 끝납니다." : `수행 기간이 ${md(executionEnd)}에 끝납니다. ${left}일 남았습니다.`;
+    phase = left === 0 ? ["수행 오늘 종료"] : [`수행 ${md(executionEnd)} 종료`, `D-${left}`];
   } else if (end && end > now) {
-    phase = `운영은 ${md(end)}에 끝납니다.`;
+    phase = [`운영 ${md(end)} 종료`];
   } else if (end) {
-    phase = "운영이 끝난 사업입니다.";
+    phase = ["운영 종료"];
   }
   return { alert, phase };
 }

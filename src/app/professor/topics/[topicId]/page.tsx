@@ -8,7 +8,7 @@ import { TopicStatusButton } from "@/app/professor/topics/_components/topic-stat
 import { pendingApplicationsHref, TopicSchedule, TopicStatusPill } from "@/app/professor/topics/_components/topic-blocks";
 import { ProfessorSidebar } from "@/app/_components/professor-sidebar";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
-import { cardClass, CardHead, daysLabel, daysUntil, ObjectHeader } from "@/modules/project-program/ui/work-screen";
+import { cardClass, CardHead, daysLabel, daysUntil, ObjectHeader, Pill } from "@/modules/project-program/ui/work-screen";
 import { GetManagedTopicService, ManagedTopicNotFoundError } from "@/modules/topic/application/get-managed-topic";
 import { PrismaTopicQueryRepository } from "@/modules/topic/infrastructure/prisma-topic-query-repository";
 import { ManagedProjectSummary } from "@/modules/topic/ui/managed-project-summary";
@@ -42,11 +42,10 @@ export default async function ManagedTopicPage({ params }: { params: Promise<{ t
   const showApplicationSetup = !topic.studentProjectCreationEnabled;
   const teamSize = topic.projectTeamMinSize && topic.projectTeamMaxSize ? `${topic.projectTeamMinSize}~${topic.projectTeamMaxSize}명` : null;
   const finding = pending || recruitmentDays >= 0 ? (
-    <>
-      {pending ? <b className="font-semibold"><UiText>{`검토를 기다리는 지원이 ${pending}건 있습니다.`}</UiText></b> : null}
-      {pending && recruitmentDays >= 0 ? " " : null}
-      {recruitmentDays >= 0 ? <UiText>{recruitmentDays === 0 ? "모집이 오늘 마감됩니다." : `모집 마감까지 ${recruitmentDays}일 남았습니다.`}</UiText> : null}
-    </>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      {pending ? <Pill tone="warning">{`검토 대기 ${pending}`}</Pill> : null}
+      {recruitmentDays >= 0 ? <Pill tone={recruitmentDays <= 2 ? "warning" : "accent"}>{recruitmentDays === 0 ? "오늘 모집 마감" : `모집 D-${recruitmentDays}`}</Pill> : null}
+    </span>
   ) : undefined;
 
   return (

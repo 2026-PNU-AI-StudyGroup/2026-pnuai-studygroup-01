@@ -20,7 +20,7 @@ export function ReportSubmissionFields({
       </label>
       <label className="grid gap-2 text-sm font-semibold">
         <UiText>{"보고서 파일"}</UiText>
-        <span className="muted text-xs font-normal"><UiText>{"PDF 또는 Word · 최대 25MB"}</UiText></span>
+        <span className="muted text-xs font-normal"><UiText>{"PDF 또는 Word, 최대 25MB"}</UiText></span>
         <FileInput aria-label="보고서 파일" name="file" required accept=".pdf,.doc,.docx" />
       </label>
       <label className="grid gap-2 text-sm font-semibold sm:col-span-2">

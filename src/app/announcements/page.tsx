@@ -61,12 +61,9 @@ export default async function AnnouncementsPage({
   const recentCount = data.items.filter(({ createdAt }) => isRecentAnnouncement(createdAt)).length;
   const latest = data.items.reduce<Date | null>((last, { createdAt }) => (!last || createdAt > last ? createdAt : last), null);
   const finding = data.page !== 1 || !latest ? undefined : recentCount ? (
-    <b className="font-semibold"><UiText>{`최근 7일 동안 새 공지가 ${recentCount}건 올라왔습니다.`}</UiText></b>
+    <Pill tone="accent">{`최근 7일 새 공지 ${recentCount}건`}</Pill>
   ) : (
-    <>
-      <UiText>{"최근 7일 동안 올라온 새 공지가 없습니다."}</UiText>{" "}
-      <span className="whitespace-nowrap text-[var(--muted)]"><UiText>{"마지막 공지"}</UiText> <span className="tabular-nums"><UiDate value={latest} /></span></span>
-    </>
+    <span className="whitespace-nowrap text-[var(--muted)]"><UiText>{"마지막 공지"}</UiText> <span className="tabular-nums"><UiDate value={latest} /></span></span>
   );
 
   return (

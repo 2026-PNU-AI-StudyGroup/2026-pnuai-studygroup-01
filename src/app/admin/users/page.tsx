@@ -101,9 +101,12 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
     <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath="/admin/users" crumbs={[{ label: "사용자" }]} panel={<AdminSidebar currentPath="/admin/users" />}>
       <AdminWorkspace
         title="사용자"
-        description={query
-          ? <UiText>{`"${query}" 검색 결과 ${everyone}명, 그중 비활성 계정 ${inactive}명.`}</UiText>
-          : <><b className="font-semibold"><UiText>{`가입 ${everyone}명`}</UiText></b><UiText>{inactive ? `, 그중 ${inactive}명은 비활성 계정이라 로그인할 수 없습니다.` : ", 비활성 계정은 없습니다."}</UiText></>}
+        description={(
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <b className="font-semibold"><UiText>{query ? `"${query}" ${everyone}명` : `가입 ${everyone}명`}</UiText></b>
+            {inactive ? <Pill tone="warning">{`비활성 ${inactive}명`}</Pill> : null}
+          </span>
+        )}
       >
         {/* 역할 칸이 곧 역할 필터다. 숫자는 지금 고른 상태 안에서 센다. */}
         <UiNav aria-label="역할 필터">

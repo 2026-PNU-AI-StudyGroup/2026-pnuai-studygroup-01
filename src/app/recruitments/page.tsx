@@ -16,7 +16,7 @@ import {
   StudentTeamPanel,
   StudentTeamSectionLayout,
 } from "@/modules/student-team/ui/student-team-section-layout";
-import { daysUntil } from "@/modules/project-program/ui/work-screen";
+import { daysUntil, Pill } from "@/modules/project-program/ui/work-screen";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 import { AppShell } from "@/app/_components/app-shell";
 import { firstSearchParam, type SearchParamValue } from "@/shared/ui/search-param";
@@ -52,13 +52,13 @@ export default async function RecruitmentsPage({ searchParams }: { searchParams:
   const waiting = data.posts.filter((post) => post.ownApplication?.status === "PENDING").length;
   const anyOthers = data.posts.some((post) => post.authorId !== actor.id);
   const finding = soonest ? (
-    <>
-      <b className="font-semibold"><UiText>{`지금 지원할 수 있는 공고 ${open.length}건`}</UiText></b>
-      {", "}<UiText>{soonestDays === 0 ? `${soonest.teamName} 공고가 오늘 가장 먼저 마감됩니다.` : `${soonest.teamName} 공고가 ${soonestDays}일 뒤 가장 먼저 마감됩니다.`}</UiText>
-      {waiting ? <>{" "}<UiText>{`내 지원 ${waiting}건은 팀장이 검토하고 있습니다.`}</UiText></> : null}
-    </>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <b className="font-semibold"><UiText>{`지원 가능 공고 ${open.length}건`}</UiText></b>
+      <Pill tone={soonestDays <= 2 ? "warning" : "accent"}>{soonestDays === 0 ? `${soonest.teamName} 오늘 마감` : `${soonest.teamName} D-${soonestDays}`}</Pill>
+      {waiting ? <Pill tone="plain">{`내 지원 검토 중 ${waiting}건`}</Pill> : null}
+    </span>
   ) : anyOthers ? (
-    <UiText>{waiting ? `새로 지원할 공고는 없고, 내 지원 ${waiting}건은 팀장이 검토하고 있습니다.` : "모집 중인 공고는 정원이 찼거나 이미 지원한 공고뿐입니다."}</UiText>
+    waiting ? <Pill tone="plain">{`내 지원 검토 중 ${waiting}건`}</Pill> : <UiText>{"새로 지원할 공고가 없습니다."}</UiText>
   ) : undefined;
 
   return (

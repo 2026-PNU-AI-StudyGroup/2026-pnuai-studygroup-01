@@ -145,14 +145,14 @@ export function AnnouncementForm({
                   checked={visibility === "AUTHENTICATED"}
                   onChange={setVisibility}
                   label="로그인 사용자 전체"
-                  description="프로그램 소속과 관계없이 볼 수 있습니다."
+                  description="소속과 관계없이 공개"
                 />
                 <VisibilityOption
                   value="TARGET_MEMBERS"
                   checked={visibility === "TARGET_MEMBERS"}
                   onChange={setVisibility}
                   label="프로그램 구성원만"
-                  description="소속 학생·지도교수·담당 교수만 볼 수 있습니다."
+                  description="소속 학생, 지도교수, 담당 교수"
                 />
               </fieldset>
             ) : <input type="hidden" name="visibility" value={visibility} />}
@@ -163,7 +163,7 @@ export function AnnouncementForm({
             <div className="grid gap-1">
               <Toggle name="popup" defaultChecked={initialPopup} label="로그인 후 화면에 팝업으로 띄우기" />
               <p className={hintClass}>
-                <UiText>{"대상을 지정하지 않은 전체 공지에만 적용됩니다. 올리거나 고친 날부터 14일 동안 뜨고, 읽는 사람은 창을 닫거나 오늘 하루 보지 않을 수 있습니다."}</UiText>
+                <UiText>{"전체 공지만, 14일 동안 표시"}</UiText>
               </p>
             </div>
           </div>

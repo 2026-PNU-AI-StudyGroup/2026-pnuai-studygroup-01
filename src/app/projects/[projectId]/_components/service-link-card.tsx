@@ -20,7 +20,7 @@ export function ServiceLinkCard({ teamId, serviceUrl, canManage }: { teamId: str
     <FormSection
       id={titleId}
       title={<UiText>{"서비스 링크"}</UiText>}
-      description={<UiText>{"배포한 서비스 주소를 넣으면 프로젝트 상세와 심사 화면 맨 위에 서비스 바로가기 버튼이 생깁니다. 비우면 버튼이 사라집니다."}</UiText>}
+      description={<UiText>{"상세 화면 맨 위에 바로가기 버튼으로 실립니다"}</UiText>}
       bodyClassName="grid gap-3 px-5 py-4"
     >
       {canManage ? (

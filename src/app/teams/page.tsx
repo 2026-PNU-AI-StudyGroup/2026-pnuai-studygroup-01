@@ -17,7 +17,7 @@ import { announcementReturnHref } from "@/app/_lib/announcement-return-href";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { StudentTeamQueryService } from "@/modules/student-team/application/manage-student-teams";
 import { PrismaStudentTeamQueryRepository } from "@/modules/student-team/infrastructure/prisma-student-team-query-repository";
-import { cardClass, CardHead } from "@/modules/project-program/ui/work-screen";
+import { cardClass, CardHead, Pill } from "@/modules/project-program/ui/work-screen";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 import { EmptyState } from "@/shared/ui/page-primitives";
 import { AddIcon } from "@/shared/ui/workspace-icons";
@@ -48,13 +48,16 @@ export default async function StudentTeamsPage({
 
   // 제목 아래 한 줄: 응답할 초대와 검토할 지원자가 먼저, 없으면 팀장인 팀 수와 지원 규칙.
   const finding = invitations.length || pendingApplicantCount ? (
-    <>
-      {invitations.length ? <b className="font-semibold"><UiText>{`받은 팀 초대 ${invitations.length}건이 응답을 기다립니다.`}</UiText></b> : null}
-      {invitations.length && pendingApplicantCount ? " " : null}
-      {pendingApplicantCount ? <b className="font-semibold"><UiText>{`검토를 기다리는 지원자가 ${pendingApplicantCount}명 있습니다.`}</UiText></b> : null}
-    </>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      {invitations.length ? <Pill tone="warning">{`받은 초대 ${invitations.length}건`}</Pill> : null}
+      {pendingApplicantCount ? <Pill tone="warning">{`검토 대기 지원자 ${pendingApplicantCount}명`}</Pill> : null}
+    </span>
   ) : teams.length ? (
-    <UiText>{`팀장인 팀 ${leaderTeamCount}개, 팀원인 팀 ${teams.length - leaderTeamCount}개. 프로젝트 지원은 팀장만 할 수 있습니다.`}</UiText>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <Pill tone="accent">{`팀장 ${leaderTeamCount}`}</Pill>
+      <Pill tone="plain">{`팀원 ${teams.length - leaderTeamCount}`}</Pill>
+      <span className="text-[var(--muted)]"><UiText>{"지원은 팀장만"}</UiText></span>
+    </span>
   ) : (
     <UiText>{"프로젝트 지원은 팀장만 할 수 있습니다."}</UiText>
   );
@@ -110,7 +113,7 @@ export default async function StudentTeamsPage({
           {modal === "create" ? (
             <TeamModal
               title="새 팀 만들기"
-              description="팀을 만들면 팀장으로 시작합니다. 구성원은 팀을 만든 뒤 초대할 수 있습니다."
+              description="팀원은 만든 뒤 초대합니다."
               closeHref={returnTo}
             >
               <CreateStudentTeamForm returnTo={returnTo} />

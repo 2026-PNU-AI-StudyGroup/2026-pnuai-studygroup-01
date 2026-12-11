@@ -182,7 +182,7 @@ function StudentProjectRegistrationWizard({ action: createTopic, programs, defau
       <input type="hidden" name="capacity" value="1" />
 
       <FormSection id="topic-team" title="팀 선택" appearance="plain" hidden={step !== 0}>
-        {eligibleTeams.length || wizard.createTeamHref ? <FormField id="topic-student-team" label="참여 팀" description={`팀장인 팀만 표시됩니다. 확정 팀원 ${teamMinSize}–${teamMaxSize}명인 팀을 선택할 수 있습니다.`} required>
+        {eligibleTeams.length || wizard.createTeamHref ? <FormField id="topic-student-team" label="참여 팀" description={`팀장인 팀만, 팀원 ${teamMinSize}~${teamMaxSize}명`} required>
           <CustomSelect
             id="topic-student-team"
             name="sourceStudentTeamId"
@@ -205,7 +205,7 @@ function StudentProjectRegistrationWizard({ action: createTopic, programs, defau
               ...(wizard.createTeamHref ? [{ value: CREATE_TEAM_OPTION, label: "새 팀 만들기", description: "팀 생성 페이지로 이동", variant: "action" as const }] : []),
             ]}
           />
-        </FormField> : <p className="text-sm text-[var(--muted)]"><UiText>{"프로젝트는 팀장만 등록할 수 있습니다. 팀이 없으면 새로 만들고, 이미 속한 팀이 있으면 팀장에게 등록을 요청해 주세요."}</UiText></p>}
+        </FormField> : <p className="text-sm text-[var(--muted)]"><UiText>{"팀장만 등록할 수 있습니다. 팀장에게 요청해 주세요."}</UiText></p>}
         {selectedStudentTeam ? <div className="grid gap-4 rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface-subtle)] p-4">
           <div><p className="text-sm font-semibold"><UiText>{"팀원"}</UiText></p><ul className="mt-2 flex flex-wrap gap-2">{(selectedStudentTeam.members ?? []).map((member) => <li key={member.id} className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold"><UiText>{member.name}</UiText></li>)}</ul></div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -213,7 +213,7 @@ function StudentProjectRegistrationWizard({ action: createTopic, programs, defau
             <FormField id="topic-project-representative" label="프로젝트 대표" required><CustomSelect id="topic-project-representative" name="projectRepresentativeId" ariaLabel="프로젝트 대표" value={projectRepresentativeId} onValueChange={setProjectRepresentativeId} required placeholder="대표를 선택하세요" options={(selectedStudentTeam.members ?? []).map((member) => ({ value: member.id, label: member.name }))} /></FormField>
           </div>
         </div> : null}
-        {invalidSizeTeams.length ? <p className="text-sm text-[var(--muted)]"><UiText>{`팀 인원 기준(${teamMinSize}–${teamMaxSize}명)에 맞지 않는 팀 ${invalidSizeTeams.length}개는 선택할 수 없습니다.`}</UiText></p> : null}
+        {invalidSizeTeams.length ? <p className="text-sm text-[var(--muted)]"><UiText>{`인원 기준 밖 팀 ${invalidSizeTeams.length}개 제외`}</UiText></p> : null}
       </FormSection>
 
       <FormSection id="topic-project-info" title="프로젝트 정보" appearance="plain" hidden={step !== 1}>
@@ -245,7 +245,7 @@ function StudentProjectRegistrationWizard({ action: createTopic, programs, defau
           </FormField> : null}
         </div>
         {previewGithubReadme ? (
-          <FormField id="topic-github" label="GitHub repository 주소" optional description="공개 repository 주소를 넣으면 README 로 제목과 설명을 채웁니다.">
+          <FormField id="topic-github" label="GitHub repository 주소" optional description="README 로 제목과 설명을 채웁니다.">
             <div className="flex gap-2">
               <TextInput id="topic-github" type="url" inputMode="url" placeholder="https://github.com/아이디/repository" value={repoUrl} onChange={(event) => setRepoUrl(event.target.value)} />
               <button type="button" className="button-secondary shrink-0" onClick={loadReadme} disabled={readmePending || !repoUrl.trim()}>
@@ -614,7 +614,7 @@ function TopicFormEditor({ action: createTopic, programs, defaultProgramId, succ
         </section>
       ) : null}
       {studentRegistration && studentApproval ? <FormSection id="topic-team" title="팀 선택" appearance={formSectionAppearance} className={wizard && currentWizardStep.id !== "FINAL" ? "hidden" : ""}>
-        {eligibleStudentTeams.length || wizard?.createTeamHref ? <FormField id="topic-student-team" label="참여 팀" description={`팀장인 팀만 표시됩니다. 확정 팀원 ${projectTeamMinSize}–${projectTeamMaxSize}명인 팀을 선택할 수 있습니다.`} required>
+        {eligibleStudentTeams.length || wizard?.createTeamHref ? <FormField id="topic-student-team" label="참여 팀" description={`팀장인 팀만, 팀원 ${projectTeamMinSize}~${projectTeamMaxSize}명`} required>
           <CustomSelect
             id="topic-student-team"
             name="sourceStudentTeamId"
@@ -634,8 +634,8 @@ function TopicFormEditor({ action: createTopic, programs, defaultProgramId, succ
               ...(wizard?.createTeamHref ? [{ value: CREATE_TEAM_OPTION, label: "새 팀 만들기", description: "팀 생성 페이지로 이동" }] : []),
             ]}
           />
-        </FormField> : <p className="text-sm text-[var(--muted)]"><UiText>{"프로젝트는 팀장만 등록할 수 있습니다. 팀이 없으면 새로 만들고, 이미 속한 팀이 있으면 팀장에게 등록을 요청해 주세요."}</UiText></p>}
-        {invalidSizeTeams.length ? <p className="text-sm text-[var(--muted)]"><UiText>{`팀 인원 기준(${projectTeamMinSize}–${projectTeamMaxSize}명)에 맞지 않는 팀 ${invalidSizeTeams.length}개는 선택할 수 없습니다.`}</UiText></p> : null}
+        </FormField> : <p className="text-sm text-[var(--muted)]"><UiText>{"팀장만 등록할 수 있습니다. 팀장에게 요청해 주세요."}</UiText></p>}
+        {invalidSizeTeams.length ? <p className="text-sm text-[var(--muted)]"><UiText>{`인원 기준 밖 팀 ${invalidSizeTeams.length}개 제외`}</UiText></p> : null}
       </FormSection> : null}
       {studentApproval ? <FormSection id="topic-approval" title="검토 요청" appearance={formSectionAppearance} className={wizard && currentWizardStep.id !== "BASIC" ? "hidden" : ""}>
         {advisorEnabled === false ? (

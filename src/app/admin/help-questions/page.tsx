@@ -32,7 +32,13 @@ export default async function HelpQuestionsPage({ searchParams }: { searchParams
     <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath="/admin/help-questions" crumbs={[{ label: "도움말 질문" }]} panel={<AdminSidebar currentPath="/admin/help-questions" />}>
       <AdminWorkspace
         title="도움말 질문"
-        description={<><UiText>{"도움말 챗봇에 들어온 질문입니다. 누가 물었는지는 남기지 않습니다."}</UiText>{" "}<UiText>{"답 없음은 빠른 참조에 없어 답하지 못한 질문, 실패는 챗봇 연결이 안 된 질문입니다."}</UiText></>}
+        description={(
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <Pill tone="plain">{"질문자 기록 안 함"}</Pill>
+            <Pill tone="warning">{"답 없음: 빠른 참조에 없음"}</Pill>
+            <Pill tone="danger">{"실패: 챗봇 연결 오류"}</Pill>
+          </span>
+        )}
       >
         <section aria-labelledby="help-usage-title" className={`${cardClass} @container`}>
           <CardHead id="help-usage-title" title={<UiText>{"사용 현황"}</UiText>} count={<UiText>{"전체 기간"}</UiText>} />

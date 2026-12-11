@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
 import { UiDate, UiText } from "@/modules/translation/ui/i18n-provider";
-import { KpiStrip } from "@/modules/project-program/ui/work-screen";
+import { KpiStrip, Pill } from "@/modules/project-program/ui/work-screen";
 
 import { ArtifactRegistrationForm } from "@/app/projects/[projectId]/_components/artifact-registration-form";
 import { ArtifactManagementForm } from "@/app/projects/[projectId]/_components/artifact-management-form";
@@ -90,12 +90,19 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
   const intro = (reportWorkspace.showcaseIntro ?? workspace.topicDescription ?? "").trim();
   // 방문자 화면에서 아직 비어 있는 칸. 소개 글, 영상, 대표 이미지는 상세 화면 머리와 첫 줄에 실린다.
   const missing = [
-    intro ? null : "소개 글",
-    showcaseVideo?.externalUrl ? null : "시연 영상",
-    reportWorkspace.thumbnailPath ? null : "대표 이미지",
+    intro ? null : "소개 글 없음",
+    showcaseVideo?.externalUrl ? null : "시연 영상 없음",
+    reportWorkspace.thumbnailPath ? null : "대표 이미지 없음",
   ].filter((item): item is string => item !== null);
   const finding = canRegisterArtifact
-    ? <UiText>{missing.length ? `방문자 화면에서 아직 비어 있는 칸은 ${missing.join(", ")}입니다.` : "소개 글, 시연 영상, 대표 이미지가 모두 방문자 화면에 실려 있습니다."}</UiText>
+    ? (
+      <span className="inline-flex flex-wrap items-center gap-2">
+        <b className="font-semibold"><UiText>{"방문자 화면"}</UiText></b>
+        {missing.length
+          ? missing.map((item) => <Pill key={item} tone="warning">{item}</Pill>)
+          : <Pill tone="success">{"모두 채움"}</Pill>}
+      </span>
+    )
     : undefined;
   const firstUpload = isFirstUpload({
     isAdmin: actor.role === "ADMIN",

@@ -200,7 +200,7 @@ describe("TeamOverviewPage", () => {
     render(await TeamOverviewPage({ params: Promise.resolve({ projectId: "team-1" }) }));
 
     expect(screen.getByRole("progressbar", { name: "보고서 제출률" })).toHaveAttribute("aria-valuenow", "1");
-    expect(screen.getByRole("region", { name: "실내 길찾기" })).toHaveTextContent("다음 마감은 중간 보고서, 8월 6일(2일 남음)입니다.");
+    expect(screen.getByRole("region", { name: "실내 길찾기" })).toHaveTextContent("8월 6일, 2일 남음");
     expect(screen.getByRole("link", { name: "보고서 제출" })).toHaveAttribute("href", "/projects/team-1/reports");
   });
 
@@ -265,7 +265,7 @@ describe("TeamOverviewPage", () => {
     expect(screen.getByRole("heading", { name: "지연된 데이터 정리" })).toBeInTheDocument();
     expect(screen.getByText("기한 초과")).toBeInTheDocument();
     expect(screen.getByText("윤서준")).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "실내 길찾기" })).toHaveTextContent("완료 예정일을 넘긴 할 일이 1개입니다.");
+    expect(screen.getByRole("region", { name: "실내 길찾기" })).toHaveTextContent("지난 할 일 1개");
     expect(screen.getByRole("link", { name: "할 일 전체 보기" })).toHaveAttribute("href", "/projects/team-1/tasks");
   });
 });

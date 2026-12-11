@@ -59,7 +59,7 @@ describe("TopicForm", () => {
     expect(onStepChange).toHaveBeenLastCalledWith({ index: 0, labels: ["팀 선택", "프로젝트 정보", "확인 및 제출"] });
     expect(screen.getByRole("heading", { name: "팀 선택" }).closest("section")).toHaveAttribute("data-form-section-appearance", "plain");
     expect(screen.queryByRole("heading", { name: "프로젝트 정보" })).not.toBeInTheDocument();
-    expect(screen.getByText("팀 인원 기준(2–6명)에 맞지 않는 팀 1개는 선택할 수 없습니다.")).toBeInTheDocument();
+    expect(screen.getByText("인원 기준 밖 팀 1개 제외")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "다음" })).toBeDisabled();
     fireEvent.click(screen.getByRole("combobox", { name: "참여 팀" }));
     expect(screen.queryByRole("option", { name: /1인 팀/ })).not.toBeInTheDocument();

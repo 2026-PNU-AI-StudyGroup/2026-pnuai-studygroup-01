@@ -134,7 +134,7 @@ export function DeadlineList({ deadlines, now, limit = 6, canSubmit = true }: { 
                   <p className="truncate text-sm font-medium text-[var(--ink)]"><UiText>{deadline.title}</UiText></p>
                   <p className="truncate text-xs text-[var(--muted)]">
                     <UiText>{deadline.projectTitle}</UiText>
-                    {deadline.assignees.length ? <>, <UiText>{`맡은 사람 ${deadline.assignees.join(", ")}`}</UiText></> : null}
+                    {deadline.assignees.length ? <span className="ml-2">{deadline.assignees.join(", ")}</span> : null}
                   </p>
                 </div>
                 <span className="hidden sm:block"><Pill tone={deadline.kind === "REPORT" ? "accent" : "plain"}>{deadline.kind === "REPORT" ? "보고서" : "할 일"}</Pill></span>
@@ -146,7 +146,7 @@ export function DeadlineList({ deadlines, now, limit = 6, canSubmit = true }: { 
           })}
         </ul>
       ) : <p className="px-5 pb-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"남은 마감이 없습니다"}</UiText></p>}
-      {deadlines.length > visible.length ? <p className="border-t border-[var(--line)] px-5 py-2.5 text-xs text-[var(--muted)]"><UiText>{`나머지 ${deadlines.length - visible.length}건은 각 프로젝트의 할 일과 보고서 화면에 있습니다.`}</UiText></p> : null}
+      {deadlines.length > visible.length ? <p className="border-t border-[var(--line)] px-5 py-2.5 text-xs text-[var(--muted)]"><UiText>{`외 ${deadlines.length - visible.length}건`}</UiText></p> : null}
     </section>
   );
 }
@@ -177,7 +177,7 @@ export function SupervisorWorkList({ items, now, limit = 6 }: { items: Superviso
           );
         })}
       </ul>
-      {items.length > visible.length ? <p className="border-t border-[var(--line)] px-5 py-2.5 text-xs text-[var(--muted)]"><UiText>{`나머지 ${items.length - visible.length}건은 각 프로젝트의 보고서와 평가 화면에 있습니다.`}</UiText></p> : null}
+      {items.length > visible.length ? <p className="border-t border-[var(--line)] px-5 py-2.5 text-xs text-[var(--muted)]"><UiText>{`외 ${items.length - visible.length}건`}</UiText></p> : null}
     </section>
   );
 }

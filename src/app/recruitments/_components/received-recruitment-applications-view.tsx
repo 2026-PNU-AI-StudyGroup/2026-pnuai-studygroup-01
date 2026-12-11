@@ -3,7 +3,7 @@ import Link from "next/link";
 import { RecruitmentDecisionForm } from "@/app/recruitments/_components/recruitment-decision-form";
 import { StudentTeamPageIntro } from "@/modules/student-team/ui/student-team-section-layout";
 import type { ReceivedStudentTeamRecruitmentApplication, SharedRecruitmentContacts } from "@/modules/student-team/application/manage-student-team-recruitment";
-import { cardClass, CardHead, daysUntil } from "@/modules/project-program/ui/work-screen";
+import { cardClass, CardHead, daysUntil, Pill } from "@/modules/project-program/ui/work-screen";
 import { EmptyState } from "@/shared/ui/page-primitives";
 import { TranslatedText } from "@/app/_components/translated-text";
 import { UiDate, UiText } from "@/modules/translation/ui/i18n-provider";
@@ -56,10 +56,10 @@ export function ReceivedRecruitmentApplicationsView({
   );
   const waitedDays = oldest ? -daysUntil(oldest.createdAt, now) : 0;
   const finding = oldest ? (
-    <>
-      <b className="font-semibold"><UiText>{`검토를 기다리는 지원자 ${applications.length}명`}</UiText></b>
-      {", "}<UiText>{waitedDays > 0 ? `${oldest.studentName} 님이 ${waitedDays}일째 가장 오래 기다리고 있습니다.` : `${oldest.studentName} 님이 오늘 지원했습니다.`}</UiText>
-    </>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <b className="font-semibold"><UiText>{`검토 대기 ${applications.length}명`}</UiText></b>
+      <Pill tone={waitedDays > 2 ? "warning" : "plain"}>{waitedDays > 0 ? `${oldest.studentName} ${waitedDays}일째 대기` : `${oldest.studentName} 오늘 지원`}</Pill>
+    </span>
   ) : undefined;
   const scopeName = teamId ? applications[0]?.teamName : undefined;
 

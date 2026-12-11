@@ -55,5 +55,5 @@ export async function closeRecruitmentPostAction(_state: RecruitmentActionState,
   revalidatePath("/recruitments/received");
   revalidatePath("/teams");
   revalidatePath(`/recruitments/${postId.data}/applications`);
-  return { status: "success", message: "모집 공고를 종료했습니다. 대기 중인 지원은 이력으로 보존됩니다." };
+  return { status: "success", message: "모집을 마감했습니다." };
 }

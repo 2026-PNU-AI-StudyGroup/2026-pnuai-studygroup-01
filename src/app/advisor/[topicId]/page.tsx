@@ -52,11 +52,11 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
   const dueDays = nextDue ? daysUntil(nextDue, now) : null;
   const programEnded = now > topic.program.endsAt;
   const finding = rubrics.length ? (
-    <>
-      <b className="font-semibold"><UiText>{savedCount === rubrics.length ? `채점표 ${rubrics.length}개를 모두 저장했습니다.` : `채점표 ${rubrics.length}개 중 ${savedCount}개를 저장했습니다.`}</UiText></b>
-      {dueDays !== null ? <>{" "}<UiText>{dueDays === 0 ? "채점 마감이 오늘입니다." : `채점 마감까지 ${dueDays}일 남았습니다.`}</UiText></> : null}
-      {scorable.length ? <>{" "}<UiText>{allScored ? `전체 ${scorable.length}팀 채점을 모두 마쳤습니다.` : `전체 ${scorable.length}팀 중 ${remainingTeams}팀이 남았습니다.`}</UiText></> : null}
-    </>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <b className="font-semibold"><UiText>{`채점표 ${savedCount}/${rubrics.length} 저장`}</UiText></b>
+      {dueDays !== null ? <Pill tone={dueDays <= 2 ? "warning" : "accent"}>{dueDays === 0 ? "오늘 마감" : `D-${dueDays}`}</Pill> : null}
+      {scorable.length ? <Pill tone={allScored ? "success" : "plain"}>{allScored ? "전 팀 완료" : `남은 팀 ${remainingTeams}/${scorable.length}`}</Pill> : null}
+    </span>
   ) : programEnded ? <UiText>{"프로그램이 종료되어 더 이상 작성할 수 없습니다."}</UiText> : undefined;
 
   return (

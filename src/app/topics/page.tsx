@@ -19,6 +19,7 @@ import { programFinding } from "@/app/topics/_lib/program-finding";
 import { topicsHref, type ProjectView } from "@/app/topics/_lib/topics-query";
 import { buildAdminProgramSidebarItems, buildProgramSidebarItems } from "@/app/topics/_lib/program-sidebar-items";
 import { orderedProgramSidebarIds } from "@/modules/project-program/ui/program-sidebar-items";
+import { Pill } from "@/modules/project-program/ui/work-screen";
 import { keepInvitedProgramsForAdvisor } from "@/app/topics/_lib/advisor-invited-programs";
 import { listInvitedProgramIds } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
 import { findAdvisorProgramBanner } from "@/modules/advisor/infrastructure/prisma-advisor-workspace-banner-query";
@@ -121,14 +122,13 @@ function ReportStatusLink({ programId }: { programId: string }) {
 }
 
 /** 머리의 한 줄. 손봐야 할 일은 굵게, 지금 걸린 기간은 그 뒤에. */
-function FindingText({ finding }: { finding: { alert?: string; phase?: string } }) {
+function FindingText({ finding }: { finding: { alert?: string; phase?: string[] } }) {
   if (!finding.alert && !finding.phase) return null;
   return (
-    <>
+    <span className="inline-flex flex-wrap items-center gap-2">
       {finding.alert ? <b className="font-semibold"><UiText>{finding.alert}</UiText></b> : null}
-      {finding.alert && finding.phase ? " " : null}
-      {finding.phase ? <UiText>{finding.phase}</UiText> : null}
-    </>
+      {finding.phase?.map((chip) => <Pill key={chip} tone="plain">{chip}</Pill>)}
+    </span>
   );
 }
 
@@ -230,7 +230,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
         <main className="content-shell">
           <EmptyState
             title="심사할 프로그램이 없습니다"
-            description="초대가 회수되었거나 아직 배정되지 않았습니다. 초대 링크를 보낸 담당자에게 문의해 주세요."
+            description="초대 담당자에게 문의해 주세요."
           />
         </main>
       </AppShell>

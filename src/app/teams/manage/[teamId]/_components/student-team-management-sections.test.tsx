@@ -45,7 +45,7 @@ describe("StudentTeamManagementSections", () => {
     expect(screen.getByText("three@pusan.ac.kr")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "팀 삭제 실행" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "코드웨이브" }).closest("section")).toHaveClass("rounded-[var(--radius-panel)]");
-    expect(screen.getByText("검토를 기다리는 지원자 2명")).toBeInTheDocument();
+    expect(screen.getByText("검토 대기 2명")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "팀원 모집하기" })).toHaveAttribute("href", "/teams/manage/team-1?modal=recruitment");
     expect(screen.getByRole("heading", { name: "구성원" }).closest("section")?.parentElement).toHaveClass("@min-[60rem]:grid-cols-[minmax(0,1fr)_21rem]");
     expect(screen.getByText("등록한 모집 공고가 없습니다.")).toBeInTheDocument();

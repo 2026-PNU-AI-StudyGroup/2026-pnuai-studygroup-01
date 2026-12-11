@@ -65,7 +65,7 @@ describe("StudentTeamsPage", () => {
 
     render(await StudentTeamsPage({ searchParams: Promise.resolve({}) }));
 
-    expect(screen.getByText("받은 팀 초대 1건이 응답을 기다립니다.")).toBeInTheDocument();
+    expect(screen.getByText("받은 초대 1건")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "받은 팀 초대 목록" })).toHaveTextContent("AI 튜터");
   });
 
