@@ -260,6 +260,10 @@ export class PrismaTopicQueryRepository
           { program: { endsAt: { gt: new Date() } } },
           { projectTeam: { confirmedAt: { not: null } } },
         ],
+        // 임시 학생 계정 프로젝트는 주소를 알아도 본인과 관리자만 연다.
+        ...(this.audience === "ADMIN" ? {} : {
+          AND: [{ OR: [{ author: { isTestAccount: false } }, ...(viewerId ? [{ authorId: viewerId }] : [])] }],
+        }),
       },
       include: publicTopicInclude,
     });

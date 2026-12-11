@@ -71,6 +71,8 @@ export default async function ManagedTopicPage({ params }: { params: Promise<{ t
                 {editable ? <Link href={`/professor/topics/${topic.id}/edit`} className="button-secondary button-compact"><UiText>{"내용 편집"}</UiText></Link> : null}
                 <TopicStatusButton topicId={topic.id} status={topic.status} pendingApplicationCount={pending} openRecruitmentPostCount={topic.openRecruitmentPostCount} recruitmentEnabled={topic.recruitmentEnabled} canCloseRecruitment={actor.role === "ADMIN" || topic.managerId === actor.id} isAdmin={actor.role === "ADMIN"} />
                 {pending ? <Link href={pendingApplicationsHref(topic.title)} className="button-primary button-compact"><UiText>{"지원 검토"}</UiText></Link> : null}
+                {/* 팀이 생기면 삭제는 작업 공간에 있다. 팀이 없는 프로젝트는 여기서 지운다. */}
+                {actor.role === "ADMIN" && !hasTeam ? <Link href={`/professor/topics/${topic.id}/delete`} className="button-secondary button-compact text-[var(--danger)]"><UiText>{"삭제"}</UiText></Link> : null}
               </>
             )}
           />

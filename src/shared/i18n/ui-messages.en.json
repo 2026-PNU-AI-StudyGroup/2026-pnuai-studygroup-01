@@ -3516,5 +3516,7 @@
   "학교 메일 말고 자주 보는 주소": "An address you check often, not school mail",
   "학교 메일 없는 학생 계정": "Student accounts without school email",
   "학생, 교수 {0}표": "Students and professors {0} votes",
-  "학생에게 공개, 수정 요청 시 의견 필수": "Visible to students, required for revision requests"
+  "학생에게 공개, 수정 요청 시 의견 필수": "Visible to students, required for revision requests",
+  "등록 승인 요청": "Registration requests",
+  "지원서와 등록 승인 요청이 함께 삭제되며 되돌릴 수 없습니다. 무엇을 왜 지웠는지는 관리 이력에 남습니다.": "Applications and registration requests are deleted too and cannot be restored. What was deleted and why stays in the admin history."
 }

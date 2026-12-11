@@ -67,6 +67,9 @@ export default async function TopicDetailPage({ params, searchParams }: { params
     ? <VisitorViewSwitch topicId={topicId} />
     : canOpenWorkspace
     ? <Link href={`/projects/${topicId}`} className="button-secondary button-compact gap-1.5"><SettingsIcon className="size-4 shrink-0" /><UiText>{"진행 현황"}</UiText></Link>
+    // 팀이 아직 없는 프로젝트는 작업 공간이 없다. 관리자는 주제 관리 화면에서 고치거나 지운다.
+    : actor.role === "ADMIN"
+    ? <Link href={`/professor/topics/${topicId}`} className="button-secondary button-compact gap-1.5"><SettingsIcon className="size-4 shrink-0" /><UiText>{"프로젝트 관리"}</UiText></Link>
     : null;
   const audience = actor.role === "ADMIN" ? "ADMIN" : actor.role === "PROFESSOR" ? "FACULTY" : "STUDENT";
   const archivedProject = await new ListArchivedProjectsService(new PrismaTeamArchiveQueryRepository(prisma, audience)).find(topicId);

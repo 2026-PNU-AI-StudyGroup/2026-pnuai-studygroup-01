@@ -5,14 +5,14 @@ import { useActionState, useState } from "react";
 import {
   deleteProjectAction,
   type ProjectDeleteActionState,
-} from "@/app/projects/[projectId]/_actions/project-delete-actions";
+} from "@/app/_actions/project-delete-actions";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { TextInput } from "@/shared/ui/form-system";
 
 const initialState: ProjectDeleteActionState = { status: "idle", message: "" };
 
 // 되돌릴 수 없는 삭제다. 확인 문구 대신 프로젝트명을 직접 입력하게 해서 실수를 막는다.
-export function ProjectDeleteForm({ topicId, title }: { topicId: string; title: string }) {
+export function ProjectDeleteForm({ topicId, title, note = "팀, 팀원, 할 일, 팀 대화, 보고서, 결과물이 함께 삭제되며 되돌릴 수 없습니다. 무엇을 왜 지웠는지는 관리 이력에 남습니다." }: { topicId: string; title: string; note?: string }) {
   const [state, action, pending] = useActionState(deleteProjectAction, initialState);
   const [confirmedTitle, setConfirmedTitle] = useState("");
   const [reason, setReason] = useState("");
@@ -24,7 +24,7 @@ export function ProjectDeleteForm({ topicId, title }: { topicId: string; title: 
         <UiText>{"삭제 확인"}</UiText>
       </h2>
       <p className="mt-1 text-[0.8125rem] leading-5 text-[var(--muted)]">
-        <UiText>{"팀, 팀원, 할 일, 팀 대화, 보고서, 결과물이 함께 삭제되며 되돌릴 수 없습니다. 무엇을 왜 지웠는지는 관리 이력에 남습니다."}</UiText>
+        <UiText>{note}</UiText>
       </p>
       <form action={action} className="mt-4 grid gap-4">
         <input type="hidden" name="topicId" value={topicId} />
