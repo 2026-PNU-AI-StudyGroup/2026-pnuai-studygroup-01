@@ -56,10 +56,14 @@ export function pickPopularAwardTopicIds(
 // managerId 로 박히기 때문에, 당사자로 보기 시작하면 자기가 승인한 프로젝트 전부에 막힌다.
 // 본인이 속한 팀이라도 마찬가지로 열어 둔다.
 export function isOwnProject(
-  candidate: { authorId: string; managerId: string | null; assistantCount: number; memberCount: number },
-  voter: { id: string; role: string },
+  candidate: { authorId: string; managerId: string | null; assistantCount: number; memberCount: number; requestedAsProfessor?: boolean },
+  voter: { id: string; role: string; professorAccess?: boolean },
 ): boolean {
-  if (voter.role === "ADMIN") return false;
+  if (voter.role === "ADMIN") {
+    // 교수 권한도 가진 관리자는 직접 맡은 프로젝트(직접 등록, 검토 교수로 지목, 조교)에만 막힌다.
+    if (!voter.professorAccess) return false;
+    return candidate.authorId === voter.id || candidate.requestedAsProfessor === true || candidate.assistantCount > 0;
+  }
   if (candidate.authorId === voter.id) return true;
   if (candidate.assistantCount > 0 || candidate.memberCount > 0) return true;
   return candidate.managerId === voter.id;

@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import { adminHasProfessorAccess } from "@/modules/identity/infrastructure/professor-access-lookup";
 import type { ProgramVotingPolicyDetails } from "@/modules/project-program/domain/project-program-policy";
 import {
   getProgramVotingPhase,
@@ -52,6 +53,7 @@ export class PrismaProjectVotingRepository implements ProjectVotingRepository {
     if (voterRole === "ADVISOR" && !await hasActiveAdvisorInvitation(this.client, { userId: voterId, programId })) return null;
     const policy = program.votingPolicy;
     const resultsVisible = voterRole === "ADMIN" || canViewPublicVotingResults(policy, now);
+    const professorAccess = voterRole === "ADMIN" && await adminHasProfessorAccess(this.client, voterId);
     const [candidates, votes, tallies] = await Promise.all([
       this.client.topic.findMany({
         where: { programId, publishedAt: { not: null }, status: VOTABLE_TOPIC_STATUS, OR: [
@@ -68,6 +70,7 @@ export class PrismaProjectVotingRepository implements ProjectVotingRepository {
           authorId: true,
           managerId: true,
           assistants: { where: { userId: voterId }, select: { id: true } },
+          approvalRequests: { where: { route: "PROFESSOR", requestedProfessorId: voterId }, select: { id: true } },
           projectTeam: { select: { memberships: { where: { userId: voterId, endedAt: null }, select: { id: true } } } },
         },
       }),
@@ -100,7 +103,8 @@ export class PrismaProjectVotingRepository implements ProjectVotingRepository {
           managerId: candidate.managerId,
           assistantCount: candidate.assistants.length,
           memberCount: candidate.projectTeam?.memberships.length ?? 0,
-        }, { id: voterId, role: voterRole }),
+          requestedAsProfessor: candidate.approvalRequests.length > 0,
+        }, { id: voterId, role: voterRole, professorAccess }),
         voteCount: resultsVisible ? voteCounts.get(candidate.id) ?? 0 : null,
       })).sort((left, right) => ballotSort(left, right, policy.voteLimitScope)),
       selectedTopicIds: votes.map(({ topicId }) => topicId),
@@ -178,6 +182,7 @@ export class PrismaProjectVotingRepository implements ProjectVotingRepository {
               division: { select: { name: true } },
               program: { select: { endsAt: true } },
               assistants: { where: { userId: input.voterId }, select: { id: true } },
+              approvalRequests: { where: { route: "PROFESSOR", requestedProfessorId: input.voterId }, select: { id: true } },
               projectTeam: {
                 select: {
                   confirmedAt: true,
@@ -232,7 +237,8 @@ export class PrismaProjectVotingRepository implements ProjectVotingRepository {
               managerId: target.managerId,
               assistantCount: target.assistants.length,
               memberCount: target.projectTeam?.memberships.length ?? 0,
-            }, { id: input.voterId, role: voterRole })) return { status: "SELF_VOTE_FORBIDDEN" };
+              requestedAsProfessor: target.approvalRequests.length > 0,
+            }, { id: input.voterId, role: voterRole, professorAccess: voterRole === "ADMIN" && await adminHasProfessorAccess(transaction, input.voterId) })) return { status: "SELF_VOTE_FORBIDDEN" };
             try {
               normalizeVoteSelection(nextTopicIds, policy, [...others, { id: target.id, divisionId: target.divisionId }]);
             } catch (error) {

@@ -4,6 +4,7 @@ import { getLocalizedMetadata } from "@/modules/translation/infrastructure/local
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import type { Metadata } from "next";
 
+import { professorView } from "@/modules/identity/domain/current-actor";
 import { requireProfessorWorkspaceActor } from "@/app/professor/_lib/professor-workspace-access";
 import { TopicStatusButton } from "@/app/professor/topics/_components/topic-status-button";
 import { pendingApplicationsHref, RegistrablePrograms, TopicStatusPill } from "@/app/professor/topics/_components/topic-blocks";
@@ -40,7 +41,8 @@ export default async function ProfessorTopicsPage({ searchParams }: { searchPara
     canCreateTopics
       ? new ProjectProgramService(programRepository).listRegistrableOpen(now)
       : Promise.resolve([]),
-    new ListOwnTopicsService(topicRepository).execute(actor, requestedPage),
+    // 교수 권한을 가진 관리자는 여기서 전체가 아니라 직접 맡은 주제만 본다.
+    new ListOwnTopicsService(topicRepository).execute(professorView(actor), requestedPage),
   ]);
   // 검토 대기 합계는 한 페이지에 다 들어올 때만 적는다. 여러 페이지면 이 페이지 몫만 세어져 틀린 수가 된다.
   const pendingTotal = topics.totalPages <= 1
@@ -52,7 +54,7 @@ export default async function ProfessorTopicsPage({ searchParams }: { searchPara
       {" "}<Link href="/professor/applications?status=PENDING" className="font-medium text-[var(--primary)] hover:underline hover:underline-offset-[3px]"><UiText>{"지원 검토"}</UiText></Link>
     </>
   ) : pendingTotal === 0 && topics.items.length ? <UiText>{"검토할 지원이 없습니다."}</UiText> : undefined;
-  const listTitle = actor.role === "ADMIN" ? "전체 프로젝트" : actor.role === "STUDENT" ? "담당 프로젝트" : "내 프로젝트";
+  const listTitle = professorView(actor).role === "ADMIN" ? "전체 프로젝트" : actor.role === "STUDENT" ? "담당 프로젝트" : "내 프로젝트";
 
   const list = (
     <section aria-labelledby="topic-list-title" className={`${cardClass} @container`}>

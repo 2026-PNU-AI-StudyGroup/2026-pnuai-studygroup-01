@@ -2,6 +2,7 @@ import { getLocalizedMetadata } from "@/modules/translation/infrastructure/local
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import type { Metadata } from "next";
 
+import { professorView } from "@/modules/identity/domain/current-actor";
 import { requireProfessorWorkspaceActor } from "@/app/professor/_lib/professor-workspace-access";
 import { ReceivedApplicationList } from "@/app/professor/applications/_components/received-application-list";
 import { ProfessorSidebar } from "@/app/_components/professor-sidebar";
@@ -36,7 +37,7 @@ export default async function ProfessorApplicationsPage({ searchParams }: {
   const query = firstSearchParam(params.q) ?? "";
   const applications = await new ListReceivedTopicApplicationsService(
     new PrismaTopicApplicationQueryRepository(prisma),
-  ).execute(actor, requestedPage, 20, status, query);
+  ).execute(professorView(actor), requestedPage, 20, status, query);
   const pending = applications.counts.PENDING;
 
   return (

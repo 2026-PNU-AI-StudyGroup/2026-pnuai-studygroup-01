@@ -3350,5 +3350,6 @@
   "6. 투표 (선택)": "6. Voting (optional)",
   "4. 보고서 (선택)": "4. Reports (optional)",
   "기본 정보와 운영 설정, 일정을 정하면 등록할 수 있습니다. 보고서, 채점표, 투표는 선택이고 나중에 관리 화면에서 더해도 됩니다.": "Set the basics, operation and schedule to create the program. Reports, rubrics and voting are optional and can be added later in management.",
-  "프로젝트 등록을 반려합니다. 되돌릴 수 없고 학생에게 알림이 갑니다. 계속할까요?": "This rejects the project registration. It cannot be undone and the student will be notified. Continue?"
+  "프로젝트 등록을 반려합니다. 되돌릴 수 없고 학생에게 알림이 갑니다. 계속할까요?": "This rejects the project registration. It cannot be undone and the student will be notified. Continue?",
+  "관리자, 교수": "Administrator, Professor"
 }

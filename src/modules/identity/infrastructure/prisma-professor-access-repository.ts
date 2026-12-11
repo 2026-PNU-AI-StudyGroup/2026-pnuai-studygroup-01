@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { adminProfessorOwnTopicWhere } from "@/modules/project-assistant/infrastructure/project-supervisor-authorization";
 
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import type {
@@ -156,6 +157,7 @@ export class PrismaProfessorAccessRepository implements ProfessorAccessRepositor
         where: { email },
         select: {
           id: true,
+          role: true,
           department: true,
           studentNumber: true,
           grade: true,
@@ -165,7 +167,12 @@ export class PrismaProfessorAccessRepository implements ProfessorAccessRepositor
         },
       });
       if (account) {
-        const activeTopicCount = await transaction.topic.count({ where: { managerId: account.id, status: "ACTIVE" } });
+        // 관리자는 승인만 해도 담당자로 남으므로 직접 맡은 주제(직접 등록, 검토 교수로 지목)만 센다.
+        const activeTopicCount = await transaction.topic.count({
+          where: account.role === "ADMIN"
+            ? { status: "ACTIVE", ...adminProfessorOwnTopicWhere(account.id) }
+            : { managerId: account.id, status: "ACTIVE" },
+        });
         if (activeTopicCount > 0) return "ACTIVE_PROJECTS";
       }
       const result = await transaction.professorAllowlist.updateMany({

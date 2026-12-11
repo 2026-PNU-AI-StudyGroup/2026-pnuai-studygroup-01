@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { ReceivedApplicationDetail } from "@/app/professor/applications/_components/received-application-detail";
 import { ProfessorSidebar } from "@/app/_components/professor-sidebar";
+import { professorView } from "@/modules/identity/domain/current-actor";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import {
   GetReceivedTopicApplicationService,
@@ -47,7 +48,7 @@ export default async function ProfessorApplicationDetailPage({
   if (rawStatus && ["PENDING", "ACCEPTED", "REJECTED", "WITHDRAWN"].includes(rawStatus)) listParams.set("status", rawStatus);
   const listSearch = listParams.size ? `?${listParams}` : "";
   // 여러 건을 이어서 보도록, 검토를 기다리는 다른 지원 하나를 다음으로 건넨다.
-  const pendingPage = await new ListReceivedTopicApplicationsService(new PrismaTopicApplicationQueryRepository(prisma)).execute(actor, 1, 2, "PENDING", query);
+  const pendingPage = await new ListReceivedTopicApplicationsService(new PrismaTopicApplicationQueryRepository(prisma)).execute(professorView(actor), 1, 2, "PENDING", query);
   const nextPending = pendingPage.items.find(({ id }) => id !== application.id);
 
   return (

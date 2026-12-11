@@ -85,6 +85,7 @@ function voteClient(role: string, voteLimit: number, staffVoteLimit: number, opt
         division: null,
         program: { endsAt: new Date("2026-12-31T00:00:00Z") },
         assistants: [],
+        approvalRequests: [],
         projectTeam: null,
       }),
       // setVote 는 topic.findMany 를 두 번 부른다. 분과를 알아내는 조회와, 그 중 지금도
@@ -273,6 +274,7 @@ describe("PrismaProjectVotingRepository 결과 조회", () => {
       authorId: "professor-1",
       managerId: "professor-1",
       assistants: [],
+      approvalRequests: [],
       projectTeam: { memberships: [] },
     }]);
     value.projectVote.findMany = vi.fn().mockResolvedValue([]);
@@ -314,6 +316,7 @@ describe("PrismaProjectVotingRepository 결과 조회", () => {
       authorId: "professor-1",
       managerId: "professor-1",
       assistants: [],
+      approvalRequests: [],
       projectTeam: { memberships: [] },
     }]);
     value.projectVote.findMany = vi.fn().mockResolvedValue([]);
