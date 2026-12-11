@@ -21,6 +21,7 @@ import {
   type UserListStatusFilter,
 } from "@/modules/identity/application/manage-users";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { activeProfessorAccessEmails } from "@/modules/identity/infrastructure/professor-access-lookup";
 import { PrismaUserAdministrationRepository } from "@/modules/identity/infrastructure/prisma-user-administration-repository";
 import { listAdvisorProgramHistory } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
 import { cardClass, KpiStrip, Missing, Pill } from "@/modules/project-program/ui/work-screen";
@@ -50,7 +51,7 @@ const statusFilterLabel: Record<UserListStatusFilter, string> = {
 };
 
 // 사용자, 역할, 가입, 마지막 로그인, 작업. 좁으면 앞 칸 아래 회색 한 줄로 흐른다.
-const columns = "@min-[48rem]:grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_6.5rem_minmax(0,15rem)]";
+const columns = "@min-[48rem]:grid-cols-[minmax(0,1fr)_6rem_6.5rem_6.5rem_minmax(0,15rem)]";
 
 export default async function UsersAdminPage({ searchParams }: { searchParams: Promise<{ q?: SearchParamValue; page?: SearchParamValue; role?: SearchParamValue; status?: SearchParamValue }> }) {
   const actor = await getCurrentActor();
@@ -61,7 +62,7 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
   const requestedPage = Number(firstSearchParam(params.page) ?? "1");
   const roleFilter = resolveUserListRoleFilter(firstSearchParam(params.role));
   const statusFilter = resolveUserListStatusFilter(firstSearchParam(params.status));
-  const [data, groups] = await Promise.all([
+  const [data, groups, professorAccessEmails] = await Promise.all([
     new UserAdministrationService(new PrismaUserAdministrationRepository(prisma)).list(actor, query, requestedPage, { role: roleFilter, status: statusFilter }),
     // 역할 칸과 상태 칸의 숫자. 검색어 안에서 세어 지금 보는 목록과 어긋나지 않게 한다.
     prisma.user.groupBy({
@@ -69,7 +70,10 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
       where: query ? { OR: [{ name: { contains: query, mode: "insensitive" } }, { email: { contains: query, mode: "insensitive" } }] } : {},
       _count: { _all: true },
     }),
+    activeProfessorAccessEmails(prisma),
   ]);
+  // 관리자 중 교수 권한도 받은 사람은 역할을 "관리자, 교수" 로 적는다. 계정 역할은 관리자 그대로다.
+  const userRoleLabel = (user: { role: keyof typeof roleLabel; email: string }) => user.role === "ADMIN" && professorAccessEmails.has(user.email) ? "관리자, 교수" : roleLabel[user.role];
   // 자문위원은 계정만 봐서는 무엇을 하는 사람인지 알 수 없다. 어느 프로그램 심사단이었는지가
   // 그 계정의 내용이고, 계정 상태도 거기서 나온다. 사람마다 조회하지 않고 이 쪽 전원을 한 번에 받는다.
   const advisorHistory = await listAdvisorProgramHistory(
@@ -176,10 +180,10 @@ export default async function UsersAdminPage({ searchParams }: { searchParams: P
                       </div>
                       <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
                         {user.email}
-                        <span className="@min-[48rem]:hidden">, <UiText>{roleLabel[user.role]}</UiText>, <UiText>{"가입"}</UiText> <UiDate value={user.createdAt} mode="date" /></span>
+                        <span className="@min-[48rem]:hidden">, <UiText>{userRoleLabel(user)}</UiText>, <UiText>{"가입"}</UiText> <UiDate value={user.createdAt} mode="date" /></span>
                       </p>
                     </div>
-                    <span className="hidden text-[0.8125rem] text-[var(--ink)] @min-[48rem]:block"><UiText>{roleLabel[user.role]}</UiText></span>
+                    <span className="hidden text-[0.8125rem] text-[var(--ink)] @min-[48rem]:block"><UiText>{userRoleLabel(user)}</UiText></span>
                     <time className="hidden text-right text-[0.8125rem] tabular-nums text-[var(--muted)] @min-[48rem]:block" dateTime={user.createdAt.toISOString()}>
                       <span className="sr-only"><UiText>{"가입일"}</UiText>{" "}</span>
                       <UiDate value={user.createdAt} mode="date" />
