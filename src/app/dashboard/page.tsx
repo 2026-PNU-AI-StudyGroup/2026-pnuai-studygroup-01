@@ -219,7 +219,7 @@ export default async function DashboardPage({
           {(view === "all" || view === "active") && (liveTeamIds.length > 0 || invitationCount > 0) ? (
             <div className="@container">
               <div className={`grid items-start gap-3.5 ${invitationCount > 0 && liveTeamIds.length > 0 ? "@min-[68rem]:grid-cols-[minmax(0,1fr)_22rem]" : ""}`}>
-                {liveTeamIds.length > 0 ? <DeadlineList deadlines={deadlines} now={now} /> : null}
+                {liveTeamIds.length > 0 ? <DeadlineList deadlines={deadlines} now={now} canSubmit={actor.role === "STUDENT"} /> : null}
                 {invitationCount > 0 ? (
                   <section aria-labelledby="invitations-title" className={cardClass}>
                     <CardHead id="invitations-title" title={<UiText>{"받은 초대"}</UiText>} count={<>{invitationCount}<UiText>{"건"}</UiText></>} />
@@ -269,8 +269,8 @@ export default async function DashboardPage({
           {actor.role === "PROFESSOR" && pendingApprovals.length > 0 ? (
             <ProjectApprovalLedger requests={pendingApprovals} student={false} />
           ) : actor.role === "PROFESSOR" && view === "all" ? (
-            <section aria-labelledby="approval-empty-title" className={cardClass}>
-              <CardHead id="approval-empty-title" title={<UiText>{"승인 대기"}</UiText>} count={<>0<UiText>{"건"}</UiText></>} />
+            <section aria-labelledby="approval-ledger-title" className={cardClass}>
+              <CardHead id="approval-ledger-title" title={<UiText>{"승인 대기"}</UiText>} count={<>0<UiText>{"건"}</UiText></>} />
               <p className="px-5 pb-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"검토할 승인 요청이 없습니다. 새 요청이 오면 여기에 보입니다."}</UiText></p>
             </section>
           ) : null}

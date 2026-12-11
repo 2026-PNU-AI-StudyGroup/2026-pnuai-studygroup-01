@@ -114,7 +114,7 @@ export function ProjectList({
 }
 
 /** 여러 프로젝트에 걸친 마감 목록. 지난 마감은 빨간 글자로 남은 날 대신 지난 날을 적는다. */
-export function DeadlineList({ deadlines, now, limit = 6 }: { deadlines: DashboardDeadline[]; now: Date; limit?: number }) {
+export function DeadlineList({ deadlines, now, limit = 6, canSubmit = true }: { deadlines: DashboardDeadline[]; now: Date; limit?: number; canSubmit?: boolean }) {
   const visible = deadlines.slice(0, limit);
   return (
     <section aria-labelledby="deadlines-title" className={cardClass}>
@@ -139,7 +139,7 @@ export function DeadlineList({ deadlines, now, limit = 6 }: { deadlines: Dashboa
                 </div>
                 <span className="hidden sm:block"><Pill tone={deadline.kind === "REPORT" ? "accent" : "plain"}>{deadline.kind === "REPORT" ? "보고서" : "할 일"}</Pill></span>
                 <Link href={href} className="justify-self-end whitespace-nowrap text-[0.8125rem] font-medium text-[var(--primary)] hover:underline hover:underline-offset-[3px]">
-                  <UiText>{deadline.kind === "REPORT" ? "제출" : "열기"}</UiText>
+                  <UiText>{deadline.kind === "REPORT" ? (canSubmit ? "제출" : "보기") : "열기"}</UiText>
                 </Link>
               </li>
             );

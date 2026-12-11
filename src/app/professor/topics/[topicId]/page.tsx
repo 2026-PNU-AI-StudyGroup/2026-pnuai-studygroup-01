@@ -33,6 +33,7 @@ export default async function ManagedTopicPage({ params }: { params: Promise<{ t
     ).execute(actor, topicId);
   } catch (error) { if (error instanceof ManagedTopicNotFoundError) notFound(); throw error; }
   const now = new Date();
+  const hasTeam = await prisma.topic.count({ where: { id: topic.id, projectTeam: { isNot: null } } }) > 0;
   const editable = (topic.effectiveStatus !== "COMPLETED" && topic.effectiveStatus !== "CANCELED") || actor.role === "ADMIN";
   const pending = topic.pendingApplicationCount;
   // 모집이 열려 있는 공개 프로젝트만 남은 날을 센다. 승인 전이거나 모집을 닫았으면 적지 않는다.
@@ -65,6 +66,8 @@ export default async function ManagedTopicPage({ params }: { params: Promise<{ t
             finding={finding}
             actions={(
               <>
+                {/* 팀이 생겼으면 같은 프로젝트의 작업 공간(보고서, 평가, 팀)으로 바로 간다. */}
+                {hasTeam ? <Link href={`/projects/${topic.id}`} className="button-secondary button-compact"><UiText>{"팀 작업 공간"}</UiText></Link> : null}
                 <Link href={`/professor/topics/${topic.id}/assistants`} className="button-secondary button-compact"><UiText>{"조교 관리"}</UiText></Link>
                 {editable ? <Link href={`/professor/topics/${topic.id}/edit`} className="button-secondary button-compact"><UiText>{"내용 편집"}</UiText></Link> : null}
                 <TopicStatusButton topicId={topic.id} status={topic.status} pendingApplicationCount={pending} openRecruitmentPostCount={topic.openRecruitmentPostCount} recruitmentEnabled={topic.recruitmentEnabled} canCloseRecruitment={actor.role === "ADMIN" || topic.managerId === actor.id} isAdmin={actor.role === "ADMIN"} />

@@ -44,8 +44,8 @@ describe("ProfessorSidebar", () => {
     render(<ProfessorSidebar currentPath="/professor/topics/new" role="PROFESSOR" />);
 
     const navigation = screen.getByRole("navigation", { name: "교수 업무" });
-    expect(within(navigation).getAllByRole("link", { name: /프로젝트 주제/ })).toHaveLength(2);
-    for (const link of within(navigation).getAllByRole("link", { name: /프로젝트 주제/ })) {
+    expect(within(navigation).getAllByRole("link", { name: /주제 관리/ })).toHaveLength(2);
+    for (const link of within(navigation).getAllByRole("link", { name: /주제 관리/ })) {
       expect(link).toHaveAttribute("aria-current", "page");
     }
   });

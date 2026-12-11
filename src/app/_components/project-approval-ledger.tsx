@@ -6,6 +6,7 @@ import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { AdminSection, adminRecordListClassName, adminRecordRowClassName } from "@/app/_components/admin-section";
 import type { TopicApprovalRequestSummary } from "@/modules/topic-approval/application/manage-topic-approvals";
 import { StatusBadge } from "@/shared/ui/page-primitives";
+import { cardClass, CardHead } from "@/modules/project-program/ui/work-screen";
 
 const status = { PENDING: ["검토 대기", "info"], APPROVED: ["승인", "success"], REJECTED: ["반려", "danger"], WITHDRAWN: ["철회", "neutral"], CANCELED: ["취소", "neutral"] } as const;
 const approvalLedgerColumns = "xl:grid-cols-[minmax(16rem,1.45fr)_7.5rem_8.5rem_11rem_6rem]";
@@ -76,16 +77,12 @@ export function ProjectApprovalLedger({ requests, student, adminSurface = false,
     </AdminSection>;
   }
 
+  // 지도 현황의 다른 칸처럼 카드로 그린다. 0건일 때 빈 카드와 모양이 같아야 한다.
   return (
-    <section aria-labelledby="approval-ledger-title">
-      <div className="mb-4 flex items-end justify-between gap-4">
-        <div>
-          <h2 id="approval-ledger-title" className="text-lg font-semibold"><UiText>{title}</UiText></h2>
-          <p className="mt-1 text-sm text-[var(--muted)]"><UiText>{description}</UiText></p>
-        </div>
-        <span className="shrink-0 text-sm tabular-nums text-[var(--muted)]">{requests.length}<UiText>{"건"}</UiText></span>
-      </div>
-      {ledger}
+    <section aria-labelledby="approval-ledger-title" className={cardClass}>
+      <CardHead id="approval-ledger-title" title={<UiText>{title}</UiText>} count={<>{requests.length}<UiText>{"건"}</UiText></>} />
+      <p className="px-5 text-[0.8125rem] text-[var(--muted)]"><UiText>{description}</UiText></p>
+      <div className="px-3">{ledger}</div>
     </section>
   );
 }

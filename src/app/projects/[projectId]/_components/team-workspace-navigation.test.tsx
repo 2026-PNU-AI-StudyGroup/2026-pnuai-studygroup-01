@@ -19,8 +19,8 @@ describe("TeamWorkspaceNavigation", () => {
     expect(screen.getByRole("link", { name: "회의·검토 모바일 메뉴" })).toHaveAttribute("href", "/projects/team-1/requests");
     expect(screen.getByRole("link", { name: "보고서" })).toHaveAttribute("href", "/projects/team-1/reports");
     expect(screen.getByRole("link", { name: "결과물" })).toHaveAttribute("href", "/projects/team-1/artifacts");
-    expect(screen.queryByRole("link", { name: "공지" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "공지 모바일 메뉴" })).not.toBeInTheDocument();
+    // 프로젝트 공지 화면은 대표 지도교수가 쓰고 팀이 읽는 곳이라 메뉴에서 바로 연다.
+    expect(screen.getByRole("link", { name: "공지" })).toHaveAttribute("href", "/projects/team-1/announcements");
   });
 
   it("현재 회의·검토 작업을 모바일과 데스크톱에서 활성 상태로 표시한다", () => {

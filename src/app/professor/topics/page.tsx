@@ -118,7 +118,7 @@ export default async function ProfessorTopicsPage({ searchParams }: { searchPara
         </div>
       )}
       <div className="px-5 empty:hidden [&>nav]:mt-0 [&>nav]:pb-4 [&>nav]:pt-4">
-        <ProjectPagination page={topics.page} totalPages={topics.totalPages} ariaLabel="프로젝트 관리 페이지" href={(page) => page > 1 ? `/professor/topics?page=${page}` : "/professor/topics"} />
+        <ProjectPagination page={topics.page} totalPages={topics.totalPages} ariaLabel="주제 관리 페이지" href={(page) => page > 1 ? `/professor/topics?page=${page}` : "/professor/topics"} />
       </div>
     </section>
   );
@@ -126,11 +126,11 @@ export default async function ProfessorTopicsPage({ searchParams }: { searchPara
   return (
     <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath="/professor/topics" panel={<ProfessorSidebar currentPath="/professor/topics" role={actor.role} />}>
       <ProfessorWorkspace
-        title="프로젝트 관리"
+        title="주제 관리"
         description={finding}
         actions={canCreateTopics ? (
           <>
-            <Link href="/dashboard" className="button-secondary button-compact"><UiText>{"학생 등록 검토"}</UiText></Link>
+            <Link href="/dashboard#approval-ledger-title" className="button-secondary button-compact"><UiText>{"학생 등록 검토"}</UiText></Link>
             {topics.total && programs.length ? <Link href="/professor/topics/new" className="button-primary button-compact gap-1.5"><AddIcon className="size-4 shrink-0" /><UiText>{"새 프로젝트 등록"}</UiText></Link> : null}
           </>
         ) : undefined}
