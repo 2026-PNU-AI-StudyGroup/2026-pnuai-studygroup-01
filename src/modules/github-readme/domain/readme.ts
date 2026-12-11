@@ -2,12 +2,16 @@
 // 앱(프로젝트 카드 채우기)과 아카이브 이관 스크립트가 함께 쓴다. 스크립트는 운영 시드 이미지에서
 // 돌고 그 이미지에는 `@/` 경로 해석이 없다. 그래서 이 파일은 `@/` 를 가져오지 않는다.
 
-const GENERIC_HEADING = /^\d+[.)]|프로젝트\s*소개|목차|개요|readme|introduction|table of contents/i;
 const GOAL_HEADING = /^#{1,6}\s.*목표/;
 const ANY_HEADING = /^#{1,6}\s/;
 // 팀원 명단이 들어 있는 소제목. 제목으로도 요약으로도 쓰지 않는다.
 const TEAM_HEADING = /팀\s*(?:소개|원|구성)|구성원|멤버|contributors?|members?|\bteam\b/i;
-const TOP_HEADING = /^#{1,2}\s+(.+)$/;
+// 제목으로 쓰지 않는 섹션 이름. 낱말 전체가 같을 때만 건너뛴다("README Generator" 같은 진짜 이름은 살린다).
+const SECTION_TITLE = /^(?:프로젝트\s*(?:소개|개요)|소개|목차|개요|readme(?:\.md)?|introduction|intro|table of contents|toc|about|overview|features?|getting started|installation|install|usage|설치(?:\s*방법)?|사용\s*방법|실행\s*방법|기술\s*스택|tech\s*stack|주요\s*기능|기능)$/i;
+const TITLE_LENGTH = 100;
+const ENTITIES: Record<string, string> = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: "\"", "#39": "'" };
+// 앞뒤를 꾸미는 그림 문자(🚀 이름 ✨). 가운데 그림 문자는 이름의 일부일 수 있어 둔다.
+const EDGE_EMOJI = /^[\p{Extended_Pictographic}\uFE0F\u200D\s]+|[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/gu;
 // "개발목표", "1 ) 개발 목표", "개발 배경 및 필요성", "주요 내용" 처럼 소제목 노릇만 하는 줄. 요약에 넣지 않는다.
 const LABEL_LINE = /^(?:\d+\s*[.)]\s*)?(?:개발\s*(?:목표|배경)(?:\s*및\s*(?:주요\s*내용|필요성))?|주요\s*내용)$/;
 const CLASSROOM_DESCRIPTION = /created by GitHub Classroom/i;
@@ -78,17 +82,11 @@ function firstParagraph(lines: readonly string[], start: number): string {
  */
 export function readmeTitleAndSummary(markdown: string): { title: string | null; summary: string } {
   const lines = markdown.split(/\r?\n/);
-  let title: string | null = null;
-  let titleIndex = -1;
-  for (const [index, line] of lines.entries()) {
-    const heading = line.match(TOP_HEADING);
-    const text = heading ? plainText(heading[1]!) : "";
-    if (text && !GENERIC_HEADING.test(text) && !TEAM_HEADING.test(text)) {
-      title = text;
-      titleIndex = index;
-      break;
-    }
-  }
+  const candidates = titleHeadings(lines).filter(({ text }) => isTitleLike(text));
+  // `#` 하나짜리가 있으면 그것이 이름이다. 없을 때만 첫 `##` 을 쓴다.
+  const picked = candidates.find(({ level }) => level === 1) ?? candidates[0];
+  const title = picked ? truncate(picked.text, TITLE_LENGTH) : null;
+  const titleIndex = picked?.index ?? -1;
   const goalIndex = lines.findIndex((line) => GOAL_HEADING.test(line));
   const firstHeadingIndex = lines.findIndex((line) => ANY_HEADING.test(line));
   const start = titleIndex >= 0 ? titleIndex + 1 : goalIndex >= 0 ? goalIndex + 1 : firstHeadingIndex + 1;
@@ -97,12 +95,72 @@ export function readmeTitleAndSummary(markdown: string): { title: string | null;
   return { title, summary: truncate(scrubPersonalInfo(paragraph), SUMMARY_LENGTH) };
 }
 
+function decodeEntities(text: string): string {
+  return text.replace(/&(nbsp|amp|lt|gt|quot|#39);/g, (_, name: string) => ENTITIES[name] ?? " ");
+}
+
+function titleText(raw: string): string {
+  return decodeEntities(plainText(raw)).replace(EDGE_EMOJI, "").replace(/\s+/g, " ").trim();
+}
+
+function isTitleLike(text: string): boolean {
+  return Boolean(text) && !/^\d+\s*[.)]/.test(text) && !SECTION_TITLE.test(text) && !TEAM_HEADING.test(text) && /[\p{L}\p{N}]/u.test(text);
+}
+
+/**
+ * 제목 후보(1, 2단계). `# 이름`, 가운데 정렬용 `<h1 align="center">이름</h1>`(여러 줄도),
+ * 이름 아래 `===` 밑줄을 찾는다. 코드 블록 안의 `#` 줄(셸 주석)은 제목이 아니다.
+ * 밑줄 `---` 은 가로줄과 헷갈려 제목으로 보지 않는다.
+ */
+function titleHeadings(lines: readonly string[]): Array<{ index: number; level: number; text: string }> {
+  const found: Array<{ index: number; level: number; text: string }> = [];
+  let inCode = false;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]!;
+    if (/^\s*(```|~~~)/.test(line)) {
+      inCode = !inCode;
+      continue;
+    }
+    if (inCode) continue;
+    const atx = line.match(/^(#{1,2})\s+(.+?)\s*#*\s*$/);
+    if (atx) {
+      found.push({ index, level: atx[1]!.length, text: titleText(atx[2]!) });
+      continue;
+    }
+    const html = line.match(/^\s*<h([12])\b[^>]*>(.*)$/i);
+    if (html) {
+      const level = Number(html[1]);
+      const close = new RegExp(`</h${level}>`, "i");
+      let body = html[2]!;
+      let end = index;
+      while (!close.test(body) && end < Math.min(lines.length - 1, index + 8)) {
+        end += 1;
+        body += ` ${lines[end]}`;
+      }
+      found.push({ index: end, level, text: titleText(body.split(close)[0]!) });
+      index = end;
+      continue;
+    }
+    if (/^=+\s*$/.test(lines[index + 1] ?? "") && line.trim() && !/^\s*[-*+>|]/.test(line)) {
+      found.push({ index: index + 1, level: 1, text: titleText(line) });
+      index += 1;
+    }
+  }
+  return found;
+}
+
+function sameAsRepoName(title: string, repoName: string): boolean {
+  const key = (value: string) => value.toLowerCase().replace(/[\s_.-]+/g, "");
+  return key(title) === key(repoName);
+}
+
 /** README 제목, repository 설명, repository 이름 순. Classroom 이 넣은 기본 설명은 의미가 없어 건너뛴다. */
 export function pickTitle(input: { readmeTitle: string | null; description: string | null; repoName: string }): string {
-  if (input.readmeTitle) return input.readmeTitle;
   const description = input.description?.trim();
-  if (description && !CLASSROOM_DESCRIPTION.test(description)) return description;
-  return input.repoName;
+  const usableDescription = description && !CLASSROOM_DESCRIPTION.test(description) ? description : null;
+  // README 제목이 "2024-capstone-team3" 처럼 저장소 이름을 그대로 옮긴 것이면 설명이 더 낫다.
+  if (input.readmeTitle && !(usableDescription && sameAsRepoName(input.readmeTitle, input.repoName))) return input.readmeTitle;
+  return usableDescription ?? input.repoName;
 }
 
 /** 같은 저장소를 같은 문자열로 맞춘다. 중복 판단에 쓴다. */

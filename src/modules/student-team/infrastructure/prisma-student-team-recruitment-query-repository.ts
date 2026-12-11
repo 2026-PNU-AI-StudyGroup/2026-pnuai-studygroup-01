@@ -52,6 +52,8 @@ export class PrismaStudentTeamRecruitmentQueryRepository
       status: "OPEN",
       deadlineAt: { gt: new Date() },
       team: { deletedAt: null },
+      // 임시 학생 계정이 올린 모집 글은 본인에게만 보인다. 실제 학생이 지원하지 않게.
+      OR: [{ team: { leader: { isTestAccount: false } } }, { team: { leaderId: actorId } }],
     };
     const total = await this.client.studentTeamRecruitmentPost.count({ where });
     const { page, totalPages } = pageOf(requested, total);

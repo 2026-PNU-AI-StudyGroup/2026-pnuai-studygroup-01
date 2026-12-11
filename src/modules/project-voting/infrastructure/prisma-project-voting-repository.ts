@@ -27,6 +27,8 @@ type LockedVotingPolicy = ProgramVotingPolicyDetails & { programId: string };
 // 투표 중에 프로젝트를 비공개로 내리면 목록에서는 빠지는데 표는 남아 있다.
 const VOTABLE_TOPIC_WHERE = (now: Date) => ({
   publishedAt: { not: null },
+  // 임시 학생 계정의 프로젝트는 후보도, 득표 집계도 아니다.
+  author: { isTestAccount: false },
   status: VOTABLE_TOPIC_STATUS,
   OR: [
     { program: { endsAt: { gt: now } } },
