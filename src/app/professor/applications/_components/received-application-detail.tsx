@@ -26,11 +26,12 @@ export function ReceivedApplicationDetail({
   const impact = application.decisionImpact;
   const afterCount = impact ? impact.currentMemberCount + impact.acceptedMemberCount : 0;
   const finding = application.status === "PENDING" && impact ? (
-    <>
-      <b className="font-semibold"><UiText>{`선정하면 팀이 ${afterCount} / ${impact.capacity}명이 됩니다.`}</UiText></b>
-      {impact.automaticallyRejectedApplicationCount ? <>{" "}<UiText>{`다른 검토 중 지원 ${impact.automaticallyRejectedApplicationCount}건은 자동 미선정됩니다.`}</UiText></> : null}
-      {impact.closesRecruitment ? <>{" "}<UiText>{"정원이 충족되어 모집 글도 마감됩니다."}</UiText></> : null}
-    </>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <b className="font-semibold"><UiText>{"선정하면"}</UiText></b>
+      <Pill tone="accent">{`팀 ${afterCount}/${impact.capacity}명`}</Pill>
+      {impact.automaticallyRejectedApplicationCount ? <Pill tone="warning">{`다른 지원 ${impact.automaticallyRejectedApplicationCount}건 미선정`}</Pill> : null}
+      {impact.closesRecruitment ? <Pill tone="warning">{"모집 마감"}</Pill> : null}
+    </span>
   ) : undefined;
 
   return (

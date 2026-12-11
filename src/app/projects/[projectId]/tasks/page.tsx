@@ -130,11 +130,11 @@ export default async function TeamTasksPage({ params }: { params: Promise<{ proj
   const finding = workspace.tasks.length === 0 ? null : active.length === 0
     ? <UiText>{`등록한 할 일 ${completed.length}개를 모두 마쳤습니다.`}</UiText>
     : (
-      <>
-        {overdueCount ? <b className="font-semibold"><UiText>{`완료 예정일을 넘긴 할 일이 ${overdueCount}개입니다.`}</UiText></b> : null}
-        {overdueCount && nextDue ? " " : null}
-        {nextDue ? <UiText>{`가장 가까운 완료 예정은 ${nextDue.title}, ${monthDay.format(nextDue.dueAt)}(${daysLabel(daysUntil(nextDue.dueAt, now))})입니다.`}</UiText> : null}
-      </>
+      <span className="inline-flex flex-wrap items-center gap-2">
+        {nextDue ? <b className="font-semibold"><UiText>{nextDue.title}</UiText></b> : null}
+        {nextDue ? <Pill tone="accent">{`${monthDay.format(nextDue.dueAt)}, ${daysLabel(daysUntil(nextDue.dueAt, now))}`}</Pill> : null}
+        {overdueCount ? <Pill tone="danger">{`기한 지난 할 일 ${overdueCount}개`}</Pill> : null}
+      </span>
     );
 
   return (

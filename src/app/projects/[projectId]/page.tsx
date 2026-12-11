@@ -126,7 +126,7 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ p
   const votingOpen = workspace.schedule.votingStartsAt && workspace.schedule.votingEndsAt
     && workspace.schedule.votingStartsAt <= now && now < workspace.schedule.votingEndsAt;
   const detail = nextReport
-    ? `다음 마감은 ${nextReport.titleSnapshot}, ${monthDay.format(nextReport.dueAt)}(${daysLabel(daysUntil(nextReport.dueAt, now))})입니다.`
+    ? `${nextReport.titleSnapshot} ${monthDay.format(nextReport.dueAt)} 마감, ${daysLabel(daysUntil(nextReport.dueAt, now))}`
     : votingOpen && workspace.schedule.votingEndsAt
       ? `투표는 ${monthDay.format(workspace.schedule.votingEndsAt)}까지 열려 있습니다.`
       : reportRows.length > 0 && submittedReports === reportRows.length

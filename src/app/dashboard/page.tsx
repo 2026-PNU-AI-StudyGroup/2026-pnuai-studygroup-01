@@ -17,7 +17,7 @@ import {
   collectDashboardDeadlines,
   parseProjectDashboardView,
 } from "@/app/dashboard/_lib/project-dashboard-view";
-import { cardClass, CardHead, daysUntil } from "@/modules/project-program/ui/work-screen";
+import { cardClass, CardHead, daysUntil, Pill } from "@/modules/project-program/ui/work-screen";
 import { ProjectTeamInvitationDecisionForm } from "@/app/_components/project-team-invitation-decision-form";
 import { PrismaProjectTeamInvitationRepository } from "@/modules/project-team/infrastructure/prisma-project-team-invitation-repository";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
@@ -44,7 +44,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return getLocalizedMetadata("프로젝트");
 }
 
-const dayWithWeekday = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Seoul" });
 
 function ProjectDashboardFrame({ role, finding, primaryAction, children }: {
   role: "STUDENT" | "PROFESSOR" | "ADVISOR";
@@ -170,12 +169,13 @@ export default async function DashboardPage({
   const missedCount = deadlines.filter(({ dueAt }) => daysUntil(dueAt, now) < 0).length;
   const nextReport = deadlines.find(({ kind, dueAt }) => kind === "REPORT" && daysUntil(dueAt, now) >= 0);
   const nextDays = nextDeadline ? daysUntil(nextDeadline.dueAt, now) : 0;
+  // 문장 대신 마감 이름과 D-day 칩. 날짜와 프로젝트는 바로 아래 마감 목록에 있다.
   const finding = nextDeadline ? (
-    <>
-      <b className="font-semibold"><UiText>{nextDays === 0 ? `${nextDeadline.title} 마감이 오늘입니다` : `${nextDeadline.title} 마감이 ${nextDays}일 남았습니다`}</UiText></b>
-      {" "}<UiText>{`(${dayWithWeekday.format(nextDeadline.dueAt)}, ${nextDeadline.projectTitle}).`}</UiText>
-      {missedCount ? <>{" "}<UiText>{`기한을 넘긴 마감이 ${missedCount}건 있습니다.`}</UiText></> : null}
-    </>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <b className="font-semibold"><UiText>{nextDeadline.title}</UiText></b>
+      <Pill tone={nextDays <= 3 ? "warning" : "accent"}>{nextDays === 0 ? "오늘 마감" : `D-${nextDays}`}</Pill>
+      {missedCount ? <Pill tone="danger">{`지난 마감 ${missedCount}건`}</Pill> : null}
+    </span>
   ) : missedCount ? (
     <b className="font-semibold"><UiText>{`기한을 넘긴 마감이 ${missedCount}건 있습니다.`}</UiText></b>
   ) : liveTeamIds.length ? (
@@ -191,9 +191,13 @@ export default async function DashboardPage({
     : firstWork
       ? <Link href={firstWork.href} className="button-primary button-compact"><UiText>{firstWork.kind === "REPORT_REVIEW" ? "보고서 검토" : "채점하기"}</UiText></Link>
       : undefined;
-  const workFinding = supervisorWork.length
-    ? <b className="font-semibold"><UiText>{reviewCount && scoringCount ? `검토할 보고서 ${reviewCount}건, 채점할 채점표 ${scoringCount}건이 있습니다.` : reviewCount ? `검토할 보고서 ${reviewCount}건이 있습니다.` : `채점할 채점표 ${scoringCount}건이 있습니다.`}</UiText></b>
-    : undefined;
+  const workFinding = supervisorWork.length ? (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <b className="font-semibold"><UiText>{"할 일"}</UiText></b>
+      {reviewCount ? <Pill tone="accent">{`보고서 검토 ${reviewCount}건`}</Pill> : null}
+      {scoringCount ? <Pill tone="accent">{`채점 ${scoringCount}건`}</Pill> : null}
+    </span>
+  ) : undefined;
   const invitationCount = teamInvitations.length + assistantInvitations.length;
   const activeCount = teamPage.counts.active;
   const completedCount = teamPage.counts.completed;
@@ -229,20 +233,18 @@ export default async function DashboardPage({
                     <ul className="[&_:is(.button-primary,.button-secondary)]:min-h-[2.125rem] [&_:is(.button-primary,.button-secondary)]:px-3 [&_:is(.button-primary,.button-secondary)]:py-1 [&_:is(.button-primary,.button-secondary)]:text-[0.8125rem]">
                       {teamInvitations.map((invitation) => (
                         <li key={invitation.id} className="grid gap-2.5 border-t border-[var(--line)] px-5 py-3">
-                          <div className="min-w-0">
-                            <p className="text-sm font-medium leading-5"><UiText>{invitation.projectTitle}</UiText></p>
-                            <p className="mt-0.5 text-xs text-[var(--muted)]">
-                              <UiText>{`팀 초대, ${invitation.programName}, ${invitation.invitedByName} 님이 보냄`}</UiText>
-                            </p>
+                          <div className="grid min-w-0 gap-1">
+                            <p className="flex min-w-0 items-center gap-2"><Pill tone="accent">{"팀 초대"}</Pill><span className="truncate text-xs text-[var(--muted)]">{invitation.invitedByName}</span></p>
+                            <p className="text-sm font-medium leading-5" title={invitation.programName}><UiText>{invitation.projectTitle}</UiText></p>
                           </div>
                           <ProjectTeamInvitationDecisionForm invitationId={invitation.id} />
                         </li>
                       ))}
                       {assistantInvitations.map((invitation) => (
                         <li key={invitation.id} className="grid gap-2.5 border-t border-[var(--line)] px-5 py-3">
-                          <div className="min-w-0">
+                          <div className="grid min-w-0 gap-1">
+                            <p className="flex min-w-0 items-center gap-2"><Pill>{"조교 초대"}</Pill><span className="truncate text-xs text-[var(--muted)]">{invitation.inviterName}</span></p>
                             <p className="text-sm font-medium leading-5"><UiText>{invitation.topicTitle}</UiText></p>
-                            <p className="mt-0.5 text-xs text-[var(--muted)]"><UiText>{`조교 초대, 프로젝트 관리 권한, ${invitation.inviterName} 님이 보냄`}</UiText></p>
                           </div>
                           <ProjectAssistantInvitationDecisionForm invitationId={invitation.id} />
                         </li>
@@ -259,9 +261,12 @@ export default async function DashboardPage({
               <ul>
                 {assistantTopics.filter(({ projectTeam }) => !projectTeam).map((topic) => (
                   <li key={topic.id} className="grid gap-2 border-t border-[var(--line)] px-5 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-                    <div className="min-w-0">
+                    <div className="grid min-w-0 gap-1">
                       <p className="text-sm font-medium leading-5"><UiText>{topic.title}</UiText></p>
-                      <p className="mt-0.5 text-xs text-[var(--muted)]"><UiText>{`${topic.program.name}, ${topic.status === "PENDING_APPROVAL" ? "승인 대기" : topic.status === "ACTIVE" ? "공개" : topic.status === "REJECTED" ? "반려됨" : "마감"}`}</UiText></p>
+                      <p className="flex min-w-0 items-center gap-2">
+                        <Pill tone={topic.status === "PENDING_APPROVAL" ? "warning" : topic.status === "ACTIVE" ? "accent" : topic.status === "REJECTED" ? "danger" : "plain"}>{topic.status === "PENDING_APPROVAL" ? "승인 대기" : topic.status === "ACTIVE" ? "공개" : topic.status === "REJECTED" ? "반려됨" : "마감"}</Pill>
+                        <span className="truncate text-xs text-[var(--muted)]"><UiText>{topic.program.name}</UiText></span>
+                      </p>
                     </div>
                     <Link href={`/professor/topics/${topic.id}`} className="button-secondary button-compact gap-1.5"><SettingsIcon className="size-4 shrink-0" /><UiText>{"프로젝트 관리"}</UiText></Link>
                   </li>
@@ -274,14 +279,14 @@ export default async function DashboardPage({
           ) : actor.role === "PROFESSOR" && view === "all" ? (
             <section aria-labelledby="approval-ledger-title" className={cardClass}>
               <CardHead id="approval-ledger-title" title={<UiText>{"승인 대기"}</UiText>} count={<>0<UiText>{"건"}</UiText></>} />
-              <p className="px-5 pb-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"검토할 승인 요청이 없습니다. 새 요청이 오면 여기에 보입니다."}</UiText></p>
+              <p className="px-5 pb-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"검토할 승인 요청이 없습니다."}</UiText></p>
             </section>
           ) : null}
 
           {view === "all" && !hasAnyProject ? (
             <EmptyState
               title="아직 연결된 프로젝트가 없습니다"
-              description={student ? "참여할 프로젝트를 찾거나 팀 모집 공고에 지원해 보세요." : "프로젝트를 등록하거나 학생 지원을 승인하면 팀이 연결됩니다."}
+              description={student ? undefined : "프로젝트를 등록하거나 학생 지원을 승인하면 팀이 연결됩니다."}
               action={student ? (
                 <div className="flex flex-wrap justify-center gap-2">
                   <Link href="/topics" className="button-primary gap-2"><SearchIcon className="size-4 shrink-0" /><UiText>{"프로젝트 찾기"}</UiText></Link>

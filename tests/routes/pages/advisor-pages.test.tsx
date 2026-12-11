@@ -93,7 +93,7 @@ describe("심사 화면", () => {
     render(await AdvisorProjectDetailPage({ params: Promise.resolve({ topicId: "topic-1" }) }));
 
     expect(screen.getByRole("heading", { level: 1, name: "길찾기" })).toBeInTheDocument();
-    expect(screen.getByText("채점표 2개 중 1개를 저장했습니다.")).toBeInTheDocument();
+    expect(screen.getByText("채점표 1/2 저장")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "점수 저장" })).toHaveLength(2);
     expect(screen.getByRole("spinbutton", { name: /완성도/ })).toHaveValue(7);
     expect(screen.getByRole("textbox", { name: "팀에 남길 피드백" })).toBeInTheDocument();

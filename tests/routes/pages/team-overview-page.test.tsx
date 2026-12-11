@@ -200,7 +200,7 @@ describe("TeamOverviewPage", () => {
     render(await TeamOverviewPage({ params: Promise.resolve({ projectId: "team-1" }) }));
 
     expect(screen.getByRole("progressbar", { name: "보고서 제출률" })).toHaveAttribute("aria-valuenow", "1");
-    expect(screen.getByRole("region", { name: "실내 길찾기" })).toHaveTextContent("다음 마감은 중간 보고서, 8월 6일(2일 남음)입니다.");
+    expect(screen.getByRole("region", { name: "실내 길찾기" })).toHaveTextContent("중간 보고서 8월 6일 마감, 2일 남음");
     expect(screen.getByRole("link", { name: "보고서 제출" })).toHaveAttribute("href", "/projects/team-1/reports");
   });
 
