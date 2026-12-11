@@ -12,6 +12,7 @@ import styles from "@/app/_components/app-shell.module.css";
 import { hasJudgingProjects } from "@/modules/advisor/infrastructure/prisma-advisor-landing-query";
 import type { UserRole } from "@/modules/identity/domain/user-role";
 import { AccountPopover } from "@/modules/identity/ui/account-popover";
+import { adminHasProfessorAccess } from "@/modules/identity/infrastructure/professor-access-lookup";
 import { requireCompletedStudentOnboarding } from "@/modules/identity/infrastructure/student-onboarding-guard";
 import type { SiteLocale } from "@/modules/translation/domain/site-locale";
 import { readStoredContentTranslations } from "@/modules/translation/application/localize-stored-content";
@@ -34,7 +35,7 @@ type NavigationItem = {
   icon: "home" | "search" | "users" | "notice" | "approval" | "settings";
 };
 
-function navigationFor(role: UserRole, locale: SiteLocale, judging = false): NavigationItem[] {
+function navigationFor(role: UserRole, locale: SiteLocale, judging = false, professorAccess = false): NavigationItem[] {
   // 심사위원(교수, 관리자, 외부)은 채점이 가장 먼저 할 일이라 메뉴 맨 위에 따로 둔다.
   const judge: NavigationItem[] = judging ? [{ href: "/advisor", label: locale === "ko" ? "심사" : "Judging", icon: "approval" }] : [];
   const label = locale === "ko"
@@ -72,6 +73,11 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false): Nav
     return [
       ...judge,
       { href: "/topics", label: label.projectOverview, icon: "search" },
+      // 교수 권한도 가진 관리자는 교수 메뉴 두 칸이 더 붙는다. 직접 맡은 프로젝트만 보인다.
+      ...(professorAccess ? [
+        { href: "/dashboard", label: label.mentoredProjects, icon: "home" as const },
+        { href: "/professor/topics", label: label.manageTopics, icon: "settings" as const },
+      ] : []),
       { href: "/project-approvals", label: label.projectApprovals, icon: "approval" },
       { href: "/announcements", label: label.announcements, icon: "notice" },
       { href: "/admin/professors", activePath: "/admin", label: label.manageOps, icon: "settings" },
@@ -90,7 +96,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false): Nav
   ];
 }
 
-function isNavigationActive(item: NavigationItem, currentPath: string, role: UserRole): boolean {
+function isNavigationActive(item: NavigationItem, currentPath: string, role: UserRole, professorAccess = false): boolean {
   const activePath = item.activePath ?? item.href;
   if (role === "ADMIN" && item.href === "/topics") {
     return isSectionActive("/topics", currentPath);
@@ -105,7 +111,7 @@ function isNavigationActive(item: NavigationItem, currentPath: string, role: Use
   }
   if (role === "ADMIN" && activePath === "/admin") {
     return currentPath.startsWith("/admin/") ||
-      currentPath.startsWith("/professor/");
+      (!professorAccess && currentPath.startsWith("/professor/"));
   }
   if (activePath !== "/professor/topics") return isSectionActive(activePath, currentPath);
   return currentPath.startsWith("/professor/");
@@ -162,7 +168,8 @@ export async function AppShell({ role, userId, userName, currentPath, children, 
   );
   // 심사위원으로 지정되어 채점할 팀이 있으면 메뉴에 "심사"가 생긴다.
   const judging = role !== "STUDENT" && await hasJudgingProjects(prisma, userId);
-  const navigation = navigationFor(role, locale, judging);
+  const professorAccess = role === "ADMIN" && await adminHasProfessorAccess(prisma, userId);
+  const navigation = navigationFor(role, locale, judging, professorAccess);
   // 관리자가 만든 임시 학생 계정이면 모든 화면 위에 알린다. 실제 학생으로 착각하지 않게.
   const isTestAccount = role === "STUDENT"
     && (await prisma.user.findUnique({ where: { id: userId }, select: { isTestAccount: true } }))?.isTestAccount === true;
@@ -177,12 +184,12 @@ export async function AppShell({ role, userId, userName, currentPath, children, 
     });
   }
   const roleLabel = locale === "ko"
-    ? role === "STUDENT" ? "학생" : role === "PROFESSOR" ? "교수" : role === "ADVISOR" ? "외부 심사위원" : "관리자"
-    : role === "STUDENT" ? "Student" : role === "PROFESSOR" ? "Professor" : role === "ADVISOR" ? "Advisor" : "Administrator";
+    ? role === "STUDENT" ? "학생" : role === "PROFESSOR" ? "교수" : role === "ADVISOR" ? "외부 심사위원" : professorAccess ? "관리자, 교수" : "관리자"
+    : role === "STUDENT" ? "Student" : role === "PROFESSOR" ? "Professor" : role === "ADVISOR" ? "Advisor" : professorAccess ? "Administrator, Professor" : "Administrator";
   const shellCopy = locale === "ko"
     ? { skip: "본문으로 건너뛰기", navigation: "주요 메뉴", mobileNavigation: "모바일 주요 메뉴", mobileBrand: "부산대학교 학과 프로젝트 찾기 모바일", breadcrumb: "현재 위치" }
     : { skip: "Skip to content", navigation: "Primary navigation", mobileNavigation: "Mobile navigation", mobileBrand: "Pusan National University project explorer mobile", breadcrumb: "Current location" };
-  const section = navigation.find((item) => isNavigationActive(item, currentPath, role));
+  const section = navigation.find((item) => isNavigationActive(item, currentPath, role, professorAccess));
   const trail: ShellCrumb[] = [...(section ? [{ label: section.label, href: section.href }] : []), ...crumbs];
   // 접힘 여부는 루트 레이아웃이 html 에 이미 적어 두었다. 여기서는 손잡이가
   // 처음부터 같은 값을 들고 있도록 같은 쿠키를 한 번 더 읽는다.
@@ -240,7 +247,7 @@ export async function AppShell({ role, userId, userName, currentPath, children, 
               <div className="flex h-16 items-center px-2"><Brand href="/topics" variant="sidebar" /></div>
               <nav aria-label={shellCopy.navigation} className="mt-2 flex flex-col gap-0.5">
                 {navigation.map((item) => {
-                  const active = isNavigationActive(item, currentPath, role);
+                  const active = isNavigationActive(item, currentPath, role, professorAccess);
                   return (
                     <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={sidebarRowClass(active)}>
                       <NavIcon name={item.icon} />
@@ -264,7 +271,7 @@ export async function AppShell({ role, userId, userName, currentPath, children, 
       </div>
       <nav aria-label={shellCopy.mobileNavigation} className="fixed inset-x-0 bottom-0 z-30 grid border-t border-[var(--line)] bg-[var(--surface)] px-2 pb-[env(safe-area-inset-bottom)] lg:hidden" style={{ gridTemplateColumns: `repeat(${navigation.length}, minmax(0, 1fr))` }}>
         {navigation.map((item) => {
-          const active = isNavigationActive(item, currentPath, role);
+          const active = isNavigationActive(item, currentPath, role, professorAccess);
           return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`snap-color my-1 flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold ${active ? "text-[var(--primary)]" : "text-[var(--muted)]"}`}><NavIcon name={item.icon} active={active} /><UiText>{item.label}</UiText></Link>;
         })}
       </nav>

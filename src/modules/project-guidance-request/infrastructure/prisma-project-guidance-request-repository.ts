@@ -121,7 +121,12 @@ export class PrismaProjectGuidanceRequestRepository
           AND "project_program"."endsAt" > ${input.requestedAt}
           AND "project_program"."advisorEnabled" = TRUE
           AND "requester"."accountStatus" = 'ACTIVE'
-          AND "professor"."role" = 'PROFESSOR'
+          AND ("professor"."role" = 'PROFESSOR' OR ("professor"."role" = 'ADMIN'
+            AND EXISTS (SELECT 1 FROM "professor_allowlist" WHERE "professor_allowlist"."email" = "professor"."email" AND "professor_allowlist"."revokedAt" IS NULL)
+            AND ("topic"."authorId" = "professor"."id" OR EXISTS (
+              SELECT 1 FROM "topic_approval_request" WHERE "topic_approval_request"."topicId" = "topic"."id"
+                AND "topic_approval_request"."route" = 'PROFESSOR' AND "topic_approval_request"."requestedProfessorId" = "professor"."id"
+            ))))
           AND "professor"."accountStatus" = 'ACTIVE'
           AND ${teamMemberSql(input.actor.id)}
         FOR UPDATE OF "project_team"

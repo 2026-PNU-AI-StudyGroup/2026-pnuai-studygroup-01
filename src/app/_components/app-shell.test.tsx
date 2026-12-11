@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { accountPopoverPropsMock, findUniqueMock, projectAssistantCountMock, redirectMock } = vi.hoisted(() => ({
+const { accountPopoverPropsMock, allowlistCountMock, findUniqueMock, projectAssistantCountMock, redirectMock } = vi.hoisted(() => ({
+  allowlistCountMock: vi.fn(),
   accountPopoverPropsMock: vi.fn(),
   findUniqueMock: vi.fn(),
   projectAssistantCountMock: vi.fn(async () => 0),
@@ -41,6 +42,9 @@ vi.mock("@/shared/infrastructure/database/prisma", () => ({
     user: {
       findUnique: findUniqueMock,
     },
+    professorAllowlist: {
+      count: allowlistCountMock,
+    },
     storedTranslation: {
       findMany: vi.fn(async () => []),
     },
@@ -75,6 +79,8 @@ describe("AppShell", () => {
     findUniqueMock.mockReset();
     projectAssistantCountMock.mockReset();
     projectAssistantCountMock.mockResolvedValue(0);
+    allowlistCountMock.mockReset();
+    allowlistCountMock.mockResolvedValue(0);
     findUniqueMock.mockResolvedValue({
       onboardingRequired: false,
       onboardingCompletedAt: null,
@@ -255,5 +261,15 @@ describe("AppShell", () => {
     render(await AppShell({ role: "ADMIN", userId: "admin-1", userName: "테스트", currentPath: "/professor/topics", preferredLocale: "ko", children: <p>본문</p> }));
 
     expect(primary().getByRole("link", { name: "운영 관리" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("교수 권한도 가진 관리자는 지도 현황과 주제 관리가 더 붙고, 교수 화면에서는 주제 관리가 현재 메뉴다", async () => {
+    findUniqueMock.mockResolvedValue({ role: "ADMIN", email: "dual@pusan.ac.kr", onboardingRequired: false, onboardingCompletedAt: null });
+    allowlistCountMock.mockResolvedValue(1);
+    render(await AppShell({ role: "ADMIN", userId: "admin-1", userName: "테스트", currentPath: "/professor/topics", preferredLocale: "ko", children: <p>본문</p> }));
+
+    expect(primary().getByRole("link", { name: "지도 현황" })).toHaveAttribute("href", "/dashboard");
+    expect(primary().getByRole("link", { name: "주제 관리" })).toHaveAttribute("aria-current", "page");
+    expect(primary().getByRole("link", { name: "운영 관리" })).not.toHaveAttribute("aria-current");
   });
 });

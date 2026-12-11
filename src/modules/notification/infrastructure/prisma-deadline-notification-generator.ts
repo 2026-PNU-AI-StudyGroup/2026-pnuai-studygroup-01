@@ -1,5 +1,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { enqueueEmailEvents } from "@/modules/email/infrastructure/email-events";
+import { activeProfessorAccessEmails, supervisedProjectSelect } from "@/modules/identity/infrastructure/professor-access-lookup";
+import { directSupervisorIds, type SupervisedProject } from "@/modules/project-assistant/domain/direct-supervisor";
 import type { DeadlineNotificationGenerator } from "@/modules/notification/application/notification-ports";
 
 type NotificationCreateInput = {
@@ -20,7 +22,7 @@ export class PrismaDeadlineNotificationGenerator
   constructor(private readonly client: PrismaClient) {}
 
   async generate(now: Date, endsAt: Date): Promise<number> {
-    const [teams, tasks, reports] = await Promise.all([
+    const [teams, tasks, reports, professorAccessEmails] = await Promise.all([
       this.client.projectTeam.findMany({
         where: {
           project: { status: "ACTIVE", program: { executionEndsAt: { gte: now, lte: endsAt } } },
@@ -32,8 +34,7 @@ export class PrismaDeadlineNotificationGenerator
           project: {
             select: {
               id: true,
-              managerId: true,
-              manager: { select: { role: true } },
+              ...supervisedProjectSelect,
               program: { select: { executionEndsAt: true } },
               assistants: { select: { userId: true } },
             },
@@ -56,7 +57,7 @@ export class PrismaDeadlineNotificationGenerator
               name: true,
               memberships: { where: { endedAt: null }, select: { userId: true } },
               project: {
-                select: { id: true, managerId: true, manager: { select: { role: true } }, assistants: { select: { userId: true } } },
+                select: { id: true, ...supervisedProjectSelect, assistants: { select: { userId: true } } },
               },
             },
           },
@@ -84,12 +85,13 @@ export class PrismaDeadlineNotificationGenerator
               name: true,
               memberships: { where: { endedAt: null }, select: { userId: true } },
               project: {
-                select: { id: true, managerId: true, manager: { select: { role: true } }, assistants: { select: { userId: true } } },
+                select: { id: true, ...supervisedProjectSelect, assistants: { select: { userId: true } } },
               },
             },
           },
         },
       }),
+      activeProfessorAccessEmails(this.client),
     ]);
 
     const rows: NotificationCreateInput[] = [];
@@ -98,7 +100,7 @@ export class PrismaDeadlineNotificationGenerator
       // 관리자가 managerId 로 박혀서, 자기가 승인한 모든 팀의 마감 메일을 다 받게 된다.
       // 팀 대화 알림도 같은 이유로 같은 가드를 쓴다.
       const recipients = new Set([
-        ...supervisorIds(team.project),
+        ...supervisorIds(team.project, professorAccessEmails),
         ...team.project.assistants.map(({ userId }) => userId),
         ...team.memberships.map(({ userId }) => userId),
       ]);
@@ -125,7 +127,7 @@ export class PrismaDeadlineNotificationGenerator
     }
     for (const task of tasks) {
       const recipients = new Set([
-        ...supervisorIds(task.projectTeam.project),
+        ...supervisorIds(task.projectTeam.project, professorAccessEmails),
         ...task.projectTeam.project.assistants.map(({ userId }) => userId),
         ...task.projectTeam.memberships.map(({ userId }) => userId),
       ]);
@@ -148,7 +150,7 @@ export class PrismaDeadlineNotificationGenerator
     for (const report of reports) {
       if (report.versions[0]?.decision?.decision === "APPROVED") continue;
       const recipients = new Set([
-        ...supervisorIds(report.projectTeam.project),
+        ...supervisorIds(report.projectTeam.project, professorAccessEmails),
         ...report.projectTeam.project.assistants.map(({ userId }) => userId),
         ...report.projectTeam.memberships.map(({ userId }) => userId),
       ]);
@@ -217,6 +219,6 @@ function formatEnglishDate(date: Date) {
 // 담당자를 알림 대상으로 볼지 판단한다. managerId 가 지도교수를 뜻할 때만 참이다.
 // 학생 등록 프로젝트를 관리자 경로로 승인하면 승인한 관리자가 managerId 로 박히는데,
 // 그 사람까지 담당자로 보면 자기가 승인한 팀 수만큼 마감 메일을 받는다.
-function supervisorIds(project: { managerId: string | null; manager?: { role: string } | null }): string[] {
-  return project.managerId && project.manager?.role === "PROFESSOR" ? [project.managerId] : [];
+function supervisorIds(project: SupervisedProject, professorAccessEmails: ReadonlySet<string>): string[] {
+  return directSupervisorIds(project, professorAccessEmails);
 }

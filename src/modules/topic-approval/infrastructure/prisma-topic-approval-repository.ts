@@ -7,6 +7,7 @@ import { createTopicApprovalNotification } from "@/modules/notification/infrastr
 import { enqueueEmailEvents } from "@/modules/email/infrastructure/email-events";
 import type { PendingApprovalCountByProgram, TopicApprovalListFilter, TopicApprovalRepository, TopicApprovalRequestPage } from "@/modules/topic-approval/application/manage-topic-approvals";
 import type { TopicDraft } from "@/modules/topic/application/topic-ports";
+import { professorAccountWhere } from "@/modules/identity/infrastructure/professor-access-lookup";
 import { enqueueTranslations } from "@/modules/translation/application/translation-queue";
 
 const DECISION_ATTEMPTS = 3;
@@ -18,7 +19,8 @@ function visibleApprovalRequest(actor: TopicApprovalViewer): Prisma.TopicApprova
   if (actor.role === "PROFESSOR") {
     return { route: "PROFESSOR", requestedProfessorId: actor.id };
   }
-  return { route: "ADMIN" };
+  // 교수 권한도 가진 관리자는 학생이 자기를 검토 교수로 고른 요청도 함께 본다.
+  return { OR: [{ route: "ADMIN" }, { route: "PROFESSOR", requestedProfessorId: actor.id }] };
 }
 
 // 프로그램 운영 알림 수신자. 담당 관리자를 지정한 프로그램은 그 사람들에게만 보내고,
@@ -70,8 +72,8 @@ async function recordApprovalDecisionAudit(
 export class PrismaTopicApprovalRepository implements TopicApprovalRepository {
   constructor(private readonly client: PrismaClient) {}
 
-  listProfessors() {
-    return this.client.user.findMany({ where: { role: "PROFESSOR", accountStatus: "ACTIVE" }, orderBy: [{ name: "asc" }, { email: "asc" }], select: { id: true, name: true, email: true } });
+  async listProfessors() {
+    return this.client.user.findMany({ where: await professorAccountWhere(this.client), orderBy: [{ name: "asc" }, { email: "asc" }], select: { id: true, name: true, email: true } });
   }
 
   create(input: TopicDraft & {
@@ -114,7 +116,7 @@ export class PrismaTopicApprovalRepository implements TopicApprovalRepository {
       `);
       if ((divisions.length > 0 && !input.divisionId) || (input.divisionId != null && !divisions.some(({ id }) => id === input.divisionId))) return null;
       if (input.route === "PROFESSOR") {
-        const professor = await transaction.user.findFirst({ where: { id: input.requestedProfessorId!, role: "PROFESSOR", accountStatus: "ACTIVE" }, select: { id: true } });
+        const professor = await transaction.user.findFirst({ where: { id: input.requestedProfessorId!, ...await professorAccountWhere(transaction) }, select: { id: true } });
         if (!professor) return null;
       }
       const lockedStudentTeam = (await transaction.$queryRaw<Array<{ id: string }>>(Prisma.sql`
@@ -631,8 +633,9 @@ function canDecideApprovalRequest(
   request: Pick<ApprovalRequestLockRow, "route" | "requestedProfessorId">,
   input: { actorId: string; actorRole: "PROFESSOR" | "ADMIN" },
 ): boolean {
+  // 검토 교수로 고를 수 있는 사람은 교수와 교수 권한을 가진 관리자뿐이라, 지목된 본인이면 결정한다.
   return request.route === "PROFESSOR"
-    ? input.actorRole === "PROFESSOR" && request.requestedProfessorId === input.actorId
+    ? request.requestedProfessorId === input.actorId
     : input.actorRole === "ADMIN";
 }
 

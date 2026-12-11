@@ -21,6 +21,7 @@ import { cardClass, CardHead, daysUntil } from "@/modules/project-program/ui/wor
 import { ProjectTeamInvitationDecisionForm } from "@/app/_components/project-team-invitation-decision-form";
 import { PrismaProjectTeamInvitationRepository } from "@/modules/project-team/infrastructure/prisma-project-team-invitation-repository";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { professorView } from "@/modules/identity/domain/current-actor";
 import { TeamWorkspaceQueryService } from "@/modules/team/application/manage-team-workspace";
 import { PrismaTeamWorkspaceQueryRepository } from "@/modules/team/infrastructure/prisma-team-workspace-query-repository";
 import { ListOwnTopicApplicationsService } from "@/modules/topic-application/application/list-own-topic-applications";
@@ -70,8 +71,10 @@ export default async function DashboardPage({
     programId?: SearchParamValue;
   }>;
 }) {
-  const actor = await getCurrentActor();
-  if (!actor) redirect("/sign-in");
+  const signedIn = await getCurrentActor();
+  if (!signedIn) redirect("/sign-in");
+  // 교수 권한도 가진 관리자는 교수와 같은 지도 현황을 본다(직접 맡은 프로젝트만).
+  const actor = professorView(signedIn);
   // 외부 심사위원은 배정된 프로젝트만 다루므로 전용 화면으로 보낸다(이 대시보드는 항상 비어 있다).
   if (actor.role === "ADVISOR") redirect("/advisor");
   const params = await searchParams;
@@ -213,7 +216,7 @@ export default async function DashboardPage({
   const hasAnyProject = counts.all > 0;
 
   return (
-    <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath="/dashboard" panel={<ProjectDashboardSidebar counts={counts} selectedView={view} student={actor.role === "STUDENT"} />}>
+    <AppShell role={signedIn.role} userId={actor.id} userName={actor.name} currentPath="/dashboard" panel={<ProjectDashboardSidebar counts={counts} selectedView={view} student={actor.role === "STUDENT"} />}>
       <ProjectDashboardFrame role={actor.role} finding={workFinding ?? finding} primaryAction={primaryAction}>
           {supervisorWork.length && (view === "all" || view === "active") ? <SupervisorWorkList items={supervisorWork} now={now} /> : null}
           {(view === "all" || view === "active") && (liveTeamIds.length > 0 || invitationCount > 0) ? (
