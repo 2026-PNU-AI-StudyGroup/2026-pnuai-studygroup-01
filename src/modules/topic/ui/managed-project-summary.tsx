@@ -33,7 +33,7 @@ export function ManagedProjectSummary({ topic, description }: {
   return (
     <div className="grid min-w-0 gap-3.5">
       <section aria-labelledby="managed-topic-description" className={cardClass}>
-        <CardHead id="managed-topic-description" title={<UiText>{"프로젝트 설명"}</UiText>} />
+        <CardHead id="managed-topic-description" title={<UiText>{"프로젝트 소개"}</UiText>} />
         <div className="px-5 pb-5">{description}</div>
       </section>
 
@@ -54,7 +54,7 @@ export function ManagedProjectSummary({ topic, description }: {
           <section aria-labelledby="managed-application-form" className={cardClass}>
             <CardHead
               id="managed-application-form"
-              title={<UiText>{"지원서 구성"}</UiText>}
+              title={<UiText>{"지원서"}</UiText>}
               count={<UiText>{applicationModeLabel[topic.applicationMode]}</UiText>}
             />
             {topic.applicationQuestions.length === 0 ? (
