@@ -4,6 +4,7 @@ import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import type { RecruitmentContactKind, SharedRecruitmentContacts, StudentTeamRecruitmentWriter } from "@/modules/student-team/application/manage-student-team-recruitment";
 import { enqueueTranslations } from "@/modules/translation/application/translation-queue";
 import { enqueueEmailEvents } from "@/modules/email/infrastructure/email-events";
+import { mixesTestAndRealAccounts } from "@/modules/test-account/infrastructure/test-account-mixing";
 
 export class PrismaStudentTeamRecruitmentCommandRepository
   implements StudentTeamRecruitmentWriter
@@ -78,6 +79,7 @@ export class PrismaStudentTeamRecruitmentCommandRepository
       const post = posts[0];
       if (
         !post ||
+        await mixesTestAndRealAccounts(transaction, post.leaderId, [input.studentId]) ||
         await transaction.studentTeamMember.count({
           where: { teamId: post.teamId },
         }) >= post.capacity
@@ -205,6 +207,7 @@ export class PrismaStudentTeamRecruitmentCommandRepository
       `);
       const target = rows[0];
       if (!target || target.status !== "PENDING") return "UNAVAILABLE";
+      if (input.decision !== "REJECT" && await mixesTestAndRealAccounts(transaction, target.leaderId, [target.studentId])) return "UNAVAILABLE";
       if (!input.isAdmin && target.leaderId !== input.actorId) {
         return "FORBIDDEN";
       }

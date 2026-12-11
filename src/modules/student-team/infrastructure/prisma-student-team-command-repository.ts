@@ -4,6 +4,7 @@ import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import type { OutboxEmailEvent } from "@/modules/email/application/email-delivery-ports";
 import type { StudentTeamWriter } from "@/modules/student-team/application/student-team-ports";
 import { enqueueEmailEvents } from "@/modules/email/infrastructure/email-events";
+import { mixesTestAndRealAccounts } from "@/modules/test-account/infrastructure/test-account-mixing";
 
 type TransactionClient = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0];
 
@@ -224,6 +225,8 @@ export class PrismaStudentTeamCommandRepository implements StudentTeamWriter {
         select: { id: true },
       });
       if (!student) return "NOT_FOUND";
+      const leader = await transaction.studentTeam.findUniqueOrThrow({ where: { id: invitation.teamId }, select: { leaderId: true } });
+      if (await mixesTestAndRealAccounts(transaction, leader.leaderId, [student.id])) return "NOT_FOUND";
       await transaction.studentTeamMember.upsert({
         where: {
           teamId_studentId: {

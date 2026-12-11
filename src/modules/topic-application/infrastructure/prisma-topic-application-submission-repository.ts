@@ -14,6 +14,7 @@ import type {
 } from "@/modules/topic-application/application/topic-application-ports";
 import { enqueueTranslations } from "@/modules/translation/application/translation-queue";
 import { enqueueEmailEvents } from "@/modules/email/infrastructure/email-events";
+import { mixesTestAndRealAccounts } from "@/modules/test-account/infrastructure/test-account-mixing";
 
 export class PrismaTopicApplicationSubmissionRepository
   implements TopicApplicationCreator
@@ -63,6 +64,7 @@ export class PrismaTopicApplicationSubmissionRepository
         SELECT "id", "role", "accountStatus" FROM "user" WHERE "id" = ${input.studentId} FOR UPDATE
       `);
       if (!areActiveStudents(students, 1)) return { outcome: "TOPIC_UNAVAILABLE" } as const;
+      if (await mixesTestAndRealAccounts(transaction, await topicAuthorId(transaction, input.topicId), [input.studentId])) return { outcome: "TOPIC_UNAVAILABLE" } as const;
 
       const membership = await transaction.projectTeamMembership.findFirst({
         where: { userId: input.studentId, ...activeProjectTeamMembershipInProgram(topic.programId) },
@@ -164,6 +166,7 @@ export class PrismaTopicApplicationSubmissionRepository
         { topicApplications: { some: { topicId: input.topicId } } },
       ] } });
       if (unavailable) return { outcome: "TEAM_MEMBER_UNAVAILABLE" } as const;
+      if (await mixesTestAndRealAccounts(transaction, await topicAuthorId(transaction, input.topicId), memberIds)) return { outcome: "TOPIC_UNAVAILABLE" } as const;
       const questionCount = await transaction.topicApplicationQuestion.count({ where: { topicId: input.topicId, id: { in: input.answers.map(({ questionId }) => questionId) } } });
       if (questionCount !== input.answers.length) return { outcome: "TOPIC_UNAVAILABLE" } as const;
 
@@ -193,6 +196,11 @@ export class PrismaTopicApplicationSubmissionRepository
     });
   }
 
+}
+
+async function topicAuthorId(transaction: Prisma.TransactionClient, topicId: string): Promise<string> {
+  const topic = await transaction.topic.findUniqueOrThrow({ where: { id: topicId }, select: { authorId: true } });
+  return topic.authorId;
 }
 
 async function notifyTopicApplicationSubmitted(
