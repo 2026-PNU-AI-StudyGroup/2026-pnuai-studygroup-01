@@ -92,7 +92,8 @@ describe("TeamDiscussionPage", () => {
     const pageHeader = screen.getByRole("heading", { name: "팀 대화" }).closest("header");
     expect(pageHeader).not.toHaveClass("border-b");
 
-    expect(pageHeader?.querySelector("p")).toHaveTextContent("3명이 참여하고 메시지는 30개입니다.");
+    expect(within(pageHeader!).getByText("참여 3명")).toBeInTheDocument();
+    expect(within(pageHeader!).getByText("메시지 30개")).toBeInTheDocument();
 
     const messageLog = screen.getByRole("log", { name: "팀 대화" });
     const discussionPanel = messageLog.closest("div.overflow-hidden");

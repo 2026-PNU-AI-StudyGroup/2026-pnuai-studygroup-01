@@ -13,6 +13,7 @@ import {
   GetManagedTopicService,
   ManagedTopicNotFoundError,
 } from "@/modules/topic/application/get-managed-topic";
+import { Pill } from "@/modules/project-program/ui/work-screen";
 import { PrismaTopicQueryRepository } from "@/modules/topic/infrastructure/prisma-topic-query-repository";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
@@ -62,8 +63,13 @@ export default async function ProjectAssistantManagementPage({
         eyebrow={topic.title}
         title="조교 관리"
         description={assistantCount || pendingCount
-          ? <UiText>{`조교 ${assistantCount}명이 이 프로젝트를 함께 관리합니다. 응답을 기다리는 초대는 ${pendingCount}건입니다.`}</UiText>
-          : <UiText>{"아직 조교가 없습니다. 이메일로 초대하면 수락한 뒤부터 이 프로젝트를 함께 관리합니다."}</UiText>}
+          ? (
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <Pill tone="plain">{`조교 ${assistantCount}명`}</Pill>
+              {pendingCount ? <Pill tone="warning">{`응답 대기 ${pendingCount}`}</Pill> : null}
+            </span>
+          )
+          : <UiText>{"이메일로 초대하면 수락 후 함께 관리합니다."}</UiText>}
         actions={<Link href={`/professor/topics/${topic.id}`} className="button-secondary button-compact"><UiText>{"프로젝트 상세"}</UiText></Link>}
       >
         <ProjectAssistantManagementPanel management={management} />

@@ -37,7 +37,7 @@ export async function createTestAccountAction(_state: TestAccountActionState, fo
     return failure(error);
   }
   revalidatePath("/admin/test-accounts");
-  return { status: "success", message: "임시 학생 계정을 만들었습니다. 로그인 링크를 받아 전달해 주세요." };
+  return { status: "success", message: "임시 계정을 만들었습니다." };
 }
 
 export async function issueTestAccountLinkAction(_state: TestAccountActionState, formData: FormData): Promise<TestAccountActionState> {
@@ -47,7 +47,7 @@ export async function issueTestAccountLinkAction(_state: TestAccountActionState,
   try {
     const { token } = await service.issueLink(actor, userId.data);
     revalidatePath("/admin/test-accounts");
-    return { status: "success", message: "새 링크를 만들었습니다. 이전 링크는 더 이상 열리지 않습니다.", linkPath: `/test-access/${token}` };
+    return { status: "success", message: "새 링크를 만들었습니다. 이전 링크는 닫힙니다.", linkPath: `/test-access/${token}` };
   } catch (error) {
     return failure(error);
   }

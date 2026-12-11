@@ -29,7 +29,7 @@ export function ShowcaseVideoCard({
     <FormSection
       id={titleId}
       title={<UiText>{"시연 영상"}</UiText>}
-      description={<UiText>{"YouTube 링크를 넣으면 프로젝트 상세 화면에서 바로 재생됩니다."}</UiText>}
+      description={<UiText>{"상세 화면에서 바로 재생됩니다"}</UiText>}
       bodyClassName="grid gap-4 px-5 py-4"
     >
       {/* 미리보기는 확인용이다. 편집 화면을 다 밀어낼 만큼 클 필요가 없다. */}

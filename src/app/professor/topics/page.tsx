@@ -12,7 +12,7 @@ import { ProfessorSidebar } from "@/app/_components/professor-sidebar";
 import { ProfessorWorkspace } from "@/app/_components/professor-workspace";
 import { ProjectProgramService } from "@/modules/project-program/application/manage-project-programs";
 import { PrismaProjectProgramRepository } from "@/modules/project-program/infrastructure/prisma-project-program-repository";
-import { cardClass, CardHead, Missing } from "@/modules/project-program/ui/work-screen";
+import { cardClass, CardHead, Missing, Pill } from "@/modules/project-program/ui/work-screen";
 import { ListOwnTopicsService } from "@/modules/topic/application/list-own-topics";
 import { PrismaTopicQueryRepository } from "@/modules/topic/infrastructure/prisma-topic-query-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
@@ -49,10 +49,10 @@ export default async function ProfessorTopicsPage({ searchParams }: { searchPara
     ? topics.items.reduce((sum, topic) => sum + topic.pendingApplicationCount, 0)
     : null;
   const finding = pendingTotal ? (
-    <>
-      <b className="font-semibold"><UiText>{`검토를 기다리는 지원이 ${pendingTotal}건 있습니다.`}</UiText></b>
-      {" "}<Link href="/professor/applications?status=PENDING" className="font-medium text-[var(--primary)] hover:underline hover:underline-offset-[3px]"><UiText>{"지원 검토"}</UiText></Link>
-    </>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <Pill tone="warning">{`검토 대기 ${pendingTotal}`}</Pill>
+      <Link href="/professor/applications?status=PENDING" className="font-medium text-[var(--primary)] hover:underline hover:underline-offset-[3px]"><UiText>{"지원 검토"}</UiText></Link>
+    </span>
   ) : pendingTotal === 0 && topics.items.length ? <UiText>{"검토할 지원이 없습니다."}</UiText> : undefined;
   const listTitle = professorView(actor).role === "ADMIN" ? "전체 프로젝트" : actor.role === "STUDENT" ? "담당 프로젝트" : "내 프로젝트";
 

@@ -162,7 +162,7 @@ export function BulkArtifactUpload({ teamId, hasThumbnail }: { teamId: string; h
     <FormSection
       id={titleId}
       title={<UiText>{"한 번에 올리기"}</UiText>}
-      description={<UiText>{"사진과 발표 자료를 한꺼번에 올립니다. 사진은 갤러리로, 문서는 자료로 들어갑니다."}</UiText>}
+      description={<UiText>{"사진은 갤러리, 문서는 자료로 들어갑니다"}</UiText>}
       bodyClassName="space-y-4 px-5 py-4"
     >
       <div
@@ -197,7 +197,7 @@ export function BulkArtifactUpload({ teamId, hasThumbnail }: { teamId: string; h
           <p className="flex flex-wrap items-baseline justify-between gap-2 text-[0.8125rem]">
             <span className="font-medium text-[var(--ink)]"><UiText>{`사진 ${photos.length}장`}</UiText></span>
             <span className="text-[var(--muted)]">
-              <UiText>{thumbnailKey ? "체크한 사진이 프로젝트 목록 카드에 실립니다." : hasThumbnail ? "지금 대표 이미지를 그대로 둡니다. 바꾸려면 사진의 '대표 이미지' 에 체크하세요." : "대표 이미지로 쓸 사진 하나에 체크하세요."}</UiText>
+              <UiText>{thumbnailKey ? "체크한 사진이 목록 카드에 실립니다" : hasThumbnail ? "대표 이미지 유지" : "대표 이미지로 쓸 사진에 체크"}</UiText>
             </span>
           </p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

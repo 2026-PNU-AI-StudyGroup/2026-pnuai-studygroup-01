@@ -130,9 +130,14 @@ export default async function TopicDetailPage({ params, searchParams }: { params
         : { label: teamStatusPresentation[topic.effectiveStatus].label, tone: topic.effectiveStatus === "IN_PROGRESS" ? "accent" as const : "plain" as const };
   // 머리 한 줄. 모집 중이면 남은 자리와 마감, 투표 중이면 투표 마감. 수행 기간은 숫자 판에 있어 되풀이하지 않는다.
   const finding = recruiting && topic.programRecruitmentEndsAt
-    ? `남은 자리 ${topic.capacity - topic.memberCount}명, 모집은 ${monthDay.format(topic.programRecruitmentEndsAt)}에 마감합니다.`
+    ? (
+      <span className="inline-flex flex-wrap items-center gap-2">
+        <Pill tone="accent">{`남은 자리 ${topic.capacity - topic.memberCount}명`}</Pill>
+        <Pill tone="plain">{`${monthDay.format(topic.programRecruitmentEndsAt)} 마감`}</Pill>
+      </span>
+    )
     : topic.programVotingStartsAt && topic.programVotingEndsAt && topic.programVotingStartsAt <= now && now < topic.programVotingEndsAt
-      ? `투표는 ${monthDay.format(topic.programVotingEndsAt)}까지 열려 있습니다.`
+      ? <Pill tone="accent">{`투표 ${monthDay.format(topic.programVotingEndsAt)}까지`}</Pill>
       : undefined;
   const executionDaysLeft = daysUntil(topic.programExecutionEndsAt, now);
   const people: Array<[string, string[]]> = topic.studentProjectCreationEnabled && !topic.studentProjectInstantPublish
@@ -151,7 +156,7 @@ export default async function TopicDetailPage({ params, searchParams }: { params
             title={<UiText>{topic.title}</UiText>}
             titleAside={<Pill tone={status.tone}>{status.label}</Pill>}
             meta={<><UiText>{topic.programName}</UiText>{topic.divisionName ? <>, <UiText>{topic.divisionName}</UiText></> : null}{topic.teamName ? <>, <UiText>{`${topic.teamName} 팀`}</UiText></> : null}</>}
-            finding={finding ? <UiText>{finding}</UiText> : undefined}
+            finding={finding}
             actions={(
               <>
                 {topic.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={!hasApplicationAction} /> : null}

@@ -9,7 +9,7 @@ import { AppShell } from "@/app/_components/app-shell";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
-import { cardClass, CardHead } from "@/modules/project-program/ui/work-screen";
+import { cardClass, CardHead, Pill } from "@/modules/project-program/ui/work-screen";
 import { listOrderedProgramCategories } from "@/modules/project-program/infrastructure/prisma-program-category-order-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
@@ -42,7 +42,7 @@ export default async function ProgramCategoryOrderAdminPage() {
       <AdminWorkspace
         title="대분류 순서"
         description={first
-          ? <UiText>{`대분류 ${categories.length}개에 프로그램 ${programs.length}개가 있습니다. 맨 위 ${first}의 최근 프로그램이 첫 화면에 열립니다.`}</UiText>
+          ? <span className="inline-flex flex-wrap items-center gap-2"><b className="font-semibold"><UiText>{`대분류 ${categories.length}개`}</UiText></b><Pill tone="plain">{`프로그램 ${programs.length}개`}</Pill><Pill tone="accent">{`첫 화면 ${first}`}</Pill></span>
           : undefined}
       >
         <div className="grid items-start gap-3.5 xl:grid-cols-[minmax(0,1fr)_20rem]">

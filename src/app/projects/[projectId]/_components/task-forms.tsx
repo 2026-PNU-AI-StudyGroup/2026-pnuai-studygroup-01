@@ -97,7 +97,7 @@ export function TaskCreateDialog({ teamId, members }: { teamId: string; members:
         <AddIcon className="size-4 shrink-0" /><UiText>{"새 할 일"}</UiText>
       </button>
       <dialog ref={dialogRef} aria-labelledby={titleId} onCancel={(event) => { if (pending) event.preventDefault(); }} className={`${reportDialogClassName} max-w-2xl`}>
-        <ReportFormDialogHeader title="새 할 일" description="내용과 담당자를 정한 뒤 한 번에 추가합니다." titleId={titleId} closeLabel="할 일 추가 닫기" pending={pending} onClose={() => dialogRef.current?.close()} />
+        <ReportFormDialogHeader title="새 할 일" titleId={titleId} closeLabel="할 일 추가 닫기" pending={pending} onClose={() => dialogRef.current?.close()} />
         <form action={action} className="grid gap-5 px-5 py-6 sm:px-7">
           <input type="hidden" name="teamId" value={teamId} />
           <TaskFields members={members} pending={pending} />
@@ -136,7 +136,7 @@ export function TaskEditDialog({
     <>
       <UiButton type="button" className={rowActionClass} onClick={() => dialogRef.current?.showModal()} aria-label={`${title} 수정`}><UiText>{"수정"}</UiText></UiButton>
       <dialog ref={dialogRef} aria-labelledby={titleId} onCancel={(event) => { if (pending) event.preventDefault(); }} className={`${reportDialogClassName} max-w-2xl`}>
-        <ReportFormDialogHeader title="할 일 수정" description="제목, 기한, 담당자와 상태를 한 번에 저장합니다." titleId={titleId} closeLabel="할 일 수정 닫기" pending={pending} onClose={() => dialogRef.current?.close()} />
+        <ReportFormDialogHeader title="할 일 수정" titleId={titleId} closeLabel="할 일 수정 닫기" pending={pending} onClose={() => dialogRef.current?.close()} />
         <form action={action} className="grid gap-5 px-5 py-6 sm:px-7">
           <input type="hidden" name="teamId" value={teamId} />
           <input type="hidden" name="taskId" value={taskId} />

@@ -23,7 +23,7 @@ export function AccountSectionLayout({ finding, children }: { finding?: ReactNod
 export function SettingsSection({ id, title, description, children }: {
   id: string;
   title: string;
-  description?: string;
+  description?: ReactNode;
   children: ReactNode;
 }) {
   return (

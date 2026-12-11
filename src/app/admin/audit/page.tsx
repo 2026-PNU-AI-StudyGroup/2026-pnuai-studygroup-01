@@ -91,12 +91,12 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath="/admin/audit" crumbs={[{ label: "관리 이력" }]} panel={<AdminSidebar currentPath="/admin/audit" />}>
       <AdminWorkspace
         title="관리 이력"
-        description={latest ? <><UiText>{"마지막 변경"}</UiText>{": "}<span className="tabular-nums"><UiDate value={latest.createdAt} mode="dateTime" /></span>, <UiText>{actionLabel[latest.action]}</UiText>, <UiText>{"처리자"}</UiText>{" "}{latest.actorName}.</> : undefined}
+        description={latest ? <span className="inline-flex flex-wrap items-center gap-2"><b className="font-semibold"><UiText>{"마지막 변경"}</UiText></b><span className="tabular-nums"><UiDate value={latest.createdAt} mode="dateTime" /></span><Pill tone="accent">{actionLabel[latest.action]}</Pill><span>{latest.actorName}</span></span> : undefined}
       >
         <section aria-labelledby="audit-list-title" className={`${cardClass} @container`}>
           <CardHead id="audit-list-title" title={<UiText>{"운영 변경 기록"}</UiText>} count={<>{data.total.toLocaleString("ko-KR")}<UiText>{"건"}</UiText></>} />
           {data.items.length === 0 ? (
-            <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"아직 변경 기록이 없습니다. 권한, 사용자, 팀 확정, 보고서 승인 같은 운영 변경은 자동으로 기록됩니다."}</UiText></p>
+            <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"아직 변경 기록이 없습니다."}</UiText></p>
           ) : (
             <>
               <div aria-hidden="true" className={`${adminHeadRow} ${columns}`}>

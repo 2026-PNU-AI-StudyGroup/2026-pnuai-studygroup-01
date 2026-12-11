@@ -111,7 +111,7 @@ describe("ProjectGuidanceRequestsPage", () => {
     expect(screen.getByRole("button", { name: "새 요청 보내기" })).toBeInTheDocument();
     // 새 요청은 제목 줄의 채운 버튼 하나로 연다. 다시 보내는 규칙은 제목 밑 한 줄에 둔다.
     expect(within(pageTitle.closest("header")!).getByRole("button", { name: "새 요청 보내기" })).toBeInTheDocument();
-    expect(screen.getByText("같은 유형의 요청은 교수 답변을 받은 뒤 다시 보낼 수 있습니다.")).toBeInTheDocument();
+    expect(screen.getByText("같은 유형은 답변을 받은 뒤 다시 요청")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "아직 등록된 요청이 없습니다" })).toBeInTheDocument();
     expect(screen.getByText("회의나 검토가 필요할 때 새 요청 보내기 버튼으로 첫 요청을 작성하세요.")).toBeInTheDocument();
   });
@@ -226,7 +226,7 @@ describe("ProjectGuidanceRequestsPage", () => {
     render(await ProjectGuidanceRequestsPage(routeProps));
 
     expect(screen.queryByRole("button", { name: "새 요청 보내기" })).not.toBeInTheDocument();
-    expect(screen.getByText("종료된 프로젝트에서는 요청 이력만 확인할 수 있습니다.")).toBeInTheDocument();
+    expect(screen.getByText("종료된 프로젝트")).toBeInTheDocument();
   });
 
   it("지도교수가 없는 프로젝트의 직접 검토 요청을 조회 전에 차단한다", async () => {

@@ -1,5 +1,6 @@
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
+import { Pill } from "@/modules/project-program/ui/work-screen";
 import type { Metadata } from "next";
 
 import { professorView } from "@/modules/identity/domain/current-actor";
@@ -45,7 +46,7 @@ export default async function ProfessorApplicationsPage({ searchParams }: {
       <ProfessorWorkspace
         title="지원 검토"
         description={pending
-          ? <b className="font-semibold"><UiText>{`검토를 기다리는 지원이 ${pending}건 있습니다.`}</UiText></b>
+          ? <Pill tone="warning">{`검토 대기 ${pending}`}</Pill>
           : <UiText>{"검토할 지원이 없습니다."}</UiText>}
       >
         <ReceivedApplicationList page={applications} status={status} query={query.trim().slice(0, 100)} />

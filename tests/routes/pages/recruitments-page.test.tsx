@@ -71,9 +71,9 @@ describe("RecruitmentsPage", () => {
 
     expect(screen.getAllByRole("heading", { name: "둘러보기" })).toHaveLength(1);
     const finding = screen.getByTestId("finding");
-    expect(finding).toHaveTextContent("지금 지원할 수 있는 공고 2건");
-    expect(finding).toHaveTextContent(/모두의 길 공고가 [34]일 뒤 가장 먼저 마감됩니다/);
-    expect(finding).toHaveTextContent("내 지원 1건은 팀장이 검토하고 있습니다.");
+    expect(finding).toHaveTextContent("지원 가능 공고 2건");
+    expect(finding).toHaveTextContent(/모두의 길 D-[34]/);
+    expect(finding).toHaveTextContent("내 지원 검토 중 1건");
     expect(screen.getByRole("link", { name: "팀원 모집하기" })).toHaveAttribute("href", "/teams/manage/team-1?modal=recruitment");
   });
 });

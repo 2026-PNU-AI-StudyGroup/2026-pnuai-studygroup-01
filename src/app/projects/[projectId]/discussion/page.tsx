@@ -13,8 +13,8 @@ import { EmptyState } from "@/shared/ui/page-primitives";
 import { firstSearchParam, type SearchParamValue } from "@/shared/ui/search-param";
 import { TranslatedText } from "@/app/_components/translated-text";
 import { TeamRosterSummary } from "@/app/projects/[projectId]/_components/team-roster-summary";
-import { monthDay, rowActionClass, WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
-import { cardClass, CardHead } from "@/modules/project-program/ui/work-screen";
+import { rowActionClass, WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { cardClass, CardHead, Pill } from "@/modules/project-program/ui/work-screen";
 
 export async function generateMetadata(): Promise<Metadata> {
   return getLocalizedMetadata("팀 대화");
@@ -41,8 +41,6 @@ export default async function TeamDiscussionPage({ params, searchParams }: { par
   const emptyDescription = workspace.status === "COMPLETED" ? "프로젝트 종료 전에 나눈 대화가 없습니다." : "질문이나 의견을 작성해 대화를 시작하세요.";
   const participantCount = workspace.members.length + workspace.assistants.length + (workspace.advisorEnabled ? 1 : 0);
 
-  const lastPost = workspace.discussionPosts.at(-1);
-
   return (
     <section aria-labelledby="discussion-title" className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-6xl flex-col gap-5 lg:h-[calc(100vh-8rem)] lg:min-h-[38rem]">
       {workspace.status !== "COMPLETED" && workspace.discussionPage === 1 ? <AutoRefresh /> : null}
@@ -50,10 +48,10 @@ export default async function TeamDiscussionPage({ params, searchParams }: { par
         title="팀 대화"
         titleId="discussion-title"
         finding={(
-          <p className="tabular-nums">
-            <UiText>{`${participantCount}명이 참여하고 메시지는 ${workspace.discussionTotal}개입니다.`}</UiText>
-            {lastPost && workspace.discussionPage === 1 ? <span className="text-[var(--muted)]">{" "}<UiText>{`마지막 메시지는 ${monthDay.format(lastPost.createdAt)}, ${lastPost.authorName}`}</UiText></span> : null}
-          </p>
+          <span className="inline-flex flex-wrap items-center gap-2 tabular-nums">
+            <Pill tone="plain">{`참여 ${participantCount}명`}</Pill>
+            <Pill tone="plain">{`메시지 ${workspace.discussionTotal}개`}</Pill>
+          </span>
         )}
       />
 

@@ -99,7 +99,7 @@ export function RecruitmentPostList({
       <CardHead id="recruitment-posts-title" title={<UiText>{"모집 중인 공고"}</UiText>} count={<>{count}<UiText>{"건"}</UiText></>} />
       {others.length === 0 ? (
         <div className="border-t border-[var(--line)] px-5">
-          <EmptyState variant="compact" title="현재 모집 중인 팀이 없습니다" description="다른 팀이 모집을 올리면 여기에서 확인하고 지원할 수 있습니다." />
+          <EmptyState variant="compact" title="현재 모집 중인 팀이 없습니다" />
         </div>
       ) : (
         <>

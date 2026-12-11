@@ -37,7 +37,7 @@ export function ReportFeedbackForm({ teamId, reportId }: { teamId: string; repor
     <>
       <button type="button" className={rowActionClass} onClick={() => dialogRef.current?.showModal()}><UiText>{"피드백 남기기"}</UiText></button>
       <dialog ref={dialogRef} aria-labelledby={titleId} onCancel={(event) => { if (pending) event.preventDefault(); }} className={`${reportDialogClassName} max-w-xl`}>
-        <ReportFormDialogHeader title="피드백 남기기" description="등록한 피드백은 보고서 참여자에게 표시됩니다." titleId={titleId} closeLabel="피드백 입력 닫기" pending={pending} onClose={() => dialogRef.current?.close()} />
+        <ReportFormDialogHeader title="피드백 남기기" description="보고서 참여자에게 공개" titleId={titleId} closeLabel="피드백 입력 닫기" pending={pending} onClose={() => dialogRef.current?.close()} />
         <form ref={formRef} action={action} className="grid gap-5 px-5 py-6 sm:px-7">
           <input type="hidden" name="teamId" value={teamId} />
           <input type="hidden" name="reportId" value={reportId} />

@@ -18,7 +18,7 @@ export function ProgramStatusForm({ id, isPublic, endsAt, appearance = "card", s
       <input type="hidden" name="programId" value={id} />
       <input type="hidden" name="operation" value="CLOSE" />
       <div className="min-w-0 flex-1">
-        <p className="text-sm text-[var(--ink)]"><UiText>{closed ? "종료일이 지났습니다. 다시 운영하려면 일정에서 종료일을 연장하세요." : "지금 종료하면 프로그램 종료일이 현재 시각으로 변경되고 미처리 항목을 정리합니다."}</UiText></p>
+        <p className="text-sm text-[var(--ink)]"><UiText>{closed ? "종료일이 지났습니다." : "종료일을 지금으로 바꾸고 대기 항목을 정리합니다."}</UiText></p>
         {state.message ? <p role={state.status === "error" ? "alert" : "status"} aria-live="polite" className={`mt-1 text-[0.8125rem] ${state.status === "error" ? "text-[var(--danger)]" : "text-[var(--success)]"}`}><UiText>{state.message}</UiText></p> : null}
       </div>
       {closed ? <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"종료됨"}</UiText></p> : <ConfirmSubmitButton className="button-danger button-compact min-h-8 px-3 font-medium max-sm:w-full" confirmMessage="프로그램 종료일을 현재 시각으로 변경하고 대기 중인 승인·지원·모집을 정리합니다. 계속하시겠습니까?" disabled={pending}><UiText>{pending ? "처리 중" : "지금 종료"}</UiText></ConfirmSubmitButton>}
@@ -27,13 +27,13 @@ export function ProgramStatusForm({ id, isPublic, endsAt, appearance = "card", s
 
   return (
     <div className="grid gap-5">
-      {showVisibility ? <FormSection appearance={appearance} title="공개 설정" description="비공개 프로그램은 관리자만 볼 수 있습니다. 운영 종료 여부와는 별개입니다.">
+      {showVisibility ? <FormSection appearance={appearance} title="공개 설정" description="비공개면 관리자만 봅니다.">
         <VisibilityForm id={id} visible={isPublic} pending={pending} action={action} />
         {state.message ? <p role={state.status === "error" ? "alert" : "status"} aria-live="polite" className={state.status === "error" ? "text-[var(--danger)]" : "text-[var(--success)]"}><UiText>{state.message}</UiText></p> : null}
       </FormSection> : null}
 
       <form action={action} aria-busy={pending}>
-        <FormSection appearance={appearance} title="운영 종료" description={closed ? "종료일이 지났습니다. 다시 운영하려면 일정에서 종료일을 연장하세요." : "지금 종료하면 프로그램 종료일이 현재 시각으로 변경되고 미처리 항목을 정리합니다."}>
+        <FormSection appearance={appearance} title="운영 종료" description={closed ? "종료일이 지났습니다." : "종료일을 지금으로 바꾸고 대기 항목을 정리합니다."}>
           <input type="hidden" name="programId" value={id} />
           <input type="hidden" name="operation" value="CLOSE" />
           <div className="form-action-bar">

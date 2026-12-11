@@ -143,9 +143,14 @@ export function StudentTeamManagementSections({
   const isLeader = team.leaderId === actorId;
   const openPosts = recruitmentPosts.filter((post) => post.status === "OPEN").length;
   const finding = !isLeader ? undefined : team.pendingApplicantCount ? (
-    <><b className="font-semibold"><UiText>{`검토를 기다리는 지원자 ${team.pendingApplicantCount}명`}</UiText></b>{", "}<UiText>{`모집 중인 공고 ${openPosts}건.`}</UiText></>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <b className="font-semibold"><UiText>{`검토 대기 ${team.pendingApplicantCount}명`}</UiText></b>
+      <Pill tone="plain">{`모집 중 공고 ${openPosts}건`}</Pill>
+    </span>
+  ) : openPosts ? (
+    <Pill tone="plain">{`모집 중 공고 ${openPosts}건`}</Pill>
   ) : (
-    <UiText>{openPosts ? `모집 중인 공고 ${openPosts}건, 아직 검토할 지원은 없습니다.` : "모집 중인 공고가 없습니다."}</UiText>
+    <UiText>{"모집 중인 공고가 없습니다."}</UiText>
   );
 
   return (

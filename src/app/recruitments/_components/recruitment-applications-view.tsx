@@ -31,11 +31,15 @@ export function RecruitmentApplicationsView({
   const pendingCount = post.applications.filter((application) => application.status === "PENDING").length;
   const open = post.status === "OPEN";
   const finding = !post.applications.length ? undefined : open && pendingCount ? (
-    <><b className="font-semibold"><UiText>{`지원자 ${post.applications.length}명 중 ${pendingCount}명이 검토를 기다립니다.`}</UiText></b>{" "}<UiText>{"정원이 차면 모집은 자동 종료됩니다."}</UiText></>
-  ) : open ? (
-    <UiText>{`지원자 ${post.applications.length}명을 모두 처리했습니다.`}</UiText>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <b className="font-semibold"><UiText>{`검토 대기 ${pendingCount}/${post.applications.length}명`}</UiText></b>
+      <span className="text-[var(--muted)]"><UiText>{"정원이 차면 자동 마감"}</UiText></span>
+    </span>
   ) : (
-    <UiText>{`모집이 끝난 공고입니다. 지원자 ${post.applications.length}명의 처리 결과만 남아 있습니다.`}</UiText>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <Pill tone={open ? "success" : "plain"}>{open ? "모두 처리" : "모집 종료"}</Pill>
+      <Pill tone="plain">{`지원자 ${post.applications.length}명`}</Pill>
+    </span>
   );
 
   return (

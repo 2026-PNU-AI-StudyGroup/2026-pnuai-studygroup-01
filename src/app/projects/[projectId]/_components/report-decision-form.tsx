@@ -75,7 +75,7 @@ export function ReportDecisionForm({
       >
         <ReportFormDialogHeader
           title="보고서 검토"
-          description="검토 의견은 학생 화면에 그대로 표시되며, 수정 요청에는 의견이 필요합니다."
+          description="학생에게 공개, 수정 요청 시 의견 필수"
           titleId={editorTitleId}
           closeLabel="보고서 검토 닫기"
           pending={pending}

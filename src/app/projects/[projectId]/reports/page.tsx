@@ -192,7 +192,7 @@ export default async function TeamReportsPage({ params, searchParams }: { params
     focusText ? <UiText key="focus">{focusText}</UiText> : null,
     !focus && canReview && waitingReviewCount ? <UiText key="review">{`검토를 기다리는 제출본이 ${waitingReviewCount}건입니다.`}</UiText> : null,
     noSubmittableReports
-      ? <span key="closed" role="status" className="text-[var(--muted)]"><strong className="font-medium"><UiText>{"현재 제출 가능한 보고서가 없습니다"}</UiText></strong>{". "}<UiText>{"기존 제출·검토 이력은 아래에서 확인할 수 있습니다."}</UiText></span>
+      ? <span key="closed" role="status" className="text-[var(--muted)]"><UiText>{"현재 제출 가능한 보고서가 없습니다"}</UiText></span>
       : null,
   ].filter(Boolean);
   const finding = reportWorkspace.reports.length && parts.length

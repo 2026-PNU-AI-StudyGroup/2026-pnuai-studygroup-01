@@ -24,7 +24,7 @@ export function ProgramSubmissionDownload({ programId, teams }: {
   const allSelected = downloadable.length > 0 && selectedCount === downloadable.length;
 
   if (teams.length === 0) {
-    return <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"팀이 없습니다. 프로젝트가 팀으로 확정되면 제출물을 내려받을 수 있습니다."}</UiText></p>;
+    return <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"팀이 확정되면 내려받을 수 있습니다."}</UiText></p>;
   }
 
   function toggle(teamId: string) {

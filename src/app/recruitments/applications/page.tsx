@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
+import { Pill } from "@/modules/project-program/ui/work-screen";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -41,9 +42,9 @@ export default async function RecruitmentApplicationsPage({ searchParams }: { se
   const pending = data.applications.filter(({ status }) => status === "PENDING").length;
   const accepted = data.applications.filter(({ status }) => status === "ACCEPTED").length;
   const finding = !counted || data.total === 0 ? undefined : pending ? (
-    <><b className="font-semibold"><UiText>{`검토 중인 지원 ${pending}건`}</UiText></b>{", "}<UiText>{"팀장이 수락하면 그 팀의 구성원이 됩니다."}</UiText></>
+    <b className="font-semibold"><UiText>{`검토 중인 지원 ${pending}건`}</UiText></b>
   ) : accepted ? (
-    <UiText>{`수락된 지원이 ${accepted}건 있습니다. 합류한 팀은 내 팀에서 볼 수 있습니다.`}</UiText>
+    <Pill tone="success">{`수락 ${accepted}건`}</Pill>
   ) : (
     <UiText>{"검토를 기다리는 지원이 없습니다."}</UiText>
   );

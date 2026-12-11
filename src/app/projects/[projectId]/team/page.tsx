@@ -6,7 +6,7 @@ import { loadActiveTeamWorkspace } from "@/app/projects/[projectId]/_lib/team-wo
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
 import { PrismaProjectTeamInvitationRepository } from "@/modules/project-team/infrastructure/prisma-project-team-invitation-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
-import { UiText } from "@/modules/translation/ui/i18n-provider";
+import { Pill } from "@/modules/project-program/ui/work-screen";
 
 export async function generateMetadata(): Promise<Metadata> {
   return getLocalizedMetadata("팀 관리");
@@ -22,19 +22,17 @@ export default async function TeamManagementPage({ params }: { params: Promise<{
     ? await new PrismaProjectTeamInvitationRepository(prisma, actor).listPending(workspace.id)
     : [];
 
-  const leader = workspace.members.find((member) => member.role === "LEADER");
-
   return (
     <section aria-labelledby="team-management-title" className="mx-auto grid max-w-6xl gap-5">
       <WorkspacePageHeader
         title="팀 관리"
         titleId="team-management-title"
         finding={(
-          <p>
-            <UiText>{leader ? `팀원 ${workspace.members.length}명, 팀장은 ${leader.name}입니다.` : `팀원은 ${workspace.members.length}명입니다.`}</UiText>
-            {invitations.length ? <>{" "}<UiText>{`응답을 기다리는 초대가 ${invitations.length}건입니다.`}</UiText></> : null}
-            {workspace.status !== "IN_PROGRESS" ? <span className="text-[var(--muted)]">{" "}<UiText>{"진행 중인 프로젝트에서만 팀원을 바꿀 수 있습니다."}</UiText></span> : null}
-          </p>
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <Pill tone="strong">{`팀원 ${workspace.members.length}명`}</Pill>
+            {invitations.length ? <Pill tone="accent">{`초대 대기 ${invitations.length}건`}</Pill> : null}
+            {workspace.status !== "IN_PROGRESS" ? <Pill tone="warning">{"팀원 변경 불가"}</Pill> : null}
+          </span>
         )}
       />
       <TeamPeoplePanel

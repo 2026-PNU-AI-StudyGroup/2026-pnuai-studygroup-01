@@ -66,10 +66,10 @@ export function ProgramBasicInfoPanel({ program, categoryOptions, tracks }: {
             <TextInput id="management-program-name" name="name" defaultValue={program.name} maxLength={200} required placeholder="예: 창의융합 해커톤" />
           </FormField>
           <ProgramVisibilitySettings value={visibility} onValueChange={setVisibility} />
-          <FormField label="아이콘" description="사이드바와 대표 이미지가 없는 프로젝트 표지에 쓰입니다." className={formStyles.fullRow}>
+          <FormField label="아이콘" description="사이드바와 기본 표지에 쓰입니다." className={formStyles.fullRow}>
             <ProgramIconSelect defaultValue={program.icon} />
           </FormField>
-          <FormField id="management-program-division-names" label="분과 설정" description="이름을 입력하고 Enter를 누르면 여러 분과를 추가할 수 있습니다." className={formStyles.fullRow}>
+          <FormField id="management-program-division-names" label="분과 설정" description="Enter로 추가" className={formStyles.fullRow}>
             <TagInput id="management-program-division-names" name="divisionNames" ariaLabel="분과 이름" value={divisionNames} onValuesChange={setDivisionNames} maxLength={40} placeholder="예: 창업 트랙, 융합 트랙" />
           </FormField>
       </div>
@@ -145,7 +145,7 @@ function InstantPublishForm({ programId, enabled }: { programId: string; enabled
         <ChoiceCard variant="inline" name="instantPublish" value="false" checked={!value} onChange={() => setValue(false)} required label="승인 후 공개 (팀 프로젝트)" />
         <ChoiceCard variant="inline" name="instantPublish" value="true" checked={value} onChange={() => setValue(true)} required label="바로 공개 (1인 개인 프로젝트, 수업용)" />
       </fieldset>
-      <p className="text-sm text-[var(--muted)]"><UiText>{"바로 공개를 고르면 학생이 저장하는 즉시 프로젝트가 공개되고 학생 혼자인 팀이 확정됩니다. 학생 1명당 프로젝트 1개입니다."}</UiText></p>
+      <p className="text-sm text-[var(--muted)]"><UiText>{"바로 공개는 저장 즉시 공개, 학생 1명당 1개입니다."}</UiText></p>
     </div>
     <ActionBar state={state} pending={pending} label="바로 올리기 설정 저장" />
   </form>;
@@ -169,7 +169,7 @@ function RequireGithubForm({ programId, enabled }: { programId: string; enabled:
         <ChoiceCard variant="inline" name="requireGithub" value="false" checked={!value} onChange={() => setValue(false)} required label="repository 없이도 올리기 허용 (기본)" />
         <ChoiceCard variant="inline" name="requireGithub" value="true" checked={value} onChange={() => setValue(true)} required label="GitHub repository 필수 (수업용)" />
       </fieldset>
-      <p className="text-sm text-[var(--muted)]"><UiText>{"필수로 하면 결과물을 처음 올릴 때 'repository가 없어요' 를 숨깁니다."}</UiText></p>
+      <p className="text-sm text-[var(--muted)]"><UiText>{"필수면 'repository가 없어요'를 숨깁니다."}</UiText></p>
     </div>
     <ActionBar state={state} pending={pending} label="repository 설정 저장" />
   </form>;
@@ -193,7 +193,7 @@ function AiAccessForm({ programId, enabled }: { programId: string; enabled: bool
         <ChoiceCard variant="inline" name="aiAccess" value="false" checked={!value} onChange={() => setValue(false)} required label="끄기 (기본)" />
         <ChoiceCard variant="inline" name="aiAccess" value="true" checked={value} onChange={() => setValue(true)} required label="켜기 (학생 AI 도구가 프로젝트를 읽고 올림)" />
       </fieldset>
-      <p className="text-sm text-[var(--muted)]"><UiText>{"켜면 이 프로그램 학생이 Codex, Claude 같은 AI 도구를 부산대 로그인으로 연결해 자기 프로젝트를 다룰 수 있습니다. 끄면 그 자리에서 막힙니다."}</UiText></p>
+      <p className="text-sm text-[var(--muted)]"><UiText>{"켜면 학생이 Codex, Claude 같은 AI 도구로 자기 프로젝트를 다룹니다."}</UiText></p>
     </div>
     <ActionBar state={state} pending={pending} label="AI 연결 설정 저장" />
   </form>;

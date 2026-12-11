@@ -12,10 +12,10 @@ const initialState: StudentProfileActionState = { status: "idle", message: "" };
 type EmailPreference = { reportActivityEnabled: boolean; discussionEnabled: boolean; programActivityEnabled: boolean; deadlineEnabled: boolean };
 
 const options: Array<{ name: keyof EmailPreference; title: string; description: string }> = [
-  { name: "reportActivityEnabled", title: "보고서 제출·검토 활동", description: "보고서가 제출되거나 검토될 때 학교 이메일로 알려드립니다." },
-  { name: "discussionEnabled", title: "프로젝트 토론 활동", description: "프로젝트 토론에 새 글이 등록될 때 학교 이메일로 알려드립니다." },
-  { name: "programActivityEnabled", title: "프로그램 운영 알림", description: "담당 프로그램의 프로젝트 등록 검토 요청을 학교 이메일로 알려드립니다." },
-  { name: "deadlineEnabled", title: "마감 알림", description: "수행 기간과 할 일, 보고서 마감이 다가올 때 학교 이메일로 알려드립니다. 여러 팀을 맡고 있으면 팀 수만큼 옵니다." },
+  { name: "reportActivityEnabled", title: "보고서 제출, 검토", description: "제출되거나 검토될 때" },
+  { name: "discussionEnabled", title: "프로젝트 토론 활동", description: "새 글이 올라올 때" },
+  { name: "programActivityEnabled", title: "프로그램 운영 알림", description: "담당 프로그램의 등록 검토 요청" },
+  { name: "deadlineEnabled", title: "마감 알림", description: "수행 기간, 할 일, 보고서 마감 전. 팀마다 따로 옵니다." },
 ];
 
 export function EmailPreferenceForm({ preference }: { preference: EmailPreference | null }) {

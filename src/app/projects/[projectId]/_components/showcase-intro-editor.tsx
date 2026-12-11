@@ -32,7 +32,7 @@ export function ShowcaseIntroEditor({ teamId, intro = "", canManage }: {
     <FormSection
       id={titleId}
       title={<UiText>{"소개 글"}</UiText>}
-      description={<UiText>{"프로젝트 상세 화면에 그대로 실립니다. 마크다운을 쓸 수 있습니다."}</UiText>}
+      description={<UiText>{"마크다운 사용 가능"}</UiText>}
       aside={canManage && draft.trim() ? (
         <button type="button" className={rowActionClass} onClick={() => setPreview((current) => !current)}>
           <UiText>{preview ? "이어서 작성" : "미리보기"}</UiText>

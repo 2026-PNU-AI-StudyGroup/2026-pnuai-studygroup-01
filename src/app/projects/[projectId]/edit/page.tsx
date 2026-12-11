@@ -56,7 +56,6 @@ export default async function EditTeamProjectInfoPage({
       <div className="grid items-start gap-x-8 gap-y-3 md:grid-cols-[17rem_minmax(0,1fr)]">
         <div className="md:pt-4">
           <h2 className="text-base font-semibold text-[var(--ink)]"><UiText>{"기본 정보"}</UiText></h2>
-          <p className="mt-1 text-[0.8125rem] leading-5 text-[var(--muted)]"><UiText>{"프로젝트명과 설명은 저장 즉시 프로젝트 화면에 반영됩니다."}</UiText></p>
         </div>
         <TeamProjectInfoForm
           teamId={project.teamId}

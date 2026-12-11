@@ -148,7 +148,7 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
     <FormSection
       id={titleId}
       title={<UiText>{start ? "프로젝트 결과물 올리기" : "GitHub README 에서 가져오기"}</UiText>}
-      description={<UiText>{start ? "README 에서 소개, 사진, 영상을 채웁니다. README 가 없어도 됩니다." : "README 를 양식대로 쓰고 repository 주소를 넣으면 소개 글, 사진, 영상을 한 번에 채웁니다."}</UiText>}
+      description={<UiText>{"README 에서 소개, 사진, 영상을 채웁니다"}</UiText>}
       bodyClassName="space-y-4 px-5 py-4"
       // 양식대로 쓰면 소개, 그림, 영상이 더 잘 채워진다. 교수님이 따로 나눠 주지 않아도 여기서 받는다.
       aside={<a href="/templates/README.md" download="README.md" className={rowActionClass}><UiText>{"README 양식 받기"}</UiText></a>}
@@ -199,7 +199,7 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
       {preview && selection ? (
         <div className="grid gap-5 border-t border-[var(--line)] pt-4">
           <div className="grid gap-2">
-            <ChoiceCard type="checkbox" variant="inline" checked={selection.useIntro} disabled={pending || !preview.intro} onChange={() => update({ useIntro: !selection.useIntro })} label="소개 글 채우기" description={preview.intro ? "지금 소개 글을 README 내용으로 바꿉니다. 저장 전에 고칠 수 있습니다." : "README 에서 소개 부분을 찾지 못했습니다."} />
+            <ChoiceCard type="checkbox" variant="inline" checked={selection.useIntro} disabled={pending || !preview.intro} onChange={() => update({ useIntro: !selection.useIntro })} label="소개 글 채우기" description={preview.intro ? "지금 소개 글을 README 내용으로 바꿉니다" : "README 에서 소개 부분을 찾지 못했습니다."} />
             {selection.useIntro ? (
               <>
                 {introPreview ? (
@@ -235,7 +235,7 @@ export function GithubShowcaseImport({ teamId, defaultRepoUrl, variant = "reload
               <ChoiceCard variant="inline" density="compact" name={`${titleId}-thumbnail`} checked={selection.thumbnailUrl === null} disabled={pending} onChange={() => update({ thumbnailUrl: null })} label={preview.hasThumbnail ? "대표 이미지 바꾸지 않음" : "대표 이미지 두지 않음"} />
             </div>
           ) : (
-            <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"README 에서 쓸 수 있는 사진을 찾지 못했습니다. 사진은 아래에서 직접 올려 주세요."}</UiText></p>
+            <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"README 에서 사진을 찾지 못했습니다."}</UiText></p>
           )}
 
           <div className="grid gap-1.5">

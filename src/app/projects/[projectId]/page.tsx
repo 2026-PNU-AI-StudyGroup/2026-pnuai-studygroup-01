@@ -119,18 +119,18 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ p
   // 머리 한 줄: 넘긴 마감이 먼저, 그다음 가장 가까운 보고서 마감. 수행 기간은 숫자 판에 있어 되풀이하지 않는다.
   const overdueTasks = workspace.tasks.filter((task) => taskDeadlineState(task, now) === "OVERDUE").length;
   const alert = overdueReports > 0
-    ? `필수 보고서 ${overdueReports}건이 기한을 넘겼습니다.`
+    ? `지난 보고서 ${overdueReports}건`
     : overdueTasks > 0
-      ? `완료 예정일을 넘긴 할 일이 ${overdueTasks}개입니다.`
+      ? `지난 할 일 ${overdueTasks}개`
       : undefined;
   const votingOpen = workspace.schedule.votingStartsAt && workspace.schedule.votingEndsAt
     && workspace.schedule.votingStartsAt <= now && now < workspace.schedule.votingEndsAt;
   const detail = nextReport
-    ? `${nextReport.titleSnapshot} ${monthDay.format(nextReport.dueAt)} 마감, ${daysLabel(daysUntil(nextReport.dueAt, now))}`
+    ? <><b className="font-semibold"><UiText>{nextReport.titleSnapshot}</UiText></b><Pill tone="accent">{`${monthDay.format(nextReport.dueAt)}, ${daysLabel(daysUntil(nextReport.dueAt, now))}`}</Pill></>
     : votingOpen && workspace.schedule.votingEndsAt
-      ? `투표는 ${monthDay.format(workspace.schedule.votingEndsAt)}까지 열려 있습니다.`
+      ? <Pill tone="accent">{`투표 ${monthDay.format(workspace.schedule.votingEndsAt)}까지`}</Pill>
       : reportRows.length > 0 && submittedReports === reportRows.length
-        ? `필수 보고서 ${reportRows.length}건을 모두 냈습니다.`
+        ? <Pill tone="success">{`보고서 ${reportRows.length}건 제출 완료`}</Pill>
         : undefined;
 
   const schedule = [
@@ -172,11 +172,10 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ p
         )}
         meta={<><UiText>{workspace.programName}</UiText>{workspace.name !== workspace.topicTitle ? <>, <UiText>{`${workspace.name} 팀`}</UiText></> : null}{workspace.advisorEnabled ? <>, <UiText>{`지도 ${workspace.professorName}`}</UiText></> : null}</>}
         finding={alert || detail ? (
-          <>
-            {alert ? <b className="font-semibold"><UiText>{alert}</UiText></b> : null}
-            {alert && detail ? " " : null}
-            {detail ? <UiText>{detail}</UiText> : null}
-          </>
+          <span className="inline-flex flex-wrap items-center gap-2">
+            {detail}
+            {alert ? <Pill tone="danger">{alert}</Pill> : null}
+          </span>
         ) : undefined}
         actions={(
           <>

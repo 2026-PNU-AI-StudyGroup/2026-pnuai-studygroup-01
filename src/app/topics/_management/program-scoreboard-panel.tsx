@@ -6,7 +6,7 @@ import { saveArchiveOrderAction, saveProgramTeamResultsAction, saveScoreboardWei
 import { initialProgramActionState } from "@/app/topics/_management/program-form-state";
 import type { ProgramScoreboardRow } from "@/modules/rubric/infrastructure/prisma-program-scoreboard-query";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
-import { cardClass, CardHead, Missing } from "@/modules/project-program/ui/work-screen";
+import { cardClass, CardHead, Missing, Pill } from "@/modules/project-program/ui/work-screen";
 import { ChoiceCard, TextInput } from "@/shared/ui/form-system";
 
 type SortKey = "combined" | "staff" | "advisor" | "vote" | "team";
@@ -39,7 +39,7 @@ export function ProgramScoreboardPanel({ programId, programName, rows, staffWeig
           </button>
         ) : undefined}
       />
-      <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"지도교수 채점표, 심사위원 점수, 득표를 한 표로 모읍니다. 열 이름을 눌러 줄을 세웁니다. 환산 점수는 내부 심사와 심사위원 평균을 각각 만점 대비 100점으로 바꿔 아래 비율로 섞은 값입니다. 채점표를 모두 채점한 점수만 들어가고, 한쪽이 아직 없으면 있는 쪽만으로 냅니다. 득표는 넣지 않습니다. 순위는 분과마다 따로 매깁니다."}</UiText></p>
+      <p className="flex flex-wrap items-center gap-2 px-5 pb-3 text-xs"><b className="font-semibold"><UiText>{"환산 점수"}</UiText></b><Pill tone="plain">{"채점 끝난 점수만"}</Pill><Pill tone="plain">{"득표 제외"}</Pill><Pill tone="plain">{"분과별 순위"}</Pill></p>
       <WeightForm programId={programId} staffWeight={staffWeight} />
       <ArchiveOrderForm programId={programId} awardFirst={archiveAwardFirst} />
       {rows.length === 0 ? (
@@ -136,7 +136,7 @@ export function ProgramScoreboardPanel({ programId, programName, rows, staffWeig
       </div>
       <div className="flex flex-wrap items-center gap-3 border-t border-[var(--line)] px-5 py-3">
         <p className="min-w-0 flex-1 text-xs text-[var(--muted)]">
-          <UiText>{"팀 번호는 행사에서 부르는 번호(발표 순서, 부스 번호)이고 비워 둬도 됩니다. 적으면 지난 프로젝트 목록이 이 순서로 정렬됩니다. 상 이름은 그대로 배지에 찍히고, 한 팀이 둘 받으면 가운뎃점으로 잇습니다. 인기상은 득표에서 자동으로 붙으므로 적지 않습니다."}</UiText>
+          <UiText>{"팀 번호는 선택, 인기상은 득표로 자동으로 붙습니다."}</UiText>
         </p>
         {resultState.message ? (
           <p role={resultState.status === "error" ? "alert" : "status"} aria-live="polite" className={`text-xs ${resultState.status === "error" ? "text-[var(--danger)]" : "text-[var(--success)]"}`}>

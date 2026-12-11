@@ -67,7 +67,7 @@ export default async function EmailDeliveryAdminPage() {
         <section aria-labelledby="failed-email-title" className={`${cardClass} @container`}>
           <CardHead id="failed-email-title" title={<UiText>{"실패한 작업"}</UiText>} count={<>{failures.length}<UiText>{"건"}</UiText>{failures.length === 50 ? <>{" "}<UiText>{"(최근 50건)"}</UiText></> : null}</>} />
           {failures.length === 0 ? (
-            <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"실패한 이메일 작업이 없습니다. 실패하면 여기서 다시 대기열에 등록할 수 있습니다."}</UiText></p>
+            <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"실패한 이메일 작업이 없습니다."}</UiText></p>
           ) : (
             <>
               <div aria-hidden="true" className={`${adminHeadRow} ${failureColumns}`}>

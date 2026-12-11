@@ -14,12 +14,10 @@ import { PaginationDirectionLink } from "@/shared/ui/icon-button";
 const presentation = {
   PENDING: {
     title: "검토 중",
-    description: "프로젝트 담당자가 검토 중인 지원입니다.",
     empty: "승인을 기다리는 프로젝트가 없습니다",
   },
   REJECTED: {
     title: "미선정",
-    description: "선정되지 않은 지원과 검토 의견입니다.",
     empty: "미선정된 프로젝트가 없습니다",
   },
 } as const;
@@ -60,7 +58,7 @@ function ApplicationRow({
           </p>
           {status === "PENDING" ? (
             <p className="mt-2 max-w-2xl text-[0.8125rem] leading-5 text-[var(--muted)]">
-              <UiText>{"지원서가 접수되었으며 프로젝트 담당자의 결정을 기다리고 있습니다."}</UiText>
+              <UiText>{"담당자 결정 대기"}</UiText>
             </p>
           ) : application.reviewComment ? (
             <div className="mt-2 border-l-2 border-[var(--line-strong)] pl-3">
@@ -117,9 +115,6 @@ export function ProjectApplicationList({
         <span className="text-[0.8125rem] tabular-nums text-[var(--muted)]">
           {page.total}<UiText>{"건"}</UiText>
         </span>
-        <p className="w-full text-[0.8125rem] text-[var(--muted)]">
-          <UiText>{copy.description}</UiText>
-        </p>
       </header>
 
       {items.length > 0 ? (
@@ -131,7 +126,6 @@ export function ProjectApplicationList({
           <EmptyState
             variant="section"
             title={copy.empty}
-            description={status === "PENDING" ? "참여할 프로젝트를 확인하고 새 지원서를 제출해 보세요." : "미선정된 지원이 생기면 검토 의견과 함께 표시됩니다."}
             action={status === "PENDING" ? <Link href="/topics" className="button-secondary"><UiText>{"프로젝트 목록"}</UiText></Link> : undefined}
           />
         </div>

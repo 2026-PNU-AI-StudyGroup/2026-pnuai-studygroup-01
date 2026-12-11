@@ -148,7 +148,7 @@ export function TopicApplicationEditor({ topicId, topicTitle, applicationMode, a
                       description: `${team.memberCount}명 · 내가 팀장`,
                     }))}
                   />
-                  <span className="text-xs font-normal leading-5 text-[var(--muted)]"><UiText>{"팀장인 팀만 표시됩니다. 선택한 팀의 현재 구성원 전원이 함께 지원합니다."}</UiText></span>
+                  <span className="text-xs font-normal leading-5 text-[var(--muted)]"><UiText>{"팀원 전원이 함께 지원합니다."}</UiText></span>
                   </>
                 ) : (
                   <EmptyState

@@ -177,7 +177,7 @@ export function SupervisorWorkList({ items, now, limit = 6 }: { items: Superviso
           );
         })}
       </ul>
-      {items.length > visible.length ? <p className="border-t border-[var(--line)] px-5 py-2.5 text-xs text-[var(--muted)]"><UiText>{`나머지 ${items.length - visible.length}건은 각 프로젝트의 보고서와 평가 화면에 있습니다.`}</UiText></p> : null}
+      {items.length > visible.length ? <p className="border-t border-[var(--line)] px-5 py-2.5 text-xs text-[var(--muted)]"><UiText>{`외 ${items.length - visible.length}건`}</UiText></p> : null}
     </section>
   );
 }

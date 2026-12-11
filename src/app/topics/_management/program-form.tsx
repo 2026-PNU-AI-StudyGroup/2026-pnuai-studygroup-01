@@ -121,7 +121,7 @@ export function ProgramForm({ categoryOptions, cancelHref }: { categoryOptions: 
     </UiNav>
 
     <div id="program-create-sections" className={styles.sections} data-program-form-sections>
-      <FormSection id="program-basic" hidden={activeSection !== "program-basic"} title="1. 기본 정보" description="프로그램에 필요한 기본 정보를 입력하세요." className={styles.section} contentClassName={styles.basicGrid} density="compact" sectionMarker="program-create">
+      <FormSection id="program-basic" hidden={activeSection !== "program-basic"} title="1. 기본 정보" className={styles.section} contentClassName={styles.basicGrid} density="compact" sectionMarker="program-create">
         <FormField id="program-category" label="프로그램 분류">
           <CategorySelect options={categoryOptions} />
         </FormField>
@@ -129,10 +129,10 @@ export function ProgramForm({ categoryOptions, cancelHref }: { categoryOptions: 
           <UiInput id="program-name" name="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} required className="form-control" placeholder="예: 창의융합 해커톤" />
         </FormField>
         <ProgramVisibilitySettings value={visibility} onValueChange={setVisibility} />
-        <FormField label="아이콘" description="사이드바와 대표 이미지가 없는 프로젝트 표지에 쓰입니다." className={styles.fullRow}>
+        <FormField label="아이콘" description="사이드바와 기본 표지에 쓰입니다." className={styles.fullRow}>
           <ProgramIconSelect />
         </FormField>
-        <FormField id="program-division-names" label="분과 설정" description="이름을 입력하고 Enter를 누르면 여러 분과를 추가할 수 있습니다." className={styles.fullRow}>
+        <FormField id="program-division-names" label="분과 설정" description="Enter로 추가" className={styles.fullRow}>
           <TagInput id="program-division-names" name="divisionNames" ariaLabel="분과 이름" value={divisionNames} onValuesChange={(names) => {
             setDivisionNames(names);
             setRubrics((current) => current.map((rubric) => rubric.divisionName && !names.includes(rubric.divisionName) ? { ...rubric, divisionName: null } : rubric));
@@ -141,7 +141,7 @@ export function ProgramForm({ categoryOptions, cancelHref }: { categoryOptions: 
         </FormField>
       </FormSection>
 
-      <FormSection id="program-operation" hidden={activeSection !== "program-operation"} title="2. 운영 설정" description="프로그램의 운영 방식을 설정하세요." className={styles.section} contentClassName={styles.operationGrid} density="compact" sectionMarker="program-create">
+      <FormSection id="program-operation" hidden={activeSection !== "program-operation"} title="2. 운영 설정" className={styles.section} contentClassName={styles.operationGrid} density="compact" sectionMarker="program-create">
         <fieldset className={styles.radioGroup}>
           <legend><UiText>{"지도교수 유무"}</UiText></legend>
           <ChoiceCard variant="inline" name="advisorEnabled" value="true" checked={advisorEnabled === true} onChange={() => setAdvisorEnabled(true)} required label="지도교수 있음" />
@@ -175,7 +175,7 @@ export function ProgramForm({ categoryOptions, cancelHref }: { categoryOptions: 
         </fieldset>
       </FormSection>
 
-      <FormSection id="program-schedule" hidden={activeSection !== "program-schedule"} title="3. 일정" description="프로그램 운영과 관련된 일정을 설정하세요." className={styles.section} contentClassName={styles.periodList} density="compact" sectionMarker="program-create">
+      <FormSection id="program-schedule" hidden={activeSection !== "program-schedule"} title="3. 일정" className={styles.section} contentClassName={styles.periodList} density="compact" sectionMarker="program-create">
         <ProgramPeriodRow label="전체 운영 기간" fieldLabel="운영" emphasis startId="program-starts-at" startName="startsAt" endId="program-ends-at" endName="endsAt" />
         <div className={styles.detailPeriods}>
           <strong className={styles.detailPeriodsTitle}><UiText>{"세부 일정"}</UiText></strong>
@@ -228,12 +228,12 @@ export function ProgramForm({ categoryOptions, cancelHref }: { categoryOptions: 
         ) : null}
       </FormSection>
 
-      <FormSection id="program-rubrics" hidden={activeSection !== "program-rubrics"} title="5. 채점표 (선택)" description="공통 또는 분과별 채점표와 평가 항목을 미리 구성하세요." className={styles.section} density="compact" sectionMarker="program-create">
+      <FormSection id="program-rubrics" hidden={activeSection !== "program-rubrics"} title="5. 채점표 (선택)" className={styles.section} density="compact" sectionMarker="program-create">
         <input type="hidden" name="rubricDefinitions" value={serializedRubrics} />
         <ProgramCreateRubricBuilder divisionNames={divisionNames} rubrics={rubrics} onChange={setRubrics} />
       </FormSection>
 
-      <FormSection id="program-reports" hidden={activeSection !== "program-reports"} title="4. 보고서 (선택)" description="팀이 제출해야 할 보고서와 제출 마감을 미리 구성하세요." className={styles.section} density="compact" sectionMarker="program-create">
+      <FormSection id="program-reports" hidden={activeSection !== "program-reports"} title="4. 보고서 (선택)" className={styles.section} density="compact" sectionMarker="program-create">
         <input type="hidden" name="reportDefinitions" value={serializedReportDefinitions} />
         <ProgramCreateReportBuilder reports={reportDefinitions} onChange={setReportDefinitions} />
       </FormSection>

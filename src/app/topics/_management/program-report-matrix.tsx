@@ -19,7 +19,7 @@ const cellPresentation: Record<Exclude<ProgramReportCellState, "NOT_SUBMITTED">,
  * 칸 상태는 글자와 색을 같이 써서 색을 구분하기 어려운 사람도 읽을 수 있게 한다. 카드 안에 들어가 테두리 없이 선만 긋는다.
  */
 export function ProgramReportMatrixTable({ matrix }: { matrix: ProgramReportMatrix }) {
-  if (!matrix.columns.length) return <EmptyLine title="등록된 보고서가 없습니다" description="아래에서 보고서와 마감일을 추가하면 팀별 제출 현황이 여기에 표로 보입니다." />;
+  if (!matrix.columns.length) return <EmptyLine title="등록된 보고서가 없습니다" description="아래에서 보고서를 추가하세요." />;
   if (!matrix.rows.length) return <EmptyLine title="아직 꾸려진 팀이 없습니다" description="팀이 확정되면 팀별 제출 현황이 표로 보입니다." />;
 
   const submittedCount = (columnId: string) => matrix.rows.filter((row) => {

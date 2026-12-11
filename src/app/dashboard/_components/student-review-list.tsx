@@ -120,7 +120,7 @@ export function StudentReviewList({
           })}
         </ul>
       ) : (
-        <div className="border-t border-[var(--line)] px-5"><EmptyState variant="section" title="검토 중인 요청이 없습니다" description="새 프로젝트를 찾거나 프로젝트를 등록하면 이곳에서 상태를 확인할 수 있습니다." action={<Link href="/topics" className="button-secondary"><UiText>{"프로젝트 목록"}</UiText></Link>} /></div>
+        <div className="border-t border-[var(--line)] px-5"><EmptyState variant="section" title="검토 중인 요청이 없습니다" action={<Link href="/topics" className="button-secondary"><UiText>{"프로젝트 목록"}</UiText></Link>} /></div>
       )}
 
       {preview && total > visibleEntries.length ? (
