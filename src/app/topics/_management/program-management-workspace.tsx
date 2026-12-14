@@ -20,6 +20,8 @@ import { ProjectVoteResultsDialog } from "@/app/topics/_components/project-vote-
 import { ProgramAdvisorPanel } from "@/app/topics/_management/program-advisor-panel";
 import type { ProgramJudgeCandidate } from "@/app/topics/_management/program-judge-panel";
 import { ProgramSubmissionDownload } from "@/app/topics/_management/program-submission-download";
+import { ProgramApplicationSettingsForm } from "@/app/topics/_management/program-application-panel";
+import { listProgramApplications } from "@/modules/program-application/infrastructure/prisma-program-applications";
 import { RubricManager, type RubricDivisionRow, type RubricRow } from "@/app/topics/_management/rubric-manager";
 import { ProgramBasicInfoPanel, ProgramOperationPanel, ProgramSchedulePanel, ProgramVotingPanel } from "@/app/topics/_management/program-management-forms";
 import { ProgramApprovalLink } from "@/app/topics/_components/program-approval-link";
@@ -46,6 +48,7 @@ export const PROGRAM_MANAGEMENT_TABS: Array<{ key: ProgramManagementTab; label: 
   { key: "advisors", label: "심사위원" },
   { key: "results", label: "집계" },
   { key: "votes", label: "투표" },
+  { key: "applications", label: "신청서" },
 ];
 
 /*
@@ -56,6 +59,7 @@ const TOP_TABS: Array<{ key: ProgramManagementTab; label: string }> = [
   { key: "settings", label: "설정" },
   { key: "reports", label: "보고서" },
   { key: "rubric", label: "평가" },
+  { key: "applications", label: "신청서" },
 ];
 
 function isEvaluationTab(tab: ProgramManagementTab) {
@@ -409,6 +413,62 @@ export async function ProgramManagementWorkspace({
     const judgeIds = new Set(judges.map(({ userId }) => userId));
     const judgeCandidates: ProgramJudgeCandidate[] = judgeUsers.map((user) => ({ ...user, role: user.role === "ADMIN" ? "ADMIN" : "PROFESSOR", assigned: judgeIds.has(user.id) }));
     content = <ProgramAdvisorPanel programId={program.id} advisors={advisors} judgeCandidates={judgeCandidates} scoreboard={scoreboard} />;
+  } else if (tab === "applications") {
+    const [settings, applications] = await Promise.all([
+      prisma.projectProgram.findUnique({ where: { id: program.id }, select: { applicationFormEnabled: true, applicationFormEndsAt: true, applicationTemplate: { select: { id: true, originalName: true } } } }),
+      listProgramApplications(prisma, program.id),
+    ]);
+    const realCount = applications.filter(({ user }) => !user.isTestAccount).length;
+    content = <div className="grid gap-3.5">
+      <SettingsRow
+        id="application-settings"
+        title="참가 신청서"
+        description="학생이 한글 파일 한 개를 냅니다. 팀은 생기지 않습니다."
+        aside={(
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <Pill tone={settings?.applicationFormEnabled ? "accent" : "plain"}>{settings?.applicationFormEnabled ? "받는 중" : "꺼짐"}</Pill>
+            {settings?.applicationFormEndsAt ? <Pill tone="plain"><UiDate value={settings.applicationFormEndsAt} mode="dateTime" />{" "}<UiText>{"마감"}</UiText></Pill> : null}
+          </span>
+        )}
+      >
+        <div className={cardClass}><ProgramApplicationSettingsForm programId={program.id} enabled={settings?.applicationFormEnabled ?? false} endsAt={settings?.applicationFormEndsAt ?? null} template={settings?.applicationTemplate ?? null} /></div>
+      </SettingsRow>
+      <WorkCard
+        id="application-list-title"
+        title="제출 서류"
+        count={<UiText>{`${realCount}명`}</UiText>}
+        action={realCount ? <a href={`/api/programs/${encodeURIComponent(program.id)}/applications`} className="button-secondary button-compact min-h-8 px-3 font-medium" download><UiText>{"전체 내려받기"}</UiText></a> : undefined}
+      >
+        {applications.length ? (
+          <div className="min-w-0 overflow-x-auto">
+            <table className="w-full min-w-max border-collapse text-[0.8125rem]">
+              <thead>
+                <tr className="text-left text-xs text-[var(--muted)]">
+                  <th scope="col" className="px-5 pb-2 font-normal"><UiText>{"이름"}</UiText></th>
+                  <th scope="col" className="px-4 pb-2 font-normal"><UiText>{"학번"}</UiText></th>
+                  <th scope="col" className="px-4 pb-2 font-normal"><UiText>{"학과"}</UiText></th>
+                  <th scope="col" className="px-4 pb-2 font-normal"><UiText>{"제출 일시"}</UiText></th>
+                  <th scope="col" className="px-4 pb-2 pr-5 font-normal"><UiText>{"파일"}</UiText></th>
+                </tr>
+              </thead>
+              <tbody>
+                {applications.map((application) => (
+                  <tr key={application.id} className="border-t border-[var(--line)]">
+                    <th scope="row" className="px-5 py-2.5 text-left font-medium text-[var(--ink)]">
+                      {application.user.name}{application.user.isTestAccount ? <> <Pill tone="plain">{"임시"}</Pill></> : null}
+                    </th>
+                    <td className="px-4 py-2.5 tabular-nums">{application.user.studentNumber ?? "-"}</td>
+                    <td className="px-4 py-2.5">{application.user.department ?? "-"}</td>
+                    <td className="px-4 py-2.5 tabular-nums"><UiDate value={application.submittedAt} mode="dateTime" /></td>
+                    <td className="px-4 py-2.5 pr-5"><a href={`/api/files/${application.file.id}`} className="text-[var(--primary)] hover:underline">{application.file.originalName}</a></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <div className="px-5 pb-5"><EmptyState title="아직 제출된 서류가 없습니다." /></div>}
+      </WorkCard>
+    </div>;
   }
 
   return (

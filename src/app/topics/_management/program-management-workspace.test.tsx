@@ -40,11 +40,11 @@ describe("ProgramManagementHeader", () => {
     );
   });
 
-  it("위 줄에는 설정, 보고서, 평가 세 칸만 둔다", () => {
+  it("위 줄에는 설정, 보고서, 평가, 신청서 네 칸을 둔다", () => {
     render(<ProgramManagementHeader program={program} tab="settings" pendingApprovalCount={0} />);
 
     const tabs = screen.getByRole("navigation", { name: "프로그램 관리 탭" });
-    expect(within(tabs).getAllByRole("link").map((link) => link.textContent)).toEqual(["설정", "보고서", "평가"]);
+    expect(within(tabs).getAllByRole("link").map((link) => link.textContent)).toEqual(["설정", "보고서", "평가", "신청서"]);
     expect(within(tabs).getByRole("link", { name: "설정" })).toHaveAttribute("aria-current", "page");
     expect(within(tabs).getByRole("link", { name: "평가" })).toHaveAttribute("href", "/topics/manage/program-1/rubric");
     expect(screen.queryByRole("navigation", { name: "평가 화면" })).not.toBeInTheDocument();

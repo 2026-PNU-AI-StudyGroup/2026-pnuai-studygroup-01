@@ -1,15 +1,27 @@
-export type FilePurpose = "REPORT" | "ARTIFACT" | "ANNOUNCEMENT";
-export type UploadConsumer = "REPORT" | "ARTIFACT" | "ANNOUNCEMENT";
+export type FilePurpose = "REPORT" | "ARTIFACT" | "ANNOUNCEMENT" | "APPLICATION_FORM";
+export type UploadConsumer = FilePurpose;
 
 export const ANNOUNCEMENT_ATTACHMENT_MAX_BYTES = 500 * 1024 * 1024;
 export const ANNOUNCEMENT_ATTACHMENT_MAX_COUNT = 5;
 export const ARTIFACT_MAX_BYTES = 100 * 1024 * 1024;
 export const SHOWCASE_IMAGE_MAX_BYTES = 20 * 1024 * 1024;
+export const APPLICATION_FORM_MAX_BYTES = 20 * 1024 * 1024;
 
 const REPORT_TYPES = new Set([
   "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+]);
+// 한컴오피스가 없는 PC 의 브라우저는 한글 파일 형식을 몰라 octet-stream 으로 보낸다.
+// 그래서 형식 칸 대신 complete 에서 파일 앞부분 바이트를 본다(isApplicationFormBytes).
+const APPLICATION_FORM_TYPES = new Set([
+  "application/pdf",
+  "application/x-hwp",
+  "application/haansofthwp",
+  "application/vnd.hancom.hwp",
+  "application/vnd.hancom.hwpx",
+  "application/hwp+zip",
+  "application/octet-stream",
 ]);
 const ARTIFACT_TYPES = new Set([
   ...REPORT_TYPES,
@@ -53,6 +65,12 @@ export function detectRasterImageType(bytes: Uint8Array): RasterImageType | null
   return null;
 }
 
+/** 한글(HWP 는 OLE, HWPX 는 zip) 또는 PDF 의 첫 바이트인지 본다. */
+export function isApplicationFormBytes(bytes: Uint8Array): boolean {
+  const starts = (signature: number[]) => signature.every((value, index) => bytes[index] === value);
+  return starts([0xd0, 0xcf, 0x11, 0xe0]) || starts([0x50, 0x4b, 0x03, 0x04]) || starts([0x25, 0x50, 0x44, 0x46]);
+}
+
 /** 이미지라고 올린 파일이면 내용도 그 형식이어야 한다. 이미지가 아니면 보지 않는다. */
 export function matchesDeclaredImageType(contentType: string, prefix: Uint8Array): boolean {
   if (!(RASTER_IMAGE_TYPES as readonly string[]).includes(contentType)) return true;
@@ -86,12 +104,16 @@ export function validateUpload(input: {
     ? REPORT_TYPES
     : consumer === "ARTIFACT"
       ? ARTIFACT_TYPES
-      : null;
+      : consumer === "APPLICATION_FORM"
+        ? APPLICATION_FORM_TYPES
+        : null;
   const maxSize = consumer === "REPORT"
     ? 25 * 1024 * 1024
     : consumer === "ARTIFACT"
       ? ARTIFACT_MAX_BYTES
-      : ANNOUNCEMENT_ATTACHMENT_MAX_BYTES;
+      : consumer === "APPLICATION_FORM"
+        ? APPLICATION_FORM_MAX_BYTES
+        : ANNOUNCEMENT_ATTACHMENT_MAX_BYTES;
   const expectedPurpose: FilePurpose = consumer;
   if (
     originalName.length < 1 ||

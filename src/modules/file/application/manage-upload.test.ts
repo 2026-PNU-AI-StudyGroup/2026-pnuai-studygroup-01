@@ -6,6 +6,7 @@ import {
   UploadNotFoundError,
   UploadService,
 } from "@/modules/file/application/manage-upload";
+import { InvalidUploadError } from "@/modules/file/domain/upload-policy";
 
 function dependencies() {
   const repository: UploadIntentRepository = {
@@ -207,6 +208,38 @@ describe("파일 업로드", () => {
       service.complete({ id: "student-1", role: "STUDENT" }, "upload-1", new Date("2026-01-01T00:00:00Z")),
     ).rejects.toBeInstanceOf(UploadNotFoundError);
     expect(deps.storage.readPrefix).toHaveBeenCalledWith("staging/team-1/upload-1", 16);
+    expect(deps.repository.finalizeWithScopeLock).not.toHaveBeenCalled();
+  });
+
+  it("신청서는 프로그램 경로에 두고, 한글 PDF 가 아닌 내용이면 완료를 거부한다", async () => {
+    const deps = dependencies();
+    const service = new UploadService(deps.repository, deps.storage);
+    const meta = { contentType: "application/octet-stream", size: 100, sha256: "a".repeat(64) };
+    await service.create(
+      { id: "student-1", role: "STUDENT" },
+      { programId: "program-1", purpose: "APPLICATION_FORM", consumer: "APPLICATION_FORM", originalName: "form.hwp", ...meta },
+      new Date("2026-01-01T00:00:00Z"),
+    );
+    expect(deps.repository.createForActor).toHaveBeenCalledWith(expect.objectContaining({
+      teamId: null,
+      programId: "program-1",
+      objectKey: expect.stringMatching(/^programs\/program-1\/applications\/student-1\/files\//),
+    }));
+
+    vi.mocked(deps.repository.findPendingForOwner).mockResolvedValue({
+      id: "upload-1",
+      objectKey: "programs/program-1/applications/student-1/files/upload-1",
+      uploadObjectKey: "staging/programs/program-1/student-1/upload-1",
+      ...meta,
+      consumer: "APPLICATION_FORM",
+      expiresAt: new Date("2026-01-02T00:00:00Z"),
+      cleanupAfter: new Date("2026-01-03T00:00:00Z"),
+    });
+    vi.mocked(deps.storage.inspect).mockResolvedValue(meta);
+    vi.mocked(deps.storage.readPrefix).mockResolvedValue(new TextEncoder().encode("<html>"));
+    await expect(
+      service.complete({ id: "student-1", role: "STUDENT" }, "upload-1", new Date("2026-01-01T00:00:00Z")),
+    ).rejects.toBeInstanceOf(InvalidUploadError);
     expect(deps.repository.finalizeWithScopeLock).not.toHaveBeenCalled();
   });
 

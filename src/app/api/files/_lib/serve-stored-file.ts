@@ -28,6 +28,10 @@ export async function serveStoredFile(fileId: string, actor: CurrentActor) {
       },
     },
     { announcementAttachment: { announcement: announcementScopeWhere(announcementAudience) } },
+    // 참가 신청서에는 서명과 연락처가 있다. 낸 학생 자신과 관리자만 받는다. 빈 양식은 받기가 켜진 동안 누구나.
+    { programApplication: { userId: actor.id } },
+    { applicationTemplateFor: { applicationFormEnabled: true } },
+    ...(actor.role === "ADMIN" ? [{ purpose: "APPLICATION_FORM" as const }] : []),
   ];
   let file: { objectKey: string; originalName: string; contentType: string; size: number } | null = null;
   for (const reason of accessReasons) {
