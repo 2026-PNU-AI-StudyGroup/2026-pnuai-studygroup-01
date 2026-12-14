@@ -6,7 +6,7 @@ import {
 } from "@/modules/ai-access/domain/mcp-project-view";
 
 export interface McpProjectReader {
-  /** 활성 학생이나 관리자면 그 사람을, 아니면 null. */
+  /** 활성 학생, 교수, 관리자면 그 사람을, 아니면 null. */
   findActiveUser(userId: string): Promise<CurrentActor | null>;
   /** AI 연결이 켜진 프로그램의 프로젝트. 학생은 지금 팀원인 것만, 관리자는 전부. */
   listAccessibleProjects(actor: CurrentActor): Promise<McpProjectRecord[]>;
@@ -14,7 +14,7 @@ export interface McpProjectReader {
 
 export class McpAccessDeniedError extends Error {
   constructor() {
-    super("AIPMS MCP 는 활성 학생과 관리자 계정만 쓸 수 있습니다.");
+    super("AIPMS MCP 는 활성 학생, 교수, 관리자 계정만 쓸 수 있습니다.");
   }
 }
 

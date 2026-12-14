@@ -4,7 +4,9 @@ import { z } from "zod";
 import { askHelp, HELP_QUESTION_MAX, HelpBusyError, HelpUnavailableError, takeHelpQuota } from "@/modules/help-assistant/infrastructure/pickle-help";
 import { recordHelpQuestion } from "@/modules/help-assistant/infrastructure/prisma-help-question-log";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { adminHasProfessorAccess } from "@/modules/identity/infrastructure/professor-access-lookup";
 import { readLimitedJson } from "@/shared/http/read-limited-json";
+import { prisma } from "@/shared/infrastructure/database/prisma";
 
 const inputSchema = z.object({
   question: z.string().trim().min(1).max(HELP_QUESTION_MAX),
@@ -21,7 +23,8 @@ export async function POST(request: Request) {
   if (!takeHelpQuota(actor.id)) return NextResponse.json({ message: "오늘 질문 횟수를 다 썼습니다. 내일 다시 이용해 주세요." }, { status: 429 });
   const { question, page = null } = parsed.data;
   try {
-    const answer = await askHelp(actor.role, question);
+    const professorAccess = actor.role === "ADMIN" && await adminHasProfessorAccess(prisma, actor.id);
+    const answer = await askHelp(actor.role, question, professorAccess);
     await recordHelpQuestion({ role: actor.role, page, question, answer, failed: false });
     return NextResponse.json({ answer });
   } catch (error) {

@@ -2,8 +2,10 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
+import { helpAnswerMarkdown } from "@/modules/help-assistant/domain/help-answer-format";
 import type { SiteLocale } from "@/modules/translation/domain/site-locale";
 import { Textarea } from "@/shared/ui/form-system";
+import { renderMarkdown } from "@/shared/ui/render-markdown";
 
 type Message = { from: "me" | "bot"; text: string; failed?: boolean };
 
@@ -91,9 +93,16 @@ export function HelpChat({ locale, userId }: { locale: SiteLocale; userId: strin
               {copy.hint}<br /><span className="text-[var(--muted)]">{copy.example}</span>
             </li>
             {messages.map((message, index) => (
-              <li key={index} className={`max-w-[85%] whitespace-pre-wrap break-words rounded-[var(--radius-panel)] px-3 py-2 ${message.from === "me" ? "self-end bg-[var(--primary)] text-white" : message.failed ? "self-start bg-[var(--warning-subtle)] text-[var(--warning-ink)]" : "self-start bg-[var(--surface-subtle)] text-[var(--ink)]"}`}>
-                {message.text}
-              </li>
+              message.from === "bot" && !message.failed ? (
+                // 버튼 순서는 번호 목록, 주의는 노란 상자. 점검표처럼 한 단계씩 읽히게 한다.
+                <li key={index} className="max-w-[90%] space-y-2 self-start break-words rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] px-3 py-2 text-[var(--ink)] [&_blockquote]:rounded-[var(--radius-control)] [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--warning-ink)] [&_blockquote]:bg-[var(--warning-subtle)] [&_blockquote]:px-2.5 [&_blockquote]:py-1.5 [&_blockquote]:text-[var(--warning-ink)] [&_li]:leading-6 [&_ol]:space-y-0.5 [&_ol]:pl-5 [&_p]:leading-6">
+                  {renderMarkdown(helpAnswerMarkdown(message.text), { allowExternalImages: false })}
+                </li>
+              ) : (
+                <li key={index} className={`max-w-[85%] whitespace-pre-wrap break-words rounded-[var(--radius-panel)] px-3 py-2 ${message.from === "me" ? "self-end bg-[var(--primary)] text-white" : "self-start bg-[var(--warning-subtle)] text-[var(--warning-ink)]"}`}>
+                  {message.text}
+                </li>
+              )
             ))}
             {pending ? <li className="self-start px-1 text-[var(--muted)]">{copy.waiting}</li> : null}
           </ol>
