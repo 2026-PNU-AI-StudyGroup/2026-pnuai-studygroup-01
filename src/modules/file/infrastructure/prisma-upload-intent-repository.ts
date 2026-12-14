@@ -12,6 +12,7 @@ export class PrismaUploadIntentRepository implements UploadIntentRepository {
 
   createForActor(input: UploadIntent & {
     teamId: string | null;
+    programId?: string | null;
     actor: CurrentActor;
     purpose: FilePurpose;
     consumer: UploadConsumer;
@@ -42,6 +43,38 @@ export class PrismaUploadIntentRepository implements UploadIntentRepository {
             WHERE "ownerId" = ${input.actor.id} AND "status" = 'PENDING'
               AND "expiresAt" > NOW()
           ) < 5
+          RETURNING "id"
+        `);
+        return rows.length === 1;
+      }
+      if (input.purpose === "APPLICATION_FORM") {
+        if (input.teamId !== null || !input.programId) return false;
+        if (input.actor.role !== "ADMIN" && input.actor.role !== "STUDENT") return false;
+        // 관리자는 빈 양식을 언제든 올린다. 학생은 받기가 켜져 있고 마감 전일 때만 낸다.
+        const rows = await transaction.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+          INSERT INTO "stored_file" (
+            "id", "projectTeamId", "ownerId", "purpose", "consumer", "status", "objectKey",
+            "uploadObjectKey", "originalName", "contentType", "size", "sha256",
+            "expiresAt", "cleanupAfter", "createdAt"
+          )
+          SELECT ${input.id}, NULL, ${input.actor.id},
+            'APPLICATION_FORM'::"FilePurpose", 'APPLICATION_FORM'::"UploadConsumer", 'PENDING'::"StoredFileStatus",
+            ${input.objectKey}, ${input.uploadObjectKey}, ${input.originalName},
+            ${input.contentType}, ${input.size}, ${input.sha256}, ${input.expiresAt},
+            ${input.cleanupAfter}, ${new Date()}
+          FROM "project_program"
+          WHERE "project_program"."id" = ${input.programId}
+            AND (
+              ${input.actor.role}::"UserRole" = 'ADMIN' OR (
+                "project_program"."applicationFormEnabled"
+                AND ("project_program"."applicationFormEndsAt" IS NULL OR "project_program"."applicationFormEndsAt" > NOW())
+              )
+            )
+            AND (
+              SELECT count(*) FROM "stored_file"
+              WHERE "ownerId" = ${input.actor.id} AND "status" = 'PENDING'
+                AND "expiresAt" > NOW()
+            ) < 3
           RETURNING "id"
         `);
         return rows.length === 1;
@@ -115,6 +148,7 @@ export class PrismaUploadIntentRepository implements UploadIntentRepository {
         sha256: true,
         expiresAt: true,
         cleanupAfter: true,
+        consumer: true,
       },
     });
   }

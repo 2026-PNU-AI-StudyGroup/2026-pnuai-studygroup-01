@@ -10,6 +10,9 @@ import { PastProjectsView } from "@/app/topics/_components/past-projects-view";
 import { ProjectExplorerView } from "@/app/topics/_components/project-explorer-view";
 import { ProgramAnnouncementRail } from "@/app/topics/_components/program-announcement-rail";
 import { ProgramApprovalLink } from "@/app/topics/_components/program-approval-link";
+import { ProgramApplicationCard } from "@/app/topics/_components/program-application-card";
+import { isApplicationFormOpen } from "@/modules/program-application/domain/application-form";
+import { findOwnApplication } from "@/modules/program-application/infrastructure/prisma-program-applications";
 import { ProjectSearchForm } from "@/app/topics/_components/project-search-form";
 import { ProgramSidebar } from "@/app/topics/_components/program-sidebar";
 import { ProjectRegistrationModal } from "@/app/topics/_components/project-registration-modal";
@@ -221,6 +224,22 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
     if (actor.role !== "ADVISOR" || !programId) return undefined;
     const banner = await findAdvisorProgramBanner(prisma, { userId: actor.id, programId }, now);
     return banner ? <AdvisorProgramBannerView banner={banner} now={now} /> : undefined;
+  };
+  // 학생에게만 참가 신청서 칸을 보인다. 받기가 꺼졌어도 이미 낸 것은 보인다.
+  const applicationBanner = async (programId: string | undefined) => {
+    if (actor.role !== "STUDENT" || !programId) return undefined;
+    const [program, own] = await Promise.all([
+      prisma.projectProgram.findUnique({ where: { id: programId }, select: { applicationFormEnabled: true, applicationFormEndsAt: true, applicationTemplateFileId: true } }),
+      findOwnApplication(prisma, programId, actor.id),
+    ]);
+    if (!program || (!program.applicationFormEnabled && !own)) return undefined;
+    return <ProgramApplicationCard
+      programId={programId}
+      open={isApplicationFormOpen(program, now)}
+      endsAt={program.applicationFormEndsAt}
+      templateFileId={program.applicationTemplateFileId}
+      submitted={own ? { submittedAt: own.submittedAt, fileId: own.file.id, originalName: own.file.originalName } : null}
+    />;
   };
   // 초대가 하나도 없으면 프로그램을 고르지 못해 필터가 풀린 목록(=전체 프로젝트)이 나간다.
   // 여기서 끊어 회수된 위원이 남의 프로그램을 훑지 못하게 한다.
@@ -441,7 +460,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
               divisionId={divisionId}
               query={query}
             />
-          ) : undefined}
+          ) : await applicationBanner(programId)}
           announcementRail={(
             <ProgramAnnouncementRail
               announcements={programAnnouncements}

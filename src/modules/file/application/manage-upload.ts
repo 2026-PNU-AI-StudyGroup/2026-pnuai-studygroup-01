@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import type { CurrentActor } from "@/modules/identity/domain/current-actor";
 import {
   type FilePurpose,
+  InvalidUploadError,
+  isApplicationFormBytes,
   matchesDeclaredImageType,
   type UploadConsumer,
   validateUpload,
@@ -24,11 +26,13 @@ export type UploadIntent = {
   sha256: string;
   expiresAt: Date;
   cleanupAfter: Date;
+  consumer?: UploadConsumer;
 };
 
 export interface UploadIntentRepository {
   createForActor(input: UploadIntent & {
     teamId: string | null;
+    programId?: string | null;
     actor: CurrentActor;
     purpose: FilePurpose;
     consumer: UploadConsumer;
@@ -78,6 +82,7 @@ export class UploadService {
     actor: CurrentActor,
     input: {
       teamId?: string;
+      programId?: string;
       purpose: FilePurpose;
       consumer?: UploadConsumer;
       originalName: string;
@@ -89,20 +94,27 @@ export class UploadService {
   ) {
     const validated = validateUpload(input);
     const announcementUpload = validated.consumer === "ANNOUNCEMENT";
+    const applicationUpload = validated.consumer === "APPLICATION_FORM";
     if (announcementUpload) {
-      if (actor.role === "STUDENT" || input.teamId !== undefined) {
+      if (actor.role === "STUDENT" || input.teamId !== undefined || input.programId !== undefined) {
         throw new UploadNotFoundError();
       }
-    } else if (!input.teamId) {
+    } else if (applicationUpload) {
+      if (!input.programId || input.teamId !== undefined) throw new UploadNotFoundError();
+    } else if (!input.teamId || input.programId !== undefined) {
       throw new UploadNotFoundError();
     }
     const id = randomUUID();
     const objectScopePath = announcementUpload
       ? `announcements/${actor.id}`
-      : `teams/${input.teamId}`;
+      : applicationUpload
+        ? `programs/${input.programId}/applications/${actor.id}`
+        : `teams/${input.teamId}`;
     const stagingScopePath = announcementUpload
       ? `announcements/${actor.id}`
-      : input.teamId!;
+      : applicationUpload
+        ? `programs/${input.programId}/${actor.id}`
+        : input.teamId!;
     const intent: UploadIntent = {
       id,
       objectKey: `${objectScopePath}/files/${id}`,
@@ -116,6 +128,7 @@ export class UploadService {
     const created = await this.repository.createForActor({
       ...intent,
       teamId: input.teamId ?? null,
+      programId: input.programId ?? null,
       actor,
       purpose: input.purpose,
       consumer: validated.consumer,
@@ -158,12 +171,13 @@ export class UploadService {
       throw new UploadNotFoundError();
     }
     const actual = await this.storage.inspect(intent.uploadObjectKey);
-    if (
-      actual.contentType !== intent.contentType ||
-      actual.size !== intent.size ||
-      actual.sha256 !== intent.sha256 ||
-      !matchesDeclaredImageType(intent.contentType, await this.storage.readPrefix(intent.uploadObjectKey, 16))
-    ) {
+    const prefix = actual.contentType === intent.contentType && actual.size === intent.size && actual.sha256 === intent.sha256
+      ? await this.storage.readPrefix(intent.uploadObjectKey, 16)
+      : null;
+    if (prefix && intent.consumer === "APPLICATION_FORM" && !isApplicationFormBytes(prefix)) {
+      throw new InvalidUploadError("한글(HWP, HWPX) 또는 PDF 파일만 낼 수 있습니다.");
+    }
+    if (!prefix || !matchesDeclaredImageType(intent.contentType, prefix)) {
       throw new UploadNotFoundError();
     }
     const completed = await this.repository.finalizeWithScopeLock(

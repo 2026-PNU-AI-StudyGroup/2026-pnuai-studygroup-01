@@ -11,16 +11,19 @@ const maximumRequestBytes = 16 * 1_024;
 
 const inputSchema = z.object({
   teamId: z.string().uuid().optional(),
-  purpose: z.enum(["REPORT", "ARTIFACT", "ANNOUNCEMENT"]),
-  consumer: z.enum(["REPORT", "ARTIFACT", "ANNOUNCEMENT"]),
+  programId: z.string().uuid().optional(),
+  purpose: z.enum(["REPORT", "ARTIFACT", "ANNOUNCEMENT", "APPLICATION_FORM"]),
+  consumer: z.enum(["REPORT", "ARTIFACT", "ANNOUNCEMENT", "APPLICATION_FORM"]),
   originalName: z.string(),
   contentType: z.string(),
   size: z.number(),
   sha256: z.string(),
 }).superRefine((value, context) => {
   const validScope = value.purpose === "ANNOUNCEMENT"
-    ? value.teamId === undefined
-    : value.teamId !== undefined;
+    ? value.teamId === undefined && value.programId === undefined
+    : value.purpose === "APPLICATION_FORM"
+      ? value.teamId === undefined && value.programId !== undefined
+      : value.teamId !== undefined && value.programId === undefined;
   if (!validScope || value.consumer !== value.purpose) {
     context.addIssue({ code: "custom", message: "업로드 범위를 확인해 주세요." });
   }

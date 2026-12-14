@@ -5,6 +5,7 @@ export const programManagementTabs = [
   "rubric",
   "results",
   "advisors",
+  "applications",
 ] as const;
 
 export type ProgramManagementTab = typeof programManagementTabs[number];

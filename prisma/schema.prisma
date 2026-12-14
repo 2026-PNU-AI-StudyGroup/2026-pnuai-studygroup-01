@@ -76,12 +76,14 @@ enum FilePurpose {
   REPORT
   ARTIFACT
   ANNOUNCEMENT
+  APPLICATION_FORM
 }
 
 enum UploadConsumer {
   REPORT
   ARTIFACT
   ANNOUNCEMENT
+  APPLICATION_FORM
 }
 
 enum RubricAudience {
@@ -384,6 +386,7 @@ model User {
   oauthRefreshTokens                 OauthRefreshToken[]
   oauthAccessTokens                  OauthAccessToken[]
   oauthConsents                      OauthConsent[]
+  programApplications                ProgramApplication[]
 
   @@map("user")
 }
@@ -692,6 +695,10 @@ model ProjectProgram {
   studentProjectInstantPublish  Boolean                    @default(false)
   requireGithubRepo             Boolean                    @default(false)
   aiAccessEnabled               Boolean                    @default(false)
+  /// 켜면 학생이 프로그램 화면에서 참가 신청서(한글, PDF) 한 개를 낸다. 팀과 프로젝트는 생기지 않는다.
+  applicationFormEnabled        Boolean                    @default(false)
+  applicationFormEndsAt         DateTime?
+  applicationTemplateFileId     String?                    @unique
   /// 심사 집계 환산 점수에서 내부 심사 비율(%). 나머지는 자문위원 평균. DB CHECK 0~100.
   scoreboardStaffWeight         Int                        @default(50)
   /// 지난 프로젝트 목록에서 수상 팀을 먼저 세운다. false 면 팀 번호순.
@@ -715,6 +722,8 @@ model ProjectProgram {
   managers                      ProgramManager[]
   judges                        ProgramJudge[]
   advisorInvitations            ProgramAdvisorInvitation[]
+  applicationTemplate           StoredFile?                @relation("ProgramApplicationTemplate", fields: [applicationTemplateFileId], references: [id], onDelete: SetNull)
+  applications                  ProgramApplication[]
 
   @@unique([name, startsAt])
   @@index([endsAt, endProcessedAt])
@@ -1501,10 +1510,28 @@ model StoredFile {
   reportVersion          ReportVersion?
   artifact               Artifact?
   announcementAttachment AnnouncementAttachment?
+  programApplication     ProgramApplication?
+  applicationTemplateFor ProjectProgram?         @relation("ProgramApplicationTemplate")
 
   @@index([projectTeamId, status])
   @@index([status, cleanupAfter])
   @@map("stored_file")
+}
+
+/// 학생 한 명이 프로그램에 낸 참가 신청서. 다시 내면 fileId 만 바뀐다.
+model ProgramApplication {
+  id          String         @id @default(uuid())
+  programId   String
+  userId      String
+  fileId      String         @unique
+  submittedAt DateTime       @default(now())
+  program     ProjectProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  file        StoredFile     @relation(fields: [fileId], references: [id], onDelete: NoAction)
+
+  @@unique([programId, userId])
+  @@index([userId])
+  @@map("program_application")
 }
 
 model UserProfileImage {

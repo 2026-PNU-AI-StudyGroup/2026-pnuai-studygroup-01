@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { uploadService } from "@/app/api/uploads/_lib/upload-service";
 import { UploadNotFoundError } from "@/modules/file/application/manage-upload";
+import { InvalidUploadError } from "@/modules/file/domain/upload-policy";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { readLimitedJson, RequestBodyTooLargeError } from "@/shared/http/read-limited-json";
 
@@ -29,6 +30,9 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof UploadNotFoundError) {
       return NextResponse.json({ message: error.message }, { status: 404 });
+    }
+    if (error instanceof InvalidUploadError) {
+      return NextResponse.json({ message: error.message }, { status: 400 });
     }
     throw error;
   }

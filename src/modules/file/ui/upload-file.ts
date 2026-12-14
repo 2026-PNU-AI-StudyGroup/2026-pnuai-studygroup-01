@@ -235,7 +235,9 @@ function validateUploadCandidate(purpose: FilePurpose, file: File): void {
           ? "PDF 또는 Word 파일만 제출할 수 있으며 최대 용량은 25MB입니다."
           : purpose === "ARTIFACT"
             ? "지원되는 결과물 파일만 등록할 수 있으며 최대 용량은 100MB입니다."
-            : "공지 첨부파일은 파일당 최대 500MiB까지 업로드할 수 있습니다.",
+            : purpose === "APPLICATION_FORM"
+              ? "한글(HWP, HWPX) 또는 PDF 파일만 낼 수 있으며 최대 용량은 20MB입니다."
+              : "공지 첨부파일은 파일당 최대 500MiB까지 업로드할 수 있습니다.",
       );
     }
     throw error;
@@ -308,11 +310,11 @@ export function isUploadAbortError(error: unknown): boolean {
 }
 
 export async function uploadStoredFile(
-  input: { teamId?: string; purpose: FilePurpose; maxBytes?: number; maxBytesMessage?: string },
+  input: { teamId?: string; programId?: string; purpose: FilePurpose; maxBytes?: number; maxBytesMessage?: string },
   file: File,
   options: UploadTeamFileOptions = {},
 ): Promise<string> {
-  const { teamId, purpose, maxBytes, maxBytesMessage } = input;
+  const { teamId, programId, purpose, maxBytes, maxBytesMessage } = input;
   if (maxBytes !== undefined && file.size > maxBytes) {
     throw new Error(maxBytesMessage ?? "파일 용량이 허용 범위를 초과했습니다.");
   }
@@ -326,6 +328,7 @@ export async function uploadStoredFile(
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       ...(teamId ? { teamId } : {}),
+      ...(programId ? { programId } : {}),
       purpose,
       consumer: purpose,
       originalName: file.name,
