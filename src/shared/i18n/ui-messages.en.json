@@ -3520,5 +3520,6 @@
   "등록 승인 요청": "Registration requests",
   "지원서와 등록 승인 요청이 함께 삭제되며 되돌릴 수 없습니다. 무엇을 왜 지웠는지는 관리 이력에 남습니다.": "Applications and registration requests are deleted too and cannot be restored. What was deleted and why stays in the admin history.",
   "관리자 표와 교수 표 중 질문에 맞는 한 줄만 그대로 옮긴다. 두 표를 섞거나 표에 없는 길을 만들지 않는다.": "Copy only the one row from the admin or professor table that fits the question. Do not mix the two tables or make up a path.",
-  "주의: {0}": "Note: {0}"
+  "주의: {0}": "Note: {0}",
+  "되는지 묻는 질문은 안 되는 것 장과 주의 칸을 보고 된다, 안 된다를 먼저 한 줄로 답한다. 질문과 상관없는 줄은 옮기지 않는다.": "For can-I questions, first answer yes or no in one line from the cannot-do section and the caution column. Do not copy rows unrelated to the question."
 }
