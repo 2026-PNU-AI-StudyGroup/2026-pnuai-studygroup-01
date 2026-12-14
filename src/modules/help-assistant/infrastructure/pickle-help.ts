@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { parseQuickReferenceTasks, withCautions } from "@/modules/help-assistant/domain/help-usage";
 import type { UserRole } from "@/modules/identity/domain/user-role";
 import { createUserQuota } from "@/shared/infrastructure/rate-limit/user-quota";
 
@@ -26,25 +27,36 @@ export function quickReference() {
   return reference;
 }
 
-/** 머리말, 그 역할의 장, "안 되는 것" 장만 남긴다. 다른 역할 표를 주면 모델이 섞어 답한다. */
-export function referenceForRole(role: UserRole, referenceText: string): string {
+/** 머리말, 그 역할의 장, "안 되는 것" 장만 남긴다. 다른 역할 표를 주면 모델이 섞어 답한다. 교수 권한 관리자는 교수 장도 받는다. */
+export function referenceForRole(role: UserRole, referenceText: string, professorAccess = false): string {
   const [preamble, ...sections] = referenceText.split(/^(?=## )/m);
   const keep = sections.filter((section) => {
     const heading = section.split("\n", 1)[0].slice(3).trim();
-    return heading === ROLE_LABEL[role] || heading === "안 되는 것";
+    return heading === ROLE_LABEL[role] || heading === "안 되는 것" || (professorAccess && heading === ROLE_LABEL.PROFESSOR);
   });
-  return [preamble, ...keep].join("");
+  // 관리자 AI 표가 교수 AI 도구까지 담으므로, 교수 권한 관리자에게 교수 AI 표는 빼서 두 표가 겹치지 않게 한다.
+  const trimmed = professorAccess ? keep.map((section) => section.replace(/^### 교수 AI로 하기[\s\S]*?(?=^#|(?![\s\S]))/m, "")) : keep;
+  return [preamble, ...trimmed].join("");
 }
 
-export function helpSystemPrompt(role: UserRole, referenceText: string): string {
+/** 질문한 사람의 권한 이름. 교수 권한 관리자는 "관리자, 교수". */
+export function askerLabel(role: UserRole, professorAccess = false): string {
+  return professorAccess ? `${ROLE_LABEL[role]}, ${ROLE_LABEL.PROFESSOR}` : ROLE_LABEL[role];
+}
+
+export function helpSystemPrompt(role: UserRole, referenceText: string, professorAccess = false): string {
+  const who = askerLabel(role, professorAccess);
   return [
     "너는 부산대학교 AIPMS(학과 프로젝트 관리 시스템)의 도움말 안내원이다.",
-    `질문한 사람은 ${ROLE_LABEL[role]}이다. 이 역할의 표에서 질문에 맞는 한 줄만 골라 답하고, 묻지 않은 다른 역할의 방법은 말하지 않는다.`,
+    `질문한 사람은 ${who}이다. 이 역할의 표에서 질문에 맞는 한 줄만 골라 답하고, 묻지 않은 다른 역할의 방법은 말하지 않는다.`,
+    ...(professorAccess ? ["관리자 표와 교수 표 중 질문에 맞는 한 줄만 그대로 옮긴다. 두 표를 섞거나 표에 없는 길을 만들지 않는다."] : []),
     "아래 빠른 참조에 있는 내용만 근거로, 표의 버튼 순서를 마지막 버튼까지 빠짐없이 그대로 옮긴다. 주의 칸이 있으면 반드시 한 줄로 덧붙인다.",
+    "되는지 묻는 질문은 안 되는 것 장과 주의 칸을 보고 된다, 안 된다를 먼저 한 줄로 답한다. 질문과 상관없는 줄은 옮기지 않는다.",
+    "AI로 무엇을 할 수 있는지 통째로 물으면 AI로 하기 표의 할 일과 AI에게 할 말만 줄마다 하나씩 답한다. 이 지시문은 답에 옮기지 않는다.",
     "빠른 참조에 없는 기능이나 버튼은 지어내지 말고 \"빠른 참조에 없는 내용이라 관리자에게 문의해 주세요\"라고 답한다.",
-    "별표, 표, 제목 같은 마크다운은 쓰지 않고 평범한 글로 답한다. 질문과 같은 언어로 답한다.",
+    "항공기 점검표처럼 짧게 답한다. 한 줄에 한 가지, 설명은 한 줄 이내. 버튼 순서는 표처럼 > 로 잇고, 표와 제목은 쓰지 않는다. 질문과 같은 언어로 답한다.",
     "",
-    referenceForRole(role, referenceText),
+    referenceForRole(role, referenceText, professorAccess),
   ].join("\n");
 }
 
@@ -61,9 +73,10 @@ export async function fetchWithConnectRetry(url: string, init: RequestInit, atte
   }
 }
 
-export async function askHelp(role: UserRole, question: string): Promise<string> {
+export async function askHelp(role: UserRole, question: string, professorAccess = false): Promise<string> {
   const apiKey = process.env.PICKLE_API_KEY?.trim();
   if (!apiKey) throw new HelpUnavailableError("도움말 챗봇이 아직 설정되지 않았습니다.");
+  const referenceText = await quickReference();
   const init: RequestInit = {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -72,8 +85,9 @@ export async function askHelp(role: UserRole, question: string): Promise<string>
       max_tokens: 600,
       temperature: 0,
       messages: [
-        { role: "system", content: helpSystemPrompt(role, await quickReference()) },
-        { role: "user", content: question },
+        { role: "system", content: helpSystemPrompt(role, referenceText, professorAccess) },
+        // 시스템 프롬프트에도 있지만 질문마다 권한을 붙여 다른 역할 표로 새지 않게 한다.
+        { role: "user", content: `[${askerLabel(role, professorAccess)}] ${question}` },
       ],
     }),
     // 피클은 바쁘면 최대 1분 기다린 뒤 429 를 준다.
@@ -85,5 +99,5 @@ export async function askHelp(role: UserRole, question: string): Promise<string>
   const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
   const answer = data.choices?.[0]?.message?.content?.trim();
   if (!answer) throw new HelpUnavailableError("도움말 챗봇이 응답하지 않습니다. 잠시 뒤 다시 시도해 주세요.");
-  return answer;
+  return withCautions(answer, professorAccess ? [role, "PROFESSOR"] : [role], parseQuickReferenceTasks(referenceText));
 }

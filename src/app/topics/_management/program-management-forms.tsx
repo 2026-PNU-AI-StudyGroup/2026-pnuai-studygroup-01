@@ -191,7 +191,7 @@ function AiAccessForm({ programId, enabled }: { programId: string; enabled: bool
       <fieldset className={formStyles.radioGroup}>
         <legend><UiText>{"AI 연결(MCP)"}</UiText></legend>
         <ChoiceCard variant="inline" name="aiAccess" value="false" checked={!value} onChange={() => setValue(false)} required label="끄기 (기본)" />
-        <ChoiceCard variant="inline" name="aiAccess" value="true" checked={value} onChange={() => setValue(true)} required label="켜기 (학생 AI 도구가 프로젝트를 읽고 올림)" />
+        <ChoiceCard variant="inline" name="aiAccess" value="true" checked={value} onChange={() => setValue(true)} required label="켜기 (AI 도구로 이 프로그램 프로젝트를 다룸)" />
       </fieldset>
       <p className="text-sm text-[var(--muted)]"><UiText>{"켜면 학생이 Codex, Claude 같은 AI 도구로 자기 프로젝트를 다룹니다."}</UiText></p>
     </div>
