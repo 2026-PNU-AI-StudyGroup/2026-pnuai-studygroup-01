@@ -171,7 +171,7 @@ export function ProgramForm({ categoryOptions, cancelHref }: { categoryOptions: 
         <fieldset className={styles.radioGroup}>
           <legend><UiText>{"AI 연결(MCP)"}</UiText></legend>
           <ChoiceCard variant="inline" name="aiAccess" value="false" defaultChecked required label="끄기 (기본)" />
-          <ChoiceCard variant="inline" name="aiAccess" value="true" required label="켜기 (학생 AI 도구가 프로젝트를 읽고 올림)" />
+          <ChoiceCard variant="inline" name="aiAccess" value="true" required label="켜기 (AI 도구로 이 프로그램 프로젝트를 다룸)" />
         </fieldset>
       </FormSection>
 

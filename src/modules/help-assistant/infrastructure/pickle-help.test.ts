@@ -22,6 +22,14 @@ describe("referenceForRole", () => {
     expect(text).not.toContain("## 학생");
   });
 
+  it("교수 권한 관리자는 교수 장도 받는다", () => {
+    const text = referenceForRole("ADMIN", reference, true);
+    expect(text).toContain("## 관리자");
+    expect(text).toContain("## 교수");
+    expect(text).not.toContain("## 학생");
+    expect(referenceForRole("ADMIN", reference)).not.toContain("## 교수");
+  });
+
   it("외부 심사위원 장을 찾는다", () => {
     expect(referenceForRole("ADVISOR", reference)).toContain("## 외부 심사위원");
   });

@@ -1,6 +1,6 @@
 import type { UserRole } from "@/modules/identity/domain/user-role";
 
-export type QuickReferenceTask = { role: UserRole; task: string; path: string };
+export type QuickReferenceTask = { role: UserRole; task: string; path: string; caution: string };
 
 const SECTION_ROLE: Record<string, UserRole> = { "학생": "STUDENT", "교수": "PROFESSOR", "관리자": "ADMIN", "외부 심사위원": "ADVISOR" };
 
@@ -12,9 +12,9 @@ export function parseQuickReferenceTasks(markdown: string): QuickReferenceTask[]
     const heading = /^## (.+)$/.exec(line);
     if (heading) role = SECTION_ROLE[heading[1].trim()] ?? null;
     if (!role || !line.startsWith("|")) continue;
-    const [task, path] = line.split("|").slice(1).map((cell) => cell.trim());
+    const [task, path, caution = ""] = line.split("|").slice(1).map((cell) => cell.trim());
     if (!task || !path || task === "할 일" || /^-+$/.test(task)) continue;
-    tasks.push({ role, task, path });
+    tasks.push({ role, task, path, caution });
   }
   return tasks;
 }
@@ -23,9 +23,13 @@ const normalize = (text: string) => text.replace(/\s+/g, " ");
 
 /** 답에 그대로 옮겨진 버튼 순서로 어떤 기능을 물었는지 찾는다. 앞 네 단계(짧은 길은 전부)가 맞아야 센다. */
 export function matchTasks(answer: string, role: UserRole, tasks: QuickReferenceTask[]): string[] {
+  return matchedTasks(answer, [role], tasks).map((task) => task.task);
+}
+
+function matchedTasks(answer: string, roles: UserRole[], tasks: QuickReferenceTask[]): QuickReferenceTask[] {
   const text = normalize(answer);
   const matched = tasks
-    .filter((task) => task.role === role)
+    .filter((task) => roles.includes(task.role))
     .filter((task) => {
       // 앞 세 단계는 여러 기능이 함께 쓴다(예: 프로젝트 현황 > (프로그램) > 진행 현황).
       const steps = normalize(task.path).split(" > ");
@@ -33,8 +37,15 @@ export function matchTasks(answer: string, role: UserRole, tasks: QuickReference
     });
   // "내 프로젝트 > (프로젝트)" 처럼 다른 길의 앞부분일 뿐인 기능은 뺀다.
   return matched
-    .filter((task) => !matched.some((other) => other !== task && normalize(other.path).startsWith(`${normalize(task.path)} >`)))
-    .map((task) => task.task);
+    .filter((task) => !matched.some((other) => other !== task && normalize(other.path).startsWith(`${normalize(task.path)} >`)));
+}
+
+/** 모델이 자주 빠뜨리는 주의 칸을 답에 옮긴 버튼 순서를 보고 붙인다. "되돌릴 수 없음" 같은 말이 빠지면 안 된다. */
+export function withCautions(answer: string, roles: UserRole[], tasks: QuickReferenceTask[]): string {
+  const text = normalize(answer);
+  const cautions = [...new Set(matchedTasks(answer, roles, tasks).map((task) => task.caution))]
+    .filter((caution) => caution && !text.includes(normalize(caution)));
+  return cautions.length ? `${answer}\n${cautions.map((caution) => `주의: ${caution}`).join("\n")}` : answer;
 }
 
 /** 질문한 화면 주소를 왼쪽 메뉴 이름으로 묶는다. */
