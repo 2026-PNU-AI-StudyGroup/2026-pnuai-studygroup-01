@@ -12,17 +12,9 @@ const REPORT_TYPES = new Set([
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ]);
-// 한컴오피스가 없는 PC 의 브라우저는 한글 파일 형식을 몰라 octet-stream 으로 보낸다.
-// 그래서 형식 칸 대신 complete 에서 파일 앞부분 바이트를 본다(isApplicationFormBytes).
-const APPLICATION_FORM_TYPES = new Set([
-  "application/pdf",
-  "application/x-hwp",
-  "application/haansofthwp",
-  "application/vnd.hancom.hwp",
-  "application/vnd.hancom.hwpx",
-  "application/hwp+zip",
-  "application/octet-stream",
-]);
+// 신청서는 형식 칸을 보지 않는다. 한글 파일 형식 이름이 PC 마다 다르다(한컴이 깐 Windows 는
+// application/haansofthwpx, 없는 PC 는 빈 값). 대신 complete 에서 첫 바이트를 본다(isApplicationFormBytes).
+// 내려줄 때는 attachment 와 nosniff 라 형식 칸이 무엇이든 브라우저가 열어 실행하지 않는다.
 const ARTIFACT_TYPES = new Set([
   ...REPORT_TYPES,
   "application/zip",
@@ -104,9 +96,7 @@ export function validateUpload(input: {
     ? REPORT_TYPES
     : consumer === "ARTIFACT"
       ? ARTIFACT_TYPES
-      : consumer === "APPLICATION_FORM"
-        ? APPLICATION_FORM_TYPES
-        : null;
+      : null;
   const maxSize = consumer === "REPORT"
     ? 25 * 1024 * 1024
     : consumer === "ARTIFACT"
