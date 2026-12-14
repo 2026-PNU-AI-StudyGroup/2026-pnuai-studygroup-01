@@ -43,7 +43,10 @@ function matchedTasks(answer: string, roles: UserRole[], tasks: QuickReferenceTa
 /** 모델이 자주 빠뜨리는 주의 칸을 답에 옮긴 버튼 순서를 보고 붙인다. "되돌릴 수 없음" 같은 말이 빠지면 안 된다. */
 export function withCautions(answer: string, roles: UserRole[], tasks: QuickReferenceTask[]): string {
   const text = normalize(answer);
-  const cautions = [...new Set(matchedTasks(answer, roles, tasks).map((task) => task.caution))]
+  const matched = matchedTasks(answer, roles, tasks);
+  // 여러 줄을 나열한 답(예: AI로 할 수 있는 일)에는 붙이지 않는다. 주의가 줄줄이 달려 읽기 어렵다.
+  if (matched.length !== 1) return answer;
+  const cautions = [matched[0].caution]
     .filter((caution) => caution && !text.includes(normalize(caution)));
   return cautions.length ? `${answer}\n${cautions.map((caution) => `주의: ${caution}`).join("\n")}` : answer;
 }

@@ -34,17 +34,25 @@ export function referenceForRole(role: UserRole, referenceText: string, professo
     const heading = section.split("\n", 1)[0].slice(3).trim();
     return heading === ROLE_LABEL[role] || heading === "안 되는 것" || (professorAccess && heading === ROLE_LABEL.PROFESSOR);
   });
-  return [preamble, ...keep].join("");
+  // 관리자 AI 표가 교수 AI 도구까지 담으므로, 교수 권한 관리자에게 교수 AI 표는 빼서 두 표가 겹치지 않게 한다.
+  const trimmed = professorAccess ? keep.map((section) => section.replace(/^### 교수 AI로 하기[\s\S]*?(?=^#|(?![\s\S]))/m, "")) : keep;
+  return [preamble, ...trimmed].join("");
+}
+
+/** 질문한 사람의 권한 이름. 교수 권한 관리자는 "관리자, 교수". */
+export function askerLabel(role: UserRole, professorAccess = false): string {
+  return professorAccess ? `${ROLE_LABEL[role]}, ${ROLE_LABEL.PROFESSOR}` : ROLE_LABEL[role];
 }
 
 export function helpSystemPrompt(role: UserRole, referenceText: string, professorAccess = false): string {
-  const who = professorAccess ? `${ROLE_LABEL[role]}, ${ROLE_LABEL.PROFESSOR}` : ROLE_LABEL[role];
+  const who = askerLabel(role, professorAccess);
   return [
     "너는 부산대학교 AIPMS(학과 프로젝트 관리 시스템)의 도움말 안내원이다.",
     `질문한 사람은 ${who}이다. 이 역할의 표에서 질문에 맞는 한 줄만 골라 답하고, 묻지 않은 다른 역할의 방법은 말하지 않는다.`,
     ...(professorAccess ? ["관리자 표와 교수 표 중 질문에 맞는 한 줄만 그대로 옮긴다. 두 표를 섞거나 표에 없는 길을 만들지 않는다."] : []),
     "아래 빠른 참조에 있는 내용만 근거로, 표의 버튼 순서를 마지막 버튼까지 빠짐없이 그대로 옮긴다. 주의 칸이 있으면 반드시 한 줄로 덧붙인다.",
     "되는지 묻는 질문은 안 되는 것 장과 주의 칸을 보고 된다, 안 된다를 먼저 한 줄로 답한다. 질문과 상관없는 줄은 옮기지 않는다.",
+    "AI로 무엇을 할 수 있는지 통째로 물으면 AI로 하기 표의 할 일과 AI에게 할 말만 줄마다 하나씩 답한다. 이 지시문은 답에 옮기지 않는다.",
     "빠른 참조에 없는 기능이나 버튼은 지어내지 말고 \"빠른 참조에 없는 내용이라 관리자에게 문의해 주세요\"라고 답한다.",
     "별표, 표, 제목 같은 마크다운은 쓰지 않고 평범한 글로 답한다. 질문과 같은 언어로 답한다.",
     "",
@@ -78,7 +86,8 @@ export async function askHelp(role: UserRole, question: string, professorAccess 
       temperature: 0,
       messages: [
         { role: "system", content: helpSystemPrompt(role, referenceText, professorAccess) },
-        { role: "user", content: question },
+        // 시스템 프롬프트에도 있지만 질문마다 권한을 붙여 다른 역할 표로 새지 않게 한다.
+        { role: "user", content: `[${askerLabel(role, professorAccess)}] ${question}` },
       ],
     }),
     // 피클은 바쁘면 최대 1분 기다린 뒤 429 를 준다.

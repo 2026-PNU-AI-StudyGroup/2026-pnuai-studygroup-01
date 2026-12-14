@@ -28,6 +28,9 @@ describe("referenceForRole", () => {
     expect(text).toContain("## 교수");
     expect(text).not.toContain("## 학생");
     expect(referenceForRole("ADMIN", reference)).not.toContain("## 교수");
+    expect(text).toContain("### 관리자 AI로 하기");
+    expect(text).not.toContain("### 교수 AI로 하기");
+    expect(text).toContain("| 지원서 선정 |");
   });
 
   it("외부 심사위원 장을 찾는다", () => {
