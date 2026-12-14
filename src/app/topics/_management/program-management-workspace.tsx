@@ -435,7 +435,7 @@ export async function ProgramManagementWorkspace({
       </SettingsRow>
       <WorkCard
         id="application-list-title"
-        title="낸 신청서"
+        title="제출 서류"
         count={<UiText>{`${realCount}명`}</UiText>}
         action={realCount ? <a href={`/api/programs/${encodeURIComponent(program.id)}/applications`} className="button-secondary button-compact min-h-8 px-3 font-medium" download><UiText>{"전체 내려받기"}</UiText></a> : undefined}
       >
@@ -447,7 +447,7 @@ export async function ProgramManagementWorkspace({
                   <th scope="col" className="px-5 pb-2 font-normal"><UiText>{"이름"}</UiText></th>
                   <th scope="col" className="px-4 pb-2 font-normal"><UiText>{"학번"}</UiText></th>
                   <th scope="col" className="px-4 pb-2 font-normal"><UiText>{"학과"}</UiText></th>
-                  <th scope="col" className="px-4 pb-2 font-normal"><UiText>{"낸 시각"}</UiText></th>
+                  <th scope="col" className="px-4 pb-2 font-normal"><UiText>{"제출 일시"}</UiText></th>
                   <th scope="col" className="px-4 pb-2 pr-5 font-normal"><UiText>{"파일"}</UiText></th>
                 </tr>
               </thead>
@@ -466,7 +466,7 @@ export async function ProgramManagementWorkspace({
               </tbody>
             </table>
           </div>
-        ) : <div className="px-5 pb-5"><EmptyState title="아직 낸 신청서가 없습니다." /></div>}
+        ) : <div className="px-5 pb-5"><EmptyState title="아직 제출된 서류가 없습니다." /></div>}
       </WorkCard>
     </div>;
   }

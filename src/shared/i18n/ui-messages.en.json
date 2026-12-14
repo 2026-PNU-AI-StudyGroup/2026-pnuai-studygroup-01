@@ -3550,12 +3550,12 @@
   "신청서": "Applications",
   "학생이 한글 파일 한 개를 냅니다. 팀은 생기지 않습니다.": "Each student submits one Hangul file. No team is created.",
   "꺼짐": "Off",
-  "낸 신청서": "Submitted forms",
   "전체 내려받기": "Download all",
-  "낸 시각": "Submitted at",
   "파일": "File",
   "임시": "Test",
-  "아직 낸 신청서가 없습니다.": "No forms submitted yet.",
   "한글(HWP, HWPX) 또는 PDF 파일만 낼 수 있으며 최대 용량은 20MB입니다.": "Only Hangul (HWP, HWPX) or PDF files up to 20MB can be submitted.",
-  "한글(HWP, HWPX) 또는 PDF 파일만 낼 수 있습니다.": "Only Hangul (HWP, HWPX) or PDF files can be submitted."
+  "한글(HWP, HWPX) 또는 PDF 파일만 낼 수 있습니다.": "Only Hangul (HWP, HWPX) or PDF files can be submitted.",
+  "제출 서류": "Submitted documents",
+  "제출 일시": "Submitted at",
+  "아직 제출된 서류가 없습니다.": "No documents submitted yet."
 }
