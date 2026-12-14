@@ -427,7 +427,7 @@ export async function ProgramManagementWorkspace({
         aside={(
           <span className="inline-flex flex-wrap items-center gap-2">
             <Pill tone={settings?.applicationFormEnabled ? "accent" : "plain"}>{settings?.applicationFormEnabled ? "받는 중" : "꺼짐"}</Pill>
-            {settings?.applicationFormEndsAt ? <Pill tone="plain"><UiDate value={settings.applicationFormEndsAt} />{" "}<UiText>{"마감"}</UiText></Pill> : null}
+            {settings?.applicationFormEndsAt ? <Pill tone="plain"><UiDate value={settings.applicationFormEndsAt} mode="dateTime" />{" "}<UiText>{"마감"}</UiText></Pill> : null}
           </span>
         )}
       >
@@ -459,7 +459,7 @@ export async function ProgramManagementWorkspace({
                     </th>
                     <td className="px-4 py-2.5 tabular-nums">{application.user.studentNumber ?? "-"}</td>
                     <td className="px-4 py-2.5">{application.user.department ?? "-"}</td>
-                    <td className="px-4 py-2.5 tabular-nums"><UiDate value={application.submittedAt} /></td>
+                    <td className="px-4 py-2.5 tabular-nums"><UiDate value={application.submittedAt} mode="dateTime" /></td>
                     <td className="px-4 py-2.5 pr-5"><a href={`/api/files/${application.file.id}`} className="text-[var(--primary)] hover:underline">{application.file.originalName}</a></td>
                   </tr>
                 ))}

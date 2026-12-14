@@ -46,7 +46,7 @@ export function ProgramApplicationCard({ programId, open, endsAt, templateFileId
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2 id="program-application-title" className="text-sm font-semibold text-[var(--ink)]"><UiText>{"참가 신청서"}</UiText></h2>
         <span className="text-xs text-[var(--muted)] tabular-nums">
-          {open ? (endsAt ? <><UiDate value={endsAt} />{" "}<UiText>{"마감"}</UiText></> : <UiText>{"받는 중"}</UiText>) : <UiText>{"마감됨"}</UiText>}
+          {open ? (endsAt ? <><UiDate value={endsAt} mode="dateTime" />{" "}<UiText>{"마감"}</UiText></> : <UiText>{"받는 중"}</UiText>) : <UiText>{"마감됨"}</UiText>}
         </span>
         {open && templateFileId ? <a href={`/api/files/${templateFileId}`} className="button-secondary button-compact ml-auto min-h-8 px-3 font-medium"><UiText>{"양식 받기"}</UiText></a> : null}
       </div>
@@ -55,7 +55,7 @@ export function ProgramApplicationCard({ programId, open, endsAt, templateFileId
           <>
             <UiText>{"냄"}</UiText>{": "}
             <a href={`/api/files/${submitted.fileId}`} className="text-[var(--primary)] hover:underline">{submitted.originalName}</a>
-            {", "}<span className="tabular-nums text-[var(--muted)]"><UiDate value={submitted.submittedAt} /></span>
+            {", "}<span className="tabular-nums text-[var(--muted)]"><UiDate value={submitted.submittedAt} mode="dateTime" /></span>
           </>
         ) : <UiText>{"아직 내지 않았습니다."}</UiText>}
       </p>
