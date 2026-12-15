@@ -15,19 +15,26 @@ describe("referenceForRole", () => {
     expect(text).not.toContain("## 관리자");
   });
 
-  it("관리자 장은 하위 절까지 함께 준다", () => {
+  it("관리자는 관리자, 교수, 학생 장을 모두 받는다", () => {
     const text = referenceForRole("ADMIN", reference);
     expect(text).toContain("### 프로그램 설정");
     expect(text).toContain("### 운영 관리");
-    expect(text).not.toContain("## 학생");
+    expect(text).toContain("## 교수");
+    expect(text).toContain("## 학생");
+    expect(text).not.toContain("## 외부 심사위원");
+  });
+
+  it("교수는 교수와 학생 장을 받는다", () => {
+    const text = referenceForRole("PROFESSOR", reference);
+    expect(text).toContain("## 교수");
+    expect(text).toContain("## 학생");
+    expect(text).not.toContain("## 관리자");
   });
 
   it("교수 권한 관리자는 교수 장도 받는다", () => {
     const text = referenceForRole("ADMIN", reference, true);
     expect(text).toContain("## 관리자");
     expect(text).toContain("## 교수");
-    expect(text).not.toContain("## 학생");
-    expect(referenceForRole("ADMIN", reference)).not.toContain("## 교수");
     expect(text).toContain("### 관리자 AI로 하기");
     expect(text).not.toContain("### 교수 AI로 하기");
     expect(text).toContain("| 지원서 선정 |");
