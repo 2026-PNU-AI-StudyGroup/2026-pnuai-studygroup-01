@@ -1,12 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { z } from "zod";
 
 import {
   checkFeedbackRateLimit,
-  feedbackClientKey,
 } from "@/app/feedback/_lib/feedback-rate-limit";
 
 import {
@@ -45,19 +43,19 @@ export async function createFeedbackPostAction(
   _previous: FeedbackActionState,
   formData: FormData,
 ): Promise<FeedbackActionState> {
-  const client = feedbackClientKey(await headers());
-  const rate = checkFeedbackRateLimit(client);
-  if (!rate.allowed) {
-    return {
-      status: "error",
-      message: `등록이 너무 잦습니다. ${rate.retryAfterSeconds}초 뒤에 다시 시도해 주세요.`,
-    };
-  }
   // 글쓴이는 로그인 세션에서 받는다. 자유 입력이던 때는 아무나 교수 이름을 적어
   // 사칭할 수 있었다. 읽기는 열어 두고 글쓰기만 막는다.
   const actor = await getCurrentActor();
   if (!actor) {
     return { status: "error", message: "피드백을 남기려면 로그인해 주세요." };
+  }
+  // 로그인한 사람 기준으로 센다. 로그인 전에 세면 익명 요청이 전체 한도를 다 써 버린다.
+  const rate = checkFeedbackRateLimit(actor.id);
+  if (!rate.allowed) {
+    return {
+      status: "error",
+      message: `등록이 너무 잦습니다. ${rate.retryAfterSeconds}초 뒤에 다시 시도해 주세요.`,
+    };
   }
   const parsed = postSchema.safeParse({
     targetScreen: formData.get("targetScreen"),

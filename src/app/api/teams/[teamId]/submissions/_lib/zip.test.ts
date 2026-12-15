@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildZip, crc32, safeFileName, submissionEntryName, uniqueZipName } from "@/app/api/teams/[teamId]/submissions/_lib/zip";
+import { buildZip, crc32, safeFileName, safePathSegment, submissionEntryName, uniqueZipName } from "@/app/api/teams/[teamId]/submissions/_lib/zip";
 
 const encode = (text: string) => new TextEncoder().encode(text);
 
@@ -81,5 +81,13 @@ describe("uniqueZipName", () => {
     expect(uniqueZipName(taken, "report.pdf")).toBe("report (3).pdf");
     expect(uniqueZipName(taken, "notes")).toBe("notes");
     expect(uniqueZipName(taken, "notes")).toBe("notes (2)");
+  });
+});
+
+describe("safePathSegment", () => {
+  it("팀 이름 . 과 .. 는 상위 폴더가 되지 않게 바꾼다", () => {
+    expect(safePathSegment("..")).toBe("report");
+    expect(safePathSegment(".")).toBe("report");
+    expect(safePathSegment("../x")).toBe(".._x");
   });
 });

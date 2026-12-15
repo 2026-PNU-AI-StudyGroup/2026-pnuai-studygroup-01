@@ -31,7 +31,8 @@ if [ -z "$secret" ]; then
   exit 1
 fi
 
-curl -fsS --max-time 120 -X POST \
-  -H "Authorization: Bearer ${secret}" \
+# 비밀값을 curl 인자로 넘기면 ps 로 누구나 본다. 표준 입력으로 헤더를 넘긴다.
+printf "Authorization: Bearer %s\n" "${secret}" | curl -fsS --max-time 120 -X POST \
+  -H @- \
   "http://127.0.0.1:${port}/api/cron/${job}"
 echo

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import {
   buildZip,
+  withZipSlot,
   MAX_ZIP_TOTAL_BYTES,
   submissionEntryName,
   uniqueZipName,
@@ -16,7 +17,7 @@ import { prisma } from "@/shared/infrastructure/database/prisma";
 import { objectStorageBucket, s3 } from "@/shared/infrastructure/object-storage/s3";
 
 // actor 를 넘기면 그 사람으로 내려준다. AI 도구의 서명된 내려받기 링크가 쓴다.
-export async function downloadProjectSubmissions(projectId: string, actorOverride?: CurrentActor) {
+async function downloadProjectSubmissionsUnlocked(projectId: string, actorOverride?: CurrentActor) {
   const actor = actorOverride ?? await getCurrentActor();
   if (!actor) return NextResponse.json({ message: "인증이 필요합니다." }, { status: 401 });
 
@@ -76,4 +77,8 @@ export async function downloadProjectSubmissions(projectId: string, actorOverrid
       "Content-Disposition": `attachment; filename="submissions.zip"; filename*=UTF-8''${encodeURIComponent(downloadName)}`,
     },
   });
+}
+
+export function downloadProjectSubmissions(projectId: string, actorOverride?: CurrentActor) {
+  return withZipSlot(() => downloadProjectSubmissionsUnlocked(projectId, actorOverride));
 }

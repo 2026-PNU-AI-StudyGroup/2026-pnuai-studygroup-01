@@ -110,6 +110,12 @@ export class PrismaStudentTeamCommandRepository implements StudentTeamWriter {
       ) {
         return "ALREADY_MEMBER";
       }
+      // 이미 기다리는 초대면 메일을 다시 보내지 않는다. 같은 주소로 메일을 계속 보내는 것을 막는다.
+      const existing = await transaction.studentTeamInvitation.findUnique({
+        where: { teamId_email: { teamId: input.teamId, email: input.email } },
+        select: { status: true },
+      });
+      if (existing?.status === "PENDING") return "INVITED";
       const invitation = await transaction.studentTeamInvitation.upsert({
         where: { teamId_email: { teamId: input.teamId, email: input.email } },
         create: {

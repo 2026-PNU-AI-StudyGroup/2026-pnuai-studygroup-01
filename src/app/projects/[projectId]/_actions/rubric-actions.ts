@@ -30,6 +30,7 @@ export async function saveRubricScoresAction(
     `);
     if (programs.length !== 1) return "NOT_FOUND" as const;
     await tx.$queryRaw(Prisma.sql`SELECT "id" FROM "project_program" WHERE "id" = ${programs[0].id} FOR UPDATE`);
+    // 관리자에서 내려온 사람의 managerId 는 남아 있으므로 교수일 때만 담당으로 본다.
     const evaluations = await tx.$queryRaw<Array<{ id: string; rubricId: string }>>(Prisma.sql`
       SELECT evaluation."id", evaluation."rubricId"
       FROM "project_team_rubric_evaluation" AS evaluation
@@ -47,7 +48,7 @@ export async function saveRubricScoresAction(
         AND ${now} <= rubric."gradingDueAt"
         AND (
           ${actor.role}::"UserRole" = 'ADMIN'
-          OR "topic"."managerId" = ${actor.id}
+          OR ("topic"."managerId" = ${actor.id} AND ${actor.role}::"UserRole" = 'PROFESSOR')
           OR EXISTS (
             SELECT 1 FROM "project_assistant"
             WHERE "project_assistant"."topicId" = "topic"."id"

@@ -38,4 +38,10 @@ describe("MCP 파일 링크", () => {
     expect(verifyMcpFileLink(secret, read(url), now + 120_000)).toBeNull();
     expect(verifyMcpFileLink("x".repeat(32), read(url), now)).toBeNull();
   });
+
+  it("칸 경계를 옮겨 다른 링크의 서명을 쓸 수 없다", () => {
+    const forged = signMcpFileLink(secret, "https://aipms.test", { kind: "file", id: "file1\nvictim\n", userId: "attacker", expiresAt: now + 60_000 });
+    const sig = new URL(forged).searchParams.get("s");
+    expect(verifyMcpFileLink(secret, { kind: "file", id: "file1", userId: "victim", teams: "\nattacker\n", expiresAt: String(now + 60_000), signature: sig }, now)).toBeNull();
+  });
 });

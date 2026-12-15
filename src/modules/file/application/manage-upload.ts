@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { canCreateAnnouncement } from "@/modules/announcement/domain/announcement-policy";
 import type { CurrentActor } from "@/modules/identity/domain/current-actor";
 import {
   type FilePurpose,
@@ -96,7 +97,8 @@ export class UploadService {
     const announcementUpload = validated.consumer === "ANNOUNCEMENT";
     const applicationUpload = validated.consumer === "APPLICATION_FORM";
     if (announcementUpload) {
-      if (actor.role === "STUDENT" || input.teamId !== undefined || input.programId !== undefined) {
+      // 공지를 쓸 수 있는 사람만. 외부 심사위원이 500MB 파일을 끝없이 올리지 못하게 한다.
+      if (!canCreateAnnouncement(actor.role) || input.teamId !== undefined || input.programId !== undefined) {
         throw new UploadNotFoundError();
       }
     } else if (applicationUpload) {

@@ -56,7 +56,7 @@ describe("hasJudgingProjects", () => {
     await expect(hasJudgingProjects(client, "advisor-1")).resolves.toBe(false);
     // 학교 계정 심사위원과 거두거나 멈추지 않은 외부 초대 둘 다 센다.
     expect(count.mock.calls[0][0].where.program).toEqual({ OR: [
-      { judges: { some: { userId: "advisor-1" } } },
+      { judges: { some: { userId: "advisor-1", user: { role: { in: ["PROFESSOR", "ADMIN"] }, accountStatus: "ACTIVE" } } } },
       { advisorInvitations: { some: { userId: "advisor-1", revokedAt: null, suspendedAt: null } } },
     ] });
   });
