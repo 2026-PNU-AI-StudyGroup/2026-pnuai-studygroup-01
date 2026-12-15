@@ -3565,5 +3565,7 @@
   "신청서를 제출하지 못했습니다.": "Could not submit the application form.",
   "신청서를 제출하지 못했습니다. 마감되었거나 받지 않는 프로그램입니다.": "Could not submit the application form. The deadline has passed or this program is not accepting forms.",
   "HWP, HWPX, PDF 20MB까지. 마감 전에는 다시 제출할 수 있습니다.": "HWP, HWPX or PDF up to 20MB. You can resubmit before the deadline.",
-  "제출할 파일을 골라 주세요.": "Choose a file to submit."
+  "제출할 파일을 골라 주세요.": "Choose a file to submit.",
+  "\"학생은\", \"학생이라면\", \"교수 화면에서\"처럼 다른 역할을 물으면 그 역할의 표에서 답하고 첫 줄을 \"(학생 기준)\"처럼 시작한다. 물어볼 수 있는 역할은 {0}이다.": "If asked about another role, such as \"for students\", answer from that role table and start the first line with \"(for students)\". Roles the user may ask about: {0}.",
+  "질문한 사람은 {0}이다. 기본은 이 역할의 표에서 질문에 맞는 한 줄만 골라 답하고, 묻지 않은 다른 역할의 방법은 말하지 않는다.": "The asker is {0}. By default pick the one line from this role table that answers the question, and do not mention other roles unless asked."
 }
