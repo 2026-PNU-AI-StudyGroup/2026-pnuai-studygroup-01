@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import {
   buildZip,
+  withZipSlot,
   MAX_ZIP_TOTAL_BYTES,
   safePathSegment,
   submissionEntryName,
@@ -15,7 +16,7 @@ import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor
 import { prisma } from "@/shared/infrastructure/database/prisma";
 import { objectStorageBucket, s3 } from "@/shared/infrastructure/object-storage/s3";
 
-export async function downloadProgramSubmissions(programId: string, teamIds: string[] | null, actorOverride?: CurrentActor) {
+async function downloadProgramSubmissionsUnlocked(programId: string, teamIds: string[] | null, actorOverride?: CurrentActor) {
   const actor = actorOverride ?? await getCurrentActor();
   if (!actor) return NextResponse.json({ message: "인증이 필요합니다." }, { status: 401 });
   if (actor.role !== "ADMIN") return new Response(null, { status: 404 });
@@ -92,4 +93,8 @@ export async function downloadProgramSubmissions(programId: string, teamIds: str
       "Content-Disposition": `attachment; filename="submissions.zip"; filename*=UTF-8''${encodeURIComponent(downloadName)}`,
     },
   });
+}
+
+export function downloadProgramSubmissions(programId: string, teamIds: string[] | null, actorOverride?: CurrentActor) {
+  return withZipSlot(() => downloadProgramSubmissionsUnlocked(programId, teamIds, actorOverride));
 }

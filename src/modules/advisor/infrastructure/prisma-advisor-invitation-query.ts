@@ -17,7 +17,8 @@ export async function hasActiveAdvisorInvitation(
 /** 이 사람이 심사하는 프로그램. 학교 계정 심사위원이거나, 거두거나 멈추지 않은 외부 심사위원 초대가 있다. */
 export function judgedProgramWhere(userId: string): Prisma.ProjectProgramWhereInput {
   return { OR: [
-    { judges: { some: { userId } } },
+    // 교수 권한을 잃은 사람은 지정이 남아 있어도 심사하지 못한다.
+    { judges: { some: { userId, user: { role: { in: ["PROFESSOR", "ADMIN"] }, accountStatus: "ACTIVE" } } } },
     { advisorInvitations: { some: { userId, revokedAt: null, suspendedAt: null } } },
   ] };
 }

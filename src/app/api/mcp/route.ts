@@ -22,6 +22,8 @@ import { PrismaMcpProjectReader } from "@/modules/ai-access/infrastructure/prism
 import { auth, MCP_RESOURCE } from "@/modules/identity/infrastructure/auth";
 import { createUserQuota } from "@/shared/infrastructure/rate-limit/user-quota";
 
+/** 서명 링크에 들어가는 id. 줄바꿈 같은 구분 문자를 막는다. */
+const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const baseUrl = MCP_RESOURCE.replace(/\/api\/mcp$/, "");
 const reader = new PrismaMcpProjectReader();
 const service = new McpProjectService(reader, baseUrl);
@@ -187,8 +189,8 @@ const handler = createMcpHandler((context) => {
         "권한은 링크를 열 때 웹과 같은 규칙으로 다시 확인한다.",
       inputSchema: z.object({
         kind: z.enum(["file", "project", "program"]),
-        id: z.string().describe("file 이면 fileId, project 면 projectId, program 이면 programId"),
-        teamIds: z.array(z.string()).max(200).optional().describe("program 에서 고를 팀 id"),
+        id: z.string().regex(ID_PATTERN).describe("file 이면 fileId, project 면 projectId, program 이면 programId"),
+        teamIds: z.array(z.string().regex(ID_PATTERN)).max(200).optional().describe("program 에서 고를 팀 id"),
       }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -434,7 +436,7 @@ const handler = createMcpHandler((context) => {
       }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    (input) => run(async (actor) => admin.draftAnnouncement(actor, input)),
+    (input) => run(async (actor) => admin.draftAnnouncement(actor, input), true),
   );
 
   return server;

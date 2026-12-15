@@ -7,6 +7,7 @@ import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/op
 import { StudentTeamCommandService, StudentTeamOperationError } from "@/modules/student-team/application/manage-student-teams";
 import { PrismaStudentTeamCommandRepository } from "@/modules/student-team/infrastructure/prisma-student-team-command-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
+import { takeInvitationQuota } from "@/shared/infrastructure/rate-limit/invitation-quota";
 
 export type StudentTeamActionState = { status: "idle" | "success" | "error"; message: string; teamId?: string };
 
@@ -52,6 +53,7 @@ export async function inviteStudentTeamMemberAction(_state: StudentTeamActionSta
   const parsed = z.object({ teamId: z.string().uuid(), email: z.string() }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "초대 정보를 확인해 주세요." };
   const { actor, service } = await serviceAndActor();
+  if (!takeInvitationQuota(actor.id)) return { status: "error", message: "오늘 보낼 수 있는 초대를 모두 보냈습니다. 내일 다시 시도해 주세요." };
   return run(async () => { await service.invite(actor, parsed.data); }, "팀원 초대를 보냈습니다.");
 }
 

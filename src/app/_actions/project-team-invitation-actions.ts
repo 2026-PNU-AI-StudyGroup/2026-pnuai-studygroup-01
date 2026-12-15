@@ -7,6 +7,7 @@ import { z } from "zod";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { PrismaProjectTeamInvitationRepository } from "@/modules/project-team/infrastructure/prisma-project-team-invitation-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
+import { takeInvitationQuota } from "@/shared/infrastructure/rate-limit/invitation-quota";
 
 export type ProjectTeamInvitationActionState = {
   status: "idle" | "success" | "error";
@@ -36,6 +37,7 @@ export async function inviteProjectTeamMemberAction(
     email: z.string().trim().email().max(200),
   }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "초대할 이메일을 확인해 주세요." };
+  if (!takeInvitationQuota(actor.id)) return { status: "error", message: "오늘 보낼 수 있는 초대를 모두 보냈습니다. 내일 다시 시도해 주세요." };
 
   const outcome = await new PrismaProjectTeamInvitationRepository(prisma, actor).invite({
     projectTeamId: parsed.data.projectTeamId,
