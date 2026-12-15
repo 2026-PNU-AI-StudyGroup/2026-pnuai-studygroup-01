@@ -3565,5 +3565,7 @@
   "신청서를 제출하지 못했습니다.": "Could not submit the application form.",
   "신청서를 제출하지 못했습니다. 마감되었거나 받지 않는 프로그램입니다.": "Could not submit the application form. The deadline has passed or this program is not accepting forms.",
   "HWP, HWPX, PDF 20MB까지. 마감 전에는 다시 제출할 수 있습니다.": "HWP, HWPX or PDF up to 20MB. You can resubmit before the deadline.",
-  "제출할 파일을 골라 주세요.": "Choose a file to submit."
+  "제출할 파일을 골라 주세요.": "Choose a file to submit.",
+  "오늘 보낼 수 있는 초대를 모두 보냈습니다. 내일 다시 시도해 주세요.": "You have sent all the invitations allowed today. Please try again tomorrow.",
+  "압축 내려받기가 이미 진행 중입니다. 잠시 뒤 다시 시도해 주세요.": "A ZIP download is already in progress. Please try again shortly."
 }

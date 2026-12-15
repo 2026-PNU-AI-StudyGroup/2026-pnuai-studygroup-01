@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { activeResponsibilityTopicCount } from "@/modules/identity/infrastructure/professor-access-lookup";
 import type { AccountWithdrawalRepository, WithdrawAccountOutcome } from "@/modules/identity/application/withdraw-account";
@@ -126,10 +128,32 @@ export class PrismaAccountWithdrawalRepository implements AccountWithdrawalRepos
         });
       }
 
+      await transaction.projectTeamInvitation.updateMany({
+        where: {
+          status: "PENDING",
+          OR: [{ inviteeId: user.id }, { email: user.email }, { invitedById: user.id }],
+        },
+        data: { status: "CANCELED", respondedAt: withdrawnAt, updatedAt: withdrawnAt },
+      });
+      // 개인정보 처리방침의 "탈퇴 시 삭제" 항목: 연락처, SNS 주소, 프로필 사진, 로그인 인증 토큰.
+      await transaction.studentProfile.updateMany({
+        where: { userId: user.id },
+        data: { phone: "", kakao: "", github: "", instagram: "" },
+      });
+      await transaction.account.deleteMany({ where: { userId: user.id } });
+      const profileImage = await transaction.userProfileImage.findUnique({ where: { userId: user.id }, select: { objectKey: true } });
+      if (profileImage) {
+        await transaction.userProfileImage.delete({ where: { userId: user.id } });
+        await transaction.objectDeletionJob.upsert({
+          where: { objectKey: profileImage.objectKey },
+          create: { id: randomUUID(), objectKey: profileImage.objectKey, nextAttemptAt: withdrawnAt },
+          update: { nextAttemptAt: withdrawnAt, lockedAt: null },
+        });
+      }
       await transaction.session.deleteMany({ where: { userId: user.id } });
       await transaction.user.update({
         where: { id: user.id },
-        data: { accountStatus: "WITHDRAWN", withdrawnAt },
+        data: { accountStatus: "WITHDRAWN", withdrawnAt, phoneNumber: null, contactEmail: null },
       });
       await enqueueEmailEvents(transaction, [{
         kind: "ACCOUNT_STATUS",

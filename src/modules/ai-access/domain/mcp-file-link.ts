@@ -18,7 +18,8 @@ export type McpFileLinkPayload = {
 export const MCP_FILE_LINK_TTL_MS = 15 * 60_000;
 
 function signature(secret: string, payload: McpFileLinkPayload) {
-  const message = [payload.kind, payload.id, payload.userId, payload.teams ?? "", payload.expiresAt].join("\n");
+  // 칸 경계가 섞이지 않게 JSON 배열로 묶는다.
+  const message = JSON.stringify([payload.kind, payload.id, payload.userId, payload.teams ?? "", payload.expiresAt]);
   return createHmac("sha256", secret).update(message).digest("base64url");
 }
 

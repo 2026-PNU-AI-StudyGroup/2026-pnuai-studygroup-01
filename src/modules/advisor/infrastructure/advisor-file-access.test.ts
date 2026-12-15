@@ -14,7 +14,7 @@ describe("teamFileAccessWhere", () => {
         author: { isTestAccount: false },
         projectTeam: { isNot: null },
         program: { OR: [
-          { judges: { some: { userId: "adv-1" } } },
+          { judges: { some: { userId: "adv-1", user: { role: { in: ["PROFESSOR", "ADMIN"] }, accountStatus: "ACTIVE" } } } },
           { advisorInvitations: { some: { userId: "adv-1", revokedAt: null, suspendedAt: null } } },
         ] },
       },
@@ -23,7 +23,7 @@ describe("teamFileAccessWhere", () => {
 
   it("PROFESSOR/STUDENT는 기존 작업공간 권한에 심사하는 프로그램의 팀을 더한다", () => {
     const where = teamFileAccessWhere({ id: "u1", role: "PROFESSOR" }) as { OR: unknown[] };
-    expect(where.OR[1]).toMatchObject({ project: { program: { OR: [{ judges: { some: { userId: "u1" } } }, expect.anything()] } } });
+    expect(where.OR[1]).toMatchObject({ project: { program: { OR: [{ judges: { some: { userId: "u1", user: { role: { in: ["PROFESSOR", "ADMIN"] }, accountStatus: "ACTIVE" } } } }, expect.anything()] } } });
     expect(where.OR[0]).toMatchObject({
       AND: [
         { OR: [{ project: { program: { endsAt: { gt: expect.any(Date) } } } }, { confirmedAt: { not: null } }] },

@@ -1,14 +1,14 @@
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 
-import { buildZip, safeFileName, uniqueZipName, ZIP_FETCH_CONCURRENCY, type ZipEntry } from "@/app/api/teams/[teamId]/submissions/_lib/zip";
+import { buildZip, withZipSlot, safeFileName, uniqueZipName, ZIP_FETCH_CONCURRENCY, type ZipEntry } from "@/app/api/teams/[teamId]/submissions/_lib/zip";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { applicationEntryName } from "@/modules/program-application/domain/application-form";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 import { objectStorageBucket, s3 } from "@/shared/infrastructure/object-storage/s3";
 
 // 참가 신청서 전체를 학번_이름.확장자 로 묶는다. 임시 계정이 낸 것은 뺀다.
-export async function GET(_request: Request, { params }: { params: Promise<{ programId: string }> }) {
+async function buildApplicationsZip(_request: Request, { params }: { params: Promise<{ programId: string }> }) {
   const actor = await getCurrentActor();
   if (!actor) return NextResponse.json({ message: "인증이 필요합니다." }, { status: 401 });
   if (actor.role !== "ADMIN") return new Response(null, { status: 404 });
@@ -45,4 +45,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pro
       "Content-Disposition": `attachment; filename="applications.zip"; filename*=UTF-8''${encodeURIComponent(downloadName)}`,
     },
   });
+}
+
+export function GET(_request: Request, { params }: { params: Promise<{ programId: string }> }) {
+  return withZipSlot(() => buildApplicationsZip(_request, { params }));
 }
