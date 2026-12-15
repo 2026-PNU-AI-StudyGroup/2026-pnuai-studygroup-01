@@ -27,12 +27,25 @@ export function quickReference() {
   return reference;
 }
 
-/** 머리말, 그 역할의 장, "안 되는 것" 장만 남긴다. 다른 역할 표를 주면 모델이 섞어 답한다. 교수 권한 관리자는 교수 장도 받는다. */
+/** 물어볼 수 있는 역할. 관리자는 교수와 학생 기능도, 교수는 학생 기능도 안내받는다. */
+const VISIBLE_ROLES: Record<UserRole, UserRole[]> = {
+  ADMIN: ["ADMIN", "PROFESSOR", "STUDENT"],
+  PROFESSOR: ["PROFESSOR", "STUDENT"],
+  STUDENT: ["STUDENT"],
+  ADVISOR: ["ADVISOR"],
+};
+
+export function visibleRoles(role: UserRole): UserRole[] {
+  return VISIBLE_ROLES[role];
+}
+
+/** 머리말, 물어볼 수 있는 역할의 장, "안 되는 것" 장만 남긴다. 학생에게 위 역할 표를 주면 모델이 섞어 답한다. */
 export function referenceForRole(role: UserRole, referenceText: string, professorAccess = false): string {
   const [preamble, ...sections] = referenceText.split(/^(?=## )/m);
+  const labels = new Set(visibleRoles(role).map((visible) => ROLE_LABEL[visible]));
   const keep = sections.filter((section) => {
     const heading = section.split("\n", 1)[0].slice(3).trim();
-    return heading === ROLE_LABEL[role] || heading === "안 되는 것" || (professorAccess && heading === ROLE_LABEL.PROFESSOR);
+    return labels.has(heading) || heading === "안 되는 것";
   });
   // 관리자 AI 표가 교수 AI 도구까지 담으므로, 교수 권한 관리자에게 교수 AI 표는 빼서 두 표가 겹치지 않게 한다.
   const trimmed = professorAccess ? keep.map((section) => section.replace(/^### 교수 AI로 하기[\s\S]*?(?=^#|(?![\s\S]))/m, "")) : keep;
@@ -48,7 +61,10 @@ export function helpSystemPrompt(role: UserRole, referenceText: string, professo
   const who = askerLabel(role, professorAccess);
   return [
     "너는 부산대학교 AIPMS(학과 프로젝트 관리 시스템)의 도움말 안내원이다.",
-    `질문한 사람은 ${who}이다. 이 역할의 표에서 질문에 맞는 한 줄만 골라 답하고, 묻지 않은 다른 역할의 방법은 말하지 않는다.`,
+    `질문한 사람은 ${who}이다. 기본은 이 역할의 표에서 질문에 맞는 한 줄만 골라 답하고, 묻지 않은 다른 역할의 방법은 말하지 않는다.`,
+    ...(visibleRoles(role).length > 1
+      ? [`"학생은", "학생이라면", "교수 화면에서"처럼 다른 역할을 물으면 그 역할의 표에서 답하고 첫 줄을 "(학생 기준)"처럼 시작한다. 물어볼 수 있는 역할은 ${visibleRoles(role).map((visible) => ROLE_LABEL[visible]).join(", ")}이다.`]
+      : []),
     ...(professorAccess ? ["관리자 표와 교수 표 중 질문에 맞는 한 줄만 그대로 옮긴다. 두 표를 섞거나 표에 없는 길을 만들지 않는다."] : []),
     "아래 빠른 참조에 있는 내용만 근거로, 표의 버튼 순서를 마지막 버튼까지 빠짐없이 그대로 옮긴다. 주의 칸이 있으면 반드시 한 줄로 덧붙인다.",
     "되는지 묻는 질문은 안 되는 것 장과 주의 칸을 보고 된다, 안 된다를 먼저 한 줄로 답한다. 질문과 상관없는 줄은 옮기지 않는다.",
@@ -99,5 +115,5 @@ export async function askHelp(role: UserRole, question: string, professorAccess 
   const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
   const answer = data.choices?.[0]?.message?.content?.trim();
   if (!answer) throw new HelpUnavailableError("도움말 챗봇이 응답하지 않습니다. 잠시 뒤 다시 시도해 주세요.");
-  return withCautions(answer, professorAccess ? [role, "PROFESSOR"] : [role], parseQuickReferenceTasks(referenceText));
+  return withCautions(answer, visibleRoles(role),parseQuickReferenceTasks(referenceText));
 }
