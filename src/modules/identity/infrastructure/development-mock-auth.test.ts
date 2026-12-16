@@ -11,9 +11,19 @@ describe("개발용 목 인증 정책", () => {
     expect(canUseDevelopmentMockAuth({ ...defaults, nodeEnv: "development", requestUrl: "http://localhost:3000/api/development-auth/sign-in", origin: "https://attacker.example" })).toBe(false);
   });
 
+  it("운영 빌드에서는 명시적으로 켜고 허용 호스트를 지정해도 막는다", () => {
+    expect(canUseDevelopmentMockAuth({
+      nodeEnv: "production",
+      explicitlyEnabled: "true",
+      allowedHostnames: "pnu-pms.jun0.dev",
+      requestUrl: "https://pnu-pms.jun0.dev/api/development-auth/sign-in",
+      origin: "https://pnu-pms.jun0.dev",
+    })).toBe(false);
+  });
+
   it("명시적으로 활성화한 배포에서는 허용 호스트의 동일 출처 요청만 허용한다", () => {
     const deployment = {
-      nodeEnv: "production",
+      nodeEnv: "test",
       explicitlyEnabled: "true",
       allowedHostnames: "pnu-pms.jun0.dev, 192.168.32.32",
     };
@@ -41,7 +51,7 @@ describe("개발용 목 인증 정책", () => {
 
   it("standalone 서버 내부 URL 대신 검증된 외부 Host와 전달 헤더를 사용한다", () => {
     const deployment = {
-      nodeEnv: "production",
+      nodeEnv: "test",
       explicitlyEnabled: "true",
       allowedHostnames: "pnu-pms.jun0.dev,192.168.32.32",
       requestUrl: "http://localhost:3000/api/development-auth/sign-in",

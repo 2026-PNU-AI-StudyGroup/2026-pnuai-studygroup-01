@@ -2,7 +2,7 @@ import "dotenv/config";
 
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import PDFDocument from "pdfkit";
@@ -107,8 +107,11 @@ const opusProgramCategories = {
   kakaoTechCampus: "카카오 테크 캠퍼스",
 } as const;
 
-// 로컬 데모용 자문위원 초대 링크: /advisor-access/<이 토큰>. 로컬 시드 전용이라 고정값을 쓴다.
-const DEMO_ADVISOR_INVITE_TOKEN = "demo-advisor-invite-token-for-local-development";
+// 로컬 데모용 자문위원 초대 링크: /advisor-access/<이 토큰>. 고정값은 로컬 시드에서만 쓰고,
+// 배포 서버 시드는 매번 무작위 토큰을 만들어 공개 저장소에 적힌 값으로 들어올 수 없게 한다.
+const DEMO_ADVISOR_INVITE_TOKEN = isLocalSeed
+  ? "demo-advisor-invite-token-for-local-development"
+  : randomBytes(32).toString("base64url");
 
 const ids = {
   admin: "00000000-0000-4000-8000-000000000001",
@@ -1720,7 +1723,7 @@ async function seed() {
     studentDemoProject: seedResult.studentDemoProject,
     localViewer: seedResult.localViewer ? { ...seedResult.localViewer, connectedToDemoProject: seedResult.connectedToDemoProject } : null,
     verificationResidueRemoved: seedResult.verificationResidueRemoved,
-    advisorInvitePath: `/advisor-access/${DEMO_ADVISOR_INVITE_TOKEN}`,
+    advisorInvitePath: isLocalSeed ? `/advisor-access/${DEMO_ADVISOR_INVITE_TOKEN}` : null,
   }));
 }
 

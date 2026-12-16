@@ -41,3 +41,6 @@ pnpm-debug.log*
 # next dev 가 띄울 때마다 새로 쓰는 에이전트 안내 (16.3 부터)
 /AGENTS.md
 /CLAUDE.md
+
+# 공개 저장소에 올리지 않는 이관 명단 (서버에만 둔다)
+/scripts/github-archive/members.local.json
