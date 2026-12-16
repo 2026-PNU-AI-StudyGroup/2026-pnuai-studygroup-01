@@ -3,6 +3,7 @@ import "dotenv/config";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -174,6 +175,12 @@ async function main() {
   const snapshot = JSON.parse(
     await readFile(join(here, "github-archive", "snapshot.json"), "utf8"),
   ) as SnapshotProgram[];
+  // 팀원 실명은 공개 저장소에 두지 않는다. 서버에만 둔 members.local.json 이 있으면 저장소 이름별로 붙인다.
+  const membersPath = join(here, "github-archive", "members.local.json");
+  if (existsSync(membersPath)) {
+    const members = JSON.parse(await readFile(membersPath, "utf8")) as Record<string, string[]>;
+    for (const { repos } of snapshot) for (const repo of repos) repo.members ??= members[repo.fullName];
+  }
 
   await prisma.user.upsert({
     where: { id: ARCHIVE_USER_ID },

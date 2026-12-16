@@ -48,7 +48,7 @@ jobs:
             --network pnu-pms_default \
             --env-file "${PMS_DEPLOY_DIR}/.env.production" \
             --env ALLOW_LOCAL_DEMO_SEED=true \
-            "pnu-pms-seed:${PMS_IMAGE_TAG}"
+            "pnu-pms-seed:${PMS_IMAGE_TAG}" > /dev/null
 
       - name: Replace the application only
         run: |
@@ -69,10 +69,10 @@ jobs:
               exit 0
             fi
             if [[ "${health}" == "unhealthy" || "${health}" == "exited" ]]; then
-              docker logs --tail 200 pnu-pms-app-1
+              echo "앱이 준비되지 않았습니다. NAS에서 docker logs pnu-pms-app-1 로 확인하세요." >&2
               exit 1
             fi
             sleep 5
           done
-          docker logs --tail 200 pnu-pms-app-1
+          echo "앱이 준비되지 않았습니다. NAS에서 docker logs pnu-pms-app-1 로 확인하세요." >&2
           exit 1

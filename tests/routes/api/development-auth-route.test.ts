@@ -62,8 +62,19 @@ describe("개발용 역할 로그인", () => {
     expect(findFirst).not.toHaveBeenCalled();
   });
 
-  it("명시적으로 허용한 개발 배포 호스트에서는 운영 빌드도 데모 로그인을 허용한다", async () => {
+  it("운영 빌드는 목 인증을 명시적으로 켜도 경로를 노출하지 않는다", async () => {
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ENABLE_DEVELOPMENT_MOCK_AUTH", "true");
+    vi.stubEnv("DEVELOPMENT_MOCK_AUTH_HOSTS", "pnu-pms.jun0.dev");
+
+    const response = await POST(request("STUDENT", "https://pnu-pms.jun0.dev/api/development-auth/sign-in"));
+
+    expect(response.status).toBe(404);
+    expect(findFirst).not.toHaveBeenCalled();
+  });
+
+  it("명시적으로 허용한 개발 배포 호스트에서는 데모 로그인을 허용한다", async () => {
+    vi.stubEnv("NODE_ENV", "test");
     vi.stubEnv("ENABLE_DEVELOPMENT_MOCK_AUTH", "true");
     vi.stubEnv("DEVELOPMENT_MOCK_AUTH_HOSTS", "pnu-pms.jun0.dev");
 
@@ -74,7 +85,7 @@ describe("개발용 역할 로그인", () => {
   });
 
   it("standalone 내부 URL 대신 전달된 외부 origin으로 이동한다", async () => {
-    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NODE_ENV", "test");
     vi.stubEnv("ENABLE_DEVELOPMENT_MOCK_AUTH", "true");
     vi.stubEnv("DEVELOPMENT_MOCK_AUTH_HOSTS", "pnu-pms.jun0.dev");
 

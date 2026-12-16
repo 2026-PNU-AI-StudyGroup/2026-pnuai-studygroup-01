@@ -196,7 +196,8 @@ export const auth = betterAuth({
       },
     },
   },
-  socialProviders: developmentMockAuthEnabled
+  // 목 인증 설정이 남은 운영 빌드는 Google 값 없이도 떠야 한다(환경 검사가 목 인증이면 Google을 요구하지 않는다).
+  socialProviders: developmentMockAuthEnabled || !authEnvironment.GOOGLE_CLIENT_ID || !authEnvironment.GOOGLE_CLIENT_SECRET
     ? {}
     : {
         google: {

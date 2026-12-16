@@ -29,6 +29,8 @@ export function isDevelopmentMockAuthEnabled(input: {
   nodeEnv: string | undefined;
   explicitlyEnabled: string | undefined;
 }): boolean {
+  // 운영 빌드(next start, Docker 이미지)에서는 설정값과 관계없이 끈다. 공개 데모 서버도 예외 없다.
+  if (input.nodeEnv === "production") return false;
   return input.nodeEnv === "development" || input.explicitlyEnabled === "true";
 }
 
