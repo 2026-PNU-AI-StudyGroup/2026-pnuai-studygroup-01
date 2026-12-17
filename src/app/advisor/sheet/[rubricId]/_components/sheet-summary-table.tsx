@@ -68,8 +68,12 @@ export function SheetSummaryTable({ sheet, now }: { sheet: ScoringSheet; now: Da
       <div className="flex flex-wrap items-center gap-3 px-5 pb-3 text-[0.8125rem]">
         {viewer.canFinalize && phase === "MEETING" ? <FinalizeControls rubricId={rubric.id} mode="finalize" /> : null}
         {canReopen ? <FinalizeControls rubricId={rubric.id} mode="reopen" /> : null}
-        <span className="text-[var(--muted)]"><UiText>{"시상은 집계표에서 적습니다"}</UiText></span>
-        <Link href={`/topics/manage/${rubric.programId}/results`} className="font-medium text-[var(--accent-ink)] underline"><UiText>{"집계표"}</UiText></Link>
+        {viewer.isAdmin ? (
+          <>
+            <span className="text-[var(--muted)]"><UiText>{"시상은 집계표에서 적습니다"}</UiText></span>
+            <Link href={`/topics/manage/${rubric.programId}/results`} className="font-medium text-[var(--accent-ink)] underline"><UiText>{"집계표"}</UiText></Link>
+          </>
+        ) : null}
       </div>
     </div>
   );

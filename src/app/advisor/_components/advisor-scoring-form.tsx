@@ -18,6 +18,7 @@ export function AdvisorScoringForm({
   dueAt,
   criteria,
   readOnly,
+  finalized = false,
   next,
 }: {
   topicId: string;
@@ -26,6 +27,8 @@ export function AdvisorScoringForm({
   dueAt: Date;
   criteria: Array<{ id: string; label: string; maxPoints: number; points: number | null }>;
   readOnly: boolean;
+  /** 확정돼 닫힌 채점표인지. 프로그램 종료로 닫힌 것과 안내 문구가 다르다. */
+  finalized?: boolean;
   /** 저장한 뒤 바로 넘어갈 곳. 맨 위 버튼까지 다시 올라가지 않게 저장 버튼 옆에 둔다. */
   next?: { href: string; label: string };
 }) {
@@ -33,7 +36,7 @@ export function AdvisorScoringForm({
   const [points, setPoints] = useState(() => Object.fromEntries(criteria.map((criterion) => [criterion.id, criterion.points ?? 0])));
   const total = Object.values(points).reduce((sum, value) => sum + value, 0);
   const maximum = criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0);
-  const saved = criteria.some((criterion) => criterion.points !== null);
+  const saved = criteria.every((criterion) => criterion.points !== null);
   const headingId = `rubric-${rubricId}-title`;
 
   return (
@@ -77,7 +80,7 @@ export function AdvisorScoringForm({
           </p>
         ) : null}
         {readOnly ? (
-          <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"채점 기간이 종료되었습니다."}</UiText></p>
+          <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{finalized ? "확정된 채점표입니다." : "채점 기간이 종료되었습니다."}</UiText></p>
         ) : (
           <button className={`${state.status === "success" && next ? "button-secondary" : "button-primary"} button-compact`} disabled={pending}><UiText>{pending ? "저장 중" : "점수 저장"}</UiText></button>
         )}

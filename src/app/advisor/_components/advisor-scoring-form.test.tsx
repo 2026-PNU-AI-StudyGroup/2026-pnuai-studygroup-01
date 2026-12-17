@@ -19,4 +19,16 @@ describe("AdvisorScoringForm", () => {
 
     await waitFor(() => expect(screen.getByRole("link", { name: "다음 채점할 프로젝트" })).toHaveAttribute("href", "/advisor/t2"));
   });
+
+  it("확정된 채점표는 확정 문구를, 그 밖에 닫힌 표는 종료 문구를 보인다", () => {
+    const { rerender } = render(<AdvisorScoringForm topicId="t1" rubricId="r1" title="본선" dueAt={new Date("2099-01-01")} criteria={criteria} readOnly finalized />);
+    expect(screen.getByText("확정된 채점표입니다.")).toBeTruthy();
+    rerender(<AdvisorScoringForm topicId="t1" rubricId="r1" title="본선" dueAt={new Date("2099-01-01")} criteria={criteria} readOnly />);
+    expect(screen.getByText("채점 기간이 종료되었습니다.")).toBeTruthy();
+  });
+
+  it("일부 항목만 저장했으면 저장 전으로 표시한다", () => {
+    render(<AdvisorScoringForm topicId="t1" rubricId="r1" title="본선" dueAt={new Date("2099-01-01")} criteria={[{ ...criteria[0], points: 5 }, { id: "c2", label: "발표", maxPoints: 10, points: null }]} readOnly={false} />);
+    expect(screen.getByText("저장 전")).toBeTruthy();
+  });
 });

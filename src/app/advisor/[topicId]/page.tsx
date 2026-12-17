@@ -48,7 +48,7 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
   const showcase = topic.team ? buildShowcaseMedia({ artifacts: showcaseArtifacts, title: topic.title, thumbnailPath: topic.thumbnailPath, posterPath: topic.posterPath }) : null;
   const rubrics = review?.rubrics ?? [];
   // 한 번이라도 저장한 채점표는 항목마다 점수가 들어 있다(빈 칸은 저장되지 않는다).
-  const savedCount = rubrics.filter(({ criteria }) => criteria.some(({ points }) => points !== null)).length;
+  const savedCount = rubrics.filter(({ criteria }) => criteria.every(({ points }) => points !== null)).length;
   const nextDue = rubrics.map(({ gradingDueAt }) => gradingDueAt).filter((due) => due >= now).sort((a, b) => a.getTime() - b.getTime())[0];
   const dueDays = nextDue ? daysUntil(nextDue, now) : null;
   const programEnded = now > topic.program.endsAt;
@@ -143,6 +143,7 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
                   title={rubric.title}
                   dueAt={rubric.gradingDueAt}
                   criteria={rubric.criteria}
+                  finalized={Boolean(rubric.finalizedAt)}
                   readOnly={scoringPhase(rubric, topic.program.endsAt, now) === "FINAL"}
                   next={nextStep}
                 />

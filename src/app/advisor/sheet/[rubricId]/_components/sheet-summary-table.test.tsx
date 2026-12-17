@@ -50,6 +50,7 @@ describe("SheetSummaryTable", () => {
     render(<SheetSummaryTable sheet={makeSheet({ viewer: { id: "j1", isJudge: true, isAdmin: false, canSeeOthers: true, canFinalize: false } })} now={new Date("2026-06-01")} />);
     expect(screen.queryByText("점수 확정")).toBeNull();
     expect(screen.queryByText("확정 취소")).toBeNull();
+    expect(screen.queryByRole("link", { name: "집계표" })).toBeNull();
   });
 
   it("관리자는 회의 중에 점수 확정 버튼을 본다", () => {
