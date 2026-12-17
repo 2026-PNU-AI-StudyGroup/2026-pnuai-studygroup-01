@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -64,7 +65,7 @@ function ActionMessage({ state }: { state: RubricActionState }) {
   return <p role={state.status === "error" ? "alert" : "status"} className={state.status === "error" ? policyStyles.error : policyStyles.success}><UiText>{state.message}</UiText></p>;
 }
 
-export function RubricManager({ programId, divisions, rubrics }: { programId: string; divisions: RubricDivisionRow[]; rubrics: RubricRow[] }) {
+export function RubricManager({ programId, divisions, rubrics, showSheetLinks = false }: { programId: string; divisions: RubricDivisionRow[]; rubrics: RubricRow[]; showSheetLinks?: boolean }) {
   const [divisionId, setDivisionId] = useState("");
   const [title, setTitle] = useState("");
   const [gradingDueAt, setGradingDueAt] = useState("");
@@ -97,6 +98,7 @@ export function RubricManager({ programId, divisions, rubrics }: { programId: st
         return <RubricListItem
           key={rubric.id}
           programId={programId}
+          showSheetLink={showSheetLinks}
           rubric={rubric}
           scopeLabel={rubric.divisionId ? divisions.find((division) => division.id === rubric.divisionId)?.name ?? "분과 전용 채점표" : "공통 채점표"}
           index={sameScope.findIndex((item) => item.id === rubric.id)}
@@ -116,8 +118,9 @@ export function RubricManager({ programId, divisions, rubrics }: { programId: st
   );
 }
 
-function RubricListItem({ programId, rubric, scopeLabel, index, count, onEdit }: {
+function RubricListItem({ programId, showSheetLink, rubric, scopeLabel, index, count, onEdit }: {
   programId: string;
+  showSheetLink: boolean;
   rubric: RubricRow;
   scopeLabel: string;
   index: number;
@@ -133,6 +136,7 @@ function RubricListItem({ programId, rubric, scopeLabel, index, count, onEdit }:
     <div className={builderStyles.itemSummary}>
       <div className={builderStyles.itemMeta}><strong>{rubric.title}</strong><span>{`${scopeLabel} · ${formatDate(rubric.gradingDueAt)} · ${audience} · 항목 ${rubric.criteria.length}개 / ${total}점${locked ? " · 구조 잠김" : ""}`}</span></div>
       <div className={builderStyles.summaryActions}>
+        {showSheetLink ? <Link href={`/advisor/sheet/${rubric.id}?tab=summary`} className={`button-secondary ${builderStyles.settingsButton}`}><UiText>{"채점 시트"}</UiText></Link> : null}
         <button type="button" className={`button-secondary ${builderStyles.settingsButton}`} onClick={onEdit}><UiText>{"세부 설정"}</UiText></button>
         <RubricMove rubric={rubric} programId={programId} direction="up" disabled={locked || index === 0} />
         <RubricMove rubric={rubric} programId={programId} direction="down" disabled={locked || index === count - 1} />

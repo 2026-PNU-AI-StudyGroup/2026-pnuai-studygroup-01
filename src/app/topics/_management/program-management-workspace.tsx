@@ -377,7 +377,7 @@ export async function ProgramManagementWorkspace({
     const rubrics: RubricRow[] = rubricRecords.map(({ evaluations, advisorEvaluations, ...rubric }) => ({ ...rubric, scoreCount: evaluations.reduce((sum, evaluation) => sum + evaluation._count.scores, 0) + advisorEvaluations.reduce((sum, evaluation) => sum + evaluation._count.scores, 0) }));
     content = (
       <WorkCard id="rubric-title" title="채점표" count={<>{rubrics.length}<UiText>{"개"}</UiText></>}>
-        <div className="px-5 pb-5"><RubricManager programId={program.id} divisions={divisions} rubrics={rubrics} /></div>
+        <div className="px-5 pb-5"><RubricManager programId={program.id} divisions={divisions} rubrics={rubrics} showSheetLinks={actor.role === "ADMIN"} /></div>
       </WorkCard>
     );
   } else if (tab === "results") {
