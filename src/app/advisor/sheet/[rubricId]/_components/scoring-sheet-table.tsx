@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { saveSheetCellAction, saveSheetNoteAction } from "@/app/advisor/_actions/scoring-sheet-actions";
+import { setSheetDirty } from "@/app/advisor/sheet/[rubricId]/_components/unsaved-guard-link";
 import type { ScoringPhase } from "@/modules/advisor/domain/scoring-phase";
 import type { ScoringSheet, SheetCell } from "@/modules/advisor/domain/sheet-summary";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
@@ -52,6 +53,8 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, jud
   const [saved, setSaved] = useState(initial.saved);
   const [status, setStatus] = useState<Record<string, SaveStatus | undefined>>({});
   const [invalid, setInvalid] = useState<Record<string, boolean>>({});
+  // 서버가 거절한 이유. 줄마다 하나
+  const [rejected, setRejected] = useState<Record<string, string | undefined>>({});
   const inputs = useRef(new Map<string, HTMLInputElement>());
 
   const topicOf = new Map(teams.map((team) => [team.teamId, team.topicId]));
@@ -68,13 +71,28 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, jud
   async function send(key: string, value: number | string | null) {
     const [teamId, field] = key.split(":");
     const topicId = topicOf.get(teamId) ?? "";
+    const previousValue = savedOf(key);
     setStatus((previous) => ({ ...previous, [key]: "saving" }));
-    const result = await (field === NOTE
-      ? saveSheetNoteAction({ topicId, rubricId, note: String(value ?? "") })
-      : saveSheetCellAction({ topicId, rubricId, criterionId: field, points: value as number | null })
-    ).catch(() => ({ ok: false as const, message: "" }));
-    if (result.ok) setSaved((previous) => ({ ...previous, [key]: value }));
-    setStatus((previous) => ({ ...previous, [key]: result.ok ? "saved" : "failed" }));
+    let result: Awaited<ReturnType<typeof saveSheetCellAction>>;
+    try {
+      result = field === NOTE
+        ? await saveSheetNoteAction({ topicId, rubricId, note: String(value ?? "") })
+        : await saveSheetCellAction({ topicId, rubricId, criterionId: field, points: value as number | null });
+    } catch {
+      // 연결 문제만 다시 보낼 수 있는 실패로 둔다
+      setStatus((previous) => ({ ...previous, [key]: "failed" }));
+      return;
+    }
+    if (result.ok) {
+      setSaved((previous) => ({ ...previous, [key]: value }));
+      setRejected((previous) => ({ ...previous, [teamId]: undefined }));
+      setStatus((previous) => ({ ...previous, [key]: "saved" }));
+      return;
+    }
+    // 서버가 거절하면(마감, 확정, 회의 중 비우기) 다시 보내도 소용없어 저장된 값으로 되돌린다
+    setValues((previous) => ({ ...previous, [key]: String(previousValue ?? "") }));
+    setRejected((previous) => ({ ...previous, [teamId]: result.message }));
+    setStatus((previous) => ({ ...previous, [key]: undefined }));
   }
 
   // 값이 바뀌었을 때만 보낸다. 실패한 칸은 저장된 값과 다르므로 다시 부르면 다시 보낸다
@@ -101,10 +119,14 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, jud
   });
 
   useEffect(() => {
+    setSheetDirty(dirty);
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
+    return () => {
+      setSheetDirty(false);
+      window.removeEventListener("beforeunload", warn);
+    };
   }, [dirty]);
 
   // Enter 는 다음 팀의 같은 항목으로. 포커스가 옮겨 가며 blur 에서 저장한다
@@ -200,6 +222,9 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, jud
                     <span className="text-[var(--muted)]"><UiText>{"저장 중"}</UiText></span>
                   ) : rowStatus.includes("saved") ? (
                     <span className="text-[var(--success)]"><UiText>{"저장됨"}</UiText></span>
+                  ) : null}
+                  {rejected[team.teamId] ? (
+                    <p role="alert" className="mt-0.5 whitespace-normal text-[var(--danger)]"><UiText>{rejected[team.teamId]}</UiText></p>
                   ) : null}
                 </td>
               </tr>

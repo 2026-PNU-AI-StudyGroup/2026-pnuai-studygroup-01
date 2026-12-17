@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { ScoringSheetTable } from "@/app/advisor/sheet/[rubricId]/_components/scoring-sheet-table";
+import { UnsavedGuardLink } from "@/app/advisor/sheet/[rubricId]/_components/unsaved-guard-link";
 import { loadScoringSheet } from "@/modules/advisor/infrastructure/prisma-scoring-sheet-query";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { cardClass, CardHead, ObjectHeader, Pill } from "@/modules/project-program/ui/work-screen";
@@ -44,13 +44,13 @@ export default async function ScoringSheetPage({ params, searchParams }: {
       {phase === "SCORING" ? (
         <>
           <Pill tone="accent"><UiText>{"마감"}</UiText>&nbsp;<UiDate value={rubric.gradingDueAt} mode="dateTime" /></Pill>
-          {viewer.isJudge ? <Pill tone={remainingTeams ? "warning" : "success"}>{`${remainingTeams}팀 남음`}</Pill> : null}
+          {viewer.isJudge ? <Pill tone={remainingTeams ? "warning" : "success"}><UiText>{`${remainingTeams}팀 남음`}</UiText></Pill> : null}
         </>
       ) : phase === "MEETING" ? (
-        <Pill tone="warning">{"정리 회의 중"}</Pill>
+        <Pill tone="warning"><UiText>{"정리 회의 중"}</UiText></Pill>
       ) : (
         <>
-          <Pill tone="success">{"확정됨"}</Pill>
+          <Pill tone="success"><UiText>{"확정됨"}</UiText></Pill>
           {rubric.finalizedAt ? <span className="text-xs tabular-nums text-[var(--muted)]"><UiDate value={rubric.finalizedAt} mode="dateTime" /></span> : null}
         </>
       )}
@@ -72,21 +72,21 @@ export default async function ScoringSheetPage({ params, searchParams }: {
           title={<UiText>{rubric.title}</UiText>}
           meta={<UiText>{rubric.programName}</UiText>}
           finding={finding}
-          actions={<Link href="/advisor" className="button-secondary button-compact"><UiText>{"심사 목록"}</UiText></Link>}
+          actions={<UnsavedGuardLink href="/advisor" className="button-secondary button-compact"><UiText>{"심사 목록"}</UiText></UnsavedGuardLink>}
         />
 
         <UiNav aria-label="채점 시트" className="flex flex-wrap gap-1 text-[0.8125rem]">
           {tabs.map((item) => item.locked ? (
             <span key={item.id} aria-disabled="true" className="rounded-full px-3 py-1 text-[var(--muted)] opacity-60"><UiText>{item.label}</UiText></span>
           ) : (
-            <Link
+            <UnsavedGuardLink
               key={item.id}
               href={`/advisor/sheet/${rubric.id}?tab=${encodeURIComponent(item.id)}`}
               aria-current={item.id === activeTab ? "page" : undefined}
               className={`rounded-full px-3 py-1 font-medium ${item.id === activeTab ? "bg-[var(--accent-subtle)] text-[var(--accent-ink)]" : "text-[var(--ink)] hover:bg-[var(--surface-subtle)]"}`}
             >
               <UiText>{item.label}</UiText>
-            </Link>
+            </UnsavedGuardLink>
           ))}
         </UiNav>
 

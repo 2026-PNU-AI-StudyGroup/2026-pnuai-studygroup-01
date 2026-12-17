@@ -3591,5 +3591,7 @@
   "저장 상태": "Save status",
   "{0} 메모": "{0} note",
   "저장 실패 · 다시 시도": "Save failed · Retry",
-  "저장됨": "Saved"
+  "저장됨": "Saved",
+  "저장되지 않은 칸이 있습니다. 이동할까요?": "Some cells are not saved. Leave anyway?",
+  "이동": "Go"
 }
