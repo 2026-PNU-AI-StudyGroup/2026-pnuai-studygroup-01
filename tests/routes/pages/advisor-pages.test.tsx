@@ -18,7 +18,7 @@ vi.mock("@/modules/advisor/infrastructure/prisma-advisor-workspace-query", async
 vi.mock("@/shared/infrastructure/database/prisma", () => ({
   prisma: {
     projectTeamRubricEvaluation: { groupBy: groupBy.rubrics },
-    advisorEvaluation: { groupBy: groupBy.scored },
+    advisorEvaluation: { findMany: groupBy.scored },
     advisorFeedback: { groupBy: groupBy.feedback },
   },
 }));
@@ -43,7 +43,7 @@ describe("심사 화면", () => {
       { id: "topic-3", title: "대피 안내", program, team: null },
     ]);
     groupBy.rubrics.mockResolvedValue([{ projectTeamId: "team-1", _count: { _all: 2 } }, { projectTeamId: "team-2", _count: { _all: 1 } }]);
-    groupBy.scored.mockResolvedValue([{ projectTeamId: "team-1", _count: { _all: 1 } }, { projectTeamId: "team-2", _count: { _all: 1 } }]);
+    groupBy.scored.mockResolvedValue([{ projectTeamId: "team-1", _count: { scores: 4 }, rubric: { _count: { criteria: 4 } } }, { projectTeamId: "team-2", _count: { scores: 4 }, rubric: { _count: { criteria: 4 } } }]);
     groupBy.feedback.mockResolvedValue([{ projectTeamId: "team-2", _count: { _all: 3 } }]);
 
     render(await AdvisorAssignmentsPage());
