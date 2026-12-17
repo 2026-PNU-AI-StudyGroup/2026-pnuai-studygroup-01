@@ -1,23 +1,9 @@
 import type { PrismaClient, UserRole } from "@/generated/prisma/client";
-import { canSeeOtherJudges, scoringPhase, type ScoringPhase } from "@/modules/advisor/domain/scoring-phase";
+import { canSeeOtherJudges, scoringPhase } from "@/modules/advisor/domain/scoring-phase";
+import { visibleToViewer, type ScoringSheet } from "@/modules/advisor/domain/sheet-summary";
 
-export type SheetCell = { judgeId: string; teamId: string; criterionId: string; points: number; pointsAtDeadline: number | null; changedAfterDeadline: boolean };
-type SheetNote = { judgeId: string; teamId: string; note: string };
+export type { ScoringSheet, SheetCell } from "@/modules/advisor/domain/sheet-summary";
 
-export type ScoringSheet = {
-  rubric: { id: string; title: string; gradingDueAt: Date; finalizedAt: Date | null; programId: string; programName: string; programEndsAt: Date; criteria: Array<{ id: string; label: string; maxPoints: number }> };
-  phase: ScoringPhase;
-  viewer: { id: string; isJudge: boolean; isAdmin: boolean; canSeeOthers: boolean; canFinalize: boolean };
-  teams: Array<{ teamId: string; topicId: string; number: number | null; name: string; projectTitle: string }>;
-  judges: Array<{ id: string; name: string }>;
-  cells: SheetCell[];
-  notes: SheetNote[];
-};
-
-/** 비공개 필터. 채점 중에 다른 위원 점수가 나가지 않게 돌려주기 직전 한 곳에서 건다. */
-export function visibleToViewer<T extends { judgeId: string }>(rows: T[], viewer: { id: string; canSeeOthers: boolean }): T[] {
-  return viewer.canSeeOthers ? rows : rows.filter((row) => row.judgeId === viewer.id);
-}
 
 export async function loadScoringSheet(
   client: PrismaClient,
@@ -58,7 +44,7 @@ export async function loadScoringSheet(
   const teamRows = await client.projectTeam.findMany({
     where: {
       confirmedAt: { not: null },
-      project: { status: "ACTIVE", author: { isTestAccount: false } },
+      project: { programId: program.id, status: "ACTIVE", author: { isTestAccount: false } },
       rubricEvaluations: { some: { rubricId: rubric.id } },
     },
     select: { id: true, name: true, number: true, project: { select: { id: true, title: true } } },

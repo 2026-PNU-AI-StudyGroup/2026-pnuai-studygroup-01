@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { summarizeSheet } from "@/modules/advisor/domain/sheet-summary";
-import type { SheetCell } from "@/modules/advisor/infrastructure/prisma-scoring-sheet-query";
+import { summarizeSheet, type SheetCell } from "@/modules/advisor/domain/sheet-summary";
 
 const criteria = [
   { id: "c1", label: "a", maxPoints: 50 },

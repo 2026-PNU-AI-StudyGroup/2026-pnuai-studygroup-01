@@ -57,6 +57,12 @@ describe("loadScoringSheet", () => {
     expect(sheet?.viewer.canFinalize).toBe(true);
   });
 
+  it("심사위원을 겸하는 관리자도 채점 중에는 자기 칸과 메모만 본다", async () => {
+    const sheet = await load("j1", "ADMIN", before);
+    expect(sheet?.cells.map((c) => c.judgeId)).toEqual(["j1"]);
+    expect(sheet?.notes.map((n) => n.judgeId)).toEqual(["j1"]);
+  });
+
   it("정리 회의에서는 위원에게 모두 준다", async () => {
     const sheet = await load("j1", "PROFESSOR", after);
     expect(sheet?.phase).toBe("MEETING");
