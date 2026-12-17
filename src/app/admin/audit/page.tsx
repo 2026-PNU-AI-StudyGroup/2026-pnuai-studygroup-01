@@ -61,6 +61,8 @@ const actionLabel: Record<AuditAction, string> = {
   PROGRAM_RUBRIC_CREATED: "프로그램 채점표 추가",
   PROGRAM_RUBRIC_UPDATED: "프로그램 채점표 변경",
   PROGRAM_RUBRIC_ARCHIVED: "프로그램 채점표 삭제",
+  PROGRAM_RUBRIC_FINALIZED: "프로그램 채점표 점수 확정",
+  PROGRAM_RUBRIC_REOPENED: "프로그램 채점표 확정 취소",
   PROGRAM_DIVISION_RUBRIC_MODE_CHANGED: "분과 채점표 모드 변경",
   ADVISOR_REGISTERED: "외부 심사위원 등록",
   TEST_ACCOUNT_CREATED: "임시 학생 계정 생성",

@@ -47,6 +47,14 @@ async function lockProgram(tx: PrismaTypes.TransactionClient, programId: string)
   return rows[0] ?? null;
 }
 
+const LOCKED_MESSAGE = "마감이 지난 채점표는 고칠 수 없습니다.";
+class RubricLockedError extends Error {}
+
+// 마감이 지나면 점수 기록의 기준이 되므로 채점표 구조를 고정한다. 마감 시각과 같은 순간은 아직 채점 중이다.
+function assertRubricEditable(rubric: { gradingDueAt: Date }, now: Date) {
+  if (now > rubric.gradingDueAt) throw new RubricLockedError(LOCKED_MESSAGE);
+}
+
 function failure(message: string): RubricActionState { return { status: "error", message }; }
 function success(message: string): RubricActionState { return { status: "success", message }; }
 
@@ -153,6 +161,12 @@ export async function updateRubricAction(
     const duplicate = await tx.rubricDefinition.findFirst({ where: { programId, divisionId: current.divisionId, archivedAt: null, legacy: false, id: { not: rubricId }, title: { equals: parsed.data.title, mode: "insensitive" } }, select: { id: true } });
     if (duplicate) return "DUPLICATE" as const;
     const latestScoredAt = await latestRubricScoreAt(tx, rubricId);
+    if (parsed.data.gradingDueAt.getTime() !== current.gradingDueAt.getTime()) {
+      try { assertRubricEditable(current, new Date()); } catch (error) {
+        if (error instanceof RubricLockedError) return "PAST_DEADLINE" as const;
+        throw error;
+      }
+    }
     if (latestScoredAt && current.title !== parsed.data.title) return "LOCKED" as const;
     if (latestScoredAt && parsed.data.gradingDueAt < latestScoredAt) return "SCORE_CONFLICT" as const;
     await tx.rubricDefinition.update({ where: { id: rubricId }, data: parsed.data });
@@ -161,6 +175,7 @@ export async function updateRubricAction(
   });
   if (outcome === "DEADLINE") return failure("채점 마감은 프로그램 운영 기간 안에서 지정해야 합니다.");
   if (outcome === "DUPLICATE") return failure("같은 범위에 동일한 제목의 채점표가 있습니다.");
+  if (outcome === "PAST_DEADLINE") return failure(LOCKED_MESSAGE);
   if (outcome === "LOCKED") return failure("점수가 저장되어 채점표 제목은 변경할 수 없습니다.");
   if (outcome === "SCORE_CONFLICT") return failure("새 마감보다 늦게 저장된 점수가 있어 변경할 수 없습니다.");
   if (outcome !== "OK") return failure("채점표를 찾을 수 없습니다.");
@@ -189,12 +204,18 @@ export async function archiveRubricAction(rubricId: string, programId: string, _
   return success("채점표를 삭제했습니다.");
 }
 
-async function mutateRubricStructure<T>(programId: string, rubricId: string, operation: (tx: PrismaTypes.TransactionClient) => Promise<T>) {
+async function mutateRubricStructure<T>(programId: string, rubricId: string, operation: (tx: PrismaTypes.TransactionClient) => Promise<T>, options: { lockAfterDeadline?: boolean } = {}) {
   return prisma.$transaction(async (tx) => {
     const program = await lockProgram(tx, programId);
     if (!program) return null;
-    const rubric = await tx.rubricDefinition.findFirst({ where: { id: rubricId, programId, archivedAt: null, legacy: false }, select: { id: true } });
+    const rubric = await tx.rubricDefinition.findFirst({ where: { id: rubricId, programId, archivedAt: null, legacy: false }, select: { id: true, gradingDueAt: true } });
     if (!rubric) return null;
+    if (options.lockAfterDeadline) {
+      try { assertRubricEditable(rubric, new Date()); } catch (error) {
+        if (error instanceof RubricLockedError) return "LOCKED" as const;
+        throw error;
+      }
+    }
     if (await hasSavedRubricEvaluation(tx, rubricId)) return null;
     return operation(tx);
   });
@@ -210,7 +231,8 @@ export async function createCriterionAction(rubricId: string, programId: string,
     const criterion = await tx.rubricCriterion.create({ data: { rubricId, ...parsed.data, position: (last?.position ?? -1) + 1 } });
     await tx.auditLog.create({ data: { actorId: actor.id, action: "PROGRAM_RUBRIC_UPDATED", targetType: "PROJECT_PROGRAM", targetId: programId, metadata: { rubricId, criterion: { action: "CREATED", id: criterion.id, ...parsed.data } } } });
     return true;
-  });
+  }, { lockAfterDeadline: true });
+  if (created === "LOCKED") return failure(LOCKED_MESSAGE);
   if (!created) return failure("점수가 저장되었거나 프로그램이 종료되어 구조를 변경할 수 없습니다.");
   refresh(programId);
   return success("채점 항목을 추가했습니다.");
@@ -226,7 +248,8 @@ export async function deleteCriterionAction(criterionId: string, rubricId: strin
     const result = await tx.rubricCriterion.deleteMany({ where: { id: criterionId, rubricId } });
     await tx.auditLog.create({ data: { actorId: actor.id, action: "PROGRAM_RUBRIC_UPDATED", targetType: "PROJECT_PROGRAM", targetId: programId, metadata: { rubricId, criterion: { action: "DELETED", id: criterionId, ...current } } } });
     return result.count === 1;
-  });
+  }, { lockAfterDeadline: true });
+  if (deleted === "LOCKED") return failure(LOCKED_MESSAGE);
   if (!deleted) return failure("점수가 저장되었거나 항목이 변경되어 삭제할 수 없습니다.");
   refresh(programId);
   return success("채점 항목을 삭제했습니다.");
@@ -248,7 +271,8 @@ export async function moveCriterionAction(criterionId: string, rubricId: string,
       await tx.auditLog.create({ data: { actorId: actor.id, action: "PROGRAM_RUBRIC_UPDATED", targetType: "PROJECT_PROGRAM", targetId: programId, metadata: { rubricId, criterion: { action: "MOVED", id: criterionId, from: current.position, to: neighbor.position } } } });
     }
     return true;
-  });
+  }, { lockAfterDeadline: true });
+  if (moved === "LOCKED") return failure(LOCKED_MESSAGE);
   if (!moved) return failure("점수가 저장되었거나 항목이 변경되어 순서를 바꿀 수 없습니다.");
   refresh(programId);
   return success("");
@@ -265,7 +289,8 @@ export async function updateCriterionAction(criterionId: string, rubricId: strin
     await tx.rubricCriterion.update({ where: { id: criterionId }, data: parsed.data });
     await tx.auditLog.create({ data: { actorId: actor.id, action: "PROGRAM_RUBRIC_UPDATED", targetType: "PROJECT_PROGRAM", targetId: programId, metadata: { rubricId, criterion: { action: "UPDATED", id: criterionId, from: current, to: parsed.data } } } });
     return true;
-  });
+  }, { lockAfterDeadline: true });
+  if (updated === "LOCKED") return failure(LOCKED_MESSAGE);
   if (!updated) return failure("점수가 저장되었거나 항목이 변경되어 수정할 수 없습니다.");
   refresh(programId);
   return success("채점 항목을 변경했습니다.");
