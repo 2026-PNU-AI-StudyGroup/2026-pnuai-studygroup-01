@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdvisorAssignmentsPage from "@/app/advisor/page";
 import AdvisorProjectDetailPage from "@/app/advisor/[topicId]/page";
 
-const { getCurrentActor, listAssignedProjects, findAssignedProject, findAdvisorReview, groupBy } = vi.hoisted(() => ({
+const { listJudgeRubrics, getCurrentActor, listAssignedProjects, findAssignedProject, findAdvisorReview, groupBy } = vi.hoisted(() => ({
+  listJudgeRubrics: vi.fn(),
   getCurrentActor: vi.fn(),
   listAssignedProjects: vi.fn(),
   findAssignedProject: vi.fn(),
@@ -14,6 +15,7 @@ const { getCurrentActor, listAssignedProjects, findAssignedProject, findAdvisorR
 
 vi.mock("next/navigation", () => ({ redirect: vi.fn(), notFound: vi.fn(), useRouter: vi.fn() }));
 vi.mock("@/modules/identity/infrastructure/current-actor", () => ({ getCurrentActor }));
+vi.mock("@/modules/advisor/infrastructure/prisma-scoring-sheet-query", () => ({ listJudgeRubrics }));
 vi.mock("@/modules/advisor/infrastructure/prisma-advisor-workspace-query", async (importOriginal) => ({ ...(await importOriginal<object>()), listAssignedProjects, findAssignedProject, findAdvisorReview }));
 vi.mock("@/shared/infrastructure/database/prisma", () => ({
   prisma: {
@@ -34,6 +36,7 @@ describe("심사 화면", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getCurrentActor.mockResolvedValue(advisor);
+    listJudgeRubrics.mockResolvedValue([]);
   });
 
   it("목록은 프로젝트마다 저장한 채점표 수를 세고 채점이 남은 수를 제목 아래에 적는다", async () => {
@@ -57,6 +60,20 @@ describe("심사 화면", () => {
     expect(within(screen.getByRole("heading", { name: "대피 안내" }).closest("li")!).getByText("팀 미구성")).toBeInTheDocument();
     // 팀이 있는 프로젝트만 진행 정도를 묻는다.
     expect(groupBy.rubrics).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ projectTeamId: { in: ["team-1", "team-2"] } }) }));
+  });
+
+  it("심사 중인 위원에게 지금 할 일 카드를 보인다", async () => {
+    listAssignedProjects.mockResolvedValue([]);
+    listJudgeRubrics.mockResolvedValue([{
+      programId: "program-1", programName: "제7회 해커톤", programEndsAt: program.endsAt,
+      rubrics: [{ rubricId: "r1", title: "최종 발표", gradingDueAt: new Date("2099-12-30T00:00:00Z"), phase: "SCORING", totalTeams: 5, completeTeams: 2, filledCells: 8 }],
+    }]);
+
+    render(await AdvisorAssignmentsPage());
+
+    expect(screen.getByRole("link", { name: "채점 시트 열기" })).toHaveAttribute("href", "/advisor/sheet/r1");
+    expect(screen.getByText("5팀 중 3팀 남음")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "심사 흐름" })).toBeInTheDocument();
   });
 
   it("채점할 팀이 없으면 표의 틀 안에 한 문장을 남긴다", async () => {

@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { nextJudgeTask } from "@/modules/advisor/domain/judge-task";
+import { listJudgeRubrics } from "@/modules/advisor/infrastructure/prisma-scoring-sheet-query";
 import { listAssignedProjects, reviewProgress } from "@/modules/advisor/infrastructure/prisma-advisor-workspace-query";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { cardClass, CardHead, Missing, Pill } from "@/modules/project-program/ui/work-screen";
@@ -9,6 +11,9 @@ import { getLocalizedMetadata } from "@/modules/translation/infrastructure/local
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 import { ExplorerLayout } from "@/shared/ui/explorer-layout";
+
+import { JudgeTaskCard } from "@/app/_components/judge-task-card";
+import { JudgeTimeline } from "@/app/advisor/_components/judge-timeline";
 
 export async function generateMetadata(): Promise<Metadata> {
   return getLocalizedMetadata("심사");
@@ -21,7 +26,8 @@ export default async function AdvisorAssignmentsPage() {
   const actor = await getCurrentActor();
   if (!actor) redirect("/sign-in");
 
-  const projects = await listAssignedProjects(prisma, actor.id);
+  const now = new Date();
+  const [projects, judged] = await Promise.all([listAssignedProjects(prisma, actor.id), listJudgeRubrics(prisma, actor.id, now)]);
   const progress = await reviewProgress(prisma, actor.id, projects.flatMap(({ team }) => team ? [team.id] : []));
   const isUnscored = ({ team }: (typeof projects)[number]) => {
     const row = team ? progress.get(team.id) : undefined;
@@ -47,6 +53,13 @@ export default async function AdvisorAssignmentsPage() {
           <h1 className="text-2xl font-bold leading-[1.875rem] text-[var(--ink)]"><UiText>{"심사"}</UiText></h1>
           {finding ? <p className="mt-1.5 text-sm text-[var(--ink)]">{finding}</p> : null}
         </header>
+
+        {judged.filter(({ rubrics }) => rubrics.length > 0).map((program) => (
+          <div key={program.programId} className="grid gap-2">
+            <JudgeTaskCard programName={program.programName} task={nextJudgeTask(program.rubrics, now)} />
+            <JudgeTimeline rubrics={program.rubrics} programEndsAt={program.programEndsAt} now={now} />
+          </div>
+        ))}
 
         {projects.length === 0 ? (
           <section aria-labelledby="advisor-assignments-title" className={cardClass}>

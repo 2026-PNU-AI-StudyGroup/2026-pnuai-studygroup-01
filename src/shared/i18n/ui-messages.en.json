@@ -3603,5 +3603,13 @@
   "점수를 확정할까요? 확정 뒤에는 위원이 점수를 고칠 수 없습니다.": "Finalize the scores? Judges can no longer edit them afterward.",
   "확정을 취소할까요? 위원이 다시 점수를 고칠 수 있습니다.": "Undo finalization? Judges can edit their scores again.",
   "시상은 집계표에서 적습니다": "Awards are entered in the scoreboard",
-  "집계표": "Scoreboard"
+  "집계표": "Scoreboard",
+  "{0}팀 중 {1}팀 남음": "{1} of {0} teams left",
+  "다음 심사": "Next judging",
+  "채점 시트 열기": "Open scoring sheet",
+  "시트 보기": "View sheet",
+  "종합 보기": "View summary",
+  "다 채웠습니다. 마감 전까지 고칠 수 있어요": "All filled in. You can edit until the deadline",
+  "심사가 끝났습니다": "Judging is finished",
+  "심사 흐름": "Judging timeline"
 }

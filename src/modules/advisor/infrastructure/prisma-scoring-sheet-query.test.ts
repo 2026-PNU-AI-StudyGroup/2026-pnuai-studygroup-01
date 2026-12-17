@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { PrismaClient } from "@/generated/prisma/client";
-import { loadScoringSheet } from "@/modules/advisor/infrastructure/prisma-scoring-sheet-query";
+import { listJudgeRubrics, loadScoringSheet } from "@/modules/advisor/infrastructure/prisma-scoring-sheet-query";
 
 const due = new Date("2026-12-10T00:00:00Z");
 const end = new Date("2027-01-31T00:00:00Z");
@@ -73,5 +73,22 @@ describe("loadScoringSheet", () => {
   it("팀은 번호 순, 번호 없는 팀은 뒤에 이름 순", async () => {
     const sheet = await load("j1", "PROFESSOR", after);
     expect(sheet?.teams.map((t) => t.teamId)).toEqual(["t1", "t2", "t-none2", "t-none"]);
+  });
+});
+
+describe("listJudgeRubrics", () => {
+  it("모든 항목을 채운 팀만 완료로 세고 칸 수는 따로 센다", async () => {
+    const client = {
+      projectProgram: { findMany: vi.fn().mockResolvedValue([{ id: "p", name: "P", endsAt: end, rubricDefinitions: [{ id: "r", title: "t", gradingDueAt: due, finalizedAt: null, criteria: [{ id: "c1" }, { id: "c2" }] }] }]) },
+      projectTeam: { findMany: vi.fn().mockResolvedValue([1, 2, 3].map((n) => ({ id: `t${n}`, project: { programId: "p" }, rubricEvaluations: [{ rubricId: "r" }] }))) },
+      advisorEvaluation: { findMany: vi.fn().mockResolvedValue([
+        { rubricId: "r", projectTeamId: "t1", scores: [{ criterionId: "c1" }, { criterionId: "c2" }] },
+        { rubricId: "r", projectTeamId: "t2", scores: [{ criterionId: "c1" }] },
+      ]) },
+    } as unknown as PrismaClient;
+
+    const [program] = await listJudgeRubrics(client, "j1", before);
+
+    expect(program.rubrics[0]).toMatchObject({ phase: "SCORING", totalTeams: 3, completeTeams: 1, filledCells: 3 });
   });
 });

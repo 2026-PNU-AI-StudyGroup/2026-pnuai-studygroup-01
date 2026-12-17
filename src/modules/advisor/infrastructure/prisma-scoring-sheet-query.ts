@@ -1,5 +1,7 @@
 import type { PrismaClient, UserRole } from "@/generated/prisma/client";
 import { canSeeOtherJudges, scoringPhase } from "@/modules/advisor/domain/scoring-phase";
+import type { JudgeRubricStatus } from "@/modules/advisor/domain/judge-task";
+import { judgedProgramWhere } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
 import { visibleToViewer, type ScoringSheet } from "@/modules/advisor/domain/sheet-summary";
 
 export type { ScoringSheet, SheetCell } from "@/modules/advisor/domain/sheet-summary";
@@ -81,4 +83,67 @@ export async function loadScoringSheet(
     cells: visibleToViewer(cells, viewer),
     notes: visibleToViewer(notes, viewer),
   };
+}
+
+/** 심사위원 첫 화면용. 내 채점 현황만 센다(다른 위원 점수는 읽지 않는다). 쿼리는 프로그램 수와 무관하게 3번. */
+export async function listJudgeRubrics(client: PrismaClient, viewerId: string, now: Date): Promise<Array<{ programId: string; programName: string; programEndsAt: Date; rubrics: JudgeRubricStatus[] }>> {
+  const programs = await client.projectProgram.findMany({
+    where: judgedProgramWhere(viewerId),
+    orderBy: { endsAt: "asc" },
+    select: {
+      id: true,
+      name: true,
+      endsAt: true,
+      rubricDefinitions: {
+        where: { archivedAt: null, legacy: false },
+        orderBy: { gradingDueAt: "asc" },
+        select: { id: true, title: true, gradingDueAt: true, finalizedAt: true, criteria: { select: { id: true } } },
+      },
+    },
+  });
+  const rubricIds = programs.flatMap((program) => program.rubricDefinitions.map((rubric) => rubric.id));
+  if (!rubricIds.length) return programs.map((program) => ({ programId: program.id, programName: program.name, programEndsAt: program.endsAt, rubrics: [] }));
+
+  // 시트와 같은 팀 기준: 확정된 진행 중 팀 중 그 채점표 평가가 있는 팀
+  const teams = await client.projectTeam.findMany({
+    where: {
+      confirmedAt: { not: null },
+      project: { programId: { in: programs.map((program) => program.id) }, status: "ACTIVE", author: { isTestAccount: false } },
+      rubricEvaluations: { some: { rubricId: { in: rubricIds } } },
+    },
+    select: { id: true, project: { select: { programId: true } }, rubricEvaluations: { select: { rubricId: true } } },
+  });
+  const teamsByRubric = new Map<string, Set<string>>();
+  for (const team of teams) {
+    for (const { rubricId } of team.rubricEvaluations) {
+      if (!teamsByRubric.has(rubricId)) teamsByRubric.set(rubricId, new Set());
+      teamsByRubric.get(rubricId)!.add(team.id);
+    }
+  }
+  const evaluations = await client.advisorEvaluation.findMany({
+    where: { advisorId: viewerId, rubricId: { in: rubricIds }, projectTeamId: { in: teams.map((team) => team.id) } },
+    select: { rubricId: true, projectTeamId: true, scores: { select: { criterionId: true } } },
+  });
+
+  return programs.map((program) => ({
+    programId: program.id,
+    programName: program.name,
+    programEndsAt: program.endsAt,
+    rubrics: program.rubricDefinitions.map((rubric) => {
+      const criterionIds = new Set(rubric.criteria.map((criterion) => criterion.id));
+      const teamIds = teamsByRubric.get(rubric.id) ?? new Set<string>();
+      const mine = evaluations.filter((evaluation) => evaluation.rubricId === rubric.id && teamIds.has(evaluation.projectTeamId));
+      const filled = mine.map((evaluation) => evaluation.scores.filter((score) => criterionIds.has(score.criterionId)).length);
+      return {
+        rubricId: rubric.id,
+        title: rubric.title,
+        gradingDueAt: rubric.gradingDueAt,
+        phase: scoringPhase(rubric, program.endsAt, now),
+        totalTeams: teamIds.size,
+        // summarizeSheet 와 같은 기준: 모든 항목을 채운 팀만 완료
+        completeTeams: criterionIds.size > 0 ? filled.filter((count) => count === criterionIds.size).length : 0,
+        filledCells: filled.reduce((sum, count) => sum + count, 0),
+      };
+    }),
+  }));
 }

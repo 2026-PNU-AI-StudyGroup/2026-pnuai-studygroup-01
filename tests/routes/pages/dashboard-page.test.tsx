@@ -7,6 +7,7 @@ import DashboardPage from "@/app/dashboard/page";
 
 const {
   getCurrentActor,
+  listJudgeRubrics,
   listAssistantInvitations,
   listPendingApprovals,
   listTeams,
@@ -14,6 +15,7 @@ const {
   redirect,
 } = vi.hoisted(() => ({
   getCurrentActor: vi.fn(),
+  listJudgeRubrics: vi.fn(),
   listAssistantInvitations: vi.fn(),
   listPendingApprovals: vi.fn(),
   listTeams: vi.fn(),
@@ -22,6 +24,7 @@ const {
 }));
 
 vi.mock("next/navigation", () => ({ redirect }));
+vi.mock("@/modules/advisor/infrastructure/prisma-scoring-sheet-query", () => ({ listJudgeRubrics }));
 vi.mock("@/modules/identity/infrastructure/current-actor", () => ({ getCurrentActor }));
 vi.mock("@/shared/infrastructure/database/prisma", () => ({
   prisma: { topic: { findMany: listTopics } },
@@ -86,6 +89,7 @@ describe("DashboardPage empty states", () => {
     listAssistantInvitations.mockResolvedValue([]);
     listTopics.mockResolvedValue([]);
     listPendingApprovals.mockResolvedValue([]);
+    listJudgeRubrics.mockResolvedValue([]);
     redirect.mockReset();
   });
 
@@ -98,6 +102,18 @@ describe("DashboardPage empty states", () => {
     expect(screen.getByRole("heading", { name: "아직 연결된 프로젝트가 없습니다" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "주제 관리" })).toHaveAttribute("href", "/professor/topics");
     expect(screen.queryByRole("link", { name: "새 주제 등록" })).not.toBeInTheDocument();
+  });
+
+  it("심사위원인 교수의 대시보드 맨 위에 카드를 보인다", async () => {
+    listJudgeRubrics.mockResolvedValue([{
+      programId: "p1", programName: "제7회 해커톤", programEndsAt: new Date("2099-12-31T00:00:00Z"),
+      rubrics: [{ rubricId: "r1", title: "최종 발표", gradingDueAt: new Date("2099-12-30T00:00:00Z"), phase: "SCORING", totalTeams: 5, completeTeams: 2, filledCells: 8 }],
+    }]);
+
+    render(await DashboardPage({ searchParams: Promise.resolve({}) }));
+
+    expect(screen.getByRole("link", { name: "채점 시트 열기" })).toHaveAttribute("href", "/advisor/sheet/r1");
+    expect(screen.getByText("5팀 중 3팀 남음")).toBeInTheDocument();
   });
 
   it("관리자는 programId만 유지해 프로젝트 찾기로 이동한다", async () => {
