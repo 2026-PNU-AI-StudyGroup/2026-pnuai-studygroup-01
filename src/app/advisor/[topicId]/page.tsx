@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { ProjectRepositoryCallout, ServiceLinkButton } from "@/app/_components/project-link-buttons";
 import { AdvisorFeedbackForm } from "@/app/advisor/_components/advisor-feedback-form";
 import { AdvisorScoringForm } from "@/app/advisor/_components/advisor-scoring-form";
+import { scoringPhase } from "@/modules/advisor/domain/scoring-phase";
 import { findAdvisorReview, findAssignedProject, listAssignedProjects, nextAssignedProject, reviewProgress } from "@/modules/advisor/infrastructure/prisma-advisor-workspace-query";
 import { ProjectMediaCarousel } from "@/app/_components/project-media-carousel";
 import { buildShowcaseMedia, ProjectArtifactSection } from "@/app/_components/project-showcase-sections";
@@ -142,7 +143,7 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
                   title={rubric.title}
                   dueAt={rubric.gradingDueAt}
                   criteria={rubric.criteria}
-                  readOnly={now > rubric.gradingDueAt}
+                  readOnly={scoringPhase(rubric, topic.program.endsAt, now) === "FINAL"}
                   next={nextStep}
                 />
               )) : (

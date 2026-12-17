@@ -84,8 +84,8 @@ describe("심사 화면", () => {
     });
     findAdvisorReview.mockResolvedValue({
       rubrics: [
-        { id: "rubric-1", title: "기술성", gradingDueAt: new Date("2099-01-01T00:00:00Z"), criteria: [{ id: "c-1", label: "완성도", maxPoints: 10, points: 7 }] },
-        { id: "rubric-2", title: "사업성", gradingDueAt: new Date("2099-01-01T00:00:00Z"), criteria: [{ id: "c-2", label: "시장성", maxPoints: 10, points: null }] },
+        { id: "rubric-1", title: "기술성", gradingDueAt: new Date("2099-01-01T00:00:00Z"), finalizedAt: null, criteria: [{ id: "c-1", label: "완성도", maxPoints: 10, points: 7 }] },
+        { id: "rubric-2", title: "사업성", gradingDueAt: new Date("2099-01-01T00:00:00Z"), finalizedAt: null, criteria: [{ id: "c-2", label: "시장성", maxPoints: 10, points: null }] },
       ],
       feedback: [],
     });
