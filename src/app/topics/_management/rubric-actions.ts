@@ -75,7 +75,8 @@ async function latestRubricScoreAt(tx: PrismaTypes.TransactionClient, rubricId: 
 async function hasSavedRubricEvaluation(tx: PrismaTypes.TransactionClient, rubricId: string) {
   const [staffScore, advisorEvaluation] = await Promise.all([
     tx.rubricScore.findFirst({ where: { evaluation: { rubricId } }, select: { id: true } }),
-    tx.advisorEvaluation.findFirst({ where: { rubricId }, select: { id: true } }),
+    // 메모만 남았거나 칸을 모두 지운 빈 평가는 구조를 잠그지 않는다
+    tx.advisorEvaluation.findFirst({ where: { rubricId, scores: { some: {} } }, select: { id: true } }),
   ]);
   return Boolean(staffScore || advisorEvaluation);
 }
@@ -161,14 +162,17 @@ export async function updateRubricAction(
     const duplicate = await tx.rubricDefinition.findFirst({ where: { programId, divisionId: current.divisionId, archivedAt: null, legacy: false, id: { not: rubricId }, title: { equals: parsed.data.title, mode: "insensitive" } }, select: { id: true } });
     if (duplicate) return "DUPLICATE" as const;
     const latestScoredAt = await latestRubricScoreAt(tx, rubricId);
-    if (parsed.data.gradingDueAt.getTime() !== current.gradingDueAt.getTime()) {
+    // 입력창은 분 단위라 초가 남은 저장값과 밀리초로 비교하면 안 바꿔도 바뀐 것으로 본다
+    const minute = (date: Date) => Math.floor(date.getTime() / 60_000);
+    if (minute(parsed.data.gradingDueAt) !== minute(current.gradingDueAt)) {
       try { assertRubricEditable(current, new Date()); } catch (error) {
         if (error instanceof RubricLockedError) return "PAST_DEADLINE" as const;
         throw error;
       }
+      // 마감 뒤에도 저장할 수 있어 점수 시각이 마감보다 늦을 수 있다. 마감을 바꿀 때만 충돌을 본다
+      if (latestScoredAt && parsed.data.gradingDueAt < latestScoredAt) return "SCORE_CONFLICT" as const;
     }
     if (latestScoredAt && current.title !== parsed.data.title) return "LOCKED" as const;
-    if (latestScoredAt && parsed.data.gradingDueAt < latestScoredAt) return "SCORE_CONFLICT" as const;
     await tx.rubricDefinition.update({ where: { id: rubricId }, data: parsed.data });
     await tx.auditLog.create({ data: { actorId: actor.id, action: "PROGRAM_RUBRIC_UPDATED", targetType: "PROJECT_PROGRAM", targetId: programId, metadata: { rubricId, from: { title: current.title, gradingDueAt: current.gradingDueAt.toISOString(), audience: current.audience }, to: { ...parsed.data, gradingDueAt: parsed.data.gradingDueAt.toISOString() } } } });
     return "OK" as const;

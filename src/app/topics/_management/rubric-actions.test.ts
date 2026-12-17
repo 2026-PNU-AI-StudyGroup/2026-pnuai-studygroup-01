@@ -102,6 +102,38 @@ describe("채점표 관리 액션", () => {
       expect(transaction.rubricDefinition.update).toHaveBeenCalled();
     });
 
+    it("마감 뒤 저장된 점수가 있어도 대상 변경은 된다", async () => {
+      transaction.rubricDefinition.findFirst
+        .mockResolvedValueOnce({ id: rubricId, divisionId: null, title: "채점표", gradingDueAt: pastDue, audience: "STAFF_ONLY" })
+        .mockResolvedValue(null);
+      transaction.advisorScore.findFirst.mockResolvedValue({ updatedAt: new Date(pastDue.getTime() + hour) });
+      const formData = rubricForm("채점표", pastDue);
+      formData.set("audience", "TEAM_MEMBERS");
+
+      await expect(updateRubricAction(rubricId, programId, initialState, formData)).resolves.toMatchObject({ status: "success" });
+    });
+
+    it("저장값에 초가 남아 있어도 같은 분이면 마감이 바뀐 것으로 보지 않는다", async () => {
+      transaction.rubricDefinition.findFirst
+        .mockResolvedValueOnce({ id: rubricId, divisionId: null, title: "채점표", gradingDueAt: new Date(pastDue.getTime() + 30_000), audience: "STAFF_ONLY" })
+        .mockResolvedValue(null);
+
+      await expect(updateRubricAction(rubricId, programId, initialState, rubricForm("새 제목", pastDue))).resolves.toMatchObject({ status: "success" });
+    });
+
+    it("점수 없는 빈 평가만 있으면 평가 항목을 고칠 수 있다", async () => {
+      transaction.rubricDefinition.findFirst.mockResolvedValue({ id: rubricId, gradingDueAt: new Date(Date.now() + hour) });
+      transaction.rubricCriterion.create.mockResolvedValue({ id: "c" });
+      const formData = new FormData();
+      formData.set("label", "새 항목");
+      formData.set("maxPoints", "10");
+
+      await createCriterionAction(rubricId, programId, initialState, formData);
+
+      expect(transaction.advisorEvaluation.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { rubricId, scores: { some: {} } } }));
+      expect(transaction.rubricCriterion.create).toHaveBeenCalled();
+    });
+
     it("마감이 지난 채점표에 항목을 더할 수 없다", async () => {
       transaction.rubricDefinition.findFirst.mockResolvedValue({ id: rubricId, gradingDueAt: pastDue });
       const formData = new FormData();
