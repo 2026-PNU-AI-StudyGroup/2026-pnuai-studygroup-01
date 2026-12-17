@@ -91,4 +91,11 @@ describe("listJudgeRubrics", () => {
 
     expect(program.rubrics[0]).toMatchObject({ phase: "SCORING", totalTeams: 3, completeTeams: 1, filledCells: 3 });
   });
+
+  it("끝난 프로그램은 조회 조건에서 뺀다", async () => {
+    const findMany = vi.fn().mockResolvedValue([]);
+    await listJudgeRubrics({ projectProgram: { findMany } } as unknown as PrismaClient, "j1", before);
+
+    expect(findMany.mock.calls[0][0].where.AND).toContainEqual({ endsAt: { gte: before } });
+  });
 });

@@ -88,7 +88,8 @@ export async function loadScoringSheet(
 /** 심사위원 첫 화면용. 내 채점 현황만 센다(다른 위원 점수는 읽지 않는다). 쿼리는 프로그램 수와 무관하게 3번. */
 export async function listJudgeRubrics(client: PrismaClient, viewerId: string, now: Date): Promise<Array<{ programId: string; programName: string; programEndsAt: Date; rubrics: JudgeRubricStatus[] }>> {
   const programs = await client.projectProgram.findMany({
-    where: judgedProgramWhere(viewerId),
+    // 끝난 프로그램 카드가 쌓이지 않게 한다
+    where: { AND: [judgedProgramWhere(viewerId), { endsAt: { gte: now } }] },
     orderBy: { endsAt: "asc" },
     select: {
       id: true,
