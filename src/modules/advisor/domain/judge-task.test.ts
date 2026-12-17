@@ -8,8 +8,21 @@ const rubric = (patch: Partial<JudgeRubricStatus>): JudgeRubricStatus => ({
 });
 
 describe("nextJudgeTask", () => {
-  it("정리 회의 중인 채점표가 있으면 먼저 보인다", () => {
-    expect(nextJudgeTask([rubric({ rubricId: "a" }), rubric({ rubricId: "b", phase: "MEETING" })], now)).toEqual({ kind: "MEETING", rubricId: "b", title: "최종 발표" });
+  it("정리 회의 중인 채점표만 남았으면 MEETING", () => {
+    expect(nextJudgeTask([rubric({ rubricId: "b", phase: "MEETING" })], now)).toEqual({ kind: "MEETING", rubricId: "b", title: "최종 발표" });
+  });
+
+  it("정리 회의 중이어도 오늘 채점할 것이 있으면 SCORE", () => {
+    expect(nextJudgeTask([rubric({ rubricId: "m", phase: "MEETING", gradingDueAt: new Date("2026-12-19T08:00:00Z") }), rubric({ rubricId: "s" })], now)).toMatchObject({ kind: "SCORE", rubricId: "s" });
+  });
+
+  it("먼저 끝난 DONE_EARLY 보다 나중 마감 SCORE 가 앞선다", () => {
+    const early = rubric({ rubricId: "e", completeTeams: 5, gradingDueAt: new Date("2026-12-20T05:00:00Z") });
+    expect(nextJudgeTask([early, rubric({ rubricId: "s" })], now)).toMatchObject({ kind: "SCORE", rubricId: "s" });
+  });
+
+  it("팀이 없는 채점표는 건너뛴다", () => {
+    expect(nextJudgeTask([rubric({ totalTeams: 0, completeTeams: 0, filledCells: 0 })], now)).toEqual({ kind: "FINISHED" });
   });
 
   it("남은 팀이 있으면 SCORE", () => {
