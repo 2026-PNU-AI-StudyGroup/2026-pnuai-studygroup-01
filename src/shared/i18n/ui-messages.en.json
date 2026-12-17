@@ -3593,5 +3593,15 @@
   "저장 실패 · 다시 시도": "Save failed · Retry",
   "저장됨": "Saved",
   "저장되지 않은 칸이 있습니다. 이동할까요?": "Some cells are not saved. Leave anyway?",
-  "이동": "Go"
+  "이동": "Go",
+  "{0} {1}/{2}팀": "{0} {1}/{2} teams",
+  "원래 {0}": "Original {0}",
+  "차이": "Gap",
+  "차이 큼 {0}": "Large gap {0}",
+  "점수 확정": "Finalize scores",
+  "확정 취소": "Undo finalization",
+  "점수를 확정할까요? 확정 뒤에는 위원이 점수를 고칠 수 없습니다.": "Finalize the scores? Judges can no longer edit them afterward.",
+  "확정을 취소할까요? 위원이 다시 점수를 고칠 수 있습니다.": "Undo finalization? Judges can edit their scores again.",
+  "시상은 집계표에서 적습니다": "Awards are entered in the scoreboard",
+  "집계표": "Scoreboard"
 }

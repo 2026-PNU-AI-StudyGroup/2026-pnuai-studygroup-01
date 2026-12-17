@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { ScoringSheetTable } from "@/app/advisor/sheet/[rubricId]/_components/scoring-sheet-table";
+import { SheetSummaryTable } from "@/app/advisor/sheet/[rubricId]/_components/sheet-summary-table";
 import { UnsavedGuardLink } from "@/app/advisor/sheet/[rubricId]/_components/unsaved-guard-link";
 import { loadScoringSheet } from "@/modules/advisor/infrastructure/prisma-scoring-sheet-query";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
@@ -24,13 +25,14 @@ export default async function ScoringSheetPage({ params, searchParams }: {
   const actor = await getCurrentActor();
   if (!actor) redirect("/sign-in");
   const [{ rubricId }, query] = await Promise.all([params, searchParams]);
-  const sheet = await loadScoringSheet(prisma, { rubricId, viewerId: actor.id, viewerRole: actor.role }, new Date());
+  const now = new Date();
+  const sheet = await loadScoringSheet(prisma, { rubricId, viewerId: actor.id, viewerRole: actor.role }, now);
   if (!sheet) notFound();
   const { rubric, phase, viewer } = sheet;
 
   // 채점 중에는 주소로 다른 탭을 열어도 내 시트로 돌린다
   const tab = viewer.canSeeOthers ? (firstSearchParam(query.tab) ?? (viewer.isJudge ? "mine" : "summary")) : "mine";
-  // Task 8: tab === "summary" 면 여기서 종합 표를 그린다. 그 전까지는 아래 시트로 떨어진다
+  const showSummary = tab === "summary";
   const otherJudge = sheet.judges.find((judge) => judge.id === tab && judge.id !== viewer.id);
   // 위원이 아닌 관리자는 내 시트가 없어 첫 위원 시트를 읽기 전용으로 본다
   const shownJudge = otherJudge ?? (viewer.isJudge ? sheet.judges.find((judge) => judge.id === viewer.id) : sheet.judges[0]);
@@ -62,7 +64,7 @@ export default async function ScoringSheetPage({ params, searchParams }: {
     ...sheet.judges.filter((judge) => judge.id !== viewer.id).map((judge) => ({ id: judge.id, label: judge.name, locked: !viewer.canSeeOthers })),
     { id: "summary", label: "종합", locked: !viewer.canSeeOthers },
   ];
-  const activeTab = shownJudge?.id === viewer.id ? "mine" : shownJudge?.id;
+  const activeTab = showSummary ? "summary" : shownJudge?.id === viewer.id ? "mine" : shownJudge?.id;
 
   return (
     <ExplorerLayout>
@@ -90,6 +92,12 @@ export default async function ScoringSheetPage({ params, searchParams }: {
           ))}
         </UiNav>
 
+        {showSummary ? (
+          <section aria-labelledby="scoring-sheet-summary" className={`${cardClass} pb-2`}>
+            <CardHead id="scoring-sheet-summary" title={<UiText>{"종합"}</UiText>} />
+            <SheetSummaryTable sheet={sheet} now={now} />
+          </section>
+        ) : (
         <section aria-labelledby="scoring-sheet-table" className={`${cardClass} pb-2`}>
           <CardHead id="scoring-sheet-table" title={<UiText>{shownJudge?.id === viewer.id ? "내 시트" : (shownJudge?.name ?? "채점 시트")}</UiText>} />
           {shownJudge && sheet.teams.length ? (
@@ -108,6 +116,7 @@ export default async function ScoringSheetPage({ params, searchParams }: {
             <p className="px-5 pb-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"채점할 팀이 없습니다."}</UiText></p>
           )}
         </section>
+        )}
       </div>
     </ExplorerLayout>
   );
