@@ -85,6 +85,7 @@ export class AdvisorReviewService {
     now = new Date(),
   ) {
     const { assignment, rubric, phase } = await this.scorableRubric(actor, input.topicId, input.rubricId, now);
+    // 칸 비우기(null)는 항목이 있는지만 확인한다
     this.checkPoints(rubric, input.criterionId, input.points ?? 0);
     await this.repository.saveCell({
       teamId: assignment.teamId,

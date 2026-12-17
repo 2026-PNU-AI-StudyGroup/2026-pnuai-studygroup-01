@@ -200,6 +200,15 @@ describe("AdvisorReviewService", () => {
     expect(repo.saveNote).toHaveBeenLastCalledWith(expect.objectContaining({ note: "좋음" }));
   });
 
+  it("확정된 채점표는 칸 저장을 거부한다", async () => {
+    const base = await repository().findAssignment("adv-1", "t");
+    const rubrics = base.rubrics.map((rubric: { id: string }) => ({ ...rubric, finalizedAt: new Date("2026-10-02T00:00:00Z") }));
+    const repo = repository({ findAssignment: vi.fn().mockResolvedValue({ ...base, rubrics }) });
+    await expect(new AdvisorReviewService(repo).saveCell(advisor, { topicId: "t", rubricId: "rubric-1", criterionId: "c1", points: 1 }, now))
+      .rejects.toThrow("확정된 채점표입니다.");
+    expect(repo.saveCell).not.toHaveBeenCalled();
+  });
+
   it("확정된 채점표는 메모도 거부한다", async () => {
     const base = await repository().findAssignment("adv-1", "t");
     const rubrics = base.rubrics.map((rubric: { id: string }) => ({ ...rubric, finalizedAt: new Date("2026-10-02T00:00:00Z") }));
