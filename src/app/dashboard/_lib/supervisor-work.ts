@@ -9,7 +9,7 @@ export type SupervisorWorkItem = {
   projectTitle: string;
   /** 보고서는 검토 창이 열린 채로, 채점은 평가 탭으로. */
   href: string;
-  /** 보고서는 제출 시각(오래 기다린 것부터), 채점은 채점 마감. */
+  /** 보고서는 제출 시각(오래 기다린 것부터), 채점과 심사는 채점 마감. */
   at: Date;
 };
 

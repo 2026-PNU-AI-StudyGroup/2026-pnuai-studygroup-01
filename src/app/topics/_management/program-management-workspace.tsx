@@ -377,12 +377,12 @@ export async function ProgramManagementWorkspace({
     const rubrics: RubricRow[] = rubricRecords.map(({ evaluations, advisorEvaluations, ...rubric }) => ({ ...rubric, scoreCount: evaluations.reduce((sum, evaluation) => sum + evaluation._count.scores, 0) + advisorEvaluations.reduce((sum, evaluation) => sum + evaluation._count.scores, 0) }));
     content = (
       <WorkCard id="rubric-title" title="채점표" count={<>{rubrics.length}<UiText>{"개"}</UiText></>}>
-        <div className="px-5 pb-5"><RubricManager programId={program.id} divisions={divisions} rubrics={rubrics} /></div>
+        <div className="px-5 pb-5"><RubricManager programId={program.id} divisions={divisions} rubrics={rubrics} showSheetLinks={actor.role === "ADMIN"} /></div>
       </WorkCard>
     );
   } else if (tab === "results") {
     const [scoreboard, weight] = await Promise.all([
-      programScoreboard(prisma, program.id),
+      programScoreboard(prisma, program.id, { id: actor.id, isAdmin: actor.role === "ADMIN" }),
       prisma.projectProgram.findUnique({ where: { id: program.id }, select: { scoreboardStaffWeight: true, archiveAwardFirst: true } }),
     ]);
     content = <ProgramScoreboardPanel programId={program.id} programName={program.name} rows={scoreboard} staffWeight={weight?.scoreboardStaffWeight ?? 50} archiveAwardFirst={weight?.archiveAwardFirst ?? true} />;
@@ -408,7 +408,7 @@ export async function ProgramManagementWorkspace({
       listProgramAdvisors(prisma, program.id),
       prisma.user.findMany({ where: { role: { in: ["PROFESSOR", "ADMIN"] }, accountStatus: "ACTIVE", isTestAccount: false }, orderBy: [{ role: "desc" }, { name: "asc" }], select: { id: true, name: true, email: true, role: true } }),
       prisma.programJudge.findMany({ where: { programId: program.id }, select: { userId: true } }),
-      programScoreboard(prisma, program.id),
+      programScoreboard(prisma, program.id, { id: actor.id, isAdmin: actor.role === "ADMIN" }),
     ]);
     const judgeIds = new Set(judges.map(({ userId }) => userId));
     const judgeCandidates: ProgramJudgeCandidate[] = judgeUsers.map((user) => ({ ...user, role: user.role === "ADMIN" ? "ADMIN" : "PROFESSOR", assigned: judgeIds.has(user.id) }));

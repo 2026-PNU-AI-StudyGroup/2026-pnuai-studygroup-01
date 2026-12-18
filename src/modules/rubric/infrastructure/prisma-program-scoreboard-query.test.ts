@@ -82,6 +82,14 @@ describe("programScoreboard", () => {
     expect(row.advisorProgress).toEqual({ complete: 1, assigned: 3 });
   });
 
+  it("관리자가 고친 합계는 위원 합계와 평균에 쓰고 완료로 본다", async () => {
+    const adjusted = { ...team, advisorEvaluations: [{ advisorId: "adv-2", rubricId: "r-common", adjustedTotal: 60, scores: [] }, { advisorId: "adv-2", rubricId: "r-division", adjustedTotal: 20, scores: [] }] };
+    const [row] = await programScoreboard(clientWith([adjusted], []), "program-1");
+
+    expect(row.advisorScores[1]).toMatchObject({ advisorId: "adv-2", total: 80, scoredRubrics: 2, complete: true });
+    expect(row.advisorAverage).toBe(80);
+  });
+
   it("심사위원이 아닌 사람의 점수는 집계에서 뺀다", async () => {
     const [row] = await programScoreboard(clientWith([team], []), "program-1");
 
@@ -112,6 +120,22 @@ describe("programScoreboard", () => {
     expect(row.staffTotal).toBeNull();
     expect(row.advisorAverage).toBeNull();
     expect(row.staffScorerNames).toEqual([]);
+  });
+
+  it("보는 사람이 심사위원이면 채점 중인 채점표의 위원 점수를 조회 결과에서 뺀다", async () => {
+    const now = new Date("2026-12-18T00:00:00Z");
+    const scoring = { ...common, gradingDueAt: new Date("2026-12-19T00:00:00Z"), finalizedAt: null };
+    const closed = { ...division, gradingDueAt: new Date("2026-12-17T00:00:00Z"), finalizedAt: null };
+    const judgedTeam = { ...team, rubricEvaluations: [{ ...team.rubricEvaluations[0], rubric: scoring }, { ...team.rubricEvaluations[1], rubric: closed }] };
+    const client = clientWith([judgedTeam], []);
+    vi.mocked(client.projectProgram.findUnique).mockResolvedValue({ ...panel, endsAt: new Date("2027-01-01T00:00:00Z") } as never);
+
+    const [asJudge] = await programScoreboard(client, "program-1", { id: "adv-1", isAdmin: true }, now);
+    expect(asJudge.advisorScores.map((cell) => [cell.advisorId, cell.total])).toEqual([["adv-1", 20], ["adv-2", 0], ["adv-3", 0]]);
+    expect(JSON.stringify(asJudge)).not.toContain("45");
+
+    const [asAdmin] = await programScoreboard(client, "program-1", { id: "admin-1", isAdmin: true }, now);
+    expect(asAdmin.advisorScores.find((cell) => cell.advisorId === "adv-2")?.total).toBe(45);
   });
 
   it("공개된 프로젝트의 확정된 팀만, 보관하지 않은 채점표만 센다", async () => {

@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { ProjectRepositoryCallout, ServiceLinkButton } from "@/app/_components/project-link-buttons";
 import { AdvisorFeedbackForm } from "@/app/advisor/_components/advisor-feedback-form";
 import { AdvisorScoringForm } from "@/app/advisor/_components/advisor-scoring-form";
+import { scoringPhase } from "@/modules/advisor/domain/scoring-phase";
 import { findAdvisorReview, findAssignedProject, listAssignedProjects, nextAssignedProject, reviewProgress } from "@/modules/advisor/infrastructure/prisma-advisor-workspace-query";
 import { ProjectMediaCarousel } from "@/app/_components/project-media-carousel";
 import { buildShowcaseMedia, ProjectArtifactSection } from "@/app/_components/project-showcase-sections";
@@ -47,7 +48,7 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
   const showcase = topic.team ? buildShowcaseMedia({ artifacts: showcaseArtifacts, title: topic.title, thumbnailPath: topic.thumbnailPath, posterPath: topic.posterPath }) : null;
   const rubrics = review?.rubrics ?? [];
   // 한 번이라도 저장한 채점표는 항목마다 점수가 들어 있다(빈 칸은 저장되지 않는다).
-  const savedCount = rubrics.filter(({ criteria }) => criteria.some(({ points }) => points !== null)).length;
+  const savedCount = rubrics.filter(({ criteria }) => criteria.every(({ points }) => points !== null)).length;
   const nextDue = rubrics.map(({ gradingDueAt }) => gradingDueAt).filter((due) => due >= now).sort((a, b) => a.getTime() - b.getTime())[0];
   const dueDays = nextDue ? daysUntil(nextDue, now) : null;
   const programEnded = now > topic.program.endsAt;
@@ -142,7 +143,9 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
                   title={rubric.title}
                   dueAt={rubric.gradingDueAt}
                   criteria={rubric.criteria}
-                  readOnly={now > rubric.gradingDueAt}
+                  finalized={Boolean(rubric.finalizedAt)}
+                  submitted={rubric.submitted}
+                  readOnly={scoringPhase(rubric, topic.program.endsAt, now) !== "SCORING" || rubric.submitted}
                   next={nextStep}
                 />
               )) : (

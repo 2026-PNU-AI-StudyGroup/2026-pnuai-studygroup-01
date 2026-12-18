@@ -5,6 +5,9 @@ import { monthDay, WorkspacePageHeader } from "@/app/projects/[projectId]/_compo
 import { cardClass, CardHead, daysLabel, daysUntil, Pill, type PillTone } from "@/modules/project-program/ui/work-screen";
 import { loadActiveTeamWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
+import { judgedProgramWhere } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
+import { judgeTotal } from "@/modules/advisor/domain/judge-total";
+import { canSeeOtherJudges, scoringPhase } from "@/modules/advisor/domain/scoring-phase";
 import { canTeamMemberViewEvaluation, isEvaluationComplete } from "@/modules/rubric/domain/rubric-policy";
 import { UiDate, UiText } from "@/modules/translation/ui/i18n-provider";
 import { LocalizedMarkdown } from "@/modules/translation/ui/localized-markdown";
@@ -34,10 +37,18 @@ export default async function TeamEvaluationsPage({ params }: { params: Promise<
     select: {
       id: true,
       legacyMemberVisible: true,
-      rubric: { select: { title: true, gradingDueAt: true, audience: true, archivedAt: true, legacy: true, criteria: { orderBy: { position: "asc" }, select: { id: true, label: true, maxPoints: true } } } },
+      rubric: { select: { id: true, finalizedAt: true, title: true, gradingDueAt: true, audience: true, archivedAt: true, legacy: true, criteria: { orderBy: { position: "asc" }, select: { id: true, label: true, maxPoints: true } } } },
       scores: { select: { criterionId: true, points: true, scoredByName: true, updatedAt: true } },
     },
   });
+  // 채점 중인 채점표는 심사위원을 겸한 사람에게 다른 위원 점수를 조회 단계부터 뺀다.
+  const [program, isJudge] = isStaff ? await Promise.all([
+    prisma.topic.findUnique({ where: { id: workspace.topicId }, select: { program: { select: { endsAt: true } } } }),
+    prisma.topic.count({ where: { id: workspace.topicId, program: judgedProgramWhere(actor.id) } }).then((count) => count > 0),
+  ]) : [null, false];
+  const hiddenRubricIds = isJudge && program?.program ? records
+    .filter((record) => !canSeeOtherJudges(scoringPhase(record.rubric, program.program.endsAt, now), { isJudge, isAdmin: actor.role === "ADMIN" }))
+    .map((record) => record.rubric.id) : [];
   const [advisorFeedback, advisorEvaluations] = await Promise.all([
     prisma.advisorFeedback.findMany({
       where: { projectTeamId: workspace.id },
@@ -45,8 +56,8 @@ export default async function TeamEvaluationsPage({ params }: { params: Promise<
       select: { id: true, body: true, createdAt: true, advisor: { select: { name: true } } },
     }),
     isStaff ? prisma.advisorEvaluation.findMany({
-      where: { projectTeamId: workspace.id },
-      select: { id: true, advisor: { select: { name: true } }, scores: { select: { points: true } } },
+      where: { projectTeamId: workspace.id, rubricId: { notIn: hiddenRubricIds } },
+      select: { id: true, advisor: { select: { name: true } }, adjustedTotal: true, scores: { select: { points: true } } },
     }) : Promise.resolve([]),
   ]);
   const evaluations = records.map((record) => {
@@ -166,7 +177,7 @@ export default async function TeamEvaluationsPage({ params }: { params: Promise<
                   {advisorEvaluations.map((evaluation) => (
                     <li key={evaluation.id} className="flex min-h-10 items-center justify-between gap-3 border-t border-[var(--line)] px-5">
                       <span className="min-w-0 truncate text-[var(--ink)]"><UiText>{evaluation.advisor.name}</UiText></span>
-                      <span className="font-medium tabular-nums text-[var(--ink)]">{evaluation.scores.reduce((sum, score) => sum + score.points, 0)}</span>
+                      <span className="font-medium tabular-nums text-[var(--ink)]">{judgeTotal(evaluation.scores.map((score) => score.points), evaluation.adjustedTotal)}</span>
                     </li>
                   ))}
                 </ul>

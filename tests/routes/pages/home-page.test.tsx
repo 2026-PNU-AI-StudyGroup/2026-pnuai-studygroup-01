@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { getCurrentActorMock, redirectMock, findUnique, membershipCount } = vi.hoisted(() => ({
+const { getCurrentActorMock, redirectMock, findUnique, membershipCount, findTodaySheetPath } = vi.hoisted(() => ({
+  findTodaySheetPath: vi.fn(),
   getCurrentActorMock: vi.fn(),
   redirectMock: vi.fn(),
   findUnique: vi.fn(),
@@ -10,6 +11,10 @@ const { getCurrentActorMock, redirectMock, findUnique, membershipCount } = vi.ho
 
 vi.mock("@/modules/identity/infrastructure/current-actor", () => ({
   getCurrentActor: getCurrentActorMock,
+}));
+vi.mock("@/modules/advisor/infrastructure/prisma-advisor-landing-query", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/modules/advisor/infrastructure/prisma-advisor-landing-query")>()),
+  findTodaySheetPath,
 }));
 vi.mock("next/navigation", () => ({ redirect: redirectMock }));
 // next/font 는 빌드할 때 바뀌는 호출이라 테스트에서는 빈 글꼴로 갈음한다.
@@ -25,6 +30,7 @@ describe("Home", () => {
     getCurrentActorMock.mockReset();
     redirectMock.mockReset();
     findUnique.mockReset();
+    findTodaySheetPath.mockReset().mockResolvedValue(null);
   });
 
   afterEach(() => vi.unstubAllEnvs());
@@ -80,6 +86,22 @@ describe("Home", () => {
     expect(await landingFor("ADMIN", { next: "/projects/p1/reports" })).toBe("/projects/p1/reports");
     redirectMock.mockReset();
     expect(await landingFor("ADMIN", { next: "//evil.com" })).toBe("/topics");
+  });
+
+  it("오늘 채점 시트가 있으면 교수, 외부 심사위원, 관리자 모두 그리로 보낸다", async () => {
+    findTodaySheetPath.mockResolvedValue("/advisor/sheet/r1");
+    for (const role of ["PROFESSOR", "ADVISOR", "ADMIN"]) {
+      redirectMock.mockReset();
+      expect(await landingFor(role)).toBe("/advisor/sheet/r1");
+    }
+  });
+
+  it("학생은 시트를 찾지 않고, 가려던 화면이 있으면 그게 먼저다", async () => {
+    findTodaySheetPath.mockResolvedValue("/advisor/sheet/r1");
+    expect(await landingFor("STUDENT")).toBe("/topics");
+    expect(findTodaySheetPath).not.toHaveBeenCalled();
+    redirectMock.mockReset();
+    expect(await landingFor("PROFESSOR", { next: "/projects/p1/reports" })).toBe("/projects/p1/reports");
   });
 
   it("명시적으로 허용한 목 인증 배포에서는 Google 로그인을 비활성화한다", async () => {

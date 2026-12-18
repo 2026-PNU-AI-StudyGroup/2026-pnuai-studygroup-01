@@ -214,6 +214,8 @@ enum AuditAction {
   PROGRAM_RUBRIC_CREATED
   PROGRAM_RUBRIC_UPDATED
   PROGRAM_RUBRIC_ARCHIVED
+  PROGRAM_RUBRIC_FINALIZED
+  PROGRAM_RUBRIC_REOPENED
   PROGRAM_DIVISION_RUBRIC_MODE_CHANGED
   ADVISOR_REGISTERED
   TEST_ACCOUNT_CREATED
@@ -376,6 +378,7 @@ model User {
   projectAdvisors                    ProjectAdvisor[]                    @relation("ProjectAdvisorUser")
   grantedProjectAdvisors             ProjectAdvisor[]                    @relation("ProjectAdvisorGrantor")
   advisorEvaluations                 AdvisorEvaluation[]
+  judgeRubricSubmissions             JudgeRubricSubmission[]
   advisorFeedbacks                   AdvisorFeedback[]
   managedPrograms                    ProgramManager[]
   judgedPrograms                     ProgramJudge[]                      @relation("ProgramJudgeUser")
@@ -615,15 +618,15 @@ model AuditLog {
 }
 
 model Session {
-  id        String   @id
-  expiresAt DateTime
-  token     String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?
-  userAgent String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                 String              @id
+  expiresAt          DateTime
+  token              String              @unique
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  ipAddress          String?
+  userAgent          String?
+  userId             String
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   oauthRefreshTokens OauthRefreshToken[]
   oauthAccessTokens  OauthAccessToken[]
 
@@ -789,6 +792,8 @@ model RubricDefinition {
   position           Int                           @default(0)
   audience           RubricAudience                @default(STAFF_ONLY)
   archivedAt         DateTime?
+  // 관리자가 점수를 확정한 시각. 있으면 점수 기록이 닫힌다
+  finalizedAt        DateTime?
   legacy             Boolean                       @default(false)
   createdAt          DateTime                      @default(now())
   updatedAt          DateTime                      @updatedAt
@@ -797,6 +802,7 @@ model RubricDefinition {
   criteria           RubricCriterion[]
   evaluations        ProjectTeamRubricEvaluation[]
   advisorEvaluations AdvisorEvaluation[]
+  judgeSubmissions   JudgeRubricSubmission[]
 
   @@unique([id, programId])
   @@index([programId, divisionId, archivedAt, position])
@@ -1052,6 +1058,10 @@ model AdvisorEvaluation {
   projectTeamId String
   advisorId     String
   rubricId      String
+  // 심사위원이 채점 시트에 남기는 메모(500자까지)
+  note          String?
+  // 관리자가 회의 뒤 고친 위원 합계. 비면 항목 점수 합
+  adjustedTotal Int?
   createdAt     DateTime         @default(now())
   projectTeam   ProjectTeam      @relation(fields: [projectTeamId], references: [id], onDelete: Cascade)
   advisor       User             @relation(fields: [advisorId], references: [id], onDelete: Cascade)
@@ -1074,6 +1084,19 @@ model AdvisorScore {
 
   @@unique([evaluationId, criterionId])
   @@map("advisor_score")
+}
+
+// 심사위원이 채점표를 최종 제출한 기록. 있으면 그 위원은 더 저장할 수 없다. 제출 취소는 행 삭제
+model JudgeRubricSubmission {
+  id          String           @id @default(uuid())
+  rubricId    String
+  judgeId     String
+  submittedAt DateTime         @default(now())
+  rubric      RubricDefinition @relation(fields: [rubricId], references: [id], onDelete: Cascade)
+  judge       User             @relation(fields: [judgeId], references: [id], onDelete: Cascade)
+
+  @@unique([rubricId, judgeId])
+  @@map("judge_rubric_submission")
 }
 
 model AdvisorFeedback {
