@@ -225,7 +225,7 @@ async function main() {
             managerId: IMPORTER_ID,
             title: team.title,
             description: team.summary,
-            capacity: team.members.length,
+            capacity: Math.max(1, team.members.length), // 명단 없는 팀도 있다. 0 이면 topic_capacity_positive 에 걸린다
             status: "ACTIVE",
             publishedAt: startsAt,
             recruitmentEnabled: false,
