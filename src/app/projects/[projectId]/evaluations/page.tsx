@@ -6,6 +6,7 @@ import { cardClass, CardHead, daysLabel, daysUntil, Pill, type PillTone } from "
 import { loadActiveTeamWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
 import { judgedProgramWhere } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
+import { judgeTotal } from "@/modules/advisor/domain/judge-total";
 import { canSeeOtherJudges, scoringPhase } from "@/modules/advisor/domain/scoring-phase";
 import { canTeamMemberViewEvaluation, isEvaluationComplete } from "@/modules/rubric/domain/rubric-policy";
 import { UiDate, UiText } from "@/modules/translation/ui/i18n-provider";
@@ -56,7 +57,7 @@ export default async function TeamEvaluationsPage({ params }: { params: Promise<
     }),
     isStaff ? prisma.advisorEvaluation.findMany({
       where: { projectTeamId: workspace.id, rubricId: { notIn: hiddenRubricIds } },
-      select: { id: true, advisor: { select: { name: true } }, scores: { select: { points: true } } },
+      select: { id: true, advisor: { select: { name: true } }, adjustedTotal: true, scores: { select: { points: true } } },
     }) : Promise.resolve([]),
   ]);
   const evaluations = records.map((record) => {
@@ -176,7 +177,7 @@ export default async function TeamEvaluationsPage({ params }: { params: Promise<
                   {advisorEvaluations.map((evaluation) => (
                     <li key={evaluation.id} className="flex min-h-10 items-center justify-between gap-3 border-t border-[var(--line)] px-5">
                       <span className="min-w-0 truncate text-[var(--ink)]"><UiText>{evaluation.advisor.name}</UiText></span>
-                      <span className="font-medium tabular-nums text-[var(--ink)]">{evaluation.scores.reduce((sum, score) => sum + score.points, 0)}</span>
+                      <span className="font-medium tabular-nums text-[var(--ink)]">{judgeTotal(evaluation.scores.map((score) => score.points), evaluation.adjustedTotal)}</span>
                     </li>
                   ))}
                 </ul>

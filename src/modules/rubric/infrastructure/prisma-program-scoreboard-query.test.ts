@@ -82,6 +82,14 @@ describe("programScoreboard", () => {
     expect(row.advisorProgress).toEqual({ complete: 1, assigned: 3 });
   });
 
+  it("관리자가 고친 합계는 위원 합계와 평균에 쓰고 완료로 본다", async () => {
+    const adjusted = { ...team, advisorEvaluations: [{ advisorId: "adv-2", rubricId: "r-common", adjustedTotal: 60, scores: [] }, { advisorId: "adv-2", rubricId: "r-division", adjustedTotal: 20, scores: [] }] };
+    const [row] = await programScoreboard(clientWith([adjusted], []), "program-1");
+
+    expect(row.advisorScores[1]).toMatchObject({ advisorId: "adv-2", total: 80, scoredRubrics: 2, complete: true });
+    expect(row.advisorAverage).toBe(80);
+  });
+
   it("심사위원이 아닌 사람의 점수는 집계에서 뺀다", async () => {
     const [row] = await programScoreboard(clientWith([team], []), "program-1");
 

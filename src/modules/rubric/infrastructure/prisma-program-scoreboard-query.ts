@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
+import { judgeTotal } from "@/modules/advisor/domain/judge-total";
 
 export type AdvisorScoreCell = {
   advisorId: string;
@@ -85,7 +86,7 @@ export async function programScoreboard(
         },
         advisorEvaluations: {
           where: { rubric: { archivedAt: null, legacy: false } },
-          select: { advisorId: true, rubricId: true, scores: { select: { points: true } } },
+          select: { advisorId: true, rubricId: true, adjustedTotal: true, scores: { select: { points: true } } },
         },
       },
     }),
@@ -130,13 +131,14 @@ export async function programScoreboard(
     // 평균에서 가중되지 않는다.
     const advisorScores: AdvisorScoreCell[] = judgePanel.map(({ userId, user, internal }) => {
       const evaluations = team.advisorEvaluations.filter((evaluation) => evaluation.advisorId === userId && criteriaCount.has(evaluation.rubricId));
-      const done = evaluations.filter((evaluation) => isComplete(evaluation.rubricId, evaluation.scores.length)).length;
+      // 관리자가 합계를 고친 평가는 항목이 비어 있어도 끝난 것으로 본다.
+      const done = evaluations.filter((evaluation) => evaluation.adjustedTotal !== null || isComplete(evaluation.rubricId, evaluation.scores.length)).length;
       return {
         advisorId: userId,
         advisorName: user.name,
         advisorEmail: user.email,
         internal,
-        total: evaluations.reduce((sum, evaluation) => sum + evaluation.scores.reduce((subtotal, score) => subtotal + score.points, 0), 0),
+        total: evaluations.reduce((sum, evaluation) => sum + judgeTotal(evaluation.scores.map((score) => score.points), evaluation.adjustedTotal), 0),
         scoredRubrics: done,
         complete: criteriaCount.size > 0 && done === criteriaCount.size,
       };

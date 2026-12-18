@@ -35,7 +35,7 @@ describe("TeamEvaluationsPage 외부 심사위원 점수", () => {
     db.topic.count.mockResolvedValue(1);
     // where 의 rubricId notIn 을 실제 조회처럼 적용한다
     db.advisorEvaluation.findMany.mockImplementation(async ({ where }: { where: { rubricId: { notIn: string[] } } }) =>
-      where.rubricId.notIn.includes("r1") ? [] : [{ id: "a1", advisor: { name: "외부위원" }, scores: [{ points: 7 }] }]);
+      where.rubricId.notIn.includes("r1") ? [] : [{ id: "a1", advisor: { name: "외부위원" }, scores: [{ points: 7 }], adjustedTotal: 9 }]);
   });
   afterEach(() => { vi.useRealTimers(); });
 
@@ -49,5 +49,6 @@ describe("TeamEvaluationsPage 외부 심사위원 점수", () => {
     vi.setSystemTime(new Date("2026-12-11T00:00:00Z"));
     render(await TeamEvaluationsPage({ params: Promise.resolve({ projectId: "topic-1" }) }));
     expect(screen.getByText("외부 심사위원 점수")).toBeTruthy();
+    expect(screen.getByText("9")).toBeTruthy();
   });
 });
