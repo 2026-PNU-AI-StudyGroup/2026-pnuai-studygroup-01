@@ -289,7 +289,7 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, edi
         </UiOl>
       ) : null}
 
-      {notice?.kind === "saved" ? (
+      {notice?.kind === "saved" && !submittedAt ? (
         <p role="status" className="rounded-[var(--radius-panel)] bg-[var(--success-subtle)] px-3.5 py-2.5 text-sm text-[#14532d]">
           <UiText>{"저장했습니다"}</UiText>{" · "}
           {notice.empty ? (

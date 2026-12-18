@@ -214,6 +214,12 @@ describe("ScoringSheetTable", () => {
       fireEvent.click(saveButton());
       await waitFor(() => expect(currentStep()).toContain("최종 제출"));
       expect(submitButton()).toBeEnabled();
+      expect(screen.getByText(/저장했습니다/)).toBeInTheDocument();
+
+      fireEvent.click(submitButton());
+      fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "최종 제출" }));
+      expect(await screen.findByText("심사가 완료되었습니다")).toBeInTheDocument();
+      expect(screen.queryByText(/저장했습니다/)).not.toBeInTheDocument();
     });
 
     it("확인하면 제출하고 완료 화면을 보인다", async () => {
