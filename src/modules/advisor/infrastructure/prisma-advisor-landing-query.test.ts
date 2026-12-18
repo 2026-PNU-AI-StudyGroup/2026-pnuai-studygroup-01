@@ -4,6 +4,8 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import {
   advisorProgramHref,
   findAdvisorLandingPath,
+  findJudgeSheetPath,
+  findTodaySheetPath,
   hasJudgingProjects,
 } from "@/modules/advisor/infrastructure/prisma-advisor-landing-query";
 
@@ -71,5 +73,55 @@ describe("hasJudgingProjects", () => {
 describe("advisorProgramHref", () => {
   it("주소에 들어갈 수 없는 문자를 흘려보내지 않는다", () => {
     expect(advisorProgramHref("a b&c")).toBe("/topics?programId=a%20b%26c");
+  });
+});
+
+function rubricClient(...results: Array<{ id: string } | null>) {
+  const findFirst = vi.fn();
+  for (const result of results) findFirst.mockResolvedValueOnce(result);
+  return { client: { rubricDefinition: { findFirst } } as unknown as PrismaClient, findFirst };
+}
+
+describe("findTodaySheetPath", () => {
+  it("오늘(한국 시간) 마감 전 구간만 찾아 그 시트 경로를 준다", async () => {
+    const { client, findFirst } = rubricClient({ id: "r1" });
+
+    // 2026-12-18 10:00 KST
+    await expect(findTodaySheetPath(client, "j1", new Date("2026-12-18T01:00:00Z"))).resolves.toBe("/advisor/sheet/r1");
+    const { where, orderBy } = findFirst.mock.calls[0][0];
+    expect(where.finalizedAt).toBeNull();
+    expect(where.gradingDueAt).toEqual({ gte: new Date("2026-12-18T01:00:00Z"), lt: new Date("2026-12-18T15:00:00Z") });
+    expect(orderBy).toEqual({ gradingDueAt: "asc" });
+  });
+
+  it("한국 시간 자정을 넘기면 다음 날 구간으로 본다", async () => {
+    const { client, findFirst } = rubricClient({ id: "r2" });
+
+    // UTC 15:30 = KST 00:30 다음 날
+    await findTodaySheetPath(client, "j1", new Date("2026-12-18T15:30:00Z"));
+    expect(findFirst.mock.calls[0][0].where.gradingDueAt.lt).toEqual(new Date("2026-12-19T15:00:00Z"));
+  });
+
+  it("오늘 마감인 채점표가 없으면 null", async () => {
+    const { client } = rubricClient(null);
+
+    await expect(findTodaySheetPath(client, "j1", new Date())).resolves.toBeNull();
+  });
+});
+
+describe("findJudgeSheetPath", () => {
+  it("마감 전 채점표가 있으면 가장 이른 것", async () => {
+    const { client, findFirst } = rubricClient({ id: "r1" });
+
+    await expect(findJudgeSheetPath(client, "j1", new Date())).resolves.toBe("/advisor/sheet/r1");
+    expect(findFirst).toHaveBeenCalledTimes(1);
+  });
+
+  it("없으면 마감이 가장 최근인 채점표, 그것도 없으면 null", async () => {
+    const { client, findFirst } = rubricClient(null, { id: "old" });
+    await expect(findJudgeSheetPath(client, "j1", new Date())).resolves.toBe("/advisor/sheet/old");
+    expect(findFirst.mock.calls[1][0].orderBy).toEqual({ gradingDueAt: "desc" });
+
+    await expect(findJudgeSheetPath(rubricClient(null, null).client, "j1", new Date())).resolves.toBeNull();
   });
 });

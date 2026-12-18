@@ -5,9 +5,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 
-import { JudgeTaskCard } from "@/app/_components/judge-task-card";
-import { nextJudgeTask } from "@/modules/advisor/domain/judge-task";
-import { listJudgeRubrics } from "@/modules/advisor/infrastructure/prisma-scoring-sheet-query";
 import { ProjectDashboardHero } from "@/app/dashboard/_components/project-dashboard-hero";
 import { ProjectDashboardSidebar } from "@/app/dashboard/_components/project-dashboard-sidebar";
 import { ProjectApplicationList } from "@/app/dashboard/_components/project-application-list";
@@ -185,12 +182,7 @@ export default async function DashboardPage({
     <UiText>{"진행 중인 프로젝트에 남은 마감이 없습니다."}</UiText>
   ) : undefined;
   // 교수와 조교는 학생 마감보다 내가 할 검토와 채점이 먼저다.
-  const judged = student ? [] : await listJudgeRubrics(prisma, actor.id, now);
-  const judgeCards = judged.flatMap((program) => {
-    const task = nextJudgeTask(program.rubrics, now);
-    return task.kind === "FINISHED" || task.kind === "UPCOMING" ? [] : [{ programId: program.programId, programName: program.programName, task }];
-  });
-  const supervisorWork = student ? [] : await listSupervisorWork(actor, now, judged);
+  const supervisorWork = student ? [] : await listSupervisorWork(actor, now);
   const reviewCount = supervisorWork.filter(({ kind }) => kind === "REPORT_REVIEW").length;
   const scoringCount = supervisorWork.length - reviewCount;
   const firstWork = supervisorWork[0];
@@ -230,7 +222,6 @@ export default async function DashboardPage({
   return (
     <AppShell role={signedIn.role} userId={actor.id} userName={actor.name} currentPath="/dashboard" panel={<ProjectDashboardSidebar counts={counts} selectedView={view} student={actor.role === "STUDENT"} />}>
       <ProjectDashboardFrame role={actor.role} finding={workFinding ?? finding} primaryAction={primaryAction}>
-          {judgeCards.map(({ programId, programName, task }) => <JudgeTaskCard key={programId} programName={programName} task={task} />)}
           {supervisorWork.length && (view === "all" || view === "active") ? <SupervisorWorkList items={supervisorWork} now={now} /> : null}
           {(view === "all" || view === "active") && (liveTeamIds.length > 0 || invitationCount > 0) ? (
             <div className="@container">

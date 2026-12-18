@@ -1,9 +1,9 @@
 import type { PrismaClient } from "@/generated/prisma/client";
-import { scoringPhase } from "@/modules/advisor/domain/scoring-phase";
-import type { JudgeRubricStatus } from "@/modules/advisor/domain/judge-task";
+import { scoringPhase, type ScoringPhase } from "@/modules/advisor/domain/scoring-phase";
 import { judgedProgramWhere } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
 import type { ScoringSheet } from "@/modules/advisor/domain/sheet-summary";
 
+export type JudgeRubricStatus = { rubricId: string; title: string; gradingDueAt: Date; phase: ScoringPhase; totalTeams: number; completeTeams: number; filledCells: number };
 export type { ScoringSheet, SheetCell } from "@/modules/advisor/domain/sheet-summary";
 
 /** 심사위원 본인의 시트. 다른 위원 점수는 읽지 않는다. 그 프로그램 심사위원이 아니면(관리자도) null. */

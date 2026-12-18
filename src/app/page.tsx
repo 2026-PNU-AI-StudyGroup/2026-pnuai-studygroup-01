@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { SignInLanding } from "@/app/_components/sign-in-landing";
 import { digestPublicArchive, type PublicArchiveDigest } from "@/app/_components/landing-archive";
-import { findAdvisorLandingPath } from "@/modules/advisor/infrastructure/prisma-advisor-landing-query";
+import { findAdvisorLandingPath, findTodaySheetPath } from "@/modules/advisor/infrastructure/prisma-advisor-landing-query";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { isDevelopmentMockAuthEnabled } from "@/modules/identity/infrastructure/development-mock-auth";
 import { listProgramCategoryOrder } from "@/modules/project-program/infrastructure/prisma-program-category-order-repository";
@@ -40,6 +40,11 @@ export default async function Home({
     // 메일 링크처럼 가려던 화면이 있으면 그리로 돌려보낸다.
     const next = safeNextPath(params?.next);
     if (next) redirect(next);
+    // 심사날에는 학생이 아닌 심사위원을 오늘 채점 시트로 바로 보낸다.
+    if (actor.role !== "STUDENT") {
+      const sheet = await findTodaySheetPath(prisma, actor.id, new Date());
+      if (sheet) redirect(sheet);
+    }
     if (actor.role === "ADVISOR") redirect(await findAdvisorLandingPath(prisma, actor.id));
     // 교수와 진행 중인 팀이 있는 학생은 할 일이 모인 화면부터 본다.
     if (actor.role === "PROFESSOR") redirect("/dashboard");

@@ -37,7 +37,7 @@ type NavigationItem = {
 
 function navigationFor(role: UserRole, locale: SiteLocale, judging = false, professorAccess = false): NavigationItem[] {
   // 심사위원(교수, 관리자, 외부)은 채점이 가장 먼저 할 일이라 메뉴 맨 위에 따로 둔다.
-  const judge: NavigationItem[] = judging ? [{ href: "/advisor", label: locale === "ko" ? "심사" : "Judging", icon: "approval" }] : [];
+  const judge: NavigationItem[] = judging ? [{ href: "/advisor/sheet", activePath: "/advisor", label: locale === "ko" ? "심사" : "Judging", icon: "approval" }] : [];
   const label = locale === "ko"
     ? {
         explore: "프로젝트 찾기",
