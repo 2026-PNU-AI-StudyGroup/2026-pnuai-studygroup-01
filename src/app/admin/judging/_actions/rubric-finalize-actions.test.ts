@@ -22,7 +22,7 @@ vi.mock("@/shared/infrastructure/database/prisma", () => {
   return { prisma: { $transaction: (run: (t: typeof tx) => unknown) => run(tx) } };
 });
 
-import { finalizeRubricAction, reopenRubricAction } from "@/app/advisor/_actions/rubric-finalize-actions";
+import { finalizeRubricAction, reopenRubricAction } from "@/app/admin/judging/_actions/rubric-finalize-actions";
 
 const rubricId = "11111111-1111-4111-8111-111111111111";
 const day = 24 * 60 * 60 * 1000;
@@ -61,7 +61,7 @@ describe("채점표 확정", () => {
     expect(await finalizeRubricAction(rubricId)).toEqual({ ok: true });
     expect(mocks.update).toHaveBeenCalledWith({ where: { id: rubricId }, data: { finalizedAt: expect.any(Date) } });
     expect(mocks.auditCreate).toHaveBeenCalledWith({ data: expect.objectContaining({ action: "PROGRAM_RUBRIC_FINALIZED", targetId: "p1" }) });
-    expect(mocks.revalidatePath).toHaveBeenCalledWith(`/advisor/sheet/${rubricId}`);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(`/admin/judging/${rubricId}`);
   });
 
   it("이미 확정됐으면 값을 바꾸지 않는다", async () => {

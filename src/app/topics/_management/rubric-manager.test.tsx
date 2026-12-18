@@ -27,12 +27,12 @@ const rubric = {
 };
 
 describe("RubricManager", () => {
-  it("관리자에게만 채점표마다 채점 시트 종합으로 가는 링크를 보인다", () => {
+  it("관리자에게만 채점표마다 심사 취합으로 가는 링크를 보인다", () => {
     const { rerender } = render(<RubricManager programId={programId} divisions={divisions} rubrics={[rubric]} showSheetLinks />);
-    expect(screen.getByRole("link", { name: "채점 시트" })).toHaveAttribute("href", `/advisor/sheet/${rubric.id}?tab=summary`);
+    expect(screen.getByRole("link", { name: "심사 취합" })).toHaveAttribute("href", `/admin/judging/${rubric.id}`);
 
     rerender(<RubricManager programId={programId} divisions={divisions} rubrics={[rubric]} />);
-    expect(screen.queryByRole("link", { name: "채점 시트" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "심사 취합" })).not.toBeInTheDocument();
   });
 
   it("생성 화면과 같은 빠른 추가 행, 요약 목록, 모달 편집 흐름을 사용한다", () => {

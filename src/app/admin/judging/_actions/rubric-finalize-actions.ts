@@ -49,7 +49,7 @@ async function changeFinalization(rubricId: string, mode: "finalize" | "reopen")
     });
     return { ok: true };
   });
-  if (result.ok) revalidatePath(`/advisor/sheet/${rubricId}`);
+  if (result.ok) revalidatePath(`/admin/judging/${rubricId}`);
   return result;
 }
 

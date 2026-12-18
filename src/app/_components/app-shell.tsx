@@ -49,6 +49,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false, prof
         mentoredProjects: "지도 현황",
         manageTopics: "주제 관리",
         manageOps: "운영 관리",
+        judgingResults: "심사 취합",
       }
     : {
         explore: "Explore",
@@ -60,6 +61,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false, prof
         mentoredProjects: "Advising",
         manageTopics: "Topic management",
         manageOps: "Operations",
+        judgingResults: "Judging results",
       };
   if (role === "STUDENT") {
     return [
@@ -79,6 +81,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false, prof
         { href: "/professor/topics", label: label.manageTopics, icon: "settings" as const },
       ] : []),
       { href: "/project-approvals", label: label.projectApprovals, icon: "approval" },
+      { href: "/admin/judging", label: label.judgingResults, icon: "approval" },
       { href: "/announcements", label: label.announcements, icon: "notice" },
       { href: "/admin/professors", activePath: "/admin", label: label.manageOps, icon: "settings" },
     ];
@@ -110,7 +113,8 @@ function isNavigationActive(item: NavigationItem, currentPath: string, role: Use
       isSectionActive("/teams", currentPath);
   }
   if (role === "ADMIN" && activePath === "/admin") {
-    return currentPath.startsWith("/admin/") ||
+    // 심사 취합은 따로 메뉴가 있어 운영 관리로 치지 않는다
+    return (currentPath.startsWith("/admin/") && !isSectionActive("/admin/judging", currentPath)) ||
       (!professorAccess && currentPath.startsWith("/professor/"));
   }
   if (activePath !== "/professor/topics") return isSectionActive(activePath, currentPath);

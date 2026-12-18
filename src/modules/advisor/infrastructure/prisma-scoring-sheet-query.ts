@@ -1,10 +1,36 @@
-import type { PrismaClient } from "@/generated/prisma/client";
+import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { scoringPhase, type ScoringPhase } from "@/modules/advisor/domain/scoring-phase";
 import { judgedProgramWhere } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
 import type { ScoringSheet } from "@/modules/advisor/domain/sheet-summary";
 
 export type JudgeRubricStatus = { rubricId: string; title: string; gradingDueAt: Date; phase: ScoringPhase; totalTeams: number; completeTeams: number; filledCells: number };
 export type { ScoringSheet, SheetCell } from "@/modules/advisor/domain/sheet-summary";
+
+// 심사위원 기준은 judgedProgramWhere 와 같다: 교수 권한을 잃은 지정, 거두거나 멈춘 초대는 뺀다
+export const programJudgesSelect = {
+  judges: { where: { user: { role: { in: ["PROFESSOR", "ADMIN"] }, accountStatus: "ACTIVE" } }, select: { user: { select: { id: true, name: true } } } },
+  advisorInvitations: { where: { revokedAt: null, suspendedAt: null }, select: { user: { select: { id: true, name: true } } } },
+} satisfies Prisma.ProjectProgramSelect;
+
+// 시트에 오르는 팀: 확정된 진행 중 팀 중 그 채점표 평가가 있는 팀
+export function sheetTeamWhere(programId: string, rubricId: string) {
+  return {
+    confirmedAt: { not: null },
+    project: { programId, status: "ACTIVE", author: { isTestAccount: false } },
+    rubricEvaluations: { some: { rubricId } },
+  } satisfies Prisma.ProjectTeamWhereInput;
+}
+
+/** 팀은 번호 순, 번호 없는 팀은 뒤에 이름 순. */
+export async function loadSheetTeams(client: PrismaClient, programId: string, rubricId: string) {
+  const teamRows = await client.projectTeam.findMany({
+    where: sheetTeamWhere(programId, rubricId),
+    select: { id: true, name: true, number: true, project: { select: { id: true, title: true } } },
+  });
+  return teamRows
+    .map((team) => ({ teamId: team.id, topicId: team.project.id, number: team.number, name: team.name, projectTitle: team.project.title }))
+    .sort((a, b) => (a.number === null) !== (b.number === null) ? (a.number === null ? 1 : -1) : (a.number ?? 0) - (b.number ?? 0) || a.name.localeCompare(b.name, "ko"));
+}
 
 /** 심사위원 본인의 시트. 다른 위원 점수는 읽지 않는다. 그 프로그램 심사위원이 아니면(관리자도) null. */
 export async function loadScoringSheet(
@@ -25,9 +51,7 @@ export async function loadScoringSheet(
           id: true,
           name: true,
           endsAt: true,
-          // 심사위원 기준은 judgedProgramWhere 와 같다: 교수 권한을 잃은 지정, 거두거나 멈춘 초대는 뺀다
-          judges: { where: { user: { role: { in: ["PROFESSOR", "ADMIN"] }, accountStatus: "ACTIVE" } }, select: { user: { select: { id: true, name: true } } } },
-          advisorInvitations: { where: { revokedAt: null, suspendedAt: null }, select: { user: { select: { id: true, name: true } } } },
+          ...programJudgesSelect,
         },
       },
     },
@@ -37,17 +61,7 @@ export async function loadScoringSheet(
   const { program } = rubric;
   if (![...program.judges, ...program.advisorInvitations].some(({ user }) => user.id === input.viewerId)) return null;
 
-  const teamRows = await client.projectTeam.findMany({
-    where: {
-      confirmedAt: { not: null },
-      project: { programId: program.id, status: "ACTIVE", author: { isTestAccount: false } },
-      rubricEvaluations: { some: { rubricId: rubric.id } },
-    },
-    select: { id: true, name: true, number: true, project: { select: { id: true, title: true } } },
-  });
-  const teams = teamRows
-    .map((team) => ({ teamId: team.id, topicId: team.project.id, number: team.number, name: team.name, projectTitle: team.project.title }))
-    .sort((a, b) => (a.number === null) !== (b.number === null) ? (a.number === null ? 1 : -1) : (a.number ?? 0) - (b.number ?? 0) || a.name.localeCompare(b.name, "ko"));
+  const teams = await loadSheetTeams(client, program.id, rubric.id);
 
   const evaluations = await client.advisorEvaluation.findMany({
     where: { rubricId: rubric.id, advisorId: input.viewerId, projectTeamId: { in: teams.map((team) => team.teamId) } },

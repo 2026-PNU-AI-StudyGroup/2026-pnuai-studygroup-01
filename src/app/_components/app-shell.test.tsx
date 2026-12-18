@@ -206,6 +206,7 @@ describe("AppShell", () => {
     expect([...screen.getByRole("navigation", { name: "주요 메뉴" }).querySelectorAll("a")].map((link) => link.textContent)).toEqual([
       "프로젝트 현황",
       "프로젝트 승인",
+      "심사 취합",
       "공지사항",
       "운영 관리",
     ]);
@@ -242,6 +243,13 @@ describe("AppShell", () => {
     const trail = within(screen.getByRole("navigation", { name: "현재 위치" }));
     expect(trail.queryByRole("link")).not.toBeInTheDocument();
     expect(trail.getByText("프로젝트 찾기")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("심사 취합 화면에서는 심사 취합만 현재 메뉴로 표시한다", async () => {
+    render(await AppShell({ role: "ADMIN", userId: "admin-1", userName: "테스트", currentPath: "/admin/judging", preferredLocale: "ko", children: <p>본문</p> }));
+
+    expect(primary().getByRole("link", { name: "심사 취합" })).toHaveAttribute("aria-current", "page");
+    expect(primary().getByRole("link", { name: "운영 관리" })).not.toHaveAttribute("aria-current");
   });
 
   it("관리자 업무 화면에서는 운영 관리만 현재 메뉴로 표시한다", async () => {

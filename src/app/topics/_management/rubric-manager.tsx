@@ -136,7 +136,7 @@ function RubricListItem({ programId, showSheetLink, rubric, scopeLabel, index, c
     <div className={builderStyles.itemSummary}>
       <div className={builderStyles.itemMeta}><strong>{rubric.title}</strong><span>{`${scopeLabel} · ${formatDate(rubric.gradingDueAt)} · ${audience} · 항목 ${rubric.criteria.length}개 / ${total}점${locked ? " · 구조 잠김" : ""}`}</span></div>
       <div className={builderStyles.summaryActions}>
-        {showSheetLink ? <Link href={`/advisor/sheet/${rubric.id}?tab=summary`} className={`button-secondary ${builderStyles.settingsButton}`}><UiText>{"채점 시트"}</UiText></Link> : null}
+        {showSheetLink ? <Link href={`/admin/judging/${rubric.id}`} className={`button-secondary ${builderStyles.settingsButton}`}><UiText>{"심사 취합"}</UiText></Link> : null}
         <button type="button" className={`button-secondary ${builderStyles.settingsButton}`} onClick={onEdit}><UiText>{"세부 설정"}</UiText></button>
         <RubricMove rubric={rubric} programId={programId} direction="up" disabled={locked || index === 0} />
         <RubricMove rubric={rubric} programId={programId} direction="down" disabled={locked || index === count - 1} />
