@@ -30,6 +30,9 @@ function clientWith() {
         { advisorId: "j1", projectTeamId: "t1", note: "내 메모", scores: [score("c1", 5)] },
       ]),
     },
+    judgeRubricSubmission: {
+      findUnique: vi.fn(async ({ where }: { where: { rubricId_judgeId: { judgeId: string } } }) => (where.rubricId_judgeId.judgeId === "j1" ? { submittedAt: before } : null)),
+    },
   } as unknown as PrismaClient;
 }
 const before = new Date("2026-12-01T00:00:00Z");
@@ -47,6 +50,11 @@ describe("loadScoringSheet", () => {
 
     expect(sheet?.phase).toBe("MEETING");
     expect(vi.mocked(client.advisorEvaluation.findMany).mock.calls[0][0]?.where?.advisorId).toBe("j1");
+  });
+
+  it("본인 제출 시각을 함께 준다", async () => {
+    expect((await load(clientWith(), "j1", before))?.submittedAt).toEqual(before);
+    expect((await load(clientWith(), "j2", before))?.submittedAt).toBeNull();
   });
 
   it("팀은 번호 순, 번호 없는 팀은 뒤에 이름 순", async () => {

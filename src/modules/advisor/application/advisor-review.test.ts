@@ -14,6 +14,7 @@ function repository(overrides = {}) {
       teamId: "team-1",
       scorable: true,
       programEndsAt,
+      submittedRubricIds: [],
       rubrics: [
         { id: "rubric-1", gradingDueAt, finalizedAt: null, criteria: [{ id: "c1", maxPoints: 30 }, { id: "c2", maxPoints: 70 }] },
         { id: "rubric-2", gradingDueAt: new Date("2026-08-01T00:00:00Z"), finalizedAt: null, criteria: [{ id: "d1", maxPoints: 50 }] },
@@ -21,6 +22,8 @@ function repository(overrides = {}) {
     }),
     saveScores: vi.fn().mockResolvedValue(true),
     saveSheet: vi.fn().mockResolvedValue(undefined),
+    findSheetProgress: vi.fn().mockResolvedValue({ gradingDueAt, finalizedAt: null, programEndsAt, complete: true, submitted: false }),
+    submitSheet: vi.fn().mockResolvedValue(undefined),
     addFeedback: vi.fn().mockResolvedValue(true),
     ...overrides,
   };
@@ -220,5 +223,51 @@ describe("AdvisorReviewService", () => {
     await expect(new AdvisorReviewService(repo).saveSheet(advisor, sheet({ cells: [cellA, { topicId: "other", criterionId: "c1", points: 1 }] }), now))
       .rejects.toThrow("심사하는 프로그램의 프로젝트가 아닙니다.");
     expect(repo.saveSheet).not.toHaveBeenCalled();
+  });
+
+  describe("최종 제출", () => {
+    const progress = (overrides = {}) => ({ gradingDueAt, finalizedAt: null, programEndsAt, complete: true, submitted: false, ...overrides });
+
+    it("빈 칸이 있으면 제출을 거부한다", async () => {
+      const repo = repository({ findSheetProgress: vi.fn().mockResolvedValue(progress({ complete: false })) });
+      await expect(new AdvisorReviewService(repo).submitSheet(advisor, { rubricId: "rubric-1" }, now))
+        .rejects.toThrow("모든 칸을 채우고 저장한 뒤 제출할 수 있습니다.");
+      expect(repo.submitSheet).not.toHaveBeenCalled();
+    });
+
+    it("다 채웠으면 제출한다", async () => {
+      const repo = repository();
+      await new AdvisorReviewService(repo).submitSheet(advisor, { rubricId: "rubric-1" }, now);
+      expect(repo.findSheetProgress).toHaveBeenCalledWith("adv-1", "rubric-1");
+      expect(repo.submitSheet).toHaveBeenCalledWith({ advisorId: "adv-1", rubricId: "rubric-1" });
+    });
+
+    it("이미 제출했으면 그대로 성공한다", async () => {
+      const repo = repository({ findSheetProgress: vi.fn().mockResolvedValue(progress({ submitted: true })) });
+      await expect(new AdvisorReviewService(repo).submitSheet(advisor, { rubricId: "rubric-1" }, now)).resolves.toBeUndefined();
+      expect(repo.submitSheet).not.toHaveBeenCalled();
+    });
+
+    it("마감 뒤 제출은 거부한다", async () => {
+      const repo = repository();
+      await expect(new AdvisorReviewService(repo).submitSheet(advisor, { rubricId: "rubric-1" }, new Date(gradingDueAt.getTime() + 1)))
+        .rejects.toThrow("마감된 채점표입니다.");
+      expect(repo.submitSheet).not.toHaveBeenCalled();
+    });
+
+    it("심사위원이 아니면 거부한다", async () => {
+      const repo = repository({ findSheetProgress: vi.fn().mockResolvedValue(null) });
+      await expect(new AdvisorReviewService(repo).submitSheet(advisor, { rubricId: "rubric-1" }, now)).rejects.toThrow("채점표를 찾을 수 없습니다.");
+    });
+
+    it("제출한 위원의 시트 저장과 폼 저장은 거부한다", async () => {
+      const base = await repository().findAssignment("adv-1", "t");
+      const repo = repository({ findAssignment: vi.fn().mockResolvedValue({ ...base, submittedRubricIds: ["rubric-1"] }) });
+      const service = new AdvisorReviewService(repo);
+      await expect(service.saveSheet(advisor, sheet(), now)).rejects.toThrow("제출한 채점표입니다.");
+      await expect(service.saveScores(advisor, scoreInput(), now)).rejects.toThrow("제출한 채점표입니다.");
+      expect(repo.saveSheet).not.toHaveBeenCalled();
+      expect(repo.saveScores).not.toHaveBeenCalled();
+    });
   });
 });

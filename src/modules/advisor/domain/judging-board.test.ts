@@ -16,6 +16,7 @@ describe("summarizeJudging", () => {
         { judgeId: "a", teamId: "t1", adjustedTotal: null, scores: [score("c1", 10, 5), score("c2", 5, 9)] },
         { judgeId: "b", teamId: "t1", adjustedTotal: null, scores: [score("c1", 9, 2)] },
       ],
+      submissions: [{ judgeId: "a", submittedAt: at(30) }],
     });
 
     expect(board.rows[0].cells).toEqual([
@@ -25,9 +26,9 @@ describe("summarizeJudging", () => {
     ]);
     expect(board.rows[0].average).toBe(8);
     expect(board.judges).toEqual([
-      { judgeId: "a", savedAt: at(9), filled: 2, totalCells: 2 },
-      { judgeId: "b", savedAt: at(2), filled: 1, totalCells: 2 },
-      { judgeId: "c", savedAt: null, filled: 0, totalCells: 2 },
+      { judgeId: "a", savedAt: at(9), submittedAt: at(30), filled: 2, totalCells: 2 },
+      { judgeId: "b", savedAt: at(2), submittedAt: null, filled: 1, totalCells: 2 },
+      { judgeId: "c", savedAt: null, submittedAt: null, filled: 0, totalCells: 2 },
     ]);
   });
 
@@ -37,6 +38,7 @@ describe("summarizeJudging", () => {
       teams: [{ teamId: "t1" }],
       judges: [{ id: "a" }],
       evaluations: [{ judgeId: "a", teamId: "t1", adjustedTotal: 27, scores: [score("c1", 20), score("c2", 4)] }],
+      submissions: [],
     });
 
     expect(board.rows[0].cells[0]).toEqual({ judgeId: "a", total: 27, original: 24, adjusted: true });
@@ -48,6 +50,7 @@ describe("summarizeJudging", () => {
       teams: [{ teamId: "t1" }],
       judges: [{ id: "a" }],
       evaluations: [{ judgeId: "a", teamId: "t1", adjustedTotal: 12, scores: [] }],
+      submissions: [],
     });
 
     expect(board.rows[0].cells[0]).toMatchObject({ total: 12, original: 0, adjusted: true });
@@ -61,13 +64,14 @@ describe("summarizeJudging", () => {
       teams: totals.map((_, index) => ({ teamId: `t${index}` })),
       judges: [{ id: "a" }],
       evaluations: totals.map((total, index) => ({ judgeId: "a", teamId: `t${index}`, adjustedTotal: total, scores: [] })),
+      submissions: [],
     });
 
     expect(board.rows.map((row) => row.rank)).toEqual([1, 2, 2, 4]);
   });
 
   it("위원이 없으면 평균 0", () => {
-    const board = summarizeJudging({ criteria, teams: [{ teamId: "t1" }], judges: [], evaluations: [] });
+    const board = summarizeJudging({ criteria, teams: [{ teamId: "t1" }], judges: [], evaluations: [], submissions: [] });
     expect(board.rows[0]).toMatchObject({ cells: [], average: 0, rank: 1 });
   });
 });

@@ -12,8 +12,22 @@ export type AdvisorAssignmentContext = {
   /** 공개된 프로젝트의 확정된 팀인지. 아니면 채점은 막고 의견만 받는다. */
   scorable: boolean;
   programEndsAt: Date;
+  /** 이 위원이 최종 제출한 채점표. 제출하면 더 저장할 수 없다. */
+  submittedRubricIds: string[];
   rubrics: Array<{ id: string; gradingDueAt: Date; finalizedAt: Date | null; criteria: Array<{ id: string; maxPoints: number }> }>;
 };
+
+/** 최종 제출 판단에 쓰는 위원 한 명의 채점표 상태. complete 는 맡은 모든 팀의 모든 항목이 저장됐는지. */
+export type SheetProgress = { gradingDueAt: Date; finalizedAt: Date | null; programEndsAt: Date; complete: boolean; submitted: boolean };
+
+/** 제출할 수 있는지. 서비스와 저장소(잠근 뒤)가 같은 기준으로 본다. */
+export function assertSubmittable(progress: SheetProgress | null, now: Date): asserts progress is SheetProgress {
+  if (!progress) throw new AdvisorOperationError("채점표를 찾을 수 없습니다.");
+  const phase = scoringPhase(progress, progress.programEndsAt, now);
+  if (phase === "FINAL") throw new AdvisorOperationError("확정된 채점표입니다.");
+  if (phase === "MEETING") throw new AdvisorOperationError("마감된 채점표입니다.");
+  if (!progress.submitted && !progress.complete) throw new AdvisorOperationError("모든 칸을 채우고 저장한 뒤 제출할 수 있습니다.");
+}
 
 export interface AdvisorReviewRepository {
   findAssignment(advisorId: string, topicId: string): Promise<AdvisorAssignmentContext | null>;
@@ -24,6 +38,9 @@ export interface AdvisorReviewRepository {
     cells: Array<{ teamId: string; criterionId: string; points: number | null }>;
     notes: Array<{ teamId: string; note: string | null }>;
   }): Promise<void>;
+  findSheetProgress(advisorId: string, rubricId: string): Promise<SheetProgress | null>;
+  /** 잠근 뒤 assertSubmittable 로 다시 확인하고 제출 기록을 남긴다. 이미 있으면 그대로 둔다. */
+  submitSheet(input: { advisorId: string; rubricId: string }): Promise<void>;
   addFeedback(input: { teamId: string; advisorId: string; body: string; createdAt: Date }): Promise<boolean>;
 }
 
@@ -47,6 +64,7 @@ export class AdvisorReviewService {
     const phase = scoringPhase(rubric, assignment.programEndsAt, now);
     if (phase === "FINAL") throw new AdvisorOperationError("확정된 채점표입니다.");
     if (phase === "MEETING") throw new AdvisorOperationError("마감된 채점표입니다.");
+    if (assignment.submittedRubricIds.includes(rubricId)) throw new AdvisorOperationError("제출한 채점표입니다.");
     return { assignment, rubric };
   }
 
@@ -109,6 +127,14 @@ export class AdvisorReviewService {
       return { teamId: teamOf.get(entry.topicId)!, note: note || null };
     });
     await this.repository.saveSheet({ advisorId: actor.id, rubricId: input.rubricId, cells, notes });
+  }
+
+  // 최종 제출. 이미 제출했으면 그대로 성공한다.
+  async submitSheet(actor: CurrentActor, input: { rubricId: string }, now = new Date()) {
+    const progress = await this.repository.findSheetProgress(actor.id, input.rubricId);
+    assertSubmittable(progress, now);
+    if (progress.submitted) return;
+    await this.repository.submitSheet({ advisorId: actor.id, rubricId: input.rubricId });
   }
 
   async addFeedback(actor: CurrentActor, input: { topicId: string; body: string }, now = new Date()) {

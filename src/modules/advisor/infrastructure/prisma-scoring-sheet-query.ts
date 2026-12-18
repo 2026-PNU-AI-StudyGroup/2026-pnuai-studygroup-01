@@ -3,6 +3,9 @@ import { scoringPhase, type ScoringPhase } from "@/modules/advisor/domain/scorin
 import { judgedProgramWhere } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
 import type { ScoringSheet } from "@/modules/advisor/domain/sheet-summary";
 
+// 제출할 때 잠금 안에서도 같은 질의를 쓴다
+type Client = PrismaClient | Prisma.TransactionClient;
+
 export type JudgeRubricStatus = { rubricId: string; title: string; gradingDueAt: Date; phase: ScoringPhase; totalTeams: number; completeTeams: number; filledCells: number };
 export type { ScoringSheet, SheetCell } from "@/modules/advisor/domain/sheet-summary";
 
@@ -22,7 +25,7 @@ export function sheetTeamWhere(programId: string, rubricId: string) {
 }
 
 /** 팀은 번호 순, 번호 없는 팀은 뒤에 이름 순. */
-export async function loadSheetTeams(client: PrismaClient, programId: string, rubricId: string) {
+export async function loadSheetTeams(client: Client, programId: string, rubricId: string) {
   const teamRows = await client.projectTeam.findMany({
     where: sheetTeamWhere(programId, rubricId),
     select: { id: true, name: true, number: true, project: { select: { id: true, title: true } } },
@@ -34,7 +37,7 @@ export async function loadSheetTeams(client: PrismaClient, programId: string, ru
 
 /** 심사위원 본인의 시트. 다른 위원 점수는 읽지 않는다. 그 프로그램 심사위원이 아니면(관리자도) null. */
 export async function loadScoringSheet(
-  client: PrismaClient,
+  client: Client,
   input: { rubricId: string; viewerId: string },
   now: Date,
 ): Promise<ScoringSheet | null> {
@@ -63,7 +66,7 @@ export async function loadScoringSheet(
 
   const teams = await loadSheetTeams(client, program.id, rubric.id);
 
-  const evaluations = await client.advisorEvaluation.findMany({
+  const [evaluations, submission] = await Promise.all([client.advisorEvaluation.findMany({
     where: { rubricId: rubric.id, advisorId: input.viewerId, projectTeamId: { in: teams.map((team) => team.teamId) } },
     select: {
       advisorId: true,
@@ -71,10 +74,14 @@ export async function loadScoringSheet(
       note: true,
       scores: { select: { criterionId: true, points: true } },
     },
-  });
+  }), client.judgeRubricSubmission.findUnique({
+    where: { rubricId_judgeId: { rubricId: rubric.id, judgeId: input.viewerId } },
+    select: { submittedAt: true },
+  })]);
 
+  const criterionIds = new Set(rubric.criteria.map((criterion) => criterion.id));
   const cells = evaluations.flatMap((evaluation) =>
-    evaluation.scores.map((score) => ({ judgeId: evaluation.advisorId, teamId: evaluation.projectTeamId, ...score })),
+    evaluation.scores.filter((score) => criterionIds.has(score.criterionId)).map((score) => ({ judgeId: evaluation.advisorId, teamId: evaluation.projectTeamId, ...score })),
   );
   const notes = evaluations.flatMap((evaluation) =>
     evaluation.note ? [{ judgeId: evaluation.advisorId, teamId: evaluation.projectTeamId, note: evaluation.note }] : [],
@@ -86,6 +93,7 @@ export async function loadScoringSheet(
     teams,
     cells,
     notes,
+    submittedAt: submission?.submittedAt ?? null,
   };
 }
 

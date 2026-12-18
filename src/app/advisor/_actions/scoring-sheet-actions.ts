@@ -39,3 +39,17 @@ export async function saveSheetAction(input: z.input<typeof sheetSchema>): Promi
     throw error;
   }
 }
+
+// 최종 제출. 성공하면 화면이 완료 화면으로 바뀐다.
+export async function submitSheetAction(rubricId: string): Promise<SheetSaveResult> {
+  const actor = await getCurrentActor();
+  if (!actor) redirect("/sign-in");
+  if (!id.safeParse(rubricId).success) return { ok: false, message: "채점표를 찾을 수 없습니다." };
+  try {
+    await service().submitSheet(actor, { rubricId });
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof AdvisorOperationError) return { ok: false, message: error.message };
+    throw error;
+  }
+}

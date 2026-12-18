@@ -2,7 +2,7 @@ import { judgeTotal } from "@/modules/advisor/domain/judge-total";
 
 export type JudgingCell = { judgeId: string; total: number; original: number; adjusted: boolean };
 export type JudgingRow = { teamId: string; cells: JudgingCell[]; average: number; rank: number };
-export type JudgeStatus = { judgeId: string; savedAt: Date | null; filled: number; totalCells: number };
+export type JudgeStatus = { judgeId: string; savedAt: Date | null; submittedAt: Date | null; filled: number; totalCells: number };
 
 /** 높은 값부터 순위. 같으면 같은 순위(1, 2, 2, 4). 입력 순서대로 돌려준다. */
 export function rankDescending(values: number[]): number[] {
@@ -15,6 +15,7 @@ export function summarizeJudging(input: {
   teams: Array<{ teamId: string }>;
   judges: Array<{ id: string }>;
   evaluations: Array<{ judgeId: string; teamId: string; adjustedTotal: number | null; scores: Array<{ criterionId: string; points: number; updatedAt: Date }> }>;
+  submissions: Array<{ judgeId: string; submittedAt: Date }>;
 }): { rows: JudgingRow[]; judges: JudgeStatus[] } {
   const criterionIds = new Set(input.criteria.map((criterion) => criterion.id));
   const teamIds = new Set(input.teams.map((team) => team.teamId));
@@ -38,7 +39,8 @@ export function summarizeJudging(input: {
       .filter((evaluation) => evaluation.judgeId === judge.id && teamIds.has(evaluation.teamId))
       .flatMap(scoresOf);
     const savedAt = scores.reduce<Date | null>((latest, score) => (!latest || score.updatedAt > latest ? score.updatedAt : latest), null);
-    return { judgeId: judge.id, savedAt, filled: scores.length, totalCells: input.teams.length * input.criteria.length };
+    const submittedAt = input.submissions.find((submission) => submission.judgeId === judge.id)?.submittedAt ?? null;
+    return { judgeId: judge.id, savedAt, submittedAt, filled: scores.length, totalCells: input.teams.length * input.criteria.length };
   });
 
   return { rows: rows.map((row, index) => ({ ...row, rank: ranks[index] })), judges };

@@ -1,8 +1,10 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
 
 import { saveAdjustedTotalsAction } from "@/app/admin/judging/_actions/judging-actions";
+import { reopenSubmissionAction } from "@/app/admin/judging/_actions/rubric-finalize-actions";
 import { FinalizeControls } from "@/app/admin/judging/[rubricId]/_components/finalize-controls";
 import { rankDescending, type JudgingRow } from "@/modules/advisor/domain/judging-board";
 import { cardClass, ObjectHeader } from "@/modules/project-program/ui/work-screen";
@@ -22,14 +24,16 @@ function parseTotal(raw: string, maxTotal: number): number | null | undefined {
 type Notice = { kind: "saved" } | { kind: "failed"; message: string };
 
 /** 관리자 총합표. 팀 × 위원 합계, 평균, 순위. 마감 뒤 확정 전에는 위원 합계를 고쳐 저장 버튼으로 한 번에 보낸다. */
-export function JudgingBoardTable({ rubricId, maxTotal, teams, judges, rows, editable, finalize, title, meta, status, tabs }: {
+export function JudgingBoardTable({ rubricId, maxTotal, teams, judges, rows, editable, finalize, reopenable, title, meta, status, tabs }: {
   rubricId: string;
   maxTotal: number;
   teams: Array<{ teamId: string; number: number | null; name: string; projectTitle: string }>;
-  judges: Array<{ id: string; name: string; savedAt: Date | null; filled: number; totalCells: number }>;
+  judges: Array<{ id: string; name: string; savedAt: Date | null; submittedAt: Date | null; filled: number; totalCells: number }>;
   rows: JudgingRow[];
   editable: boolean;
   finalize: "finalize" | "reopen" | null;
+  /** 마감 전이면 제출한 위원의 "제출 취소"를 보인다 */
+  reopenable: boolean;
   title?: ReactNode;
   meta?: ReactNode;
   status?: ReactNode;
@@ -41,6 +45,8 @@ export function JudgingBoardTable({ rubricId, maxTotal, teams, judges, rows, edi
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const inputs = useRef(new Map<string, HTMLInputElement>());
+  const router = useRouter();
+  const [reopening, startReopen] = useTransition();
 
   const keys = teams.flatMap((team) => judges.map((judge) => keyOf(team.teamId, judge.id)));
   const valueOf = (key: string) => (values[key] ?? "").trim();
@@ -53,7 +59,7 @@ export function JudgingBoardTable({ rubricId, maxTotal, teams, judges, rows, edi
 
   const averages = teams.map((team) => judges.length ? judges.reduce((sum, judge) => sum + totalOf(keyOf(team.teamId, judge.id)), 0) / judges.length : 0);
   const ranks = rankDescending(averages);
-  const unsavedJudges = judges.filter((judge) => !judge.savedAt).length;
+  const unsubmittedJudges = judges.filter((judge) => !judge.submittedAt).length;
 
   async function save() {
     if (!dirty || hasInvalid || saving) return;
@@ -66,7 +72,10 @@ export function JudgingBoardTable({ rubricId, maxTotal, teams, judges, rows, edi
     try {
       const result = await saveAdjustedTotalsAction({ rubricId, entries });
       if (result.ok) {
-        setSaved((previous) => ({ ...previous, ...sent }));
+        // 비운 칸은 원래 합으로 돌아갔으니 그 값을 보인다
+        const restored = Object.fromEntries(entries.filter((entry) => entry.total === null).map(({ teamId, judgeId }) => [keyOf(teamId, judgeId), String(originalOf(keyOf(teamId, judgeId)))]));
+        setSaved((previous) => ({ ...previous, ...sent, ...restored }));
+        setValues((previous) => ({ ...previous, ...restored }));
         setNotice({ kind: "saved" });
       } else {
         setNotice({ kind: "failed", message: result.message });
@@ -77,6 +86,12 @@ export function JudgingBoardTable({ rubricId, maxTotal, teams, judges, rows, edi
       setSaving(false);
     }
   }
+
+  const reopen = (judgeId: string) => startReopen(async () => {
+    const result = await reopenSubmissionAction({ rubricId, judgeId });
+    if (result.ok) router.refresh();
+    else setNotice({ kind: "failed", message: result.message });
+  });
 
   // 판정 시트와 같은 키: 방향키, Enter 는 아래, Tab 은 오른쪽
   function move(event: KeyboardEvent<HTMLInputElement>, index: number) {
@@ -105,7 +120,7 @@ export function JudgingBoardTable({ rubricId, maxTotal, teams, judges, rows, edi
                 <UiText>{"저장"}</UiText>
               </UiButton>
             ) : null}
-            {finalize ? <FinalizeControls rubricId={rubricId} mode={finalize} unsavedJudges={unsavedJudges} /> : null}
+            {finalize ? <FinalizeControls rubricId={rubricId} mode={finalize} unsubmittedJudges={unsubmittedJudges} /> : null}
           </>
         ) : null}
       />
@@ -120,7 +135,16 @@ export function JudgingBoardTable({ rubricId, maxTotal, teams, judges, rows, edi
         {judges.map((judge) => (
           <li key={judge.id} className={`${cardClass} px-3 py-2 text-[0.8125rem]`}>
             <span className="font-medium text-[var(--ink)]"><UiText>{judge.name}</UiText></span>
-            {judge.savedAt ? (
+            {judge.submittedAt ? (
+              <span className="flex items-center gap-2 text-xs tabular-nums text-[var(--muted)]">
+                <span><UiText>{"제출함"}</UiText>{" · "}<UiDate value={judge.submittedAt} mode="dateTime" /></span>
+                {reopenable ? (
+                  <UiButton type="button" className="text-[var(--accent-ink)] underline disabled:opacity-50" disabled={reopening} onClick={() => reopen(judge.id)}>
+                    <UiText>{"제출 취소"}</UiText>
+                  </UiButton>
+                ) : null}
+              </span>
+            ) : judge.savedAt ? (
               <span className="block text-xs tabular-nums text-[var(--muted)]">
                 <UiText>{"저장함"}</UiText>{" · "}<UiDate value={judge.savedAt} mode="dateTime" />{" · "}<UiText>{`${judge.filled}/${judge.totalCells}칸`}</UiText>
               </span>

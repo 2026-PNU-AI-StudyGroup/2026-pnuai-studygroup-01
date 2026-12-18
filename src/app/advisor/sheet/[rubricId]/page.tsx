@@ -74,6 +74,7 @@ export default async function ScoringSheetPage({ params }: { params: Promise<{ r
           cells={sheet.cells}
           notes={sheet.notes}
           editable={phase === "SCORING"}
+          submittedAt={sheet.submittedAt}
           title={<UiText>{rubric.title}</UiText>}
           meta={<UiText>{rubric.programName}</UiText>}
           deadline={deadline}

@@ -10,4 +10,13 @@ export type ScoringSheet = {
   teams: Array<{ teamId: string; topicId: string; number: number | null; name: string; projectTitle: string }>;
   cells: SheetCell[];
   notes: SheetNote[];
+  /** 이 위원이 최종 제출한 시각. 없으면 null. */
+  submittedAt: Date | null;
 };
+
+/** 맡은 모든 팀의 모든 항목이 저장됐는지. 팀이나 항목이 없으면 제출할 것이 없어 false. */
+export function isSheetComplete(sheet: Pick<ScoringSheet, "teams" | "cells"> & { rubric: Pick<ScoringSheet["rubric"], "criteria"> }): boolean {
+  const saved = new Set(sheet.cells.map((cell) => `${cell.teamId}:${cell.criterionId}`));
+  return sheet.teams.length > 0 && sheet.rubric.criteria.length > 0
+    && sheet.teams.every((team) => sheet.rubric.criteria.every((criterion) => saved.has(`${team.teamId}:${criterion.id}`)));
+}

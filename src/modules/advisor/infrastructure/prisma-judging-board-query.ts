@@ -62,15 +62,19 @@ export async function loadJudgingBoard(
   if (!canSeeOtherJudges(phase, { isAdmin: true, isJudge: judges.some((judge) => judge.id === input.viewerId) })) return { ...head, locked: true };
 
   const teams = await loadSheetTeams(client, program.id, rubric.id);
-  const evaluations = await client.advisorEvaluation.findMany({
-    where: { rubricId: rubric.id, projectTeamId: { in: teams.map((team) => team.teamId) }, advisorId: { in: judges.map((judge) => judge.id) } },
-    select: { advisorId: true, projectTeamId: true, adjustedTotal: true, scores: { select: { criterionId: true, points: true, updatedAt: true } } },
-  });
+  const [evaluations, submissions] = await Promise.all([
+    client.advisorEvaluation.findMany({
+      where: { rubricId: rubric.id, projectTeamId: { in: teams.map((team) => team.teamId) }, advisorId: { in: judges.map((judge) => judge.id) } },
+      select: { advisorId: true, projectTeamId: true, adjustedTotal: true, scores: { select: { criterionId: true, points: true, updatedAt: true } } },
+    }),
+    client.judgeRubricSubmission.findMany({ where: { rubricId: rubric.id }, select: { judgeId: true, submittedAt: true } }),
+  ]);
   const summary = summarizeJudging({
     criteria: rubric.criteria,
     teams,
     judges,
     evaluations: evaluations.map((evaluation) => ({ judgeId: evaluation.advisorId, teamId: evaluation.projectTeamId, adjustedTotal: evaluation.adjustedTotal, scores: evaluation.scores })),
+    submissions,
   });
   return { ...head, locked: false, teams, judges, summary };
 }

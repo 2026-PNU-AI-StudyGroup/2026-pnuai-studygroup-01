@@ -19,7 +19,9 @@ const NOT_FOUND: SaveResult = { ok: false, message: "채점표를 찾을 수 없
 // 위원 id 는 better-auth 문자열이라 uuid 가 아니다
 const schema = z.object({
   rubricId: z.string().uuid(),
-  entries: z.array(z.object({ teamId: z.string().uuid(), judgeId: z.string().min(1).max(64), total: z.number().int().nullable() })).min(1).max(2000),
+  entries: z.array(z.object({ teamId: z.string().uuid(), judgeId: z.string().min(1).max(64), total: z.number().int().nullable() })).min(1).max(2000)
+    // 같은 칸이 두 번 오면 어느 값을 쓸지 모호하다
+    .refine((entries) => new Set(entries.map((entry) => `${entry.teamId}:${entry.judgeId}`)).size === entries.length),
 });
 
 /** 회의 뒤 관리자가 위원 합계를 고친다. 마감 뒤, 확정 전에만. 원래 합과 같거나 비우면 조정값을 지운다. */

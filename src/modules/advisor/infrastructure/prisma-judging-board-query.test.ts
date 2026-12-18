@@ -30,6 +30,9 @@ function clientWith() {
         { advisorId: "j2", projectTeamId: "t1", adjustedTotal: null, scores: [{ criterionId: "c1", points: 7, updatedAt: due }] },
       ]),
     },
+    judgeRubricSubmission: {
+      findMany: vi.fn().mockResolvedValue([{ judgeId: "j2", submittedAt: after }]),
+    },
   } as unknown as PrismaClient;
 }
 const load = (client: PrismaClient, viewerId: string, now: Date, viewerRole: "ADMIN" | "PROFESSOR" = "ADMIN") =>
@@ -61,6 +64,7 @@ describe("loadJudgingBoard", () => {
       { judgeId: "j2", total: 7, original: 7, adjusted: false },
     ]);
     expect(board.rubric.maxTotal).toBe(15);
+    expect(board.summary.judges.map((item) => item.submittedAt)).toEqual([null, after]);
   });
 
   it("심사위원을 겸한 관리자도 마감 뒤에는 본다", async () => {

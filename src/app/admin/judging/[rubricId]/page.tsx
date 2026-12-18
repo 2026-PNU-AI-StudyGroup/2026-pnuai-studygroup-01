@@ -82,6 +82,7 @@ export default async function JudgingBoardPage({ params }: { params: Promise<{ r
             rows={board.summary.rows}
             editable={phase === "MEETING"}
             finalize={finalize}
+            reopenable={phase === "SCORING"}
             title={title}
             meta={meta}
             status={status}

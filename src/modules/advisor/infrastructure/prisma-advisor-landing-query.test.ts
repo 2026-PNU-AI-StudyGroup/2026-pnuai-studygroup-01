@@ -102,6 +102,13 @@ describe("findTodaySheetPath", () => {
     expect(findFirst.mock.calls[0][0].where.gradingDueAt.lt).toEqual(new Date("2026-12-19T15:00:00Z"));
   });
 
+  it("이 위원이 이미 제출한 채점표는 뺀다", async () => {
+    const { client, findFirst } = rubricClient(null);
+
+    await expect(findTodaySheetPath(client, "j1", new Date("2026-12-18T01:00:00Z"))).resolves.toBeNull();
+    expect(findFirst.mock.calls[0][0].where.judgeSubmissions).toEqual({ none: { judgeId: "j1" } });
+  });
+
   it("오늘 마감인 채점표가 없으면 null", async () => {
     const { client } = rubricClient(null);
 

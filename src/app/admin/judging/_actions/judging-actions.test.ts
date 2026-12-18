@@ -61,6 +61,12 @@ describe("saveAdjustedTotalsAction", () => {
     expect(await save([{ teamId, judgeId: "judge-a", total: 27 }])).toEqual({ ok: false, message: "관리자만 고칠 수 있습니다." });
   });
 
+  it("같은 팀·위원 칸이 두 번 오면 거부", async () => {
+    setRubric(-day);
+    expect(await save([{ teamId, judgeId: "judge-a", total: 27 }, { teamId, judgeId: "judge-a", total: 20 }])).toEqual({ ok: false, message: "채점표를 찾을 수 없습니다." });
+    expect(mocks.evaluationUpdate).not.toHaveBeenCalled();
+  });
+
   it("마감 전에는 고칠 수 없다", async () => {
     setRubric(day);
     expect(await save([{ teamId, judgeId: "judge-a", total: 27 }])).toEqual({ ok: false, message: "마감 뒤에 고칠 수 있습니다." });

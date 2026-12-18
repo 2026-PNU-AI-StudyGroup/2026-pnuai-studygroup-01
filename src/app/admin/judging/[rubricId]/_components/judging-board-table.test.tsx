@@ -5,8 +5,14 @@ const actions = vi.hoisted(() => ({
   saveAdjustedTotalsAction: vi.fn(async () => ({ ok: true as const })),
 }));
 vi.mock("@/app/admin/judging/_actions/judging-actions", () => actions);
-vi.mock("@/app/admin/judging/_actions/rubric-finalize-actions", () => ({ finalizeRubricAction: vi.fn(), reopenRubricAction: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+const finalizeActions = vi.hoisted(() => ({
+  finalizeRubricAction: vi.fn(),
+  reopenRubricAction: vi.fn(),
+  reopenSubmissionAction: vi.fn(async () => ({ ok: true as const })),
+}));
+vi.mock("@/app/admin/judging/_actions/rubric-finalize-actions", () => finalizeActions);
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
 import { JudgingBoardTable } from "@/app/admin/judging/[rubricId]/_components/judging-board-table";
 
@@ -14,9 +20,10 @@ const teams = [
   { teamId: "t1", number: 1, name: "바다지도", projectTitle: "낚시" },
   { teamId: "t2", number: 2, name: "캠퍼스밥", projectTitle: "학식" },
 ];
-const judges = [
-  { id: "a", name: "김도윤", savedAt: new Date("2026-12-18T03:41:00Z"), filled: 4, totalCells: 4 },
-  { id: "b", name: "김재석", savedAt: null, filled: 0, totalCells: 4 },
+type Judge = { id: string; name: string; savedAt: Date | null; submittedAt: Date | null; filled: number; totalCells: number };
+const judges: Judge[] = [
+  { id: "a", name: "김도윤", savedAt: new Date("2026-12-18T03:41:00Z"), submittedAt: null, filled: 4, totalCells: 4 },
+  { id: "b", name: "김재석", savedAt: null, submittedAt: null, filled: 0, totalCells: 4 },
 ];
 const cell = (judgeId: string, total: number, original = total) => ({ judgeId, total, original, adjusted: total !== original });
 const rows = [
@@ -24,13 +31,17 @@ const rows = [
   { teamId: "t2", cells: [cell("a", 24), cell("b", 0)], average: 12, rank: 2 },
 ];
 
-function renderBoard(editable = true, finalize: "finalize" | "reopen" | null = "finalize") {
-  return render(<JudgingBoardTable rubricId="r1" maxTotal={35} teams={teams} judges={judges} rows={rows} editable={editable} finalize={finalize} />);
+function renderBoard(editable = true, finalize: "finalize" | "reopen" | null = "finalize", options: { judges?: Judge[]; reopenable?: boolean } = {}) {
+  return render(<JudgingBoardTable rubricId="r1" maxTotal={35} teams={teams} judges={options.judges ?? judges} rows={rows} editable={editable} finalize={finalize} reopenable={options.reopenable ?? false} />);
 }
+const submitted = [{ ...judges[0], submittedAt: new Date("2026-12-18T04:10:00Z") }, judges[1]];
 const box = (name: string) => screen.getByRole("textbox", { name });
 
 describe("JudgingBoardTable", () => {
-  beforeEach(() => actions.saveAdjustedTotalsAction.mockClear());
+  beforeEach(() => {
+    actions.saveAdjustedTotalsAction.mockClear();
+    finalizeActions.reopenSubmissionAction.mockClear();
+  });
 
   it("칸을 고치면 노랗게, 원래 값, 평균과 순위가 바로 바뀌고 저장은 바뀐 칸만 보낸다", async () => {
     renderBoard();
@@ -68,9 +79,36 @@ describe("JudgingBoardTable", () => {
     expect(screen.getByRole("row", { name: /바다지도/ })).toHaveTextContent("29");
   });
 
-  it("확정 확인 창에 저장 안 한 위원 수를 적는다", () => {
-    renderBoard();
+  it("확정 확인 창에 제출 안 한 위원 수를 적는다", () => {
+    renderBoard(true, "finalize", { judges: submitted });
     fireEvent.click(screen.getByRole("button", { name: "결과 확정" }));
-    expect(screen.getByText("결과를 확정할까요? 저장 안 한 위원 1명")).toBeInTheDocument();
+    expect(screen.getByText("결과를 확정할까요? 제출 안 한 위원 1명")).toBeInTheDocument();
+  });
+
+  it("고친 칸을 비우고 저장하면 원래 합을 다시 보인다", async () => {
+    const adjustedRows = [{ ...rows[0], cells: [cell("a", 30, 29), cell("b", 0)] }, rows[1]];
+    render(<JudgingBoardTable rubricId="r1" maxTotal={35} teams={teams} judges={judges} rows={adjustedRows} editable finalize="finalize" reopenable={false} />);
+    fireEvent.change(box("바다지도 김도윤"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+    await waitFor(() => expect(actions.saveAdjustedTotalsAction).toHaveBeenCalledWith({ rubricId: "r1", entries: [{ teamId: "t1", judgeId: "a", total: null }] }));
+    await waitFor(() => expect(box("바다지도 김도윤")).toHaveValue("29"));
+    expect(box("바다지도 김도윤").closest("td")).not.toHaveAttribute("data-unsaved");
+  });
+
+  it("제출한 위원은 제출함, 마감 전에만 제출 취소를 보인다", async () => {
+    renderBoard(false, null, { judges: submitted, reopenable: true });
+    const status = screen.getByRole("list", { name: "위원 상태" });
+    expect(status).toHaveTextContent(/김도윤제출함 · /);
+    expect(status).toHaveTextContent("저장 안 함 · 0점");
+    expect(screen.getAllByRole("button", { name: "제출 취소" })).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "제출 취소" }));
+    await waitFor(() => expect(finalizeActions.reopenSubmissionAction).toHaveBeenCalledWith({ rubricId: "r1", judgeId: "a" }));
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("마감 뒤에는 제출 취소가 없다", () => {
+    renderBoard(true, "finalize", { judges: submitted, reopenable: false });
+    expect(screen.queryByRole("button", { name: "제출 취소" })).toBeNull();
   });
 });

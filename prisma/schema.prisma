@@ -378,6 +378,7 @@ model User {
   projectAdvisors                    ProjectAdvisor[]                    @relation("ProjectAdvisorUser")
   grantedProjectAdvisors             ProjectAdvisor[]                    @relation("ProjectAdvisorGrantor")
   advisorEvaluations                 AdvisorEvaluation[]
+  judgeRubricSubmissions             JudgeRubricSubmission[]
   advisorFeedbacks                   AdvisorFeedback[]
   managedPrograms                    ProgramManager[]
   judgedPrograms                     ProgramJudge[]                      @relation("ProgramJudgeUser")
@@ -801,6 +802,7 @@ model RubricDefinition {
   criteria           RubricCriterion[]
   evaluations        ProjectTeamRubricEvaluation[]
   advisorEvaluations AdvisorEvaluation[]
+  judgeSubmissions   JudgeRubricSubmission[]
 
   @@unique([id, programId])
   @@index([programId, divisionId, archivedAt, position])
@@ -1082,6 +1084,19 @@ model AdvisorScore {
 
   @@unique([evaluationId, criterionId])
   @@map("advisor_score")
+}
+
+// 심사위원이 채점표를 최종 제출한 기록. 있으면 그 위원은 더 저장할 수 없다. 제출 취소는 행 삭제
+model JudgeRubricSubmission {
+  id          String           @id @default(uuid())
+  rubricId    String
+  judgeId     String
+  submittedAt DateTime         @default(now())
+  rubric      RubricDefinition @relation(fields: [rubricId], references: [id], onDelete: Cascade)
+  judge       User             @relation(fields: [judgeId], references: [id], onDelete: Cascade)
+
+  @@unique([rubricId, judgeId])
+  @@map("judge_rubric_submission")
 }
 
 model AdvisorFeedback {
