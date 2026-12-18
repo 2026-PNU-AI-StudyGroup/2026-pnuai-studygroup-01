@@ -40,6 +40,23 @@ function dismissedToday(key: string): boolean {
   }
 }
 
+// 한 번 띄운 창은 같은 접속(탭) 안에서 다시 띄우지 않는다. 메뉴를 옮길 때마다 뜨면 일을 막는다.
+function shownThisVisit(key: string): boolean {
+  try {
+    return window.sessionStorage.getItem(`${key}:shown`) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberShown(keys: string[]) {
+  try {
+    for (const key of keys) window.sessionStorage.setItem(`${key}:shown`, "1");
+  } catch {
+    // 저장을 막아 둔 브라우저에서는 화면마다 다시 뜬다.
+  }
+}
+
 function rememberDismissal(key: string) {
   try {
     window.localStorage.setItem(key, new Date().toDateString());
@@ -79,12 +96,17 @@ export function NoticeStack({
   // 타이머는 배경 탭에서도 실행되므로 탭을 열어 두고 나중에 봐도 안내가 떠 있다.
   useEffect(() => {
     const now = Date.now();
-    const visible = items
-      .filter((item) => (item.endsAt ? now < item.endsAt.getTime() : true) && !dismissedToday(item.storageKey))
-      .map((item) => item.id);
+    const pending = items.filter(
+      (item) =>
+        (item.endsAt ? now < item.endsAt.getTime() : true) &&
+        !dismissedToday(item.storageKey) &&
+        !shownThisVisit(item.storageKey),
+    );
+    const visible = pending.map((item) => item.id);
     if (visible.length === 0) return;
     const timer = setTimeout(() => {
       openerRef.current = document.activeElement;
+      rememberShown(pending.map((item) => item.storageKey));
       setOrder(visible);
     }, OPEN_DELAY_MS);
     return () => clearTimeout(timer);
