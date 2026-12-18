@@ -179,3 +179,33 @@
   - 고친 칸은 노란 바탕과 "원래 {n}", 키보드 이동은 Task 3 과 같은 방향키·Enter·Tab.
 - [ ] **Step 4:** 테스트 PASS, `npx tsc --noEmit`, `npx vitest run tests/architecture`
 - [ ] **Step 5: 커밋** `feat: 관리자 심사 취합 화면`
+
+### Task 6: 최종 제출
+
+스펙 "6. 최종 제출" 그대로. Task 3, 4, 5 위에 얹는다.
+
+**Files:**
+- Create: `prisma/migrations/20261218000100_judge_rubric_submission/migration.sql`, Modify: `prisma/schema.prisma`
+- Modify: `src/modules/advisor/application/advisor-review.ts` (+ test), `src/modules/advisor/infrastructure/prisma-advisor-review-repository.ts`
+- Modify: `src/app/advisor/_actions/scoring-sheet-actions.ts`, `src/app/advisor/sheet/[rubricId]/page.tsx`, `_components/scoring-sheet-table.tsx` (+ test)
+- Modify: `src/modules/advisor/infrastructure/prisma-scoring-sheet-query.ts`, `prisma-advisor-landing-query.ts` (+ tests)
+- Modify: `src/modules/advisor/domain/judging-board.ts`, `prisma-judging-board-query.ts`, `src/app/admin/judging/**` (+ tests)
+- Modify: `src/shared/i18n/ui-messages.en.json`
+
+**Interfaces:**
+- Produces:
+  - 모델 `JudgeRubricSubmission { id String @id @default(uuid()); rubricId String; judgeId String; submittedAt DateTime @default(now()); @@unique([rubricId, judgeId]) }` (채점표, 사용자 삭제 시 Cascade)
+  - `AdvisorReviewService.submitSheet(actor, input: { rubricId: string }, now?): Promise<void>`: SCORING 단계, 이 위원이 맡은 모든 팀의 모든 항목이 저장돼 있어야 함. 아니면 `"모든 칸을 채우고 저장한 뒤 제출할 수 있습니다."`. 이미 제출했으면 그대로 성공.
+  - `saveSheet`, `saveScores` 는 제출한 위원이면 `"제출한 채점표입니다."` 로 거부(잠금 뒤 다시 확인).
+  - 액션 `submitSheetAction(rubricId: string)`, `reopenSubmissionAction(input: { rubricId: string; judgeId: string })`(관리자만, 마감 전만, 아니면 `"마감 전에만 제출을 취소할 수 있습니다."`)
+  - `ScoringSheet.submittedAt: Date | null`, `summarizeJudging` 의 judges 항목에 `submittedAt: Date | null`
+
+- [ ] **Step 1: 실패하는 테스트**
+  - 서비스: 빈 칸이 있으면 제출 거부, 다 채우면 제출, 제출 뒤 `saveSheet` 거부 "제출한 채점표입니다.", 마감 뒤 제출 거부 "마감된 채점표입니다.".
+  - 시트: 단계 표시가 빈 칸 있음 → ①, 다 채움+저장 안 함 → ②, 다 저장 → ③ 강조. 최종 제출 버튼은 ③ 일 때만 켜짐. 확인 후 `submitSheetAction` 호출. `submittedAt` 이 있으면 "심사가 완료되었습니다"와 "고생 많으셨습니다"가 보이고 입력 칸이 없다.
+  - 취합: 제출한 위원 상태 "제출함", 관리자 "제출 취소"는 마감 전에만 보인다. 확정 확인 창은 "제출 안 한 위원 N명".
+  - `findTodaySheetPath`: 제출한 채점표는 null.
+- [ ] **Step 2:** FAIL 확인
+- [ ] **Step 3:** 구현. 제출과 제출 취소는 저장과 같은 프로그램 행 잠금을 잡는다. 감사 기록은 남기지 않는다.
+- [ ] **Step 4:** `npx prisma migrate deploy`(로컬), `npm run db:generate`, `npx tsc --noEmit`, 관련 테스트와 `tests/architecture` PASS
+- [ ] **Step 5: 커밋** `feat: 심사 최종 제출과 완료 화면`
