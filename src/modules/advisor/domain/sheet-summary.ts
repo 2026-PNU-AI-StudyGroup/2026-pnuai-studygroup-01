@@ -1,6 +1,6 @@
 import type { ScoringPhase } from "./scoring-phase";
 
-export type SheetCell = { judgeId: string; teamId: string; criterionId: string; points: number; pointsAtDeadline: number | null; changedAfterDeadline: boolean };
+export type SheetCell = { judgeId: string; teamId: string; criterionId: string; points: number };
 type SheetNote = { judgeId: string; teamId: string; note: string };
 
 export type ScoringSheet = {
@@ -20,7 +20,7 @@ export function visibleToViewer<T extends { judgeId: string }>(rows: T[], viewer
 
 export type SummaryRow = {
   teamId: string;
-  totals: Array<{ judgeId: string; total: number | null; filled: number; originalTotal: number | null }>;
+  totals: Array<{ judgeId: string; total: number | null; filled: number }>;
   average: number | null;
   gap: number | null;
   gapLarge: boolean;
@@ -35,13 +35,10 @@ export function summarizeSheet(sheet: Pick<ScoringSheet, "rubric" | "teams" | "j
     const totals = sheet.judges.map((judge) => {
       const cells = sheet.cells.filter((cell) => cell.teamId === team.teamId && cell.judgeId === judge.id && criterionIds.has(cell.criterionId));
       const sum = cells.reduce((acc, cell) => acc + cell.points, 0);
-      // 마감 뒤 채운 빈 칸은 원래 0 점으로 센다
-      const original = cells.reduce((acc, cell) => acc + (cell.changedAfterDeadline ? (cell.pointsAtDeadline ?? 0) : cell.points), 0);
       return {
         judgeId: judge.id,
         total: criterionIds.size > 0 && cells.length === criterionIds.size ? sum : null,
         filled: cells.length,
-        originalTotal: cells.some((cell) => cell.changedAfterDeadline) ? original : null,
       };
     });
     const done = totals.flatMap((entry) => (entry.total === null ? [] : [entry.total]));

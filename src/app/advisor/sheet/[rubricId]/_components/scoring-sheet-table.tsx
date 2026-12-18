@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
-import { saveSheetCellAction, saveSheetNoteAction } from "@/app/advisor/_actions/scoring-sheet-actions";
+import { saveSheetAction } from "@/app/advisor/_actions/scoring-sheet-actions";
 import { setSheetDirty } from "@/app/advisor/sheet/[rubricId]/_components/unsaved-guard-link";
 import type { ScoringPhase } from "@/modules/advisor/domain/scoring-phase";
 import type { ScoringSheet, SheetCell } from "@/modules/advisor/domain/sheet-summary";
@@ -27,7 +27,7 @@ function parsePoints(raw: string, maxPoints: number): number | null | undefined 
 }
 
 /** 위원 한 명의 시트. 칸마다 바로 저장하고 줄 끝에 저장 상태를 둔다. */
-export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, judgeId, editable, phase }: {
+export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, judgeId, editable }: {
   rubricId: string;
   criteria: ScoringSheet["rubric"]["criteria"];
   teams: ScoringSheet["teams"];
@@ -40,14 +40,12 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, jud
   const mine = cells.filter((cell) => cell.judgeId === judgeId);
   const [initial] = useState(() => {
     const saved: Record<string, number | string | null> = {};
-    const atDeadline: Record<string, number | null> = {};
     for (const cell of mine) {
       const key = keyOf(cell.teamId, cell.criterionId);
       saved[key] = cell.points;
-      atDeadline[key] = cell.changedAfterDeadline ? cell.pointsAtDeadline : cell.points;
     }
     for (const note of notes) if (note.judgeId === judgeId) saved[keyOf(note.teamId, NOTE)] = note.note;
-    return { saved, atDeadline };
+    return { saved };
   });
   const [values, setValues] = useState(() => Object.fromEntries(Object.entries(initial.saved).map(([key, value]) => [key, String(value ?? "")])));
   const [saved, setSaved] = useState(initial.saved);
@@ -73,11 +71,12 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, jud
     const topicId = topicOf.get(teamId) ?? "";
     const previousValue = savedOf(key);
     setStatus((previous) => ({ ...previous, [key]: "saving" }));
-    let result: Awaited<ReturnType<typeof saveSheetCellAction>>;
+    let result: Awaited<ReturnType<typeof saveSheetAction>>;
     try {
+      // Task 3 에서 저장 버튼 방식으로 다시 쓴다. 그 전까지는 바뀐 칸 하나를 보낸다
       result = field === NOTE
-        ? await saveSheetNoteAction({ topicId, rubricId, note: String(value ?? "") })
-        : await saveSheetCellAction({ topicId, rubricId, criterionId: field, points: value as number | null });
+        ? await saveSheetAction({ rubricId, cells: [], notes: [{ topicId, note: String(value ?? "") }] })
+        : await saveSheetAction({ rubricId, cells: [{ topicId, criterionId: field, points: value as number | null }], notes: [] });
     } catch {
       // 연결 문제만 다시 보낼 수 있는 실패로 둔다
       setStatus((previous) => ({ ...previous, [key]: "failed" }));
@@ -177,8 +176,6 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, jud
                 </th>
                 {criteria.map((criterion) => {
                   const key = keyOf(team.teamId, criterion.id);
-                  const current = saved[key] ?? null;
-                  const original = initial.atDeadline[key] ?? null;
                   return (
                     <td key={criterion.id} className="px-2 py-2">
                       <UiInput
@@ -194,9 +191,6 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, jud
                         onKeyDown={(event) => moveDown(event, teamIndex, criterion.id)}
                         className="form-control min-h-[2.125rem] w-16 py-1 text-right text-sm tabular-nums"
                       />
-                      {phase === "MEETING" && current !== null && current !== original ? (
-                        <p className="mt-0.5 text-[0.6875rem] tabular-nums text-[var(--muted)]">{`${original ?? "—"} → ${current}`}</p>
-                      ) : null}
                     </td>
                   );
                 })}

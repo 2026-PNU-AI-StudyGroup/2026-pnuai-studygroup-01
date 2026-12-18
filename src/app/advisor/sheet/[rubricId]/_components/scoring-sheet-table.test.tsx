@@ -3,8 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type SaveResult = { ok: true } | { ok: false; message: string };
 const actions = vi.hoisted(() => ({
-  saveSheetCellAction: vi.fn<(input: unknown) => Promise<SaveResult>>(async () => ({ ok: true })),
-  saveSheetNoteAction: vi.fn<(input: unknown) => Promise<SaveResult>>(async () => ({ ok: true })),
+  saveSheetAction: vi.fn<(input: unknown) => Promise<SaveResult>>(async () => ({ ok: true })),
 }));
 vi.mock("@/app/advisor/_actions/scoring-sheet-actions", () => actions);
 const push = vi.hoisted(() => vi.fn());
@@ -42,8 +41,8 @@ const cell = (name: string) => screen.getByRole("textbox", { name });
 
 describe("ScoringSheetTable", () => {
   beforeEach(() => {
-    actions.saveSheetCellAction.mockClear();
-    actions.saveSheetCellAction.mockResolvedValue({ ok: true });
+    actions.saveSheetAction.mockClear();
+    actions.saveSheetAction.mockResolvedValue({ ok: true });
   });
 
   it("칸에서 나가면 그 칸만 저장한다", async () => {
@@ -52,12 +51,12 @@ describe("ScoringSheetTable", () => {
     fireEvent.blur(cell("가팀 완성도"));
 
     await waitFor(() => expect(screen.getByText("저장됨")).toBeInTheDocument());
-    expect(actions.saveSheetCellAction).toHaveBeenCalledTimes(1);
-    expect(actions.saveSheetCellAction).toHaveBeenCalledWith({ topicId: "topic-a", rubricId: "r1", criterionId: "c1", points: 7 });
+    expect(actions.saveSheetAction).toHaveBeenCalledTimes(1);
+    expect(actions.saveSheetAction).toHaveBeenCalledWith({ rubricId: "r1", cells: [{ topicId: "topic-a", criterionId: "c1", points: 7 }], notes: [] });
 
     // 값이 그대로면 다시 보내지 않는다
     fireEvent.blur(cell("가팀 완성도"));
-    expect(actions.saveSheetCellAction).toHaveBeenCalledTimes(1);
+    expect(actions.saveSheetAction).toHaveBeenCalledTimes(1);
   });
 
   it("배점을 넘으면 저장하지 않고 칸을 잘못된 값으로 표시한다", () => {
@@ -66,7 +65,7 @@ describe("ScoringSheetTable", () => {
     fireEvent.blur(cell("가팀 발표"));
 
     expect(cell("가팀 발표")).toHaveAttribute("aria-invalid", "true");
-    expect(actions.saveSheetCellAction).not.toHaveBeenCalled();
+    expect(actions.saveSheetAction).not.toHaveBeenCalled();
   });
 
   it("Enter 는 다음 팀의 같은 항목으로 옮긴다", async () => {
@@ -76,11 +75,11 @@ describe("ScoringSheetTable", () => {
     fireEvent.keyDown(cell("가팀 완성도"), { key: "Enter" });
 
     expect(cell("나팀 완성도")).toHaveFocus();
-    await waitFor(() => expect(actions.saveSheetCellAction).toHaveBeenCalledWith(expect.objectContaining({ topicId: "topic-a", criterionId: "c1", points: 8 })));
+    await waitFor(() => expect(actions.saveSheetAction).toHaveBeenCalledWith(expect.objectContaining({ cells: [{ topicId: "topic-a", criterionId: "c1", points: 8 }] })));
   });
 
   it("저장이 실패하면 다시 시도 버튼을 보이고 누르면 다시 보낸다", async () => {
-    actions.saveSheetCellAction.mockRejectedValueOnce(new Error("network"));
+    actions.saveSheetAction.mockRejectedValueOnce(new Error("network"));
     renderTable();
     fireEvent.change(cell("가팀 완성도"), { target: { value: "3" } });
     fireEvent.blur(cell("가팀 완성도"));
@@ -90,12 +89,12 @@ describe("ScoringSheetTable", () => {
     fireEvent.click(retry);
 
     await waitFor(() => expect(screen.getByText("저장됨")).toBeInTheDocument());
-    expect(actions.saveSheetCellAction).toHaveBeenCalledTimes(2);
-    expect(actions.saveSheetCellAction).toHaveBeenLastCalledWith({ topicId: "topic-a", rubricId: "r1", criterionId: "c1", points: 3 });
+    expect(actions.saveSheetAction).toHaveBeenCalledTimes(2);
+    expect(actions.saveSheetAction).toHaveBeenLastCalledWith({ rubricId: "r1", cells: [{ topicId: "topic-a", criterionId: "c1", points: 3 }], notes: [] });
   });
 
   it("연결이 돌아오면 실패한 칸을 다시 보낸다", async () => {
-    actions.saveSheetCellAction.mockRejectedValueOnce(new Error("network"));
+    actions.saveSheetAction.mockRejectedValueOnce(new Error("network"));
     renderTable();
     fireEvent.change(cell("나팀 발표"), { target: { value: "4" } });
     fireEvent.blur(cell("나팀 발표"));
@@ -104,15 +103,15 @@ describe("ScoringSheetTable", () => {
     fireEvent(window, new Event("online"));
 
     await waitFor(() => expect(screen.getByText("저장됨")).toBeInTheDocument());
-    expect(actions.saveSheetCellAction).toHaveBeenCalledTimes(2);
-    expect(actions.saveSheetCellAction).toHaveBeenLastCalledWith({ topicId: "topic-b", rubricId: "r1", criterionId: "c2", points: 4 });
+    expect(actions.saveSheetAction).toHaveBeenCalledTimes(2);
+    expect(actions.saveSheetAction).toHaveBeenLastCalledWith({ rubricId: "r1", cells: [{ topicId: "topic-b", criterionId: "c2", points: 4 }], notes: [] });
   });
 
   it("서버가 거절하면 저장된 값으로 되돌리고 이유를 보인다", async () => {
-    actions.saveSheetCellAction.mockResolvedValueOnce({ ok: false, message: "마감 뒤에는 칸을 비울 수 없습니다." });
+    actions.saveSheetAction.mockResolvedValueOnce({ ok: false, message: "마감 뒤에는 칸을 비울 수 없습니다." });
     renderTable({
       phase: "MEETING",
-      cells: [{ judgeId: "j1", teamId: "team-a", criterionId: "c1", points: 5, pointsAtDeadline: null, changedAfterDeadline: false }],
+      cells: [{ judgeId: "j1", teamId: "team-a", criterionId: "c1", points: 5 }],
     });
     fireEvent.change(cell("가팀 완성도"), { target: { value: "" } });
     fireEvent.blur(cell("가팀 완성도"));
@@ -120,14 +119,6 @@ describe("ScoringSheetTable", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("마감 뒤에는 칸을 비울 수 없습니다.");
     expect(cell("가팀 완성도")).toHaveValue("5");
     expect(screen.queryByRole("button", { name: "저장 실패 · 다시 시도" })).toBeNull();
-  });
-
-  it("회의 중 바뀐 칸에 원래 값을 보인다", () => {
-    renderTable({
-      phase: "MEETING",
-      cells: [{ judgeId: "j1", teamId: "team-a", criterionId: "c1", points: 6, pointsAtDeadline: 4, changedAfterDeadline: true }],
-    });
-    expect(screen.getByText("4 → 6")).toBeInTheDocument();
   });
 
   it("저장 안 된 칸이 있으면 화면 안 이동 전에 묻는다", () => {
@@ -151,6 +142,6 @@ describe("ScoringSheetTable", () => {
     expect(screen.getByRole("textbox", { name: "가팀 메모" })).toHaveAttribute("readonly");
     fireEvent.change(cell("가팀 완성도"), { target: { value: "5" } });
     fireEvent.blur(cell("가팀 완성도"));
-    expect(actions.saveSheetCellAction).not.toHaveBeenCalled();
+    expect(actions.saveSheetAction).not.toHaveBeenCalled();
   });
 });

@@ -61,7 +61,7 @@ export async function loadScoringSheet(
       advisorId: true,
       projectTeamId: true,
       note: true,
-      scores: { select: { criterionId: true, points: true, pointsAtDeadline: true, changedAfterDeadline: true } },
+      scores: { select: { criterionId: true, points: true } },
     },
   });
 

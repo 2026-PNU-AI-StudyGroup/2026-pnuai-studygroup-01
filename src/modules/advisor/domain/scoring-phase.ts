@@ -14,29 +14,3 @@ export function scoringPhase(
 export function canSeeOtherJudges(phase: ScoringPhase, viewer: { isJudge: boolean; isAdmin: boolean }) {
   return phase !== "SCORING" || (viewer.isAdmin && !viewer.isJudge);
 }
-
-export type StoredScore = { points: number; pointsAtDeadline: number | null; changedAfterDeadline: boolean };
-
-export type ScoreWrite =
-  | { action: "upsert"; data: StoredScore }
-  | { action: "delete" }
-  | { action: "noop" }
-  | { action: "reject"; message: string };
-
-export function nextScoreRecord(existing: StoredScore | null, points: number | null, phase: ScoringPhase): ScoreWrite {
-  if (phase === "FINAL") return { action: "reject", message: "확정된 채점표입니다." };
-
-  if (phase === "SCORING") {
-    if (points === null) return existing ? { action: "delete" } : { action: "noop" };
-    return { action: "upsert", data: { points, pointsAtDeadline: null, changedAfterDeadline: false } };
-  }
-
-  if (points === null) return { action: "reject", message: "마감 뒤에는 칸을 비울 수 없습니다." };
-  // 처음 바꾸면 기존 값이, 이미 바꿨다면 처음 값이 마감 때 값이다(빈 칸이었으면 null)
-  const atDeadline = existing?.changedAfterDeadline ? existing.pointsAtDeadline : (existing?.points ?? null);
-  // 마감 때 값으로 되돌리면 바뀐 표시를 지운다
-  if (atDeadline !== null && points === atDeadline) {
-    return { action: "upsert", data: { points, pointsAtDeadline: null, changedAfterDeadline: false } };
-  }
-  return { action: "upsert", data: { points, pointsAtDeadline: atDeadline, changedAfterDeadline: true } };
-}

@@ -1058,6 +1058,8 @@ model AdvisorEvaluation {
   rubricId      String
   // 심사위원이 채점 시트에 남기는 메모(500자까지)
   note          String?
+  // 관리자가 회의 뒤 고친 위원 합계. 비면 항목 점수 합
+  adjustedTotal Int?
   createdAt     DateTime         @default(now())
   projectTeam   ProjectTeam      @relation(fields: [projectTeamId], references: [id], onDelete: Cascade)
   advisor       User             @relation(fields: [advisorId], references: [id], onDelete: Cascade)
@@ -1074,10 +1076,6 @@ model AdvisorScore {
   evaluationId         String
   criterionId          String
   points               Int
-  // 마감 시각 직전의 점수. 마감 뒤 처음 고칠 때 기록한다
-  pointsAtDeadline     Int?
-  // 마감 뒤 원래 값과 다르게 고쳐졌는지(되돌리면 false)
-  changedAfterDeadline Boolean           @default(false)
   updatedAt            DateTime          @updatedAt
   evaluation           AdvisorEvaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
   criterion            RubricCriterion   @relation(fields: [criterionId], references: [id], onDelete: Restrict)

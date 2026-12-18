@@ -7,7 +7,7 @@ vi.mock("@/app/advisor/_actions/rubric-finalize-actions", () => ({ finalizeRubri
 import { SheetSummaryTable } from "@/app/advisor/sheet/[rubricId]/_components/sheet-summary-table";
 import type { ScoringSheet } from "@/modules/advisor/domain/sheet-summary";
 
-const cell = (judgeId: string, teamId: string, criterionId: string, points: number) => ({ judgeId, teamId, criterionId, points, pointsAtDeadline: null, changedAfterDeadline: false });
+const cell = (judgeId: string, teamId: string, criterionId: string, points: number) => ({ judgeId, teamId, criterionId, points });
 
 function makeSheet(overrides: Partial<ScoringSheet> = {}): ScoringSheet {
   return {

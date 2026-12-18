@@ -20,8 +20,7 @@ function repository(overrides = {}) {
       ],
     }),
     saveScores: vi.fn().mockResolvedValue(true),
-    saveCell: vi.fn().mockResolvedValue(undefined),
-    saveNote: vi.fn().mockResolvedValue(undefined),
+    saveSheet: vi.fn().mockResolvedValue(undefined),
     addFeedback: vi.fn().mockResolvedValue(true),
     ...overrides,
   };
@@ -47,10 +46,10 @@ describe("AdvisorReviewService", () => {
     expect(repo.saveScores).not.toHaveBeenCalled();
   });
 
-  it("마감이 지나도 확정 전이면 폼 저장을 받는다", async () => {
+  it("마감이 지나면 확정 전이어도 폼 저장을 거부한다", async () => {
     const repo = repository();
-    await expect(new AdvisorReviewService(repo).saveScores(advisor, scoreInput(), new Date("2026-10-01T00:00:00Z"))).resolves.toBeUndefined();
-    expect(repo.saveScores).toHaveBeenCalledWith(expect.objectContaining({ phase: "MEETING" }));
+    await expect(new AdvisorReviewService(repo).saveScores(advisor, scoreInput(), new Date("2026-10-01T00:00:00Z"))).rejects.toThrow("마감된 채점표입니다.");
+    expect(repo.saveScores).not.toHaveBeenCalled();
   });
 
   it("채점표 마감 시각 정각까지는 채점할 수 있다", async () => {
@@ -59,10 +58,10 @@ describe("AdvisorReviewService", () => {
     expect(repo.saveScores).toHaveBeenCalledTimes(1);
   });
 
-  it("채점표마다 단계가 따로 적용된다", async () => {
+  it("채점표마다 마감이 따로 적용된다", async () => {
     const repo = repository();
-    await new AdvisorReviewService(repo).saveScores(advisor, scoreInput([{ criterionId: "d1", points: 10 }], "rubric-2"), now);
-    expect(repo.saveScores).toHaveBeenCalledWith(expect.objectContaining({ rubricId: "rubric-2", phase: "MEETING" }));
+    await expect(new AdvisorReviewService(repo).saveScores(advisor, scoreInput([{ criterionId: "d1", points: 10 }], "rubric-2"), now)).rejects.toThrow("마감된 채점표입니다.");
+    expect(repo.saveScores).not.toHaveBeenCalled();
   });
 
   it("팀이 확정되지 않았거나 공개 전인 프로젝트는 채점을 막고 의견은 받는다", async () => {
@@ -94,7 +93,6 @@ describe("AdvisorReviewService", () => {
       advisorId: "adv-1",
       rubricId: "rubric-1",
       scores: full,
-      phase: "SCORING",
     });
   });
 
@@ -155,65 +153,72 @@ describe("AdvisorReviewService", () => {
     await expect(feedbackService.addFeedback(advisor, { topicId: "t", body: "좋아요" }, now)).rejects.toBeInstanceOf(AdvisorOperationError);
   });
 
-  it("칸 하나만 저장할 수 있다", async () => {
+  const cellA = { topicId: "t", criterionId: "c1", points: 7 };
+  const sheet = (overrides = {}) => ({ rubricId: "rubric-1", cells: [cellA, { topicId: "t", criterionId: "c2", points: null }], notes: [{ topicId: "t", note: " 좋음 " }], ...overrides });
+
+  it("시트의 칸 여러 개와 메모를 저장소에 한 번에 넘긴다", async () => {
     const repo = repository();
-    await new AdvisorReviewService(repo).saveCell(advisor, { topicId: "t", rubricId: "rubric-1", criterionId: "c1", points: 7 }, now);
-    expect(repo.saveCell).toHaveBeenCalledWith({ teamId: "team-1", advisorId: "adv-1", rubricId: "rubric-1", criterionId: "c1", points: 7, phase: "SCORING" });
+    await new AdvisorReviewService(repo).saveSheet(advisor, sheet(), now);
+    expect(repo.saveSheet).toHaveBeenCalledTimes(1);
+    expect(repo.saveSheet).toHaveBeenCalledWith({
+      advisorId: "adv-1",
+      rubricId: "rubric-1",
+      cells: [{ teamId: "team-1", criterionId: "c1", points: 7 }, { teamId: "team-1", criterionId: "c2", points: null }],
+      notes: [{ teamId: "team-1", note: "좋음" }],
+    });
   });
 
-  it("칸 비우기는 null 로 넘긴다", async () => {
+  it("빈 메모는 null 로 넘긴다", async () => {
     const repo = repository();
-    await new AdvisorReviewService(repo).saveCell(advisor, { topicId: "t", rubricId: "rubric-1", criterionId: "c1", points: null }, now);
-    expect(repo.saveCell).toHaveBeenCalledWith(expect.objectContaining({ points: null }));
+    await new AdvisorReviewService(repo).saveSheet(advisor, sheet({ cells: [], notes: [{ topicId: "t", note: "  " }] }), now);
+    expect(repo.saveSheet).toHaveBeenCalledWith(expect.objectContaining({ notes: [{ teamId: "team-1", note: null }] }));
   });
 
-  it("칸 저장도 배점을 넘으면 거부한다", async () => {
+  it("마감 뒤 저장은 거부하고 저장소를 부르지 않는다", async () => {
     const repo = repository();
-    await expect(new AdvisorReviewService(repo).saveCell(advisor, { topicId: "t", rubricId: "rubric-1", criterionId: "c1", points: 31 }, now))
-      .rejects.toBeInstanceOf(AdvisorOperationError);
-    expect(repo.saveCell).not.toHaveBeenCalled();
+    await expect(new AdvisorReviewService(repo).saveSheet(advisor, sheet(), new Date(gradingDueAt.getTime() + 1))).rejects.toThrow("마감된 채점표입니다.");
+    expect(repo.saveSheet).not.toHaveBeenCalled();
+  });
+
+  it("마감 시각 정각까지는 저장할 수 있다", async () => {
+    const repo = repository();
+    await new AdvisorReviewService(repo).saveSheet(advisor, sheet(), gradingDueAt);
+    expect(repo.saveSheet).toHaveBeenCalledTimes(1);
+  });
+
+  it("확정됐거나 프로그램이 끝나면 확정된 채점표로 거부한다", async () => {
+    const base = await repository().findAssignment("adv-1", "t");
+    const rubrics = base.rubrics.map((rubric: { id: string }) => ({ ...rubric, finalizedAt: new Date("2026-10-02T00:00:00Z") }));
+    const repo = repository({ findAssignment: vi.fn().mockResolvedValue({ ...base, rubrics }) });
+    await expect(new AdvisorReviewService(repo).saveSheet(advisor, sheet(), now)).rejects.toThrow("확정된 채점표입니다.");
+    await expect(new AdvisorReviewService(repository()).saveSheet(advisor, sheet(), new Date("2027-01-01T00:00:00Z"))).rejects.toThrow("확정된 채점표입니다.");
+    expect(repo.saveSheet).not.toHaveBeenCalled();
+  });
+
+  it("배점 밖 칸이 하나라도 있으면 전부 거부한다", async () => {
+    const repo = repository();
+    await expect(new AdvisorReviewService(repo).saveSheet(advisor, sheet({ cells: [cellA, { topicId: "t", criterionId: "c1", points: 31 }] }), now))
+      .rejects.toThrow("점수는 0부터 항목 배점까지만 입력할 수 있습니다.");
+    expect(repo.saveSheet).not.toHaveBeenCalled();
   });
 
   it("없는 항목 칸은 거부한다", async () => {
-    await expect(new AdvisorReviewService(repository()).saveCell(advisor, { topicId: "t", rubricId: "rubric-1", criterionId: "zz", points: 1 }, now))
+    await expect(new AdvisorReviewService(repository()).saveSheet(advisor, sheet({ cells: [{ topicId: "t", criterionId: "zz", points: 1 }] }), now))
       .rejects.toThrow("채점 항목을 확인해 주세요.");
   });
 
-  it("프로그램이 끝나면 칸 저장을 거부한다", async () => {
-    await expect(new AdvisorReviewService(repository()).saveCell(advisor, { topicId: "t", rubricId: "rubric-1", criterionId: "c1", points: 1 }, new Date("2027-01-01T00:00:00Z")))
-      .rejects.toBeInstanceOf(AdvisorOperationError);
-  });
-
-  it("메모는 500자를 넘으면 거부한다", async () => {
+  it("메모 501자는 거부한다", async () => {
     const repo = repository();
-    await expect(new AdvisorReviewService(repo).saveNote(advisor, { topicId: "t", rubricId: "rubric-1", note: "가".repeat(501) }, now))
-      .rejects.toBeInstanceOf(AdvisorOperationError);
-    expect(repo.saveNote).not.toHaveBeenCalled();
+    await expect(new AdvisorReviewService(repo).saveSheet(advisor, sheet({ notes: [{ topicId: "t", note: "가".repeat(501) }] }), now))
+      .rejects.toThrow("메모는 500자까지 쓸 수 있습니다.");
+    expect(repo.saveSheet).not.toHaveBeenCalled();
   });
 
-  it("메모는 공백을 자르고 빈 메모는 null 로 저장한다", async () => {
-    const repo = repository();
-    const service = new AdvisorReviewService(repo);
-    await service.saveNote(advisor, { topicId: "t", rubricId: "rubric-1", note: "  " }, now);
-    expect(repo.saveNote).toHaveBeenLastCalledWith({ teamId: "team-1", advisorId: "adv-1", rubricId: "rubric-1", note: null });
-    await service.saveNote(advisor, { topicId: "t", rubricId: "rubric-1", note: " 좋음 " }, now);
-    expect(repo.saveNote).toHaveBeenLastCalledWith(expect.objectContaining({ note: "좋음" }));
-  });
-
-  it("확정된 채점표는 칸 저장을 거부한다", async () => {
+  it("맡지 않은 프로젝트가 섞이면 전부 거부한다", async () => {
     const base = await repository().findAssignment("adv-1", "t");
-    const rubrics = base.rubrics.map((rubric: { id: string }) => ({ ...rubric, finalizedAt: new Date("2026-10-02T00:00:00Z") }));
-    const repo = repository({ findAssignment: vi.fn().mockResolvedValue({ ...base, rubrics }) });
-    await expect(new AdvisorReviewService(repo).saveCell(advisor, { topicId: "t", rubricId: "rubric-1", criterionId: "c1", points: 1 }, now))
-      .rejects.toThrow("확정된 채점표입니다.");
-    expect(repo.saveCell).not.toHaveBeenCalled();
-  });
-
-  it("확정된 채점표는 메모도 거부한다", async () => {
-    const base = await repository().findAssignment("adv-1", "t");
-    const rubrics = base.rubrics.map((rubric: { id: string }) => ({ ...rubric, finalizedAt: new Date("2026-10-02T00:00:00Z") }));
-    const repo = repository({ findAssignment: vi.fn().mockResolvedValue({ ...base, rubrics }) });
-    await expect(new AdvisorReviewService(repo).saveNote(advisor, { topicId: "t", rubricId: "rubric-1", note: "x" }, now))
-      .rejects.toThrow("확정된 채점표입니다.");
+    const repo = repository({ findAssignment: vi.fn(async (_id: string, topicId: string) => (topicId === "t" ? base : null)) });
+    await expect(new AdvisorReviewService(repo).saveSheet(advisor, sheet({ cells: [cellA, { topicId: "other", criterionId: "c1", points: 1 }] }), now))
+      .rejects.toThrow("심사하는 프로그램의 프로젝트가 아닙니다.");
+    expect(repo.saveSheet).not.toHaveBeenCalled();
   });
 });

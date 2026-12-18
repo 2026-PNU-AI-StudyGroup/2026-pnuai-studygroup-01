@@ -8,7 +8,7 @@ const end = new Date("2027-01-31T00:00:00Z");
 const judge = (id: string) => ({ user: { id, name: id } });
 
 function clientWith() {
-  const score = (criterionId: string, points: number) => ({ criterionId, points, pointsAtDeadline: null, changedAfterDeadline: false });
+  const score = (criterionId: string, points: number) => ({ criterionId, points });
   return {
     rubricDefinition: {
       findFirst: vi.fn().mockResolvedValue({

@@ -1623,6 +1623,7 @@
   "채점 권한 또는 채점 마감을 확인해 주세요.": "Please check your grading permissions or whether you have completed grading.",
   "채점 기간이 종료되었습니다.": "The grading period has ended.",
   "확정된 채점표입니다.": "This scoring sheet has been finalized.",
+  "마감된 채점표입니다.": "This scoring sheet is closed.",
   "메모는 500자까지 쓸 수 있습니다.": "Notes can be up to 500 characters.",
   "마감 뒤에는 칸을 비울 수 없습니다.": "Cells cannot be cleared after the deadline.",
   "채점 마감": "Grading deadline",

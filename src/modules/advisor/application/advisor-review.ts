@@ -1,6 +1,6 @@
 import type { CurrentActor } from "@/modules/identity/domain/current-actor";
 import { AdvisorOperationError } from "@/modules/advisor/application/manage-advisors";
-import { scoringPhase, type ScoringPhase } from "@/modules/advisor/domain/scoring-phase";
+import { scoringPhase } from "@/modules/advisor/domain/scoring-phase";
 
 export { AdvisorOperationError };
 
@@ -17,9 +17,13 @@ export type AdvisorAssignmentContext = {
 
 export interface AdvisorReviewRepository {
   findAssignment(advisorId: string, topicId: string): Promise<AdvisorAssignmentContext | null>;
-  saveScores(input: { teamId: string; advisorId: string; rubricId: string; scores: Array<{ criterionId: string; points: number }>; phase: ScoringPhase }): Promise<boolean>;
-  saveCell(input: { teamId: string; advisorId: string; rubricId: string; criterionId: string; points: number | null; phase: ScoringPhase }): Promise<void>;
-  saveNote(input: { teamId: string; advisorId: string; rubricId: string; note: string | null }): Promise<void>;
+  saveScores(input: { teamId: string; advisorId: string; rubricId: string; scores: Array<{ criterionId: string; points: number }> }): Promise<boolean>;
+  saveSheet(input: {
+    advisorId: string;
+    rubricId: string;
+    cells: Array<{ teamId: string; criterionId: string; points: number | null }>;
+    notes: Array<{ teamId: string; note: string | null }>;
+  }): Promise<void>;
   addFeedback(input: { teamId: string; advisorId: string; body: string; createdAt: Date }): Promise<boolean>;
 }
 
@@ -33,7 +37,7 @@ export class AdvisorReviewService {
     return assignment;
   }
 
-  // 채점 가능 여부와 채점표를 확인하고, 마감 뒤 확정 전까지는 수정을 받는 단계(phase)를 돌려준다.
+  // 채점 가능 여부와 채점표를 확인한다. 채점은 마감 전(SCORING)에만 받는다.
   private async scorableRubric(actor: CurrentActor, topicId: string, rubricId: string, now: Date) {
     const assignment = await this.assignmentOf(actor, topicId);
     if (!assignment.scorable) throw new AdvisorOperationError("팀이 확정된 공개 프로젝트만 채점할 수 있습니다.");
@@ -42,10 +46,11 @@ export class AdvisorReviewService {
     if (!rubric) throw new AdvisorOperationError("채점표를 찾을 수 없습니다.");
     const phase = scoringPhase(rubric, assignment.programEndsAt, now);
     if (phase === "FINAL") throw new AdvisorOperationError("확정된 채점표입니다.");
-    return { assignment, rubric, phase };
+    if (phase === "MEETING") throw new AdvisorOperationError("마감된 채점표입니다.");
+    return { assignment, rubric };
   }
 
-  // 항목 존재, 정수, 배점 범위 검사. 폼 저장과 칸 저장이 함께 쓴다.
+  // 항목 존재, 정수, 배점 범위 검사. 폼 저장과 시트 저장이 함께 쓴다.
   private checkPoints(rubric: { criteria: Array<{ id: string; maxPoints: number }> }, criterionId: string, points: number) {
     const max = rubric.criteria.find((criterion) => criterion.id === criterionId)?.maxPoints;
     if (max === undefined) throw new AdvisorOperationError("채점 항목을 확인해 주세요.");
@@ -54,13 +59,12 @@ export class AdvisorReviewService {
     }
   }
 
-  // 채점은 확정 전까지 받는다. 마감 뒤에는 정리 회의 수정으로 기록된다.
   async saveScores(
     actor: CurrentActor,
     input: { topicId: string; rubricId: string; scores: Array<{ criterionId: string; points: number }> },
     now = new Date(),
   ) {
-    const { assignment, rubric, phase } = await this.scorableRubric(actor, input.topicId, input.rubricId, now);
+    const { assignment, rubric } = await this.scorableRubric(actor, input.topicId, input.rubricId, now);
     const submitted = new Set<string>();
     for (const score of input.scores) {
       this.checkPoints(rubric, score.criterionId, score.points);
@@ -73,35 +77,38 @@ export class AdvisorReviewService {
       advisorId: actor.id,
       rubricId: rubric.id,
       scores: input.scores,
-      phase,
     });
     if (!saved) throw new AdvisorOperationError("점수를 저장하지 못했습니다.");
   }
 
-  // 시트에서 칸 하나만 저장한다. null 은 칸 비우기.
-  async saveCell(
+  // 시트의 바뀐 칸을 한 번에 저장한다. 하나라도 잘못되면 아무것도 저장하지 않는다. points null 은 칸 비우기.
+  async saveSheet(
     actor: CurrentActor,
-    input: { topicId: string; rubricId: string; criterionId: string; points: number | null },
+    input: {
+      rubricId: string;
+      cells: Array<{ topicId: string; criterionId: string; points: number | null }>;
+      notes: Array<{ topicId: string; note: string }>;
+    },
     now = new Date(),
   ) {
-    const { assignment, rubric, phase } = await this.scorableRubric(actor, input.topicId, input.rubricId, now);
-    // 칸 비우기(null)는 항목이 있는지만 확인한다
-    this.checkPoints(rubric, input.criterionId, input.points ?? 0);
-    await this.repository.saveCell({
-      teamId: assignment.teamId,
-      advisorId: actor.id,
-      rubricId: rubric.id,
-      criterionId: input.criterionId,
-      points: input.points,
-      phase,
+    const teamOf = new Map<string, string>();
+    const rubricOf = new Map<string, Awaited<ReturnType<AdvisorReviewService["scorableRubric"]>>["rubric"]>();
+    for (const topicId of new Set([...input.cells, ...input.notes].map((entry) => entry.topicId))) {
+      const { assignment, rubric } = await this.scorableRubric(actor, topicId, input.rubricId, now);
+      teamOf.set(topicId, assignment.teamId);
+      rubricOf.set(topicId, rubric);
+    }
+    const cells = input.cells.map((cell) => {
+      // 칸 비우기(null)는 항목이 있는지만 확인한다
+      this.checkPoints(rubricOf.get(cell.topicId)!, cell.criterionId, cell.points ?? 0);
+      return { teamId: teamOf.get(cell.topicId)!, criterionId: cell.criterionId, points: cell.points };
     });
-  }
-
-  async saveNote(actor: CurrentActor, input: { topicId: string; rubricId: string; note: string }, now = new Date()) {
-    const { assignment, rubric } = await this.scorableRubric(actor, input.topicId, input.rubricId, now);
-    const note = input.note.trim();
-    if (note.length > ADVISOR_NOTE_MAX_LENGTH) throw new AdvisorOperationError("메모는 500자까지 쓸 수 있습니다.");
-    await this.repository.saveNote({ teamId: assignment.teamId, advisorId: actor.id, rubricId: rubric.id, note: note || null });
+    const notes = input.notes.map((entry) => {
+      const note = entry.note.trim();
+      if (note.length > ADVISOR_NOTE_MAX_LENGTH) throw new AdvisorOperationError("메모는 500자까지 쓸 수 있습니다.");
+      return { teamId: teamOf.get(entry.topicId)!, note: note || null };
+    });
+    await this.repository.saveSheet({ advisorId: actor.id, rubricId: input.rubricId, cells, notes });
   }
 
   async addFeedback(actor: CurrentActor, input: { topicId: string; body: string }, now = new Date()) {

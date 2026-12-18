@@ -51,7 +51,6 @@ export function SheetSummaryTable({ sheet, now }: { sheet: ScoringSheet; now: Da
                   {row.totals.map((entry) => (
                     <td key={entry.judgeId} className="py-2 pr-3 text-right tabular-nums">
                       {entry.total !== null ? fmt(entry.total) : <span className="text-[var(--muted)] opacity-60">{`${entry.filled}/${itemCount}`}</span>}
-                      {entry.originalTotal !== null ? <span className="block text-xs text-[var(--muted)]"><UiText>{`원래 ${fmt(entry.originalTotal)}`}</UiText></span> : null}
                     </td>
                   ))}
                   <td className="py-2 pr-3 text-right font-medium tabular-nums">{row.average !== null ? fmt(row.average) : ""}</td>
