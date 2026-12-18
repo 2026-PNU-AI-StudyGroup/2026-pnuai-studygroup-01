@@ -14,6 +14,7 @@ vi.mock("@/app/admin/judging/_actions/rubric-finalize-actions", () => finalizeAc
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
+import { JudgeStatusList } from "@/app/admin/judging/[rubricId]/_components/judge-status-list";
 import { JudgingBoardTable } from "@/app/admin/judging/[rubricId]/_components/judging-board-table";
 
 const teams = [
@@ -110,5 +111,19 @@ describe("JudgingBoardTable", () => {
   it("마감 뒤에는 제출 취소가 없다", () => {
     renderBoard(true, "finalize", { judges: submitted, reopenable: false });
     expect(screen.queryByRole("button", { name: "제출 취소" })).toBeNull();
+  });
+});
+
+describe("JudgeStatusList", () => {
+  it("점수가 잠긴 화면에서도 제출 시각과 제출 취소를 보인다", async () => {
+    render(<JudgeStatusList rubricId="r1" reopenable judges={[
+      { id: "a", name: "김도윤", savedAt: new Date("2026-12-10T00:00:00Z"), submittedAt: new Date("2026-12-10T01:00:00Z") },
+      { id: "b", name: "이서연", savedAt: new Date("2026-12-10T00:00:00Z"), submittedAt: null },
+    ]} />);
+    const status = screen.getByRole("list", { name: "위원 상태" });
+    expect(status).toHaveTextContent("제출함");
+    expect(status).not.toHaveTextContent("칸");
+    fireEvent.click(screen.getByRole("button", { name: "제출 취소" }));
+    await waitFor(() => expect(finalizeActions.reopenSubmissionAction).toHaveBeenCalledWith({ rubricId: "r1", judgeId: "a" }));
   });
 });

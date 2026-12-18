@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { AppShell } from "@/app/_components/app-shell";
+import { JudgeStatusList } from "@/app/admin/judging/[rubricId]/_components/judge-status-list";
 import { JudgingBoardTable } from "@/app/admin/judging/[rubricId]/_components/judging-board-table";
 import { loadJudgingBoard } from "@/modules/advisor/infrastructure/prisma-judging-board-query";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
@@ -69,7 +70,8 @@ export default async function JudgingBoardPage({ params }: { params: Promise<{ r
         {board.locked ? (
           <div className="grid gap-3.5">
             <ObjectHeader id="judging-board-title" title={title} meta={meta} finding={status} />
-            <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"마감 뒤에 열립니다."}</UiText></p>
+            <JudgeStatusList rubricId={rubric.id} judges={board.judges} reopenable />
+            <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"점수는 마감 뒤에 열립니다."}</UiText></p>
           </div>
         ) : (
           <JudgingBoardTable

@@ -100,11 +100,13 @@ describe("제출 취소", () => {
     expect(mocks.submissionDeleteMany).not.toHaveBeenCalled();
   });
 
-  it("마감 전이면 제출 기록을 지운다", async () => {
+  it("마감 전이면 제출 기록을 지우고 감사 기록을 남긴다", async () => {
     setRubric(day);
     expect(await reopenSubmissionAction({ rubricId, judgeId: "judge-a" })).toEqual({ ok: true });
     expect(mocks.submissionDeleteMany).toHaveBeenCalledWith({ where: { rubricId, judgeId: "judge-a" } });
-    expect(mocks.auditCreate).not.toHaveBeenCalled();
+    expect(mocks.auditCreate).toHaveBeenCalledWith({
+      data: { actorId: "admin-1", action: "PROGRAM_RUBRIC_UPDATED", targetType: "PROJECT_PROGRAM", targetId: "p1", metadata: { rubricId, judgeId: "judge-a", reopenedSubmission: true } },
+    });
     expect(mocks.revalidatePath).toHaveBeenCalledWith(`/admin/judging/${rubricId}`);
   });
 

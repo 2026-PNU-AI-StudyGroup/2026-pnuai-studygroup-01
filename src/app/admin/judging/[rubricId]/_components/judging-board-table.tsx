@@ -1,15 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { saveAdjustedTotalsAction } from "@/app/admin/judging/_actions/judging-actions";
-import { reopenSubmissionAction } from "@/app/admin/judging/_actions/rubric-finalize-actions";
 import { FinalizeControls } from "@/app/admin/judging/[rubricId]/_components/finalize-controls";
+import { JudgeStatusList } from "@/app/admin/judging/[rubricId]/_components/judge-status-list";
 import { rankDescending, type JudgingRow } from "@/modules/advisor/domain/judging-board";
 import { cardClass, ObjectHeader } from "@/modules/project-program/ui/work-screen";
-import { UiDate, UiText } from "@/modules/translation/ui/i18n-provider";
-import { UiButton, UiInput, UiUl } from "@/modules/translation/ui/localized-elements";
+import { UiText } from "@/modules/translation/ui/i18n-provider";
+import { UiButton, UiInput } from "@/modules/translation/ui/localized-elements";
 
 const keyOf = (teamId: string, judgeId: string) => `${teamId}:${judgeId}`;
 
@@ -45,8 +44,6 @@ export function JudgingBoardTable({ rubricId, maxTotal, teams, judges, rows, edi
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const inputs = useRef(new Map<string, HTMLInputElement>());
-  const router = useRouter();
-  const [reopening, startReopen] = useTransition();
 
   const keys = teams.flatMap((team) => judges.map((judge) => keyOf(team.teamId, judge.id)));
   const valueOf = (key: string) => (values[key] ?? "").trim();
@@ -87,12 +84,6 @@ export function JudgingBoardTable({ rubricId, maxTotal, teams, judges, rows, edi
     }
   }
 
-  const reopen = (judgeId: string) => startReopen(async () => {
-    const result = await reopenSubmissionAction({ rubricId, judgeId });
-    if (result.ok) router.refresh();
-    else setNotice({ kind: "failed", message: result.message });
-  });
-
   // 판정 시트와 같은 키: 방향키, Enter 는 아래, Tab 은 오른쪽
   function move(event: KeyboardEvent<HTMLInputElement>, index: number) {
     if (event.nativeEvent.isComposing || event.shiftKey) return;
@@ -131,29 +122,7 @@ export function JudgingBoardTable({ rubricId, maxTotal, teams, judges, rows, edi
         <p role="alert" className="rounded-[var(--radius-panel)] bg-[var(--danger-subtle)] px-3.5 py-2.5 text-sm text-[#831c1e]"><UiText>{notice.message}</UiText></p>
       ) : null}
 
-      <UiUl aria-label="위원 상태" className="flex flex-wrap gap-2">
-        {judges.map((judge) => (
-          <li key={judge.id} className={`${cardClass} px-3 py-2 text-[0.8125rem]`}>
-            <span className="font-medium text-[var(--ink)]"><UiText>{judge.name}</UiText></span>
-            {judge.submittedAt ? (
-              <span className="flex items-center gap-2 text-xs tabular-nums text-[var(--muted)]">
-                <span><UiText>{"제출함"}</UiText>{" · "}<UiDate value={judge.submittedAt} mode="dateTime" /></span>
-                {reopenable ? (
-                  <UiButton type="button" className="text-[var(--accent-ink)] underline disabled:opacity-50" disabled={reopening} onClick={() => reopen(judge.id)}>
-                    <UiText>{"제출 취소"}</UiText>
-                  </UiButton>
-                ) : null}
-              </span>
-            ) : judge.savedAt ? (
-              <span className="block text-xs tabular-nums text-[var(--muted)]">
-                <UiText>{"저장함"}</UiText>{" · "}<UiDate value={judge.savedAt} mode="dateTime" />{" · "}<UiText>{`${judge.filled}/${judge.totalCells}칸`}</UiText>
-              </span>
-            ) : (
-              <span className="block text-xs text-[var(--warning-ink)]"><UiText>{"저장 안 함 · 0점"}</UiText></span>
-            )}
-          </li>
-        ))}
-      </UiUl>
+      <JudgeStatusList rubricId={rubricId} judges={judges} reopenable={reopenable} />
 
       <div className={`${cardClass} overflow-hidden`}>
         <div className="overflow-x-auto">

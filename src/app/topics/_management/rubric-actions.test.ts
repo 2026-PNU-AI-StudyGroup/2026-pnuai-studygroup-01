@@ -4,11 +4,11 @@ const { getCurrentOperationalActor, transaction } = vi.hoisted(() => ({
   getCurrentOperationalActor: vi.fn(),
   transaction: {
     $queryRaw: vi.fn(),
-    rubricDefinition: { findFirst: vi.fn(), update: vi.fn() },
+    rubricDefinition: { findFirst: vi.fn(), update: vi.fn(), delete: vi.fn() },
     rubricScore: { findFirst: vi.fn() },
     advisorScore: { findFirst: vi.fn() },
     rubricCriterion: { findFirst: vi.fn(), create: vi.fn() },
-    advisorEvaluation: { findFirst: vi.fn() },
+    advisorEvaluation: { findFirst: vi.fn(), deleteMany: vi.fn() },
     projectTeamRubricEvaluation: { deleteMany: vi.fn() },
     auditLog: { create: vi.fn() },
   },
@@ -56,6 +56,21 @@ describe("채점표 관리 액션", () => {
       message: "점수가 저장된 채점표는 삭제하거나 보관할 수 없습니다.",
     });
     expect(transaction.projectTeamRubricEvaluation.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("메모만 남은 빈 평가는 채점표와 함께 지우고, 조정 총점이 있는 평가는 저장된 것으로 본다", async () => {
+    transaction.$queryRaw.mockResolvedValue([{ id: programId, startsAt: new Date(), endsAt: new Date() }]);
+    transaction.rubricDefinition.findFirst.mockResolvedValue({ title: "본선" });
+    transaction.rubricScore.findFirst.mockResolvedValue(null);
+    transaction.advisorEvaluation.findFirst.mockResolvedValue(null);
+
+    await expect(archiveRubricAction(rubricId, programId, initialState)).resolves.toEqual({ status: "success", message: "채점표를 삭제했습니다." });
+
+    expect(transaction.advisorEvaluation.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { rubricId, OR: [{ scores: { some: {} } }, { adjustedTotal: { not: null } }] },
+    }));
+    expect(transaction.advisorEvaluation.deleteMany).toHaveBeenCalledWith({ where: { rubricId, scores: { none: {} }, adjustedTotal: null } });
+    expect(transaction.advisorEvaluation.deleteMany.mock.invocationCallOrder[0]).toBeLessThan(transaction.rubricDefinition.delete.mock.invocationCallOrder[0]);
   });
 
   describe("마감 뒤 잠금", () => {
@@ -130,7 +145,7 @@ describe("채점표 관리 액션", () => {
 
       await createCriterionAction(rubricId, programId, initialState, formData);
 
-      expect(transaction.advisorEvaluation.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { rubricId, scores: { some: {} } } }));
+      expect(transaction.advisorEvaluation.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { rubricId, OR: [{ scores: { some: {} } }, { adjustedTotal: { not: null } }] } }));
       expect(transaction.rubricCriterion.create).toHaveBeenCalled();
     });
 

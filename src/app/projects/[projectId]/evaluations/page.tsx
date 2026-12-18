@@ -46,7 +46,7 @@ export default async function TeamEvaluationsPage({ params }: { params: Promise<
     prisma.topic.findUnique({ where: { id: workspace.topicId }, select: { program: { select: { endsAt: true } } } }),
     prisma.topic.count({ where: { id: workspace.topicId, program: judgedProgramWhere(actor.id) } }).then((count) => count > 0),
   ]) : [null, false];
-  const hiddenRubricIds = program?.program ? records
+  const hiddenRubricIds = isJudge && program?.program ? records
     .filter((record) => !canSeeOtherJudges(scoringPhase(record.rubric, program.program.endsAt, now), { isJudge, isAdmin: actor.role === "ADMIN" }))
     .map((record) => record.rubric.id) : [];
   const [advisorFeedback, advisorEvaluations] = await Promise.all([

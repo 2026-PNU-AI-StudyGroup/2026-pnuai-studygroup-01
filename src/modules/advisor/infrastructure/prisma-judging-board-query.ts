@@ -11,7 +11,8 @@ type BoardHead = {
   tabs: Array<{ rubricId: string; title: string; gradingDueAt: Date; phase: ScoringPhase }>;
 };
 export type JudgingBoard =
-  | (BoardHead & { locked: true })
+  // 잠겨도 제출 취소는 해야 하니 위원 이름과 저장, 제출 시각만 싣는다(점수는 없다)
+  | (BoardHead & { locked: true; judges: Array<{ id: string; name: string; savedAt: Date | null; submittedAt: Date | null }> })
   | (BoardHead & {
     locked: false;
     teams: Awaited<ReturnType<typeof loadSheetTeams>>;
@@ -59,7 +60,29 @@ export async function loadJudgingBoard(
     phase,
     tabs: program.rubricDefinitions.map((item) => ({ rubricId: item.id, title: item.title, gradingDueAt: item.gradingDueAt, phase: scoringPhase(item, program.endsAt, now) })),
   };
-  if (!canSeeOtherJudges(phase, { isAdmin: true, isJudge: judges.some((judge) => judge.id === input.viewerId) })) return { ...head, locked: true };
+  if (!canSeeOtherJudges(phase, { isAdmin: true, isJudge: judges.some((judge) => judge.id === input.viewerId) })) {
+    const [saves, submissions] = await Promise.all([
+      client.advisorEvaluation.findMany({
+        where: { rubricId: rubric.id, advisorId: { in: judges.map((judge) => judge.id) } },
+        select: { advisorId: true, scores: { select: { updatedAt: true } } },
+      }),
+      client.judgeRubricSubmission.findMany({ where: { rubricId: rubric.id }, select: { judgeId: true, submittedAt: true } }),
+    ]);
+    const savedAt = (judgeId: string) => saves
+      .filter((save) => save.advisorId === judgeId)
+      .flatMap((save) => save.scores.map((score) => score.updatedAt))
+      .reduce<Date | null>((latest, at) => (!latest || at > latest ? at : latest), null);
+    return {
+      ...head,
+      locked: true,
+      judges: judges.map((judge) => ({
+        id: judge.id,
+        name: judge.name,
+        savedAt: savedAt(judge.id),
+        submittedAt: submissions.find((submission) => submission.judgeId === judge.id)?.submittedAt ?? null,
+      })),
+    };
+  }
 
   const teams = await loadSheetTeams(client, program.id, rubric.id);
   const [evaluations, submissions] = await Promise.all([

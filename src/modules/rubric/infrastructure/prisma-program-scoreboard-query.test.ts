@@ -122,6 +122,22 @@ describe("programScoreboard", () => {
     expect(row.staffScorerNames).toEqual([]);
   });
 
+  it("보는 사람이 심사위원이면 채점 중인 채점표의 위원 점수를 조회 결과에서 뺀다", async () => {
+    const now = new Date("2026-12-18T00:00:00Z");
+    const scoring = { ...common, gradingDueAt: new Date("2026-12-19T00:00:00Z"), finalizedAt: null };
+    const closed = { ...division, gradingDueAt: new Date("2026-12-17T00:00:00Z"), finalizedAt: null };
+    const judgedTeam = { ...team, rubricEvaluations: [{ ...team.rubricEvaluations[0], rubric: scoring }, { ...team.rubricEvaluations[1], rubric: closed }] };
+    const client = clientWith([judgedTeam], []);
+    vi.mocked(client.projectProgram.findUnique).mockResolvedValue({ ...panel, endsAt: new Date("2027-01-01T00:00:00Z") } as never);
+
+    const [asJudge] = await programScoreboard(client, "program-1", { id: "adv-1", isAdmin: true }, now);
+    expect(asJudge.advisorScores.map((cell) => [cell.advisorId, cell.total])).toEqual([["adv-1", 20], ["adv-2", 0], ["adv-3", 0]]);
+    expect(JSON.stringify(asJudge)).not.toContain("45");
+
+    const [asAdmin] = await programScoreboard(client, "program-1", { id: "admin-1", isAdmin: true }, now);
+    expect(asAdmin.advisorScores.find((cell) => cell.advisorId === "adv-2")?.total).toBe(45);
+  });
+
   it("공개된 프로젝트의 확정된 팀만, 보관하지 않은 채점표만 센다", async () => {
     const client = clientWith([team], []);
     await programScoreboard(client, "program-1");

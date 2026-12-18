@@ -45,6 +45,13 @@ describe("TeamEvaluationsPage 외부 심사위원 점수", () => {
     expect(screen.queryByText("외부 심사위원 점수")).toBeNull();
   });
 
+  it("심사위원이 아닌 지도교수는 채점 중에도 심사위원 점수를 본다", async () => {
+    vi.setSystemTime(new Date("2026-12-05T00:00:00Z"));
+    db.topic.count.mockResolvedValue(0);
+    render(await TeamEvaluationsPage({ params: Promise.resolve({ projectId: "topic-1" }) }));
+    expect(screen.getByText("외부 심사위원 점수")).toBeTruthy();
+  });
+
   it("마감이 지나면 지도교수에게 심사위원 점수를 보여 준다", async () => {
     vi.setSystemTime(new Date("2026-12-11T00:00:00Z"));
     render(await TeamEvaluationsPage({ params: Promise.resolve({ projectId: "topic-1" }) }));

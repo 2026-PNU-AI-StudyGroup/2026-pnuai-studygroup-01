@@ -144,7 +144,8 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
                   dueAt={rubric.gradingDueAt}
                   criteria={rubric.criteria}
                   finalized={Boolean(rubric.finalizedAt)}
-                  readOnly={scoringPhase(rubric, topic.program.endsAt, now) === "FINAL"}
+                  submitted={rubric.submitted}
+                  readOnly={scoringPhase(rubric, topic.program.endsAt, now) !== "SCORING" || rubric.submitted}
                   next={nextStep}
                 />
               )) : (

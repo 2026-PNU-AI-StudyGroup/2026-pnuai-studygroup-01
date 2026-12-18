@@ -50,7 +50,23 @@ describe("loadJudgingBoard", () => {
     const board = await load(client, "admin-judge", before);
 
     expect(board).toMatchObject({ locked: true, phase: "SCORING" });
-    expect(client.advisorEvaluation.findMany).not.toHaveBeenCalled();
+    expect(client.advisorEvaluation.findMany).toHaveBeenCalledWith({
+      where: { rubricId: "r", advisorId: { in: ["admin-judge", "j2"] } },
+      select: { advisorId: true, scores: { select: { updatedAt: true } } },
+    });
+    expect(client.projectTeam.findMany).not.toHaveBeenCalled();
+  });
+
+  it("잠긴 화면에는 위원 이름과 저장, 제출 시각만 싣고 점수는 싣지 않는다", async () => {
+    const board = await load(clientWith(), "admin-judge", before);
+
+    expect(board?.locked).toBe(true);
+    if (board?.locked !== true) return;
+    expect(board.judges).toEqual([
+      { id: "admin-judge", name: "admin-judge 이름", savedAt: null, submittedAt: null },
+      { id: "j2", name: "j2 이름", savedAt: due, submittedAt: after },
+    ]);
+    expect(JSON.stringify(board)).not.toMatch(/points|total"|adjusted|summary|teams/);
   });
 
   it("심사위원 아닌 관리자는 마감 전에도 전원 점수를 본다", async () => {

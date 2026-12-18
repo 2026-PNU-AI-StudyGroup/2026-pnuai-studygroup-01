@@ -1074,13 +1074,13 @@ model AdvisorEvaluation {
 }
 
 model AdvisorScore {
-  id                   String            @id @default(uuid())
-  evaluationId         String
-  criterionId          String
-  points               Int
-  updatedAt            DateTime          @updatedAt
-  evaluation           AdvisorEvaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
-  criterion            RubricCriterion   @relation(fields: [criterionId], references: [id], onDelete: Restrict)
+  id           String            @id @default(uuid())
+  evaluationId String
+  criterionId  String
+  points       Int
+  updatedAt    DateTime          @updatedAt
+  evaluation   AdvisorEvaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  criterion    RubricCriterion   @relation(fields: [criterionId], references: [id], onDelete: Restrict)
 
   @@unique([evaluationId, criterionId])
   @@map("advisor_score")

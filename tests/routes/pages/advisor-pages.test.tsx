@@ -121,4 +121,24 @@ describe("심사 화면", () => {
     expect(screen.getByRole("textbox", { name: "팀에 남길 피드백" })).toBeInTheDocument();
     expect(screen.getByText("제출 전")).toBeInTheDocument();
   });
+
+  it("마감이 지났거나 이미 제출한 채점표는 팀 화면에서도 잠근다", async () => {
+    findAssignedProject.mockResolvedValue({
+      id: "topic-1", title: "길찾기", description: "설명", program,
+      team: { id: "team-1", name: "길잡이", showcaseIntro: "팀 소개", artifacts: [], reports: [] },
+    });
+    findAdvisorReview.mockResolvedValue({
+      rubrics: [
+        { id: "rubric-1", title: "기술성", gradingDueAt: new Date("2099-01-01T00:00:00Z"), finalizedAt: null, submitted: true, criteria: [{ id: "c-1", label: "완성도", maxPoints: 10, points: 7 }] },
+        { id: "rubric-2", title: "사업성", gradingDueAt: new Date("2000-01-01T00:00:00Z"), finalizedAt: null, submitted: false, criteria: [{ id: "c-2", label: "시장성", maxPoints: 10, points: 5 }] },
+      ],
+      feedback: [],
+    });
+
+    render(await AdvisorProjectDetailPage({ params: Promise.resolve({ topicId: "topic-1" }) }));
+
+    expect(screen.queryByRole("button", { name: "점수 저장" })).toBeNull();
+    expect(screen.getByText("제출한 채점표입니다.")).toBeInTheDocument();
+    expect(screen.getByText("마감된 채점표입니다.")).toBeInTheDocument();
+  });
 });

@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { judgedProgramWhere, judgedTopicWhere } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
+import { sheetTeam } from "@/modules/advisor/infrastructure/prisma-scoring-sheet-query";
 
 type Client = PrismaClient | Prisma.TransactionClient;
 
@@ -43,8 +44,11 @@ export async function findTodaySheetPath(client: Client, userId: string, now: Da
   // 한국은 서머타임이 없어 9시간만 밀면 달력 날짜가 나온다.
   const dayStart = Math.floor((now.getTime() + 9 * HOUR) / (24 * HOUR)) * 24 * HOUR - 9 * HOUR;
   const rubric = await client.rubricDefinition.findFirst({
-    // 이미 최종 제출한 채점표는 다시 보낼 필요가 없다
-    where: { ...sheetWhere(userId, now), finalizedAt: null, gradingDueAt: { gte: now, lt: new Date(dayStart + 24 * HOUR) }, judgeSubmissions: { none: { judgeId: userId } } },
+    // 이미 최종 제출한 채점표와 시트에 오를 팀이 없는 채점표는 보낼 필요가 없다
+    where: {
+      ...sheetWhere(userId, now), finalizedAt: null, gradingDueAt: { gte: now, lt: new Date(dayStart + 24 * HOUR) },
+      judgeSubmissions: { none: { judgeId: userId } }, evaluations: { some: { projectTeam: sheetTeam } },
+    },
     orderBy: { gradingDueAt: "asc" },
     select: { id: true },
   });

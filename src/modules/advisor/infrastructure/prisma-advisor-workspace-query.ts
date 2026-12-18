@@ -98,7 +98,7 @@ export async function findAssignedProject(client: PrismaClient, advisorId: strin
 // 상세 화면 폼용: 팀에 배정된 채점표별 항목 + 이 위원이 이미 남긴 점수·피드백.
 export async function findAdvisorReview(client: PrismaClient, advisorId: string, teamId: string) {
   const rubrics = await findTeamRubrics(client, teamId);
-  const [evaluations, feedback] = await Promise.all([
+  const [evaluations, feedback, submissions] = await Promise.all([
     client.advisorEvaluation.findMany({
       where: { projectTeamId: teamId, advisorId },
       select: { rubricId: true, scores: { select: { criterionId: true, points: true } } },
@@ -108,14 +108,19 @@ export async function findAdvisorReview(client: PrismaClient, advisorId: string,
       orderBy: { createdAt: "desc" },
       select: { id: true, body: true, createdAt: true },
     }),
+    client.judgeRubricSubmission.findMany({
+      where: { judgeId: advisorId, rubricId: { in: rubrics.map(({ id }) => id) } },
+      select: { rubricId: true },
+    }),
   ]);
+  const submitted = new Set(submissions.map(({ rubricId }) => rubricId));
   const pointsByRubric = new Map(
     evaluations.map((evaluation) => [evaluation.rubricId, new Map(evaluation.scores.map((score) => [score.criterionId, score.points]))]),
   );
   return {
     rubrics: rubrics.map((rubric) => {
       const points = pointsByRubric.get(rubric.id);
-      return { ...rubric, criteria: rubric.criteria.map((criterion) => ({ ...criterion, points: points?.get(criterion.id) ?? null })) };
+      return { ...rubric, submitted: submitted.has(rubric.id), criteria: rubric.criteria.map((criterion) => ({ ...criterion, points: points?.get(criterion.id) ?? null })) };
     }),
     feedback,
   };

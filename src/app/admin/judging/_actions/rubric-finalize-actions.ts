@@ -76,7 +76,7 @@ export async function reopenRubricAction(rubricId: string): Promise<FinalizeResu
 
 const submissionSchema = z.object({ rubricId: rubricIdSchema, judgeId: z.string().min(1).max(64) });
 
-/** 위원의 최종 제출을 되돌려 다시 고칠 수 있게 한다. 마감 전에만. 감사 기록은 남기지 않는다. */
+/** 위원의 최종 제출을 되돌려 다시 고칠 수 있게 한다. 마감 전에만. */
 export async function reopenSubmissionAction(input: z.input<typeof submissionSchema>): Promise<FinalizeResult> {
   const actor = await getCurrentActor();
   if (!actor) redirect("/sign-in");
@@ -89,6 +89,9 @@ export async function reopenSubmissionAction(input: z.input<typeof submissionSch
     if (!locked) return NOT_FOUND;
     if (scoringPhase(locked.rubric, locked.program.endsAt, new Date()) !== "SCORING") return { ok: false, message: "마감 전에만 제출을 취소할 수 있습니다." };
     await tx.judgeRubricSubmission.deleteMany({ where: { rubricId, judgeId } });
+    await tx.auditLog.create({
+      data: { actorId: actor.id, action: "PROGRAM_RUBRIC_UPDATED", targetType: "PROJECT_PROGRAM", targetId: locked.program.id, metadata: { rubricId, judgeId, reopenedSubmission: true } },
+    });
     return { ok: true };
   });
   if (result.ok) revalidateRubric(rubricId);

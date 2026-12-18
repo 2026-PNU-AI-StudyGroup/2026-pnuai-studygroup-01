@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { judgeTotal } from "@/modules/advisor/domain/judge-total";
+import { canSeeOtherJudges, scoringPhase } from "@/modules/advisor/domain/scoring-phase";
 
 export type AdvisorScoreCell = {
   advisorId: string;
@@ -57,6 +58,9 @@ export type ProgramScoreboardRow = {
 export async function programScoreboard(
   client: PrismaClient,
   programId: string,
+  /** 보는 사람. 심사위원을 겸하면 채점 중인 채점표의 위원 점수를 결과에서 뺀다. */
+  viewer?: { id: string; isAdmin: boolean },
+  now = new Date(),
 ): Promise<ProgramScoreboardRow[]> {
   const [teams, tallies, judges] = await Promise.all([
     client.projectTeam.findMany({
@@ -80,7 +84,7 @@ export async function programScoreboard(
           where: { rubric: { archivedAt: null, legacy: false } },
           select: {
             rubricId: true,
-            rubric: { select: { criteria: { select: { maxPoints: true } } } },
+            rubric: { select: { gradingDueAt: true, finalizedAt: true, criteria: { select: { maxPoints: true } } } },
             scores: { select: { points: true, scoredByName: true } },
           },
         },
@@ -99,6 +103,7 @@ export async function programScoreboard(
     client.projectProgram.findUnique({
       where: { id: programId },
       select: {
+        endsAt: true,
         judges: { select: { userId: true, user: { select: { name: true, email: true } } } },
         advisorInvitations: { where: { revokedAt: null }, select: { userId: true, user: { select: { name: true, email: true } } } },
       },
@@ -110,6 +115,7 @@ export async function programScoreboard(
   ];
 
   const votesByTopic = new Map(tallies.map((row) => [row.topicId, row._count._all]));
+  const viewerIsJudge = Boolean(viewer && judgePanel.some((judge) => judge.userId === viewer.id));
 
   return teams.map((team) => {
     // 팀에 걸린 채점표와 각 채점표의 항목 수. 모든 항목이 필수라 항목 수만큼 점수가 있으면 다 채점한 것이다.
@@ -127,10 +133,14 @@ export async function programScoreboard(
     const staffScores = team.rubricEvaluations.flatMap((evaluation) => evaluation.scores);
     const staffComplete = criteriaCount.size > 0 && staffScored.length === criteriaCount.size;
 
+    // 채점 중인 채점표는 심사위원을 겸한 사람에게 위원 점수를 보내지 않는다
+    const hiddenRubricIds = new Set(viewerIsJudge && judges ? team.rubricEvaluations
+      .filter(({ rubric }) => !canSeeOtherJudges(scoringPhase(rubric, judges.endsAt, now), { isAdmin: viewer!.isAdmin, isJudge: true }))
+      .map(({ rubricId }) => rubricId) : []);
     // 한 위원이 팀당 루브릭 수만큼 행을 가진다. 위원 단위로 합쳐야 많이 채점한 위원이
     // 평균에서 가중되지 않는다.
     const advisorScores: AdvisorScoreCell[] = judgePanel.map(({ userId, user, internal }) => {
-      const evaluations = team.advisorEvaluations.filter((evaluation) => evaluation.advisorId === userId && criteriaCount.has(evaluation.rubricId));
+      const evaluations = team.advisorEvaluations.filter((evaluation) => evaluation.advisorId === userId && criteriaCount.has(evaluation.rubricId) && !hiddenRubricIds.has(evaluation.rubricId));
       // 관리자가 합계를 고친 평가는 항목이 비어 있어도 끝난 것으로 본다.
       const done = evaluations.filter((evaluation) => evaluation.adjustedTotal !== null || isComplete(evaluation.rubricId, evaluation.scores.length)).length;
       return {

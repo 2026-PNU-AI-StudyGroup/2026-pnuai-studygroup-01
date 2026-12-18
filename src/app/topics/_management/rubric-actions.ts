@@ -75,8 +75,8 @@ async function latestRubricScoreAt(tx: PrismaTypes.TransactionClient, rubricId: 
 async function hasSavedRubricEvaluation(tx: PrismaTypes.TransactionClient, rubricId: string) {
   const [staffScore, advisorEvaluation] = await Promise.all([
     tx.rubricScore.findFirst({ where: { evaluation: { rubricId } }, select: { id: true } }),
-    // 메모만 남았거나 칸을 모두 지운 빈 평가는 구조를 잠그지 않는다
-    tx.advisorEvaluation.findFirst({ where: { rubricId, scores: { some: {} } }, select: { id: true } }),
+    // 메모만 남았거나 칸을 모두 지운 빈 평가는 구조를 잠그지 않는다. 조정 총점은 저장된 점수다.
+    tx.advisorEvaluation.findFirst({ where: { rubricId, OR: [{ scores: { some: {} } }, { adjustedTotal: { not: null } }] }, select: { id: true } }),
   ]);
   return Boolean(staffScore || advisorEvaluation);
 }
@@ -198,6 +198,8 @@ export async function archiveRubricAction(rubricId: string, programId: string, _
     if (!rubric) return "NOT_FOUND" as const;
     if (await hasSavedRubricEvaluation(tx, rubricId)) return "SCORED" as const;
     await tx.projectTeamRubricEvaluation.deleteMany({ where: { rubricId } });
+    // 메모만 남은 빈 평가는 채점표와 함께 버린다(남겨 두면 채점표 삭제가 막힌다)
+    await tx.advisorEvaluation.deleteMany({ where: { rubricId, scores: { none: {} }, adjustedTotal: null } });
     await tx.rubricDefinition.delete({ where: { id: rubricId } });
     await tx.auditLog.create({ data: { actorId: actor.id, action: "PROGRAM_RUBRIC_ARCHIVED", targetType: "PROJECT_PROGRAM", targetId: programId, metadata: { rubricId, title: rubric.title } } });
     return "OK" as const;

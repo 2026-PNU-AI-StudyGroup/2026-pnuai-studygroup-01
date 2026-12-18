@@ -19,6 +19,7 @@ export function AdvisorScoringForm({
   criteria,
   readOnly,
   finalized = false,
+  submitted = false,
   next,
 }: {
   topicId: string;
@@ -27,8 +28,10 @@ export function AdvisorScoringForm({
   dueAt: Date;
   criteria: Array<{ id: string; label: string; maxPoints: number; points: number | null }>;
   readOnly: boolean;
-  /** 확정돼 닫힌 채점표인지. 프로그램 종료로 닫힌 것과 안내 문구가 다르다. */
+  /** 확정돼 닫힌 채점표인지. 마감으로 닫힌 것과 안내 문구가 다르다. */
   finalized?: boolean;
+  /** 이 위원이 최종 제출해 닫힌 채점표인지. */
+  submitted?: boolean;
   /** 저장한 뒤 바로 넘어갈 곳. 맨 위 버튼까지 다시 올라가지 않게 저장 버튼 옆에 둔다. */
   next?: { href: string; label: string };
 }) {
@@ -80,7 +83,7 @@ export function AdvisorScoringForm({
           </p>
         ) : null}
         {readOnly ? (
-          <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{finalized ? "확정된 채점표입니다." : "채점 기간이 종료되었습니다."}</UiText></p>
+          <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{finalized ? "확정된 채점표입니다." : submitted ? "제출한 채점표입니다." : "마감된 채점표입니다."}</UiText></p>
         ) : (
           <button className={`${state.status === "success" && next ? "button-secondary" : "button-primary"} button-compact`} disabled={pending}><UiText>{pending ? "저장 중" : "점수 저장"}</UiText></button>
         )}
