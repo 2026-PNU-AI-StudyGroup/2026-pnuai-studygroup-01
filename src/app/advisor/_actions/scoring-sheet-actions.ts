@@ -26,7 +26,10 @@ export async function saveSheetAction(input: z.input<typeof sheetSchema>): Promi
   const actor = await getCurrentActor();
   if (!actor) redirect("/sign-in");
   const parsed = sheetSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: "점수는 0부터 항목 배점까지만 입력할 수 있습니다." };
+  if (!parsed.success) {
+    const badPoints = parsed.error.issues.some((issue) => issue.path.at(-1) === "points");
+    return { ok: false, message: badPoints ? "점수는 0부터 항목 배점까지만 입력할 수 있습니다." : "채점표를 찾을 수 없습니다." };
+  }
   try {
     const { rubricId, ...rest } = parsed.data;
     await service().saveSheet(actor, { rubricId, ...rest });

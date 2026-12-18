@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type SaveResult = { ok: true } | { ok: false; message: string };
@@ -6,11 +6,10 @@ const actions = vi.hoisted(() => ({
   saveSheetAction: vi.fn<(input: unknown) => Promise<SaveResult>>(async () => ({ ok: true })),
 }));
 vi.mock("@/app/advisor/_actions/scoring-sheet-actions", () => actions);
-const push = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+const guard = vi.hoisted(() => ({ setSheetDirty: vi.fn() }));
+vi.mock("@/app/advisor/sheet/[rubricId]/_components/unsaved-guard-link", () => guard);
 
 import { ScoringSheetTable } from "@/app/advisor/sheet/[rubricId]/_components/scoring-sheet-table";
-import { UnsavedGuardLink } from "@/app/advisor/sheet/[rubricId]/_components/unsaved-guard-link";
 import type { SheetCell } from "@/modules/advisor/domain/sheet-summary";
 
 const criteria = [
@@ -22,7 +21,7 @@ const teams = [
   { teamId: "team-b", topicId: "topic-b", number: 2, name: "나팀", projectTitle: "나 프로젝트" },
 ];
 
-function renderTable(props: { cells?: SheetCell[]; editable?: boolean; phase?: "SCORING" | "MEETING" | "FINAL" } = {}) {
+function renderTable(props: { cells?: SheetCell[]; editable?: boolean } = {}) {
   return render(
     <ScoringSheetTable
       rubricId="r1"
@@ -30,118 +29,144 @@ function renderTable(props: { cells?: SheetCell[]; editable?: boolean; phase?: "
       teams={teams}
       cells={props.cells ?? []}
       notes={[]}
-      judgeId="j1"
       editable={props.editable ?? true}
-      phase={props.phase ?? "SCORING"}
     />,
   );
 }
 
 const cell = (name: string) => screen.getByRole("textbox", { name });
+const saveButton = () => screen.getByRole("button", { name: "저장" });
+const type = (name: string, value: string) => fireEvent.change(cell(name), { target: { value } });
+const paste = (name: string, text: string) => fireEvent.paste(cell(name), { clipboardData: { getData: () => text } });
+const ranking = () => within(screen.getByRole("list", { name: "합계 순위" })).getAllByRole("listitem").map((item) => item.textContent);
 
 describe("ScoringSheetTable", () => {
   beforeEach(() => {
-    actions.saveSheetAction.mockClear();
+    actions.saveSheetAction.mockReset();
     actions.saveSheetAction.mockResolvedValue({ ok: true });
+    guard.setSheetDirty.mockClear();
   });
 
-  it("칸에서 나가면 그 칸만 저장한다", async () => {
+  it("값을 넣으면 노란 표시, 저장 안 한 칸 수, 합계와 순위가 바로 바뀐다", () => {
     renderTable();
-    fireEvent.change(cell("가팀 완성도"), { target: { value: "7" } });
-    fireEvent.blur(cell("가팀 완성도"));
+    type("나팀 완성도", "7");
 
-    await waitFor(() => expect(screen.getByText("저장됨")).toBeInTheDocument());
-    expect(actions.saveSheetAction).toHaveBeenCalledTimes(1);
-    expect(actions.saveSheetAction).toHaveBeenCalledWith({ rubricId: "r1", cells: [{ topicId: "topic-a", criterionId: "c1", points: 7 }], notes: [] });
-
-    // 값이 그대로면 다시 보내지 않는다
-    fireEvent.blur(cell("가팀 완성도"));
-    expect(actions.saveSheetAction).toHaveBeenCalledTimes(1);
+    expect(cell("나팀 완성도").closest("td")).toHaveAttribute("data-unsaved", "true");
+    expect(screen.getByText("저장 안 한 칸 1")).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /나팀/ })).toHaveTextContent("7");
+    expect(ranking()[0]).toContain("나팀");
+    expect(screen.getByText("1 / 4칸")).toBeInTheDocument();
   });
 
-  it("배점을 넘으면 저장하지 않고 칸을 잘못된 값으로 표시한다", () => {
+  it("만점을 넘는 칸이 있으면 빨갛게 표시하고 저장 버튼을 끈다", () => {
     renderTable();
-    fireEvent.change(cell("가팀 발표"), { target: { value: "6" } });
-    fireEvent.blur(cell("가팀 발표"));
+    type("가팀 완성도", "8");
+    type("가팀 발표", "6");
 
     expect(cell("가팀 발표")).toHaveAttribute("aria-invalid", "true");
+    expect(saveButton()).toBeDisabled();
+    fireEvent.click(saveButton());
     expect(actions.saveSheetAction).not.toHaveBeenCalled();
   });
 
-  it("Enter 는 다음 팀의 같은 항목으로 옮긴다", async () => {
+  it("저장은 바뀐 칸만 보내고 지운 칸은 null 로 보낸다", async () => {
+    renderTable({ cells: [
+      { judgeId: "j1", teamId: "team-a", criterionId: "c1", points: 5 },
+      { judgeId: "j1", teamId: "team-a", criterionId: "c2", points: 3 },
+    ] });
+    type("가팀 완성도", "");
+    type("나팀 발표", "4");
+    fireEvent.change(screen.getByRole("textbox", { name: "나팀 메모" }), { target: { value: " 좋음 " } });
+    fireEvent.click(saveButton());
+
+    await waitFor(() => expect(actions.saveSheetAction).toHaveBeenCalledTimes(1));
+    expect(actions.saveSheetAction).toHaveBeenCalledWith({
+      rubricId: "r1",
+      cells: [
+        { topicId: "topic-a", criterionId: "c1", points: null },
+        { topicId: "topic-b", criterionId: "c2", points: 4 },
+      ],
+      notes: [{ topicId: "topic-b", note: "좋음" }],
+    });
+  });
+
+  it("다 채우고 저장하면 다 채웠다고, 비면 빈 칸 수를 알린다", async () => {
+    renderTable();
+    type("가팀 완성도", "8");
+    fireEvent.click(saveButton());
+    expect(await screen.findByRole("status")).toHaveTextContent("저장했습니다 · 3칸 비었음 · 비운 칸은 0점");
+    expect(cell("가팀 완성도").closest("td")).not.toHaveAttribute("data-unsaved");
+    expect(screen.getByText("저장 안 한 칸 0")).toBeInTheDocument();
+
+    type("가팀 발표", "4");
+    type("나팀 완성도", "9");
+    type("나팀 발표", "5");
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("저장했습니다 · 다 채웠습니다"));
+  });
+
+  it("저장이 거절되면 이유를 보이고 적은 값과 노란 표시를 남긴다", async () => {
+    actions.saveSheetAction.mockResolvedValueOnce({ ok: false, message: "마감된 채점표입니다." });
+    renderTable();
+    type("가팀 완성도", "7");
+    fireEvent.click(saveButton());
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("마감된 채점표입니다.");
+    expect(cell("가팀 완성도")).toHaveValue("7");
+    expect(cell("가팀 완성도").closest("td")).toHaveAttribute("data-unsaved", "true");
+    expect(screen.getByText("저장 안 한 칸 1")).toBeInTheDocument();
+  });
+
+  it("방향키, Enter, Tab 으로 점수 칸 사이를 옮긴다", () => {
     renderTable();
     cell("가팀 완성도").focus();
-    fireEvent.change(cell("가팀 완성도"), { target: { value: "8" } });
-    fireEvent.keyDown(cell("가팀 완성도"), { key: "Enter" });
-
+    fireEvent.keyDown(cell("가팀 완성도"), { key: "ArrowRight" });
+    expect(cell("가팀 발표")).toHaveFocus();
+    fireEvent.keyDown(cell("가팀 발표"), { key: "ArrowDown" });
+    expect(cell("나팀 발표")).toHaveFocus();
+    fireEvent.keyDown(cell("나팀 발표"), { key: "ArrowLeft" });
     expect(cell("나팀 완성도")).toHaveFocus();
-    await waitFor(() => expect(actions.saveSheetAction).toHaveBeenCalledWith(expect.objectContaining({ cells: [{ topicId: "topic-a", criterionId: "c1", points: 8 }] })));
+    fireEvent.keyDown(cell("나팀 완성도"), { key: "ArrowUp" });
+    expect(cell("가팀 완성도")).toHaveFocus();
+    fireEvent.keyDown(cell("가팀 완성도"), { key: "Enter" });
+    expect(cell("나팀 완성도")).toHaveFocus();
+    fireEvent.keyDown(cell("나팀 완성도"), { key: "Tab" });
+    expect(cell("나팀 발표")).toHaveFocus();
   });
 
-  it("저장이 실패하면 다시 시도 버튼을 보이고 누르면 다시 보낸다", async () => {
-    actions.saveSheetAction.mockRejectedValueOnce(new Error("network"));
+  it("엑셀 블록을 붙이면 그 자리부터 채우고 넘치는 부분은 버린다", () => {
     renderTable();
-    fireEvent.change(cell("가팀 완성도"), { target: { value: "3" } });
-    fireEvent.blur(cell("가팀 완성도"));
+    paste("가팀 완성도", "8\t4\n7\t3\n");
+    expect(cell("가팀 완성도")).toHaveValue("8");
+    expect(cell("가팀 발표")).toHaveValue("4");
+    expect(cell("나팀 완성도")).toHaveValue("7");
+    expect(cell("나팀 발표")).toHaveValue("3");
 
-    const retry = await screen.findByRole("button", { name: "저장 실패 · 다시 시도" });
-    expect(cell("가팀 완성도")).toHaveValue("3");
-    fireEvent.click(retry);
-
-    await waitFor(() => expect(screen.getByText("저장됨")).toBeInTheDocument());
-    expect(actions.saveSheetAction).toHaveBeenCalledTimes(2);
-    expect(actions.saveSheetAction).toHaveBeenLastCalledWith({ rubricId: "r1", cells: [{ topicId: "topic-a", criterionId: "c1", points: 3 }], notes: [] });
+    paste("나팀 발표", "2\t9\n1\t1");
+    expect(cell("나팀 발표")).toHaveValue("2");
+    expect(screen.getByText("저장 안 한 칸 4")).toBeInTheDocument();
   });
 
-  it("연결이 돌아오면 실패한 칸을 다시 보낸다", async () => {
-    actions.saveSheetAction.mockRejectedValueOnce(new Error("network"));
+  it("숫자가 아닌 값을 붙이면 그 칸에 넣고 빨갛게 둔다", () => {
     renderTable();
-    fireEvent.change(cell("나팀 발표"), { target: { value: "4" } });
-    fireEvent.blur(cell("나팀 발표"));
-    await screen.findByRole("button", { name: "저장 실패 · 다시 시도" });
-
-    fireEvent(window, new Event("online"));
-
-    await waitFor(() => expect(screen.getByText("저장됨")).toBeInTheDocument());
-    expect(actions.saveSheetAction).toHaveBeenCalledTimes(2);
-    expect(actions.saveSheetAction).toHaveBeenLastCalledWith({ rubricId: "r1", cells: [{ topicId: "topic-b", criterionId: "c2", points: 4 }], notes: [] });
+    paste("가팀 완성도", "abc");
+    expect(cell("가팀 완성도")).toHaveValue("abc");
+    expect(cell("가팀 완성도")).toHaveAttribute("aria-invalid", "true");
+    expect(saveButton()).toBeDisabled();
   });
 
-  it("서버가 거절하면 저장된 값으로 되돌리고 이유를 보인다", async () => {
-    actions.saveSheetAction.mockResolvedValueOnce({ ok: false, message: "마감 뒤에는 칸을 비울 수 없습니다." });
-    renderTable({
-      phase: "MEETING",
-      cells: [{ judgeId: "j1", teamId: "team-a", criterionId: "c1", points: 5 }],
-    });
-    fireEvent.change(cell("가팀 완성도"), { target: { value: "" } });
-    fireEvent.blur(cell("가팀 완성도"));
-
-    expect(await screen.findByRole("alert")).toHaveTextContent("마감 뒤에는 칸을 비울 수 없습니다.");
-    expect(cell("가팀 완성도")).toHaveValue("5");
-    expect(screen.queryByRole("button", { name: "저장 실패 · 다시 시도" })).toBeNull();
+  it("마감 뒤에는 입력 칸과 저장 버튼이 없다", () => {
+    renderTable({ editable: false, cells: [{ judgeId: "j1", teamId: "team-a", criterionId: "c1", points: 5 }] });
+    expect(screen.queryAllByRole("textbox")).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: "저장" })).toBeNull();
+    expect(screen.getByRole("row", { name: /가팀/ })).toHaveTextContent("5");
   });
 
-  it("저장 안 된 칸이 있으면 화면 안 이동 전에 묻는다", () => {
+  it("바뀐 칸이 생기면 떠나기 경고를 켜고 저장하면 끈다", async () => {
     renderTable();
-    render(<UnsavedGuardLink href="/advisor">{"목록"}</UnsavedGuardLink>);
-    fireEvent.change(cell("가팀 완성도"), { target: { value: "99" } });
-
-    expect(fireEvent.click(screen.getByRole("link", { name: "목록" }))).toBe(false);
-    expect(screen.getByRole("alertdialog")).toHaveTextContent("저장되지 않은 칸이 있습니다. 이동할까요?");
-    fireEvent.click(screen.getByRole("button", { name: "취소" }));
-    expect(push).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("link", { name: "목록" }));
-    fireEvent.click(screen.getByRole("button", { name: "이동" }));
-    expect(push).toHaveBeenCalledWith("/advisor");
-  });
-
-  it("읽기 전용이면 입력할 수 없다", () => {
-    renderTable({ editable: false });
-    expect(cell("가팀 완성도")).toHaveAttribute("readonly");
-    expect(screen.getByRole("textbox", { name: "가팀 메모" })).toHaveAttribute("readonly");
-    fireEvent.change(cell("가팀 완성도"), { target: { value: "5" } });
-    fireEvent.blur(cell("가팀 완성도"));
-    expect(actions.saveSheetAction).not.toHaveBeenCalled();
+    type("가팀 완성도", "8");
+    expect(guard.setSheetDirty).toHaveBeenLastCalledWith(true);
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(guard.setSheetDirty).toHaveBeenLastCalledWith(false));
   });
 });

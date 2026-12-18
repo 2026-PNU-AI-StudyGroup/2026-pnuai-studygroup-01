@@ -3,8 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import AdvisorAssignmentsPage from "@/app/advisor/page";
 import AdvisorProjectDetailPage from "@/app/advisor/[topicId]/page";
+import ScoringSheetPage from "@/app/advisor/sheet/[rubricId]/page";
+import { redirect } from "next/navigation";
 
-const { listJudgeRubrics, getCurrentActor, listAssignedProjects, findAssignedProject, findAdvisorReview, groupBy } = vi.hoisted(() => ({
+const { loadScoringSheet, listJudgeRubrics, getCurrentActor, listAssignedProjects, findAssignedProject, findAdvisorReview, groupBy } = vi.hoisted(() => ({
+  loadScoringSheet: vi.fn(),
   listJudgeRubrics: vi.fn(),
   getCurrentActor: vi.fn(),
   listAssignedProjects: vi.fn(),
@@ -15,7 +18,7 @@ const { listJudgeRubrics, getCurrentActor, listAssignedProjects, findAssignedPro
 
 vi.mock("next/navigation", () => ({ redirect: vi.fn(), notFound: vi.fn(), useRouter: vi.fn() }));
 vi.mock("@/modules/identity/infrastructure/current-actor", () => ({ getCurrentActor }));
-vi.mock("@/modules/advisor/infrastructure/prisma-scoring-sheet-query", () => ({ listJudgeRubrics }));
+vi.mock("@/modules/advisor/infrastructure/prisma-scoring-sheet-query", () => ({ loadScoringSheet, listJudgeRubrics }));
 vi.mock("@/modules/advisor/infrastructure/prisma-advisor-workspace-query", async (importOriginal) => ({ ...(await importOriginal<object>()), listAssignedProjects, findAssignedProject, findAdvisorReview }));
 vi.mock("@/shared/infrastructure/database/prisma", () => ({
   prisma: {
@@ -31,6 +34,22 @@ vi.mock("@/shared/ui/artifact-media", () => ({ ARTIFACT_TYPE_LABELS: { LINK: "�
 
 const advisor = { id: "advisor-1", name: "정민서", email: "advisor@pusan.ac.kr", image: null, role: "ADVISOR" as const };
 const program = { id: "program-1", name: "제7회 해커톤", endsAt: new Date("2099-12-31T00:00:00Z") };
+
+describe("채점 시트 화면", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    listJudgeRubrics.mockResolvedValue([]);
+    loadScoringSheet.mockResolvedValue(null);
+  });
+
+  it("심사위원이 아닌 관리자는 취합 화면으로 보낸다", async () => {
+    getCurrentActor.mockResolvedValue({ ...advisor, role: "ADMIN" });
+    vi.mocked(redirect).mockImplementationOnce(() => { throw new Error("redirect"); });
+
+    await expect(ScoringSheetPage({ params: Promise.resolve({ rubricId: "r1" }) })).rejects.toThrow("redirect");
+    expect(redirect).toHaveBeenCalledWith("/admin/judging/r1");
+  });
+});
 
 describe("심사 화면", () => {
   beforeEach(() => {

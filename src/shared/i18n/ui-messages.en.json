@@ -1625,7 +1625,6 @@
   "확정된 채점표입니다.": "This scoring sheet has been finalized.",
   "마감된 채점표입니다.": "This scoring sheet is closed.",
   "메모는 500자까지 쓸 수 있습니다.": "Notes can be up to 500 characters.",
-  "마감 뒤에는 칸을 비울 수 없습니다.": "Cells cannot be cleared after the deadline.",
   "채점 마감": "Grading deadline",
   "채점 마감 후 팀원에게 공개": "Make grading deadline public for team members",
   "채점 마감은 프로그램 운영 기간 안에서 지정해야 합니다.": "The grading deadline must be specified within the program operation period.",
@@ -3612,5 +3611,14 @@
   "종합 보기": "View summary",
   "다 채웠습니다. 마감 전까지 고칠 수 있어요": "All filled in. You can edit until the deadline",
   "심사가 끝났습니다": "Judging is finished",
-  "심사 흐름": "Judging timeline"
+  "심사 흐름": "Judging timeline",
+  "저장 안 한 칸 {0}": "{0} unsaved cells",
+  "마감됨 · 결과는 관리자가 정리합니다": "Closed · The admin compiles the results",
+  "저장했습니다": "Saved",
+  "{0}칸 비었음": "{0} cells empty",
+  "비운 칸은 0점": "Empty cells count as 0",
+  "다 채웠습니다": "All filled in",
+  "내 채점 정리": "My scoring summary",
+  "{0} / {1}칸": "{0} / {1} cells",
+  "합계 순위": "Ranking by total"
 }

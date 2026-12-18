@@ -28,50 +28,29 @@ function clientWith() {
     advisorEvaluation: {
       findMany: vi.fn().mockResolvedValue([
         { advisorId: "j1", projectTeamId: "t1", note: "내 메모", scores: [score("c1", 5)] },
-        { advisorId: "j2", projectTeamId: "t1", note: "남의 메모", scores: [score("c1", 9)] },
       ]),
     },
   } as unknown as PrismaClient;
 }
 const before = new Date("2026-12-01T00:00:00Z");
 const after = new Date("2026-12-11T00:00:00Z");
-const load = (viewerId: string, viewerRole: "PROFESSOR" | "ADMIN" | "STUDENT", now: Date) =>
-  loadScoringSheet(clientWith(), { rubricId: "r", viewerId, viewerRole }, now);
+const load = (client: PrismaClient, viewerId: string, now: Date) => loadScoringSheet(client, { rubricId: "r", viewerId }, now);
 
 describe("loadScoringSheet", () => {
-  it("심사위원도 관리자도 아니면 null", async () => {
-    expect(await load("stranger", "PROFESSOR", after)).toBeNull();
+  it("심사위원이 아니면 관리자여도 null", async () => {
+    expect(await load(clientWith(), "admin", before)).toBeNull();
   });
 
-  it("채점 중에는 위원에게 자기 칸과 메모만 준다", async () => {
-    const sheet = await load("j1", "PROFESSOR", before);
-    expect(sheet?.cells.map((c) => c.judgeId)).toEqual(["j1"]);
-    expect(sheet?.notes.map((n) => n.judgeId)).toEqual(["j1"]);
-    expect(sheet?.viewer.canSeeOthers).toBe(false);
-  });
+  it("마감 뒤에도 위원 본인 평가만 읽는다", async () => {
+    const client = clientWith();
+    const sheet = await load(client, "j1", after);
 
-  it("채점 중에도 심사위원이 아닌 관리자에게는 모두 준다", async () => {
-    const sheet = await load("admin", "ADMIN", before);
-    expect(sheet?.cells).toHaveLength(2);
-    expect(sheet?.notes).toHaveLength(2);
-    expect(sheet?.viewer.canFinalize).toBe(true);
-  });
-
-  it("심사위원을 겸하는 관리자도 채점 중에는 자기 칸과 메모만 본다", async () => {
-    const sheet = await load("j1", "ADMIN", before);
-    expect(sheet?.cells.map((c) => c.judgeId)).toEqual(["j1"]);
-    expect(sheet?.notes.map((n) => n.judgeId)).toEqual(["j1"]);
-  });
-
-  it("정리 회의에서는 위원에게 모두 준다", async () => {
-    const sheet = await load("j1", "PROFESSOR", after);
     expect(sheet?.phase).toBe("MEETING");
-    expect(sheet?.cells).toHaveLength(2);
-    expect(sheet?.judges[0].id).toBe("j1");
+    expect(vi.mocked(client.advisorEvaluation.findMany).mock.calls[0][0]?.where?.advisorId).toBe("j1");
   });
 
   it("팀은 번호 순, 번호 없는 팀은 뒤에 이름 순", async () => {
-    const sheet = await load("j1", "PROFESSOR", after);
+    const sheet = await load(clientWith(), "j2", after);
     expect(sheet?.teams.map((t) => t.teamId)).toEqual(["t1", "t2", "t-none2", "t-none"]);
   });
 });

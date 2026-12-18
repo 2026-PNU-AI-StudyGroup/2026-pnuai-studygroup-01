@@ -1,15 +1,15 @@
-import type { PrismaClient, UserRole } from "@/generated/prisma/client";
-import { canSeeOtherJudges, scoringPhase } from "@/modules/advisor/domain/scoring-phase";
+import type { PrismaClient } from "@/generated/prisma/client";
+import { scoringPhase } from "@/modules/advisor/domain/scoring-phase";
 import type { JudgeRubricStatus } from "@/modules/advisor/domain/judge-task";
 import { judgedProgramWhere } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
-import { visibleToViewer, type ScoringSheet } from "@/modules/advisor/domain/sheet-summary";
+import type { ScoringSheet } from "@/modules/advisor/domain/sheet-summary";
 
 export type { ScoringSheet, SheetCell } from "@/modules/advisor/domain/sheet-summary";
 
-
+/** 심사위원 본인의 시트. 다른 위원 점수는 읽지 않는다. 그 프로그램 심사위원이 아니면(관리자도) null. */
 export async function loadScoringSheet(
   client: PrismaClient,
-  input: { rubricId: string; viewerId: string; viewerRole: UserRole },
+  input: { rubricId: string; viewerId: string },
   now: Date,
 ): Promise<ScoringSheet | null> {
   const rubric = await client.rubricDefinition.findFirst({
@@ -35,13 +35,7 @@ export async function loadScoringSheet(
   if (!rubric) return null;
 
   const { program } = rubric;
-  const judgeById = new Map([...program.judges, ...program.advisorInvitations].map(({ user }) => [user.id, user]));
-  const isJudge = judgeById.has(input.viewerId);
-  const isAdmin = input.viewerRole === "ADMIN";
-  if (!isJudge && !isAdmin) return null;
-
-  const phase = scoringPhase(rubric, program.endsAt, now);
-  const viewer = { id: input.viewerId, isJudge, isAdmin, canSeeOthers: canSeeOtherJudges(phase, { isJudge, isAdmin }), canFinalize: isAdmin };
+  if (![...program.judges, ...program.advisorInvitations].some(({ user }) => user.id === input.viewerId)) return null;
 
   const teamRows = await client.projectTeam.findMany({
     where: {
@@ -56,7 +50,7 @@ export async function loadScoringSheet(
     .sort((a, b) => (a.number === null) !== (b.number === null) ? (a.number === null ? 1 : -1) : (a.number ?? 0) - (b.number ?? 0) || a.name.localeCompare(b.name, "ko"));
 
   const evaluations = await client.advisorEvaluation.findMany({
-    where: { rubricId: rubric.id, advisorId: { in: [...judgeById.keys()] }, projectTeamId: { in: teams.map((team) => team.teamId) } },
+    where: { rubricId: rubric.id, advisorId: input.viewerId, projectTeamId: { in: teams.map((team) => team.teamId) } },
     select: {
       advisorId: true,
       projectTeamId: true,
@@ -71,17 +65,13 @@ export async function loadScoringSheet(
   const notes = evaluations.flatMap((evaluation) =>
     evaluation.note ? [{ judgeId: evaluation.advisorId, teamId: evaluation.projectTeamId, note: evaluation.note }] : [],
   );
-  // 보는 사람이 심사위원이면 맨 앞, 나머지는 이름 순
-  const judges = [...judgeById.values()].sort((a, b) => Number(b.id === input.viewerId) - Number(a.id === input.viewerId) || a.name.localeCompare(b.name, "ko"));
 
   return {
     rubric: { id: rubric.id, title: rubric.title, gradingDueAt: rubric.gradingDueAt, finalizedAt: rubric.finalizedAt, programId: program.id, programName: program.name, programEndsAt: program.endsAt, criteria: rubric.criteria },
-    phase,
-    viewer,
+    phase: scoringPhase(rubric, program.endsAt, now),
     teams,
-    judges,
-    cells: visibleToViewer(cells, viewer),
-    notes: visibleToViewer(notes, viewer),
+    cells,
+    notes,
   };
 }
 
@@ -141,7 +131,7 @@ export async function listJudgeRubrics(client: PrismaClient, viewerId: string, n
         gradingDueAt: rubric.gradingDueAt,
         phase: scoringPhase(rubric, program.endsAt, now),
         totalTeams: teamIds.size,
-        // summarizeSheet 와 같은 기준: 모든 항목을 채운 팀만 완료
+        // 모든 항목을 채운 팀만 완료
         completeTeams: criterionIds.size > 0 ? filled.filter((count) => count === criterionIds.size).length : 0,
         filledCells: filled.reduce((sum, count) => sum + count, 0),
       };
