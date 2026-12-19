@@ -103,7 +103,7 @@ describe("AppShell", () => {
 
     expect(screen.getAllByRole("link", { name: "프로젝트 찾기" })).toHaveLength(2);
     expect(primary().getByRole("link", { name: "프로젝트 찾기" })).toHaveAttribute("href", "/topics");
-    expect(screen.getByRole("link", { name: "부산대학교 학과 프로젝트 찾기" })).toHaveAttribute("href", "/topics");
+    expect(screen.getByRole("link", { name: "부산대학교 학과 프로젝트 찾기" })).toHaveAttribute("href", "/programs");
     expect(screen.getByRole("link", { name: "테스트 내 계정" })).toHaveAttribute("href", "/account");
     expect(screen.getByRole("link", { name: "본문으로 건너뛰기" })).toHaveAttribute("href", "#main-content");
     expect(screen.queryByRole("link", { name: "지원 검토" })).not.toBeInTheDocument();
