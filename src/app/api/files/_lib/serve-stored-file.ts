@@ -59,7 +59,8 @@ export async function serveStoredFile(fileId: string, actor: CurrentActor) {
   }
   return new Response(body, {
     headers: {
-      "Cache-Control": "private, no-store",
+      // 교체된 배너는 항상 새 파일 id 를 받으므로 오래 캐시해도 낡지 않는다.
+      "Cache-Control": file.purpose === "PROGRAM_BANNER" ? "private, max-age=86400" : "private, no-store",
       "Content-Type": file.contentType,
       "Content-Length": String(file.size),
       // 배너는 <img> 로 보인다. 첫 바이트를 complete 에서 확인한 이미지라 inline 이어도 nosniff 와 함께 안전하다.

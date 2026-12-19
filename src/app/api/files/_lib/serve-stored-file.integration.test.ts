@@ -91,6 +91,7 @@ describe("프로그램 배너 내려받기 PostgreSQL", () => {
       expect(adminResponse.status).toBe(200);
       expect(adminResponse.headers.get("Content-Disposition")).toMatch(/^inline;/);
       expect(adminResponse.headers.get("X-Content-Type-Options")).toBe("nosniff");
+      expect(adminResponse.headers.get("Cache-Control")).toBe("private, max-age=86400");
       expect((await serveStoredFile(fileA, student)).status).toBe(404);
       await client.projectProgram.update({ where: { id: programId }, data: { isPublic: true } });
       expect((await serveStoredFile(fileA, student)).status).toBe(200);

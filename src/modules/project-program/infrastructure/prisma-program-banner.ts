@@ -23,6 +23,13 @@ export function setProgramBanner(client: PrismaClient, programId: string, input:
       where: { id: programId },
       data: { bannerFileId: input.fileId },
     });
-    return updated.count === 1;
+    // 파일만 붙고 프로그램이 없으면 던져서 ATTACHED 를 되돌린다.
+    if (updated.count !== 1) throw new BannerNotAppliedError();
+    return true;
+  }).catch((error: unknown) => {
+    if (error instanceof BannerNotAppliedError) return false;
+    throw error;
   });
 }
+
+class BannerNotAppliedError extends Error {}

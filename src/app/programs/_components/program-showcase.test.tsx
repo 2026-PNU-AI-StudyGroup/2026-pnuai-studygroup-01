@@ -94,9 +94,8 @@ vi.mock("@/modules/project-program/infrastructure/prisma-program-showcase-query"
 vi.mock("@/shared/infrastructure/database/prisma", () => ({ prisma: {} }));
 vi.mock("next/navigation", () => ({ notFound: mocks.notFound, redirect: mocks.redirect }));
 vi.mock("@/app/_components/app-shell", () => ({
-  AppShell: ({ children, crumbs }: { children: React.ReactNode; crumbs?: { label: string; href?: string }[] }) => (
+  AppShell: ({ children }: { children: React.ReactNode }) => (
     <div>
-      <nav aria-label="crumbs">{crumbs?.map((crumb) => <span key={crumb.label}>{crumb.label}</span>)}</nav>
       {children}
     </div>
   ),
