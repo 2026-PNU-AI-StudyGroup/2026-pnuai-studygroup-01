@@ -21,6 +21,7 @@ import { ProgramAdvisorPanel } from "@/app/topics/_management/program-advisor-pa
 import type { ProgramJudgeCandidate } from "@/app/topics/_management/program-judge-panel";
 import { ProgramSubmissionDownload } from "@/app/topics/_management/program-submission-download";
 import { ProgramApplicationSettingsForm } from "@/app/topics/_management/program-application-panel";
+import { ProgramBannerForm } from "@/app/topics/_management/program-banner-form";
 import { listProgramApplications } from "@/modules/program-application/infrastructure/prisma-program-applications";
 import { RubricManager, type RubricDivisionRow, type RubricRow } from "@/app/topics/_management/rubric-manager";
 import { ProgramBasicInfoPanel, ProgramOperationPanel, ProgramSchedulePanel, ProgramVotingPanel } from "@/app/topics/_management/program-management-forms";
@@ -415,11 +416,16 @@ export async function ProgramManagementWorkspace({
     content = <ProgramAdvisorPanel programId={program.id} advisors={advisors} judgeCandidates={judgeCandidates} scoreboard={scoreboard} />;
   } else if (tab === "applications") {
     const [settings, applications] = await Promise.all([
-      prisma.projectProgram.findUnique({ where: { id: program.id }, select: { applicationFormEnabled: true, applicationFormEndsAt: true, applicationTemplate: { select: { id: true, originalName: true } } } }),
+      prisma.projectProgram.findUnique({ where: { id: program.id }, select: { bannerFileId: true, applicationFormEnabled: true, applicationFormEndsAt: true, applicationTemplate: { select: { id: true, originalName: true } } } }),
       listProgramApplications(prisma, program.id),
     ]);
     const realCount = applications.filter(({ user }) => !user.isTestAccount).length;
     content = <div className="grid gap-3.5">
+      {actor.role === "ADMIN" ? (
+        <SettingsRow id="program-banner" title="프로그램 배너" description="프로그램 첫 화면 카드에 보입니다.">
+          <div className={cardClass}><ProgramBannerForm programId={program.id} bannerFileId={settings?.bannerFileId ?? null} /></div>
+        </SettingsRow>
+      ) : null}
       <SettingsRow
         id="application-settings"
         title="참가 신청서"
