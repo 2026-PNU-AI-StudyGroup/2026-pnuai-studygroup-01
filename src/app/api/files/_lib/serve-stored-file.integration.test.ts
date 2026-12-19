@@ -1,3 +1,4 @@
+// @vitest-environment node
 import "dotenv/config";
 
 import { randomUUID } from "node:crypto";
@@ -6,6 +7,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { PrismaClient } from "@/generated/prisma/client";
 import { setProgramBanner } from "@/modules/project-program/infrastructure/prisma-program-banner";
+
+// server-only 패키지가 설치돼 있지 않아 이 모듈을 통째로 대체한다.
+vi.mock("@/modules/announcement/infrastructure/announcement-audience", () => ({ resolveAnnouncementAudience: async () => ({}) }));
 
 vi.mock("@/shared/infrastructure/object-storage/s3", () => ({
   objectStorageBucket: "test-bucket",
@@ -52,7 +56,7 @@ describe("프로그램 배너 내려받기 PostgreSQL", () => {
         size: 3,
         sha256: "a".repeat(64),
         expiresAt: future,
-        cleanupAfter: future,
+        cleanupAfter: new Date(future.getTime() + 2 * 86_400_000),
         readyAt: past,
       },
     });
@@ -73,6 +77,8 @@ describe("프로그램 배너 내려받기 PostgreSQL", () => {
       });
       const base = {
         category: "배너 검증",
+        recruitmentStartsAt: past,
+        recruitmentEndsAt: future,
         startsAt: past,
         endsAt: future,
         projectRegistrationStartsAt: past,

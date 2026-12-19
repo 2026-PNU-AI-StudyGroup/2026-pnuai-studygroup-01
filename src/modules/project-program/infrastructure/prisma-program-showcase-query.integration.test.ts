@@ -91,15 +91,15 @@ describe("loadProgramShowcase PostgreSQL", () => {
         data: [
           { projectTeamId: teams.p1, userId: studentId },
           { projectTeamId: teams.p3, userId: studentId },
-          { projectTeamId: teams.p4, userId: studentId, endedAt: past },
+          { projectTeamId: teams.p4, userId: studentId, endedAt: past, endReason: "LEFT" },
         ],
       });
       const file = await client.storedFile.create({
         data: {
           ownerId: studentId, purpose: "APPLICATION_FORM", consumer: "APPLICATION_FORM", originalName: "a.pdf",
           contentType: "application/pdf", size: 1, objectKey: `showcase-${suffix}`,
-          uploadObjectKey: `showcase-up-${suffix}`, sha256: "0".repeat(64), status: "READY",
-          expiresAt: future, cleanupAfter: future,
+          uploadObjectKey: `staging/showcase-up-${suffix}`, sha256: "0".repeat(64), status: "READY", readyAt: past,
+          expiresAt: future, cleanupAfter: new Date(future.getTime() + 2 * 86_400_000),
         },
       });
       await client.programApplication.create({ data: { programId: p2, userId: studentId, fileId: file.id } });

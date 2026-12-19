@@ -46,7 +46,7 @@ describe("프로그램 배너 PostgreSQL", () => {
         size: 3,
         sha256: "a".repeat(64),
         expiresAt: future,
-        cleanupAfter: future,
+        cleanupAfter: new Date(future.getTime() + 2 * 86_400_000),
         readyAt: past,
       },
     });
@@ -64,6 +64,8 @@ describe("프로그램 배너 PostgreSQL", () => {
       });
       const base = {
         category: "배너 검증",
+        recruitmentStartsAt: past,
+        recruitmentEndsAt: future,
         startsAt: past,
         endsAt: future,
         projectRegistrationStartsAt: past,
