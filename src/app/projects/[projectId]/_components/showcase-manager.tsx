@@ -22,7 +22,7 @@ import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { SHOWCASE_IMAGE_MAX_BYTES } from "@/modules/file/domain/upload-policy";
 import { UiButton, UiInput } from "@/modules/translation/ui/localized-elements";
 import { FormSection } from "@/app/projects/[projectId]/_components/workspace-page-header";
-import { optimizeShowcaseImage } from "@/app/projects/[projectId]/_lib/showcase-image-optimization";
+import { optimizeShowcaseImage } from "@/modules/file/ui/showcase-image-optimization";
 
 export type ShowcaseImage = { id: string; title: string; src: string };
 

@@ -18,7 +18,7 @@ vi.mock("@/app/projects/[projectId]/_lib/report-form-shared", () => ({
   isUploadAbortError: () => false,
   uploadFailureMessage: "업로드에 실패했습니다.",
 }));
-vi.mock("@/app/projects/[projectId]/_lib/showcase-image-optimization", () => ({ optimizeShowcaseImage: async (file: File) => file }));
+vi.mock("@/modules/file/ui/showcase-image-optimization", () => ({ optimizeShowcaseImage: async (file: File) => file }));
 
 import { BulkArtifactUpload, uploadButtonLabel } from "@/app/projects/[projectId]/_components/bulk-artifact-upload";
 

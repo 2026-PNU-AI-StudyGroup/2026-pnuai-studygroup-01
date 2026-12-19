@@ -2,6 +2,7 @@
 
 import { useActionState, useRef, useState, useTransition } from "react";
 
+import { optimizeShowcaseImage } from "@/modules/file/ui/showcase-image-optimization";
 import { saveProgramBannerAction } from "@/app/topics/_management/program-banner-actions";
 import { ActionBar } from "@/app/topics/_management/program-management-forms";
 import { initialProgramActionState } from "@/app/topics/_management/program-form-state";
@@ -32,7 +33,7 @@ export function ProgramBannerForm({ programId, bannerFileId }: { programId: stri
         purpose: "PROGRAM_BANNER",
         maxBytes: PROGRAM_BANNER_MAX_BYTES,
         maxBytesMessage: "배너는 5MB까지 올릴 수 있습니다.",
-      }, file));
+      }, await optimizeShowcaseImage(file)));
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : "배너를 올리지 못했습니다.");
       return;
@@ -51,7 +52,7 @@ export function ProgramBannerForm({ programId, bannerFileId }: { programId: stri
   return <form onSubmit={submit} aria-busy={pending || uploading} className={styles.form}>
     <div className={styles.fields}>
       {bannerFileId ? <img src={`/api/files/${bannerFileId}`} alt="" className="aspect-[2/1] w-full max-w-md rounded-lg object-cover" /> : null}
-      <FormField id="program-banner-file" label="배너 이미지" description="PNG, JPEG, WebP 5MB까지 · 2:1 권장">
+      <FormField id="program-banner-file" label="배너 이미지" description="PNG, JPEG, WebP · 2:1 권장 · 큰 그림은 줄여서 올립니다">
         <FileInput ref={fileRef} id="program-banner-file" accept="image/png,image/jpeg,image/webp" />
       </FormField>
       {uploadError ? <p role="alert" className="text-sm text-[var(--danger)]">{uploadError}</p> : null}
