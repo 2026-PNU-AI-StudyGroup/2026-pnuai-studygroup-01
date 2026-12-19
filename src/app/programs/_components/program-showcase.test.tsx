@@ -36,6 +36,7 @@ describe("ProgramCover", () => {
     expect(container.querySelector("img")).toBeNull();
     expect(screen.getByText(bootcamp)).toBeInTheDocument();
     expect(screen.getByText("클라우드 AI PBL")).toBeInTheDocument();
+    expect(screen.queryByText("2027")).toBeNull();
     expect(container.querySelector("[data-tone]")?.getAttribute("data-tone")).toBe(String(programCoverTone(bootcamp)));
   });
 });
@@ -47,6 +48,7 @@ describe("CategoryCard", () => {
     render(<CategoryCard card={card} />);
     expect(screen.getByText("프로그램 3개")).toBeInTheDocument();
     expect(screen.getByText("진행 2")).toBeInTheDocument();
+    expect(screen.getByText("최근 PNU AI Start Sprint Camp 2026")).toBeInTheDocument();
     expect(screen.getByRole("link").getAttribute("href")).toBe(`/programs?category=${encodeURIComponent(bootcamp)}`);
     expect(screen.getByRole("link").getAttribute("href")).toContain("%EC%9D%B8%EA%B3%B5%EC%A7%80%EB%8A%A5(AI)%EB%B6%84%EC%95%BC");
   });
@@ -70,6 +72,7 @@ describe("ProgramCard", () => {
   it("기간과 주소", () => {
     render(<ProgramCard program={program()} now={now} />);
     expect(screen.getByText("2027. 1. 21. ~ 1. 22.")).toBeInTheDocument();
+    expect(screen.getByText("2027")).toBeInTheDocument();
     expect(screen.getByRole("link").getAttribute("href")).toBe("/topics?programId=p1");
   });
 
@@ -120,7 +123,7 @@ describe("ProgramsPage", () => {
     expect(screen.getAllByText(bootcamp).length).toBeGreaterThan(0);
     expect(screen.getByText("클라우드 AI PBL", { selector: "strong" })).toBeInTheDocument();
     expect(screen.queryByText("PNU AI Start Sprint Camp 2026", { selector: "strong" })).toBeNull();
-    expect(screen.getByText("2026")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "2026" })).toBeInTheDocument();
   });
 
   it("보이는 프로그램이 없는 대분류는 404", async () => {

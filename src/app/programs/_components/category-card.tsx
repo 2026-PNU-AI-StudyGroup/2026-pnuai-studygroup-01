@@ -13,6 +13,7 @@ export function CategoryCard({ card }: { card: CategoryCardData }) {
       <ProgramCover category={card.category} bannerFileId={card.coverBannerFileId} />
       <span className={styles.caption}>
         <strong><UiText>{card.category}</UiText></strong>
+        <span className={styles.latest}><UiText>{`최근 ${card.latest.name}`}</UiText></span>
         <span className={styles.row}>
           <span><UiText>{`프로그램 ${card.programCount}개`}</UiText></span>
           {card.activeCount > 0

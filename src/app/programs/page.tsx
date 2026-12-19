@@ -35,7 +35,7 @@ export default async function ProgramsPage({ searchParams }: { searchParams: Pro
     if (inCategory.length === 0) notFound();
     body = (
       <section>
-        <p className={`${styles.row} mb-3 justify-start text-[0.8125rem]`}>
+        <p className={styles.path}>
           <Link href="/programs" className="text-[var(--primary)] hover:underline"><UiText>{"프로그램"}</UiText></Link>
           <span aria-hidden="true">{"/"}</span>
           <span><UiText>{category}</UiText></span>

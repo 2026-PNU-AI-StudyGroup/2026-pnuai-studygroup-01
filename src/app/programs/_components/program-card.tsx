@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { programHref, programPhase, type ProgramPhase, type ShowcaseProgram } from "@/modules/project-program/domain/program-showcase";
+import { getProgramStartYear } from "@/modules/project-program/domain/project-program-policy";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { Pill, type PillTone } from "@/modules/project-program/ui/work-screen";
 
@@ -27,7 +28,7 @@ export function ProgramCard({ program, now, className = "" }: { program: Showcas
   const chip = phaseChip[programPhase(program, now)];
   return (
     <Link href={programHref(program, now)} className={`${styles.card} ${className}`}>
-      <ProgramCover category={program.category} name={program.name} bannerFileId={program.bannerFileId} />
+      <ProgramCover category={program.category} name={program.name} year={getProgramStartYear(program.startsAt)} bannerFileId={program.bannerFileId} />
       <span className={styles.caption}>
         <strong><UiText>{program.name}</UiText></strong>
         <span className={styles.row}>
