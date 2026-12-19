@@ -1,4 +1,4 @@
-export type FilePurpose = "REPORT" | "ARTIFACT" | "ANNOUNCEMENT" | "APPLICATION_FORM";
+export type FilePurpose = "REPORT" | "ARTIFACT" | "ANNOUNCEMENT" | "APPLICATION_FORM" | "PROGRAM_BANNER";
 export type UploadConsumer = FilePurpose;
 
 export const ANNOUNCEMENT_ATTACHMENT_MAX_BYTES = 500 * 1024 * 1024;
@@ -6,6 +6,7 @@ export const ANNOUNCEMENT_ATTACHMENT_MAX_COUNT = 5;
 export const ARTIFACT_MAX_BYTES = 100 * 1024 * 1024;
 export const SHOWCASE_IMAGE_MAX_BYTES = 20 * 1024 * 1024;
 export const APPLICATION_FORM_MAX_BYTES = 20 * 1024 * 1024;
+export const PROGRAM_BANNER_MAX_BYTES = 5 * 1024 * 1024;
 
 const REPORT_TYPES = new Set([
   "application/pdf",
@@ -96,14 +97,18 @@ export function validateUpload(input: {
     ? REPORT_TYPES
     : consumer === "ARTIFACT"
       ? ARTIFACT_TYPES
-      : null;
+      : consumer === "PROGRAM_BANNER"
+        ? new Set<string>(RASTER_IMAGE_TYPES)
+        : null;
   const maxSize = consumer === "REPORT"
     ? 25 * 1024 * 1024
     : consumer === "ARTIFACT"
       ? ARTIFACT_MAX_BYTES
       : consumer === "APPLICATION_FORM"
         ? APPLICATION_FORM_MAX_BYTES
-        : ANNOUNCEMENT_ATTACHMENT_MAX_BYTES;
+        : consumer === "PROGRAM_BANNER"
+          ? PROGRAM_BANNER_MAX_BYTES
+          : ANNOUNCEMENT_ATTACHMENT_MAX_BYTES;
   const expectedPurpose: FilePurpose = consumer;
   if (
     originalName.length < 1 ||

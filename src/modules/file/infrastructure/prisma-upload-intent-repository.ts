@@ -79,6 +79,30 @@ export class PrismaUploadIntentRepository implements UploadIntentRepository {
         `);
         return rows.length === 1;
       }
+      if (input.purpose === "PROGRAM_BANNER") {
+        if (input.teamId !== null || !input.programId || input.actor.role !== "ADMIN") return false;
+        const rows = await transaction.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+          INSERT INTO "stored_file" (
+            "id", "projectTeamId", "ownerId", "purpose", "consumer", "status", "objectKey",
+            "uploadObjectKey", "originalName", "contentType", "size", "sha256",
+            "expiresAt", "cleanupAfter", "createdAt"
+          )
+          SELECT ${input.id}, NULL, ${input.actor.id},
+            'PROGRAM_BANNER'::"FilePurpose", 'PROGRAM_BANNER'::"UploadConsumer", 'PENDING'::"StoredFileStatus",
+            ${input.objectKey}, ${input.uploadObjectKey}, ${input.originalName},
+            ${input.contentType}, ${input.size}, ${input.sha256}, ${input.expiresAt},
+            ${input.cleanupAfter}, ${new Date()}
+          FROM "project_program"
+          WHERE "project_program"."id" = ${input.programId}
+            AND (
+              SELECT count(*) FROM "stored_file"
+              WHERE "ownerId" = ${input.actor.id} AND "status" = 'PENDING'
+                AND "expiresAt" > NOW()
+            ) < 3
+          RETURNING "id"
+        `);
+        return rows.length === 1;
+      }
       if (input.teamId === null) return false;
       await transaction.$executeRaw(Prisma.sql`
         SELECT pg_advisory_xact_lock(hashtextextended(${input.teamId}, 0))

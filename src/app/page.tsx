@@ -49,7 +49,7 @@ export default async function Home({
     // 교수와 진행 중인 팀이 있는 학생은 할 일이 모인 화면부터 본다.
     if (actor.role === "PROFESSOR") redirect("/dashboard");
     if (actor.role === "STUDENT" && await hasActiveProject(actor.id)) redirect("/dashboard");
-    redirect("/topics");
+    redirect("/programs");
   }
 
   const showDevelopmentLogin = isDevelopmentMockAuthEnabled({

@@ -96,6 +96,7 @@ export class UploadService {
     const validated = validateUpload(input);
     const announcementUpload = validated.consumer === "ANNOUNCEMENT";
     const applicationUpload = validated.consumer === "APPLICATION_FORM";
+    const bannerUpload = validated.consumer === "PROGRAM_BANNER";
     if (announcementUpload) {
       // 공지를 쓸 수 있는 사람만. 외부 심사위원이 500MB 파일을 끝없이 올리지 못하게 한다.
       if (!canCreateAnnouncement(actor.role) || input.teamId !== undefined || input.programId !== undefined) {
@@ -103,6 +104,8 @@ export class UploadService {
       }
     } else if (applicationUpload) {
       if (!input.programId || input.teamId !== undefined) throw new UploadNotFoundError();
+    } else if (bannerUpload) {
+      if (actor.role !== "ADMIN" || !input.programId || input.teamId !== undefined) throw new UploadNotFoundError();
     } else if (!input.teamId || input.programId !== undefined) {
       throw new UploadNotFoundError();
     }
@@ -111,12 +114,16 @@ export class UploadService {
       ? `announcements/${actor.id}`
       : applicationUpload
         ? `programs/${input.programId}/applications/${actor.id}`
-        : `teams/${input.teamId}`;
+        : bannerUpload
+          ? `programs/${input.programId}/banners/${actor.id}`
+          : `teams/${input.teamId}`;
     const stagingScopePath = announcementUpload
       ? `announcements/${actor.id}`
       : applicationUpload
         ? `programs/${input.programId}/${actor.id}`
-        : input.teamId!;
+        : bannerUpload
+          ? `programs/${input.programId}/banners/${actor.id}`
+          : input.teamId!;
     const intent: UploadIntent = {
       id,
       objectKey: `${objectScopePath}/files/${id}`,

@@ -19,7 +19,7 @@ import {
   type BulkUploadItem,
 } from "@/app/projects/[projectId]/_lib/bulk-upload-plan";
 import { isUploadAbortError, uploadFailureMessage, uploadTeamFile } from "@/app/projects/[projectId]/_lib/report-form-shared";
-import { optimizeShowcaseImage } from "@/app/projects/[projectId]/_lib/showcase-image-optimization";
+import { optimizeShowcaseImage } from "@/modules/file/ui/showcase-image-optimization";
 import { ARTIFACT_MAX_BYTES, SHOWCASE_IMAGE_MAX_BYTES } from "@/modules/file/domain/upload-policy";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { UiButton, UiInput } from "@/modules/translation/ui/localized-elements";

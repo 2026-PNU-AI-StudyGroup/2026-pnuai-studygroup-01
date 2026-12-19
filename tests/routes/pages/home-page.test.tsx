@@ -63,8 +63,8 @@ describe("Home", () => {
     return redirectMock.mock.calls[0]?.[0];
   }
 
-  it("진행 중인 팀이 없는 학생은 프로젝트 찾기로 보낸다", async () => {
-    expect(await landingFor("STUDENT")).toBe("/topics");
+  it("진행 중인 팀이 없는 학생은 프로그램 화면으로 보낸다", async () => {
+    expect(await landingFor("STUDENT")).toBe("/programs");
 
     expect(findUnique).toHaveBeenCalledWith({
       where: { id: "user" },
@@ -85,7 +85,7 @@ describe("Home", () => {
   it("가려던 화면이 있으면 그리로 돌려보내고 다른 사이트 주소는 무시한다", async () => {
     expect(await landingFor("ADMIN", { next: "/projects/p1/reports" })).toBe("/projects/p1/reports");
     redirectMock.mockReset();
-    expect(await landingFor("ADMIN", { next: "//evil.com" })).toBe("/topics");
+    expect(await landingFor("ADMIN", { next: "//evil.com" })).toBe("/programs");
   });
 
   it("오늘 채점 시트가 있으면 교수, 외부 심사위원, 관리자 모두 그리로 보낸다", async () => {
@@ -98,7 +98,7 @@ describe("Home", () => {
 
   it("학생은 시트를 찾지 않고, 가려던 화면이 있으면 그게 먼저다", async () => {
     findTodaySheetPath.mockResolvedValue("/advisor/sheet/r1");
-    expect(await landingFor("STUDENT")).toBe("/topics");
+    expect(await landingFor("STUDENT")).toBe("/programs");
     expect(findTodaySheetPath).not.toHaveBeenCalled();
     redirectMock.mockReset();
     expect(await landingFor("PROFESSOR", { next: "/projects/p1/reports" })).toBe("/projects/p1/reports");

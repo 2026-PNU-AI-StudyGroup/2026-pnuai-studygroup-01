@@ -21,6 +21,7 @@ import { ProgramAdvisorPanel } from "@/app/topics/_management/program-advisor-pa
 import type { ProgramJudgeCandidate } from "@/app/topics/_management/program-judge-panel";
 import { ProgramSubmissionDownload } from "@/app/topics/_management/program-submission-download";
 import { ProgramApplicationSettingsForm } from "@/app/topics/_management/program-application-panel";
+import { ProgramBannerForm } from "@/app/topics/_management/program-banner-form";
 import { listProgramApplications } from "@/modules/program-application/infrastructure/prisma-program-applications";
 import { RubricManager, type RubricDivisionRow, type RubricRow } from "@/app/topics/_management/rubric-manager";
 import { ProgramBasicInfoPanel, ProgramOperationPanel, ProgramSchedulePanel, ProgramVotingPanel } from "@/app/topics/_management/program-management-forms";
@@ -280,11 +281,12 @@ export async function ProgramManagementWorkspace({
   let content: ReactNode;
 
   if (tab === "settings") {
-    const [categoryOptions, divisions, admins, managers] = await Promise.all([
+    const [categoryOptions, divisions, admins, managers, banner] = await Promise.all([
       listProgramCategories(),
       prisma.programDivision.findMany({ where: { programId: program.id }, orderBy: { position: "asc" }, select: { id: true, name: true, _count: { select: { topics: true } } } }),
       prisma.user.findMany({ where: { role: "ADMIN", accountStatus: "ACTIVE" }, orderBy: { name: "asc" }, select: { id: true, name: true, email: true } }),
       prisma.programManager.findMany({ where: { programId: program.id }, select: { userId: true, isPrimary: true } }),
+      prisma.projectProgram.findUnique({ where: { id: program.id }, select: { bannerFileId: true } }),
     ]);
     const tracks = divisions.map((division) => ({ name: division.name }));
     const assignedIds = new Set(managers.map(({ userId }) => userId));
@@ -340,6 +342,11 @@ export async function ProgramManagementWorkspace({
       >
         <ProgramSchedulePanel targetMode={targetMode} program={{ id: program.id, startsAt: program.startsAt, endsAt: program.endsAt, registrationStartsAt: program.projectRegistrationStartsAt ?? program.startsAt, registrationEndsAt: program.projectRegistrationEndsAt ?? program.endsAt, recruitmentStartsAt: program.recruitmentStartsAt, recruitmentEndsAt: program.recruitmentEndsAt, executionStartsAt: program.executionStartsAt, executionEndsAt: program.executionEndsAt, studentProjectCreationEnabled: program.studentProjectCreationEnabled }} />
       </SettingsRow>
+      {actor.role === "ADMIN" ? (
+        <SettingsRow id="program-banner" title="프로그램 배너" description="프로그램 첫 화면 카드에 보입니다.">
+          <div className={cardClass}><ProgramBannerForm programId={program.id} bannerFileId={banner?.bannerFileId ?? null} /></div>
+        </SettingsRow>
+      ) : null}
       <SettingsRow id="close" title="운영 종료" description="되돌리려면 일정에서 종료일을 다시 늘려야 합니다.">
         <div className={cardClass}><ProgramStatusForm id={program.id} isPublic={program.isPublic === true} endsAt={program.endsAt} showVisibility={false} /></div>
       </SettingsRow>

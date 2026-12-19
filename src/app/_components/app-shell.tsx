@@ -32,7 +32,7 @@ type NavigationItem = {
   href: string;
   activePath?: string;
   label: string;
-  icon: "home" | "search" | "users" | "notice" | "approval" | "settings";
+  icon: "home" | "grid" | "search" | "users" | "notice" | "approval" | "settings";
 };
 
 function navigationFor(role: UserRole, locale: SiteLocale, judging = false, professorAccess = false): NavigationItem[] {
@@ -40,6 +40,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false, prof
   const judge: NavigationItem[] = judging ? [{ href: "/advisor/sheet", activePath: "/advisor", label: locale === "ko" ? "심사" : "Judging", icon: "approval" }] : [];
   const label = locale === "ko"
     ? {
+        programs: "프로그램",
         explore: "프로젝트 찾기",
         projectOverview: "프로젝트 현황",
         projectApprovals: "프로젝트 승인",
@@ -52,6 +53,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false, prof
         judgingResults: "심사 취합",
       }
     : {
+        programs: "Programs",
         explore: "Explore",
         projectOverview: "Project overview",
         projectApprovals: "Project approvals",
@@ -65,6 +67,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false, prof
       };
   if (role === "STUDENT") {
     return [
+      { href: "/programs", label: label.programs, icon: "grid" },
       { href: "/topics", label: label.explore, icon: "search" },
       { href: "/dashboard", label: label.myProjects, icon: "home" },
       { href: "/recruitments", label: label.teamRecruit, icon: "users" },
@@ -74,6 +77,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false, prof
   if (role === "ADMIN") {
     return [
       ...judge,
+      { href: "/programs", label: label.programs, icon: "grid" },
       { href: "/topics", label: label.projectOverview, icon: "search" },
       // 교수 권한도 가진 관리자는 교수 메뉴 두 칸이 더 붙는다. 직접 맡은 프로젝트만 보인다.
       ...(professorAccess ? [
@@ -92,6 +96,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false, prof
   }
   return [
     ...judge,
+    { href: "/programs", label: label.programs, icon: "grid" },
     { href: "/topics", label: label.explore, icon: "search" },
     { href: "/dashboard", label: label.mentoredProjects, icon: "home" },
     { href: "/announcements", label: label.announcements, icon: "notice" },
@@ -127,6 +132,7 @@ function isSectionActive(href: string, currentPath: string) {
 
 function NavIcon({ name, active = false }: { name: NavigationItem["icon"]; active?: boolean }) {
   const outlinePaths = {
+    grid: <><rect x="4" y="4" width="6.5" height="6.5" /><rect x="13.5" y="4" width="6.5" height="6.5" /><rect x="4" y="13.5" width="6.5" height="6.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" /></>,
     home: <><path d="m3 11 9-8 9 8" /><path d="M5 10v10h14V10M9 20v-6h6v6" /></>,
     search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></>,
     users: <><circle cx="9" cy="8" r="3" /><path d="M3 20c0-4 2-6 6-6s6 2 6 6M16 5c3 0 4 2 4 4s-1 3-3 3M17 14c3 0 4 2 4 5" /></>,
@@ -135,6 +141,7 @@ function NavIcon({ name, active = false }: { name: NavigationItem["icon"]; activ
     settings: <><circle cx="12" cy="12" r="3" /><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1A8 8 0 0 0 15 6l-.3-2.6h-4L10.4 6A8 8 0 0 0 8.8 7L6.4 6 4.5 9.5 6.6 11a7 7 0 0 0 0 2L4.5 14.5 6.4 18l2.4-1a8 8 0 0 0 1.6 1l.3 2.6h4L15 18a8 8 0 0 0 1.6-1l2.4 1 2-3.4-2-1.5a7 7 0 0 0 .1-1Z" /></>,
   };
   const filledPaths = {
+    grid: <path d="M3.5 3.5h8v8h-8zM12.5 3.5h8v8h-8zM3.5 12.5h8v8h-8zM12.5 12.5h8v8h-8z" />,
     home: <path d="M2.8 11.2 12 3l9.2 8.2-1.5 1.7-1.2-1.1V21H14v-6H10v6H5.5v-9.2l-1.2 1.1-1.5-1.7Z" />,
     search: <path fillRule="evenodd" d="M10.5 2.5a8 8 0 1 0 4.9 14.3l4.5 4.5 1.4-1.4-4.5-4.5a8 8 0 0 0-6.3-12.9Zm0 2.2a5.8 5.8 0 1 1 0 11.6 5.8 5.8 0 0 1 0-11.6Z" />,
     users: <path d="M9 3.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM1.8 21c.2-5.1 2.6-7.6 7.2-7.6s7 2.5 7.2 7.6H1.8Zm14-9.2c2.8-.4 5.2-2.1 5.2-5 0-2.3-1.6-3.8-4.1-3.8-.5 0-1 .1-1.4.2a5.6 5.6 0 0 1 .1 7.5l.2 1.1Zm1.8 1.7c3.1.8 4.6 3.3 4.6 7.5h-4.1a9.8 9.8 0 0 0-2.2-6.4c.5-.5 1.1-.8 1.7-1.1Z" />,
@@ -212,7 +219,7 @@ export async function AppShell({ role, userId, userName, currentPath, children, 
       */}
       <div className="lg:grid lg:min-h-screen lg:grid-cols-[var(--shell-sidebar)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         <header className="shell-topbar sticky top-0 z-20 flex h-[4.5rem] items-center justify-between gap-5 border-b border-[var(--line)] bg-[var(--surface)] px-5 sm:px-8 lg:static lg:col-start-2 lg:row-start-1 lg:h-16 lg:bg-[var(--workspace)] lg:px-10">
-          <div className="lg:hidden"><Brand href="/topics" ariaLabel={shellCopy.mobileBrand} /></div>
+          <div className="lg:hidden"><Brand href="/programs" ariaLabel={shellCopy.mobileBrand} /></div>
           <nav aria-label={shellCopy.breadcrumb} className="hidden min-w-0 lg:block">
             <ol className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[0.8125rem] text-[var(--muted)]">
               {trail.map((crumb, index) => {
@@ -248,7 +255,7 @@ export async function AppShell({ role, userId, userName, currentPath, children, 
           */}
           <div className="lg:flex lg:h-full lg:w-[var(--shell-sidebar-open)] lg:flex-col lg:overflow-y-auto lg:border-r lg:border-[var(--line)] lg:bg-[var(--sidebar)] lg:px-3 lg:pb-6">
             <div className="hidden shrink-0 lg:block">
-              <div className="flex h-16 items-center px-2"><Brand href="/topics" variant="sidebar" /></div>
+              <div className="flex h-16 items-center px-2"><Brand href="/programs" variant="sidebar" /></div>
               <nav aria-label={shellCopy.navigation} className="mt-2 flex flex-col gap-0.5">
                 {navigation.map((item) => {
                   const active = isNavigationActive(item, currentPath, role, professorAccess);

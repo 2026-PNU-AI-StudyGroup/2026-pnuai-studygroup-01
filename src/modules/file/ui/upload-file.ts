@@ -237,6 +237,8 @@ function validateUploadCandidate(purpose: FilePurpose, file: File): void {
             ? "지원되는 결과물 파일만 등록할 수 있으며 최대 용량은 100MB입니다."
             : purpose === "APPLICATION_FORM"
               ? "한글(HWP, HWPX) 또는 PDF 파일만 낼 수 있으며 최대 용량은 20MB입니다."
+              : purpose === "PROGRAM_BANNER"
+                ? "PNG, JPEG, WebP 이미지만 올릴 수 있으며 최대 용량은 5MB입니다."
               : "공지 첨부파일은 파일당 최대 500MiB까지 업로드할 수 있습니다.",
       );
     }
