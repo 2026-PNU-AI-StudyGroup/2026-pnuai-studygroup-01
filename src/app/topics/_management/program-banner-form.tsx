@@ -51,8 +51,8 @@ export function ProgramBannerForm({ programId, bannerFileId }: { programId: stri
   return <form onSubmit={submit} aria-busy={pending || uploading} className={styles.form}>
     <div className={styles.fields}>
       {bannerFileId ? <img src={`/api/files/${bannerFileId}`} alt="" className="aspect-[2/1] w-full max-w-md rounded-lg object-cover" /> : null}
-      <FormField id="program-banner" label="배너 이미지" description="PNG, JPEG, WebP 5MB까지 · 2:1 권장">
-        <FileInput ref={fileRef} id="program-banner" accept="image/png,image/jpeg,image/webp" />
+      <FormField id="program-banner-file" label="배너 이미지" description="PNG, JPEG, WebP 5MB까지 · 2:1 권장">
+        <FileInput ref={fileRef} id="program-banner-file" accept="image/png,image/jpeg,image/webp" />
       </FormField>
       {uploadError ? <p role="alert" className="text-sm text-[var(--danger)]">{uploadError}</p> : null}
     </div>
