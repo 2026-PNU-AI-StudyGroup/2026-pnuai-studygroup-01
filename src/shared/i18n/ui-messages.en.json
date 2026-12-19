@@ -3641,5 +3641,11 @@
   "배너를 지웠습니다.": "Banner removed.",
   "배너를 저장했습니다.": "Banner saved.",
   "프로그램 배너": "Program banner",
-  "프로그램 첫 화면 카드에 보입니다.": "Shown on the program landing card."
+  "프로그램 첫 화면 카드에 보입니다.": "Shown on the program landing card.",
+  "곧 시작": "Starting soon",
+  "진행 {0}": "{0} active",
+  "모두 종료": "All ended",
+  "내 프로그램": "My programs",
+  "사업 둘러보기": "Browse programs",
+  "프로그램이 없습니다": "No programs"
 }
