@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/app/topics/_management/program-actions", () => ({}));
-vi.mock("@/app/topics/_management/program-banner-actions", () => ({ saveProgramBannerAction: vi.fn() }));
+vi.mock("@/app/topics/_management/program-banner-actions", () => ({ saveProgramBannerAction: vi.fn(async () => ({ status: "success", message: "저장했습니다." })) }));
 const optimize = vi.hoisted(() => vi.fn(async (file: File) => file));
 vi.mock("@/modules/file/ui/showcase-image-optimization", () => ({ optimizeShowcaseImage: optimize }));
 const upload = vi.hoisted(() => vi.fn(async () => "upload-1"));
