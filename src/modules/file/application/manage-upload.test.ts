@@ -243,6 +243,52 @@ describe("파일 업로드", () => {
     expect(deps.repository.finalizeWithScopeLock).not.toHaveBeenCalled();
   });
 
+  it("프로그램 배너는 관리자만 만들고 프로그램 배너 경로에 둔다", async () => {
+    const deps = dependencies();
+    const service = new UploadService(deps.repository, deps.storage);
+    const input = {
+      programId: "program-1",
+      purpose: "PROGRAM_BANNER" as const,
+      originalName: "banner.png",
+      contentType: "image/png",
+      size: 100,
+      sha256: "a".repeat(64),
+    };
+    await expect(service.create({ id: "student-1", role: "STUDENT" }, input)).rejects.toBeInstanceOf(UploadNotFoundError);
+    expect(deps.repository.createForActor).not.toHaveBeenCalled();
+
+    await service.create({ id: "admin-1", role: "ADMIN" }, input);
+    expect(deps.repository.createForActor).toHaveBeenCalledWith(expect.objectContaining({
+      teamId: null,
+      programId: "program-1",
+      purpose: "PROGRAM_BANNER",
+      objectKey: expect.stringMatching(/^programs\/program-1\/banners\/admin-1\/files\//),
+      uploadObjectKey: expect.stringMatching(/^staging\/programs\/program-1\/banners\/admin-1\//),
+    }));
+  });
+
+  it("PNG 로 속인 배너는 완료를 거부한다", async () => {
+    const deps = dependencies();
+    const meta = { contentType: "image/png", size: 100, sha256: "a".repeat(64) };
+    vi.mocked(deps.repository.findPendingForOwner).mockResolvedValue({
+      id: "upload-1",
+      objectKey: "programs/program-1/banners/admin-1/files/upload-1",
+      uploadObjectKey: "staging/programs/program-1/banners/admin-1/upload-1",
+      ...meta,
+      consumer: "PROGRAM_BANNER",
+      expiresAt: new Date("2026-01-02T00:00:00Z"),
+      cleanupAfter: new Date("2026-01-03T00:00:00Z"),
+    });
+    vi.mocked(deps.storage.inspect).mockResolvedValue(meta);
+    vi.mocked(deps.storage.readPrefix).mockResolvedValue(new TextEncoder().encode("just text"));
+    const service = new UploadService(deps.repository, deps.storage);
+
+    await expect(
+      service.complete({ id: "admin-1", role: "ADMIN" }, "upload-1", new Date("2026-01-01T00:00:00Z")),
+    ).rejects.toBeInstanceOf(UploadNotFoundError);
+    expect(deps.repository.finalizeWithScopeLock).not.toHaveBeenCalled();
+  });
+
   it("만료 예약과 24시간 동안 첨부되지 않은 완료 파일을 정리한다", async () => {
     const deps = dependencies();
     const service = new UploadService(deps.repository, deps.storage);

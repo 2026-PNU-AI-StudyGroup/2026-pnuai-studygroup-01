@@ -32,12 +32,14 @@ export async function serveStoredFile(fileId: string, actor: CurrentActor) {
     { programApplication: { userId: actor.id } },
     { applicationTemplateFor: { applicationFormEnabled: true } },
     ...(actor.role === "ADMIN" ? [{ purpose: "APPLICATION_FORM" as const }] : []),
+    // 프로그램 배너는 프로그램 카드가 보이는 사람에게. 관리자는 비공개 프로그램 것까지.
+    actor.role === "ADMIN" ? { purpose: "PROGRAM_BANNER" as const } : { bannerFor: { isPublic: true } },
   ];
-  let file: { objectKey: string; originalName: string; contentType: string; size: number } | null = null;
+  let file: { objectKey: string; originalName: string; contentType: string; size: number; purpose: string } | null = null;
   for (const reason of accessReasons) {
     file = await prisma.storedFile.findFirst({
       where: { id: fileId, status: "ATTACHED", ...reason },
-      select: { objectKey: true, originalName: true, contentType: true, size: true },
+      select: { objectKey: true, originalName: true, contentType: true, size: true, purpose: true },
     });
     if (file) break;
   }
@@ -60,7 +62,8 @@ export async function serveStoredFile(fileId: string, actor: CurrentActor) {
       "Cache-Control": "private, no-store",
       "Content-Type": file.contentType,
       "Content-Length": String(file.size),
-      "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(file.originalName)}`,
+      // 배너는 <img> 로 보인다. 첫 바이트를 complete 에서 확인한 이미지라 inline 이어도 nosniff 와 함께 안전하다.
+      "Content-Disposition": `${file.purpose === "PROGRAM_BANNER" ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(file.originalName)}`,
       "X-Content-Type-Options": "nosniff",
     },
   });

@@ -12,8 +12,8 @@ const maximumRequestBytes = 16 * 1_024;
 const inputSchema = z.object({
   teamId: z.string().uuid().optional(),
   programId: z.string().uuid().optional(),
-  purpose: z.enum(["REPORT", "ARTIFACT", "ANNOUNCEMENT", "APPLICATION_FORM"]),
-  consumer: z.enum(["REPORT", "ARTIFACT", "ANNOUNCEMENT", "APPLICATION_FORM"]),
+  purpose: z.enum(["REPORT", "ARTIFACT", "ANNOUNCEMENT", "APPLICATION_FORM", "PROGRAM_BANNER"]),
+  consumer: z.enum(["REPORT", "ARTIFACT", "ANNOUNCEMENT", "APPLICATION_FORM", "PROGRAM_BANNER"]),
   originalName: z.string(),
   contentType: z.string(),
   size: z.number(),
@@ -21,7 +21,7 @@ const inputSchema = z.object({
 }).superRefine((value, context) => {
   const validScope = value.purpose === "ANNOUNCEMENT"
     ? value.teamId === undefined && value.programId === undefined
-    : value.purpose === "APPLICATION_FORM"
+    : value.purpose === "APPLICATION_FORM" || value.purpose === "PROGRAM_BANNER"
       ? value.teamId === undefined && value.programId !== undefined
       : value.teamId !== undefined && value.programId === undefined;
   if (!validScope || value.consumer !== value.purpose) {

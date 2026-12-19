@@ -104,3 +104,13 @@ describe("matchesDeclaredImageType", () => {
     expect(matchesDeclaredImageType("application/pdf", svg)).toBe(true);
   });
 });
+
+describe("프로그램 배너", () => {
+  const base = { purpose: "PROGRAM_BANNER" as const, originalName: "banner.png", sha256: "f".repeat(64) };
+
+  it("PNG·JPEG·WebP 5MB 이하만 받는다", () => {
+    expect(() => validateUpload({ ...base, contentType: "image/png", size: 1024 * 1024 })).not.toThrow();
+    expect(() => validateUpload({ ...base, contentType: "image/png", size: 6 * 1024 * 1024 })).toThrow(InvalidUploadError);
+    expect(() => validateUpload({ ...base, contentType: "application/pdf", size: 1024 })).toThrow(InvalidUploadError);
+  });
+});
