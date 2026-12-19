@@ -109,7 +109,9 @@ describe("AppShell", () => {
     expect(screen.queryByRole("link", { name: "지원 검토" })).not.toBeInTheDocument();
     expect(primary().getByRole("link", { name: "프로젝트 찾기" })).toHaveAttribute("aria-current", "page");
     expect(screen.queryByRole("link", { name: "지난 프로젝트" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "프로그램" })).not.toBeInTheDocument();
+    expect(primary().getByRole("link", { name: "프로그램" })).toHaveAttribute("href", "/programs");
+    expect(primary().getByRole("link", { name: "프로그램" })).not.toHaveAttribute("aria-current");
+    expect([...screen.getByRole("navigation", { name: "주요 메뉴" }).querySelectorAll("a")][0].textContent).toBe("프로그램");
     expect(screen.queryByRole("link", { name: "내 지원" })).not.toBeInTheDocument();
     expect(primary().getByRole("link", { name: "내 프로젝트" })).toHaveAttribute("href", "/dashboard");
     expect(primary().getByRole("link", { name: "팀 모집" })).toHaveAttribute("href", "/recruitments");
@@ -190,6 +192,19 @@ describe("AppShell", () => {
 
     expect(screen.getAllByRole("link", { name: "프로젝트 찾기" })).toHaveLength(2);
     expect(primary().getByRole("link", { name: "프로젝트 찾기" })).toHaveAttribute("href", "/topics");
+    expect(primary().getByRole("link", { name: "프로그램" })).toHaveAttribute("href", "/programs");
+  });
+
+  it("프로그램 화면에서는 프로그램만 현재 메뉴다", async () => {
+    render(await AppShell({ role: "STUDENT", userId: "student-1", userName: "테스트", currentPath: "/programs", preferredLocale: "ko", children: <p>본문</p> }));
+
+    expect(primary().getByRole("link", { name: "프로그램" })).toHaveAttribute("aria-current", "page");
+    expect(primary().getByRole("link", { name: "프로젝트 찾기" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("자문위원 메뉴에는 프로그램이 없다", async () => {
+    render(await AppShell({ role: "ADVISOR", userId: "advisor-1", userName: "테스트", currentPath: "/topics", preferredLocale: "ko", children: <p>본문</p> }));
+
     expect(screen.queryByRole("link", { name: "프로그램" })).not.toBeInTheDocument();
   });
 
@@ -204,6 +219,7 @@ describe("AppShell", () => {
     expect(primary().getByRole("link", { name: "운영 관리" })).not.toHaveAttribute("aria-current");
     expect(screen.getAllByRole("link", { name: "공지사항" })).toHaveLength(2);
     expect([...screen.getByRole("navigation", { name: "주요 메뉴" }).querySelectorAll("a")].map((link) => link.textContent)).toEqual([
+      "프로그램",
       "프로젝트 현황",
       "프로젝트 승인",
       "심사 취합",

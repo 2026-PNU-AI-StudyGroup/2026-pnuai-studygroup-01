@@ -67,6 +67,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false, prof
       };
   if (role === "STUDENT") {
     return [
+      { href: "/programs", label: label.programs, icon: "grid" },
       { href: "/topics", label: label.explore, icon: "search" },
       { href: "/dashboard", label: label.myProjects, icon: "home" },
       { href: "/recruitments", label: label.teamRecruit, icon: "users" },
@@ -76,6 +77,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false, prof
   if (role === "ADMIN") {
     return [
       ...judge,
+      { href: "/programs", label: label.programs, icon: "grid" },
       { href: "/topics", label: label.projectOverview, icon: "search" },
       // 교수 권한도 가진 관리자는 교수 메뉴 두 칸이 더 붙는다. 직접 맡은 프로젝트만 보인다.
       ...(professorAccess ? [
@@ -94,6 +96,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false, prof
   }
   return [
     ...judge,
+    { href: "/programs", label: label.programs, icon: "grid" },
     { href: "/topics", label: label.explore, icon: "search" },
     { href: "/dashboard", label: label.mentoredProjects, icon: "home" },
     { href: "/announcements", label: label.announcements, icon: "notice" },
