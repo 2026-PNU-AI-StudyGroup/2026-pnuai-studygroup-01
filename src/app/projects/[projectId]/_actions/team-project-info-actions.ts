@@ -36,10 +36,34 @@ export async function updateTeamProjectInfoAction(
   if (!input.success) {
     return { status: "error", message: "프로젝트 정보를 다시 확인해 주세요." };
   }
+  const failed = await runTeamProjectInfoCommand((service) => service.update(actor, input.data.teamId, input.data));
+  if (failed) return failed;
+  revalidateProjectViews();
+  return { status: "success", message: "프로젝트 정보를 수정했습니다." };
+}
+
+const renameSchema = z.object({ teamId: z.string().uuid(), name: z.string() });
+
+export async function renameTeamAction(
+  _state: TeamProjectInfoActionState,
+  formData: FormData,
+): Promise<TeamProjectInfoActionState> {
+  const actor = await getCurrentOperationalActor();
+  if (!actor) redirect("/sign-in");
+  const input = renameSchema.safeParse(Object.fromEntries(formData));
+  if (!input.success) return { status: "error", message: "팀 이름을 다시 확인해 주세요." };
+  const failed = await runTeamProjectInfoCommand((service) => service.rename(actor, input.data.teamId, input.data.name));
+  if (failed) return failed;
+  revalidateProjectViews();
+  return { status: "success", message: "저장했습니다." };
+}
+
+async function runTeamProjectInfoCommand(
+  command: (service: TeamProjectInfoService) => Promise<void>,
+): Promise<TeamProjectInfoActionState | null> {
   try {
-    await new TeamProjectInfoService(
-      new PrismaTeamProjectInfoRepository(prisma),
-    ).update(actor, input.data.teamId, input.data);
+    await command(new TeamProjectInfoService(new PrismaTeamProjectInfoRepository(prisma)));
+    return null;
   } catch (error) {
     if (
       error instanceof TeamProjectInfoForbiddenError ||
@@ -51,9 +75,11 @@ export async function updateTeamProjectInfoAction(
     }
     throw error;
   }
+}
+
+function revalidateProjectViews() {
   revalidatePath("/projects", "layout");
   revalidatePath("/dashboard");
   revalidatePath("/topics");
   revalidatePath("/professor/topics");
-  return { status: "success", message: "프로젝트 정보를 수정했습니다." };
 }

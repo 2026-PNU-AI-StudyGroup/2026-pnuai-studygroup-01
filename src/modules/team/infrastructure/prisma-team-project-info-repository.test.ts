@@ -111,4 +111,54 @@ describe("PrismaTeamProjectInfoRepository", () => {
     expect(db.updateTeam).not.toHaveBeenCalled();
     expect(db.updateTopic).not.toHaveBeenCalled();
   });
+
+  describe("rename", () => {
+    const admin = { id: "admin-1", role: "ADMIN" as const };
+    const professor = { id: "professor-1", role: "PROFESSOR" as const };
+
+    it("팀장은 진행 중 프로젝트의 팀 이름을 바꾼다", async () => {
+      const db = client(row("LEADER"));
+
+      await expect(new PrismaTeamProjectInfoRepository(db.value).rename("team-1", leader, "새 팀"))
+        .resolves.toBe("UPDATED");
+
+      expect(db.updateTeam).toHaveBeenCalledWith({ where: { id: "team-1" }, data: { name: "새 팀" } });
+      expect(db.updateTopic).not.toHaveBeenCalled();
+    });
+
+    it("종료된 프로젝트는 팀장이 바꿀 수 없다", async () => {
+      const db = client(row("LEADER", true));
+
+      await expect(new PrismaTeamProjectInfoRepository(db.value).rename("team-1", leader, "새 팀"))
+        .resolves.toBe("NOT_IN_PROGRESS");
+      expect(db.updateTeam).not.toHaveBeenCalled();
+    });
+
+    it("관리자와 담당 교수는 종료된 프로젝트도 바꾼다", async () => {
+      for (const actor of [admin, professor]) {
+        const db = client(row("MEMBER", true));
+
+        await expect(new PrismaTeamProjectInfoRepository(db.value).rename("team-1", actor, "새 팀"))
+          .resolves.toBe("UPDATED");
+        expect(db.updateTeam).toHaveBeenCalledWith({ where: { id: "team-1" }, data: { name: "새 팀" } });
+      }
+    });
+
+    it("일반 팀원은 바꿀 수 없다", async () => {
+      const db = client(row("MEMBER"));
+
+      await expect(new PrismaTeamProjectInfoRepository(db.value).rename("team-1", leader, "새 팀"))
+        .resolves.toBe("FORBIDDEN");
+      expect(db.updateTeam).not.toHaveBeenCalled();
+    });
+
+    it("팀을 못 찾으면 바꾸지 않는다", async () => {
+      const db = client(row("LEADER"));
+      db.findFirst.mockResolvedValueOnce(null as never);
+
+      await expect(new PrismaTeamProjectInfoRepository(db.value).rename("team-1", leader, "새 팀"))
+        .resolves.toBe("NOT_FOUND");
+      expect(db.updateTeam).not.toHaveBeenCalled();
+    });
+  });
 });

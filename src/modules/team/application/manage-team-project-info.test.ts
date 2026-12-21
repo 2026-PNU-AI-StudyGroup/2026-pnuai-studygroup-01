@@ -22,6 +22,7 @@ function repository(overrides: Partial<TeamProjectInfoRepository> = {}): TeamPro
       canEdit: true,
     })),
     update: vi.fn(async () => "UPDATED" as const),
+    rename: vi.fn(async () => "UPDATED" as const),
     ...overrides,
   };
 }
@@ -73,5 +74,29 @@ describe("TeamProjectInfoService", () => {
       title: "프로젝트",
       description: "   ",
     })).rejects.toBeInstanceOf(InvalidTeamProjectInfoError);
+  });
+
+  it("팀 이름 앞뒤 공백을 지워 저장한다", async () => {
+    const store = repository();
+
+    await new TeamProjectInfoService(store).rename(actor, "team-1", "  새 팀  ");
+
+    expect(store.rename).toHaveBeenCalledWith("team-1", actor, "새 팀");
+  });
+
+  it("빈 팀 이름과 80자를 넘는 팀 이름을 거부한다", async () => {
+    const store = repository();
+    for (const name of ["   ", "가".repeat(81)]) {
+      await expect(new TeamProjectInfoService(store).rename(actor, "team-1", name))
+        .rejects.toBeInstanceOf(InvalidTeamProjectInfoError);
+    }
+    expect(store.rename).not.toHaveBeenCalled();
+  });
+
+  it("팀 이름 저장 거부를 오류로 바꾼다", async () => {
+    await expect(new TeamProjectInfoService(repository({ rename: vi.fn(async () => "FORBIDDEN" as const) }))
+      .rename(actor, "team-1", "새 팀")).rejects.toBeInstanceOf(TeamProjectInfoForbiddenError);
+    await expect(new TeamProjectInfoService(repository({ rename: vi.fn(async () => "NOT_IN_PROGRESS" as const) }))
+      .rename(actor, "team-1", "새 팀")).rejects.toBeInstanceOf(TeamProjectInfoNotInProgressError);
   });
 });

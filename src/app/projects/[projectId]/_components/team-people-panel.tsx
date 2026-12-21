@@ -10,6 +10,7 @@ import {
 import type { TeamWorkspace } from "@/modules/team/application/team-workspace-ports";
 import { MemberContacts } from "@/modules/identity/ui/member-contacts";
 import { ProjectTeamInviteSection } from "@/app/projects/[projectId]/_components/project-team-invite-section";
+import { TeamNameSection } from "@/app/projects/[projectId]/_components/team-name-section";
 import type { ProjectTeamInvitationSummary } from "@/modules/project-team/application/project-team-invitation-ports";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { UiButton, UiUl } from "@/modules/translation/ui/localized-elements";
@@ -37,6 +38,8 @@ export function TeamPeoplePanel({
   membershipChangesEnabled,
   canManageMembers,
   invitations,
+  teamName = "",
+  canRenameTeam = false,
 }: {
   advisorEnabled: boolean;
   personalProject?: boolean;
@@ -49,6 +52,8 @@ export function TeamPeoplePanel({
   membershipChangesEnabled: boolean;
   canManageMembers: boolean;
   invitations: ProjectTeamInvitationSummary[];
+  teamName?: string;
+  canRenameTeam?: boolean;
 }) {
   const router = useRouter();
   const detailDialogRef = useRef<HTMLDialogElement>(null);
@@ -85,10 +90,11 @@ export function TeamPeoplePanel({
   const membersTitleId = useId();
   const staffTitleId = useId();
   const inviteTitleId = useId();
+  const teamNameTitleId = useId();
   const showStaff = advisorEnabled || assistants.length > 0;
   // 사람을 빼는 손잡이(팀원 표)와 들이는 손잡이(초대)는 같은 권한을 쓴다.
   const showInvite = canManageMembers && membershipChangesEnabled;
-  const hasSide = showStaff || showInvite;
+  const hasSide = showStaff || showInvite || canRenameTeam;
 
   return (
     <>
@@ -131,6 +137,12 @@ export function TeamPeoplePanel({
 
           {hasSide ? (
             <div className="grid min-w-0 gap-3.5">
+              {canRenameTeam ? (
+                <section aria-labelledby={teamNameTitleId} className={cardClass}>
+                  <CardHead id={teamNameTitleId} title={<UiText>{"팀 이름"}</UiText>} />
+                  <TeamNameSection projectTeamId={projectTeamId} teamName={teamName} />
+                </section>
+              ) : null}
               {showStaff ? (
                 <section aria-labelledby={staffTitleId} className={cardClass}>
                   <CardHead id={staffTitleId} title={<UiText>{"지도"}</UiText>} />

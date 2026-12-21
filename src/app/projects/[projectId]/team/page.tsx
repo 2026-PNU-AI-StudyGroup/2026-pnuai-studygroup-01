@@ -18,6 +18,8 @@ export default async function TeamManagementPage({ params }: { params: Promise<{
   // 보낸 초대는 초대를 다룰 수 있는 사람에게만 보여 준다. 남의 주소가 팀원 전체에게
   // 보일 이유가 없다.
   const canManageMembers = workspace.access.canSupervise || workspace.access.isTeamLeader;
+  // 관리자·담당 교수·조교는 끝난 프로젝트도 고친다. 시험 삼아 지은 이름이 카드에 남는 일을 운영에서 바로잡기 위해서다.
+  const canRenameTeam = workspace.access.canSupervise || (workspace.access.isTeamLeader && workspace.status === "IN_PROGRESS");
   const invitations = canManageMembers
     ? await new PrismaProjectTeamInvitationRepository(prisma, actor).listPending(workspace.id)
     : [];
@@ -47,6 +49,8 @@ export default async function TeamManagementPage({ params }: { params: Promise<{
         membershipChangesEnabled={workspace.status === "IN_PROGRESS"}
         canManageMembers={canManageMembers}
         invitations={invitations}
+        teamName={workspace.name}
+        canRenameTeam={canRenameTeam}
       />
     </section>
   );

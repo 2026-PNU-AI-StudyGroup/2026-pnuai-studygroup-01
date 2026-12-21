@@ -1,5 +1,6 @@
 import type { CurrentActor } from "@/modules/identity/domain/current-actor";
 import {
+  normalizeTeamName,
   normalizeTeamProjectInfo,
 } from "@/modules/team/domain/team-project-info-policy";
 
@@ -26,6 +27,8 @@ export interface TeamProjectInfoRepository {
     actor: CurrentActor,
     input: { title: string; description: string },
   ): Promise<TeamProjectInfoUpdateOutcome>;
+  /** 관리자·담당 교수·조교는 언제나, 팀장은 진행 중일 때만. */
+  rename(teamId: string, actor: CurrentActor, name: string): Promise<TeamProjectInfoUpdateOutcome>;
 }
 
 export class TeamProjectInfoNotFoundError extends Error {
@@ -66,10 +69,17 @@ export class TeamProjectInfoService {
     input: { title: string; description: string },
   ): Promise<void> {
     const normalized = normalizeTeamProjectInfo(input);
-    const outcome = await this.repository.update(teamId, actor, normalized);
-    if (outcome === "UPDATED") return;
-    if (outcome === "NOT_FOUND") throw new TeamProjectInfoNotFoundError();
-    if (outcome === "FORBIDDEN") throw new TeamProjectInfoForbiddenError();
-    throw new TeamProjectInfoNotInProgressError();
+    throwForOutcome(await this.repository.update(teamId, actor, normalized));
   }
+
+  async rename(actor: CurrentActor, teamId: string, name: string): Promise<void> {
+    throwForOutcome(await this.repository.rename(teamId, actor, normalizeTeamName(name)));
+  }
+}
+
+function throwForOutcome(outcome: TeamProjectInfoUpdateOutcome): void {
+  if (outcome === "UPDATED") return;
+  if (outcome === "NOT_FOUND") throw new TeamProjectInfoNotFoundError();
+  if (outcome === "FORBIDDEN") throw new TeamProjectInfoForbiddenError();
+  throw new TeamProjectInfoNotInProgressError();
 }
