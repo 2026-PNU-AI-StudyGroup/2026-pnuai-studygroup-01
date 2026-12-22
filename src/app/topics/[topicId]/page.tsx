@@ -7,18 +7,16 @@ import { AppShell } from "@/app/_components/app-shell";
 import { VisitorViewSwitch } from "@/app/_components/view-switch";
 import { ArchivedProjectDetail } from "@/app/topics/_components/archived-project-detail";
 import {
-  ArtifactAddEdit,
-  artifactRowAction,
-  EmptySlot,
-  GithubEdit,
-  IntroEdit,
+  artifactEditProps,
+  EditableIntro,
+  EditableMedia,
+  EditableRepository,
+  EditableServiceLink,
+  EditableThumb,
   MediaEdit,
-  ServiceLinkEdit,
   ShowcaseViewSwitch,
-  ThumbnailEdit,
-  WithBadge,
 } from "@/app/topics/_components/showcase-edit-blocks";
-import { loadShowcaseEditContext } from "@/app/projects/[projectId]/_lib/showcase-edit-context";
+import { loadShowcaseEditContext } from "@/app/_lib/showcase-edit-context";
 import { ProjectDetailShell } from "@/app/topics/_components/project-detail-shell";
 import { isTopicRecruiting, ProjectApplicationAction } from "@/app/topics/_components/project-application-action";
 import { ProjectMediaCarousel } from "@/app/_components/project-media-carousel";
@@ -104,7 +102,7 @@ export default async function TopicDetailPage({ params, searchParams }: { params
       listProgramCategoryOrder(prisma),
     ]);
     return <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath={`/topics/${topicId}`} crumbs={[{ label: archivedProject.programName, href: `/topics?view=past&programId=${encodeURIComponent(archivedProject.programId)}` }, { label: archivedProject.topicTitle }]} panel={<ProgramSidebar selectedItemLinkable items={sidebarItems} selectedId={archivedProject.programId} showSettings={actor.role === "ADMIN"} categoryOrder={categoryOrder} />}><ExplorerLayout>
-      <ArchivedProjectDetail project={archivedProject} ballot={ballot ?? undefined} workspaceLink={workspaceLink} /></ExplorerLayout></AppShell>;
+      <ArchivedProjectDetail project={archivedProject} ballot={ballot ?? undefined} workspaceLink={<>{actor.role === "ADMIN" ? editSwitch : null}{workspaceLink}</>} editContext={editContext} editing={editing} /></ExplorerLayout></AppShell>;
   }
 
   const topicRepository = new PrismaTopicQueryRepository(prisma, audience);
@@ -178,28 +176,18 @@ export default async function TopicDetailPage({ params, searchParams }: { params
         header={(
           <ObjectHeader
             id="project-title"
-            media={editing && editContext
-              ? <WithBadge pencil={<ThumbnailEdit context={editContext} />}><Thumb src={topic.thumbnailPath} fallback={<ProgramIcon icon={topic.programIcon} />} className="h-[3.875rem] w-[3.125rem]" /></WithBadge>
-              : <Thumb src={topic.thumbnailPath} fallback={<ProgramIcon icon={topic.programIcon} />} className="h-[3.875rem] w-[3.125rem]" />}
+            media={<EditableThumb context={editContext} editing={editing}><Thumb src={topic.thumbnailPath} fallback={<ProgramIcon icon={topic.programIcon} />} className="h-[3.875rem] w-[3.125rem]" /></EditableThumb>}
             title={<UiText>{topic.title}</UiText>}
             titleAside={<Pill tone={status.tone}>{status.label}</Pill>}
             meta={<><UiText>{topic.programName}</UiText>{topic.divisionName ? <>, <UiText>{topic.divisionName}</UiText></> : null}{topic.teamName ? <>, <UiText>{`${topic.teamName} 팀`}</UiText></> : null}</>}
             finding={finding}
             actions={(
               <>
-                {topic.serviceUrl
-                  ? editing && editContext
-                    ? <WithBadge pencil={<ServiceLinkEdit context={editContext} />}><ServiceLinkButton url={topic.serviceUrl} primary={!hasApplicationAction} /></WithBadge>
-                    : <ServiceLinkButton url={topic.serviceUrl} primary={!hasApplicationAction} />
-                  : editing && editContext ? <ServiceLinkEdit context={editContext} /> : null}
+                <EditableServiceLink context={editContext} editing={editing} button={topic.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={!hasApplicationAction} /> : null} />
                 {actor.role === "ADMIN" && editSwitch ? editSwitch : null}
                 {workspaceLink}
                 {judging ? <Link href={`/advisor/${topic.id}`} className="button-secondary button-compact"><UiText>{"채점하기"}</UiText></Link> : null}
-                {repository
-                  ? editing && editContext?.githubArtifactId
-                    ? <WithBadge pencil={<GithubEdit context={editContext} />}><ProjectRepositoryCallout repository={repository} primary={!hasApplicationAction && !topic.serviceUrl} /></WithBadge>
-                    : <ProjectRepositoryCallout repository={repository} primary={!hasApplicationAction && !topic.serviceUrl} />
-                  : editing && editContext ? <GithubEdit context={editContext} /> : null}
+                <EditableRepository context={editContext} editing={editing} button={repository ? <ProjectRepositoryCallout repository={repository} primary={!hasApplicationAction && !topic.serviceUrl} /> : null} />
                 {joinGuide}
                 {hasApplicationAction ? <div className="min-w-32">{applicationAction}</div> : null}
               </>
@@ -246,17 +234,10 @@ export default async function TopicDetailPage({ params, searchParams }: { params
       >
         <section aria-labelledby="topic-description" className={`${cardClass} pb-5`}>
           <CardHead id="topic-description" title={<UiText>{"프로젝트 소개"}</UiText>} action={editing && editContext ? <MediaEdit context={editContext} /> : undefined} />
-          {media.length ? <div className="px-5 pb-4"><ProjectMediaCarousel items={media} /></div> : editing && editContext ? <div className="px-5 pb-4"><EmptySlot><UiText>{"사진·영상"}</UiText></EmptySlot></div> : null}
-          {editing && editContext ? (
-            <div className="flex items-start gap-2 px-5">
-              <div className="min-w-0 flex-1">
-                {(topic.showcaseIntro ?? topic.description)?.trim()
-                  ? <LocalizedMarkdown text={topic.showcaseIntro ?? topic.description} allowHtml className="max-w-3xl space-y-3 text-[0.9375rem] leading-7 text-[var(--ink)]" />
-                  : <EmptySlot><UiText>{"소개 글"}</UiText></EmptySlot>}
-              </div>
-              <IntroEdit context={editContext} />
-            </div>
-          ) : <LocalizedMarkdown text={topic.showcaseIntro ?? topic.description} allowHtml className="max-w-3xl space-y-3 px-5 text-[0.9375rem] leading-7 text-[var(--ink)]" />}
+          <EditableMedia context={editContext} editing={editing} carousel={media.length ? <ProjectMediaCarousel items={media} /> : null} />
+          <EditableIntro context={editContext} editing={editing} hasText={Boolean((topic.showcaseIntro ?? topic.description)?.trim())}>
+            <LocalizedMarkdown text={topic.showcaseIntro ?? topic.description} allowHtml className="max-w-3xl space-y-3 text-[0.9375rem] leading-7 text-[var(--ink)]" />
+          </EditableIntro>
         </section>
         <ProjectArtifactSection
           artifacts={topic.artifacts}
@@ -264,8 +245,7 @@ export default async function TopicDetailPage({ params, searchParams }: { params
           embeddedIds={embeddedIds}
           galleryIds={galleryIds}
           repositoryShownAbove={Boolean(repository)}
-          renderRowAction={editing && editContext ? (artifactId) => artifactRowAction(editContext, artifactId) : undefined}
-          footer={editing && editContext ? <ArtifactAddEdit context={editContext} /> : undefined}
+          {...artifactEditProps({ context: editContext, editing })}
         />
         {recruiting ? (
           <section aria-labelledby="topic-requirements" className={cardClass}>

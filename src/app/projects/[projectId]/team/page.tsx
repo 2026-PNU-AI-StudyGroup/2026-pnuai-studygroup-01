@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 import { TeamPeoplePanel } from "@/app/projects/[projectId]/_components/team-people-panel";
-import { WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
-import { loadActiveTeamWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
+import { WorkspacePageHeader } from "@/app/_components/workspace-page-header";
+import { loadActiveTeamWorkspace } from "@/app/_lib/team-workspace-data";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
 import { PrismaProjectTeamInvitationRepository } from "@/modules/project-team/infrastructure/prisma-project-team-invitation-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReportActionState } from "@/app/projects/[projectId]/_actions/team-report-actions";
+import type { ReportActionState } from "@/app/_actions/team-report-actions";
 import type { FilePurpose } from "@/modules/file/domain/upload-policy";
 import {
   hashFile,

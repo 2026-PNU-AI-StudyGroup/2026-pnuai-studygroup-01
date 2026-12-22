@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { ProjectDeleteForm } from "@/app/_components/project-delete-form";
-import { WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
-import { loadTeamWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
+import { WorkspacePageHeader } from "@/app/_components/workspace-page-header";
+import { loadTeamWorkspace } from "@/app/_lib/team-workspace-data";
 import { cardClass, CardHead } from "@/modules/project-program/ui/work-screen";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
 import { UiText } from "@/modules/translation/ui/i18n-provider";

@@ -7,9 +7,9 @@ import {
   createProjectGuidanceRequestAction,
   respondProjectGuidanceRequestAction,
 } from "@/app/projects/[projectId]/_actions/project-guidance-request-actions";
-import { CloseIcon } from "@/app/projects/[projectId]/_components/workspace-icons";
-import { rowActionClass } from "@/app/projects/[projectId]/_components/workspace-page-header";
-import { koreanDateTimeInput } from "@/app/projects/[projectId]/_lib/report-form-shared";
+import { CloseIcon } from "@/app/_components/workspace-icons";
+import { rowActionClass } from "@/app/_components/workspace-page-header";
+import { koreanDateTimeInput } from "@/app/_lib/report-form-shared";
 import { UiInput, UiTextarea } from "@/modules/translation/ui/localized-elements";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { ConfirmSubmitButton } from "@/shared/ui/confirm-submit-button";

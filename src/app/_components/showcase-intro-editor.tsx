@@ -3,11 +3,11 @@
 import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy";
 import { useActionState, useId, useState } from "react";
 
-import { saveShowcaseIntroAction, type ReportActionState } from "@/app/projects/[projectId]/_actions/team-report-actions";
+import { saveShowcaseIntroAction, type ReportActionState } from "@/app/_actions/team-report-actions";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { UiTextarea } from "@/modules/translation/ui/localized-elements";
 import { renderMarkdown } from "@/shared/ui/render-markdown";
-import { FormSection, rowActionClass } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { FormSection, rowActionClass } from "@/app/_components/workspace-page-header";
 
 const initialState: ReportActionState = { status: "idle", message: "" };
 

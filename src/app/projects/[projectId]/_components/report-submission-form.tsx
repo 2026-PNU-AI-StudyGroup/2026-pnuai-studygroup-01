@@ -5,12 +5,12 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 
 import {
   submitReportVersionAction,
-} from "@/app/projects/[projectId]/_actions/team-report-actions";
+} from "@/app/_actions/team-report-actions";
 import {
   reportDialogClassName,
   ReportFormActions,
   ReportFormDialogHeader,
-} from "@/app/projects/[projectId]/_components/report-form-layout";
+} from "@/app/_components/report-form-layout";
 import {
   initialReportActionState,
   isUploadAbortError,
@@ -18,7 +18,7 @@ import {
   type TeamFileUploadProgress,
   uploadFailureMessage,
   uploadTeamFile,
-} from "@/app/projects/[projectId]/_lib/report-form-shared";
+} from "@/app/_lib/report-form-shared";
 import { ReportSubmissionFields } from "@/app/projects/[projectId]/_components/report-submission-fields";
 import { SuccessToast } from "@/shared/ui/success-toast";
 import { useDialogSuccessToast } from "@/shared/ui/use-dialog-success-toast";

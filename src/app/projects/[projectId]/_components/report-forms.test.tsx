@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ArtifactRegistrationForm } from "./artifact-registration-form";
+import { ArtifactRegistrationForm } from "@/app/_components/artifact-registration-form";
 import { ReportDecisionForm } from "./report-decision-form";
 import { ReportFeedbackForm } from "./report-score-feedback-forms";
 import { ReportSubmissionForm } from "./report-submission-form";
@@ -18,7 +18,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh }),
 }));
 
-vi.mock("@/app/projects/[projectId]/_actions/team-report-actions", () => ({
+vi.mock("@/app/_actions/team-report-actions", () => ({
   addReportFeedbackAction: addFeedback,
   decideReportAction: decideReport,
   registerArtifactAction: registerArtifact,

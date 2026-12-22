@@ -7,7 +7,7 @@ const { loadTeamReportWorkspace } = vi.hoisted(() => ({
   loadTeamReportWorkspace: vi.fn(),
 }));
 
-vi.mock("@/app/projects/[projectId]/_lib/team-workspace-data", () => ({
+vi.mock("@/app/_lib/team-workspace-data", () => ({
   loadTeamReportWorkspace,
 }));
 
@@ -15,15 +15,15 @@ vi.mock("@/modules/translation/infrastructure/localized-metadata", () => ({
   getLocalizedMetadata: vi.fn(),
 }));
 
-vi.mock("@/app/projects/[projectId]/_components/artifact-registration-form", () => ({
+vi.mock("@/app/_components/artifact-registration-form", () => ({
   ArtifactRegistrationForm: () => <button type="button">결과물 등록</button>,
 }));
 
-vi.mock("@/app/projects/[projectId]/_components/artifact-management-form", () => ({
+vi.mock("@/app/_components/artifact-management-form", () => ({
   ArtifactManagementForm: () => null,
 }));
 
-vi.mock("@/app/projects/[projectId]/_components/github-showcase-import", () => ({
+vi.mock("@/app/_components/github-showcase-import", () => ({
   GithubShowcaseImport: () => null,
 }));
 vi.mock("@/app/projects/[projectId]/_components/first-upload-gate", () => ({
@@ -32,11 +32,11 @@ vi.mock("@/app/projects/[projectId]/_components/first-upload-gate", () => ({
 vi.mock("@/app/projects/[projectId]/_components/bulk-artifact-upload", () => ({
   BulkArtifactUpload: () => <section aria-label="한 번에 올리기" />,
 }));
-vi.mock("@/app/projects/[projectId]/_components/showcase-manager", () => ({
+vi.mock("@/app/_components/showcase-manager", () => ({
   ShowcaseManager: () => null,
 }));
 
-vi.mock("@/app/projects/[projectId]/_components/showcase-video-card", () => ({
+vi.mock("@/app/_components/showcase-video-card", () => ({
   ShowcaseVideoCard: () => null,
 }));
 
@@ -44,7 +44,7 @@ vi.mock("@/shared/infrastructure/database/prisma", () => ({
   prisma: { topic: { findUnique: async () => ({ serviceUrl: null }) } },
 }));
 
-vi.mock("@/app/projects/[projectId]/_components/service-link-card", () => ({
+vi.mock("@/app/_components/service-link-card", () => ({
   ServiceLinkCard: () => null,
 }));
 

@@ -1,8 +1,8 @@
 import { cache } from "react";
 
-import { isFirstUpload } from "@/app/projects/[projectId]/_lib/first-upload";
-import { canEditShowcase } from "@/app/projects/[projectId]/_lib/showcase-edit-rule";
-import { loadTeamReportWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
+import { isFirstUpload } from "@/app/_lib/first-upload";
+import { canEditShowcase } from "@/app/_lib/showcase-edit-rule";
+import { loadTeamReportWorkspace } from "@/app/_lib/team-workspace-data";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { parseGithubRepo } from "@/modules/github-readme/domain/readme";
 import { TeamWorkspaceQueryService } from "@/modules/team/application/manage-team-workspace";

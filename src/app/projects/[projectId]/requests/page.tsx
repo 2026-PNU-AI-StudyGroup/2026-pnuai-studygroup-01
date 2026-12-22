@@ -7,9 +7,9 @@ import {
   ProjectGuidanceRequestForm,
   ProjectGuidanceResponseForm,
 } from "@/app/projects/[projectId]/_components/project-guidance-request-forms";
-import { WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { WorkspacePageHeader } from "@/app/_components/workspace-page-header";
 import { cardClass, CardHead, Pill, type PillTone } from "@/modules/project-program/ui/work-screen";
-import { loadActiveTeamWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
+import { loadActiveTeamWorkspace } from "@/app/_lib/team-workspace-data";
 import {
   ProjectGuidanceRequestNotFoundError,
   ProjectGuidanceRequestQueryService,

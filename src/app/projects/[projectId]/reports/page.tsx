@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 import { ReportDecisionForm } from "@/app/projects/[projectId]/_components/report-decision-form";
 import { ReportFeedbackForm } from "@/app/projects/[projectId]/_components/report-score-feedback-forms";
 import { ReportSubmissionForm } from "@/app/projects/[projectId]/_components/report-submission-form";
-import { monthDay, rowActionClass, WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { monthDay, rowActionClass, WorkspacePageHeader } from "@/app/_components/workspace-page-header";
 import {
   isReportSubmissionOpen,
   reportPresentationState,
   selectStudentReportFocus,
   type StudentReportFocus,
 } from "@/app/projects/[projectId]/_lib/report-page-presentation";
-import { loadTeamReportWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
+import { loadTeamReportWorkspace } from "@/app/_lib/team-workspace-data";
 import type { ReportWorkspace } from "@/modules/report/application/report-ports";
 import { cardClass, CardHead, daysLabel, daysUntil, Pill } from "@/modules/project-program/ui/work-screen";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";

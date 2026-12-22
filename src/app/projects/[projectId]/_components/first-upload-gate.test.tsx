@@ -2,11 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock("@/app/projects/[projectId]/_actions/github-showcase-actions", () => ({
+vi.mock("@/app/_actions/github-showcase-actions", () => ({
   previewGithubShowcaseAction: vi.fn(),
   applyGithubShowcaseAction: vi.fn(),
 }));
-vi.mock("@/app/projects/[projectId]/_actions/team-report-actions", () => ({ registerArtifactAction: vi.fn() }));
+vi.mock("@/app/_actions/team-report-actions", () => ({ registerArtifactAction: vi.fn() }));
 
 import { FirstUploadGate } from "@/app/projects/[projectId]/_components/first-upload-gate";
 

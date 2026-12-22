@@ -8,16 +8,16 @@ const push = vi.fn();
 const calls: string[] = [];
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
-vi.mock("@/app/projects/[projectId]/_actions/team-report-actions", () => ({
+vi.mock("@/app/_actions/team-report-actions", () => ({
   registerArtifactAction: vi.fn(),
   saveShowcaseBasicsAction: (...args: unknown[]) => saveShowcaseBasicsAction(...args),
 }));
-vi.mock("@/app/projects/[projectId]/_actions/github-showcase-actions", () => ({
+vi.mock("@/app/_actions/github-showcase-actions", () => ({
   previewGithubShowcaseAction: (...args: unknown[]) => previewGithubShowcaseAction(...args),
   applyGithubShowcaseAction: (...args: unknown[]) => applyGithubShowcaseAction(...args),
 }));
 
-import { GithubShowcaseImport } from "@/app/projects/[projectId]/_components/github-showcase-import";
+import { GithubShowcaseImport } from "@/app/_components/github-showcase-import";
 import { ShowcaseSaveAllBar } from "@/app/projects/[projectId]/_components/showcase-save-all-bar";
 
 const teamId = "11111111-1111-4111-8111-111111111111";

@@ -8,8 +8,8 @@ import {
   ArtifactContentField,
   ArtifactMethodSelector,
   ArtifactRegistrationFields,
-} from "@/app/projects/[projectId]/_components/artifact-registration-fields";
-import { registerArtifactAction } from "@/app/projects/[projectId]/_actions/team-report-actions";
+} from "@/app/_components/artifact-registration-fields";
+import { registerArtifactAction } from "@/app/_actions/team-report-actions";
 import {
   initialReportActionState,
   isUploadAbortError,
@@ -17,8 +17,8 @@ import {
   type TeamFileUploadProgress,
   uploadFailureMessage,
   uploadTeamFile,
-} from "@/app/projects/[projectId]/_lib/report-form-shared";
-import { FormSection } from "@/app/projects/[projectId]/_components/workspace-page-header";
+} from "@/app/_lib/report-form-shared";
+import { FormSection } from "@/app/_components/workspace-page-header";
 
 // 예전에는 화면 오른쪽 위 버튼으로 모달을 열어야 했다. 사진·영상은 화면 안에서 등록하는데
 // 링크·파일만 따로 창을 띄우게 되어 있어 흐름이 끊겼다. 같은 화면에 나란히 둔다.

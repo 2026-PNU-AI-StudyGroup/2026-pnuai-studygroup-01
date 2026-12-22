@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canEditShowcase } from "@/app/projects/[projectId]/_lib/showcase-edit-rule";
+import { canEditShowcase } from "@/app/_lib/showcase-edit-rule";
 
 const executionStartsAt = new Date("2026-12-01T00:00:00Z");
 const executionEndsAt = new Date("2026-12-31T00:00:00Z");

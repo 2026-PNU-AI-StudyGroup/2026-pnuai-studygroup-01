@@ -13,7 +13,7 @@ import {
   reportDialogClassName,
   ReportFormActions,
   ReportFormDialogHeader,
-} from "@/app/projects/[projectId]/_components/report-form-layout";
+} from "@/app/_components/report-form-layout";
 import { initialTeamActionState } from "@/app/projects/[projectId]/_lib/team-form-state";
 import type { TaskStatus } from "@/modules/team/application/team-workspace-ports";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
@@ -24,7 +24,7 @@ import { DateTimeInput } from "@/shared/ui/form-system";
 import { SuccessToast } from "@/shared/ui/success-toast";
 import { useDialogSuccessToast } from "@/shared/ui/use-dialog-success-toast";
 import { AddIcon } from "@/shared/ui/workspace-icons";
-import { rowActionClass } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { rowActionClass } from "@/app/_components/workspace-page-header";
 
 type AssignableMember = { id: string; name: string };
 

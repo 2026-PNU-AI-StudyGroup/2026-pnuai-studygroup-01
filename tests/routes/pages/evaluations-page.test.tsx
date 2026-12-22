@@ -13,7 +13,7 @@ const { loadActiveTeamWorkspace, db } = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/app/projects/[projectId]/_lib/team-workspace-data", () => ({ loadActiveTeamWorkspace }));
+vi.mock("@/app/_lib/team-workspace-data", () => ({ loadActiveTeamWorkspace }));
 vi.mock("@/modules/translation/infrastructure/localized-metadata", () => ({ getLocalizedMetadata: vi.fn() }));
 vi.mock("@/app/projects/[projectId]/_components/evaluation-score-form", () => ({ EvaluationScoreForm: () => null }));
 vi.mock("@/shared/infrastructure/database/prisma", () => ({ prisma: db }));

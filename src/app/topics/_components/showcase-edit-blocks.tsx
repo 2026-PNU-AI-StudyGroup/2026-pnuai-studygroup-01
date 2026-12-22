@@ -3,15 +3,15 @@ import type { ReactNode } from "react";
 
 import { EditInPlace } from "@/app/_components/edit-in-place";
 import { inactiveSegmentClass, ViewSwitch } from "@/app/_components/view-switch";
-import { ArtifactManagementForm } from "@/app/projects/[projectId]/_components/artifact-management-form";
-import { ArtifactRegistrationForm } from "@/app/projects/[projectId]/_components/artifact-registration-form";
-import { GithubDisconnectForm } from "@/app/projects/[projectId]/_components/github-disconnect-form";
-import { GithubShowcaseImport } from "@/app/projects/[projectId]/_components/github-showcase-import";
-import { ServiceLinkCard } from "@/app/projects/[projectId]/_components/service-link-card";
-import { ShowcaseIntroEditor } from "@/app/projects/[projectId]/_components/showcase-intro-editor";
-import { ShowcaseManager } from "@/app/projects/[projectId]/_components/showcase-manager";
-import { ShowcaseVideoCard } from "@/app/projects/[projectId]/_components/showcase-video-card";
-import type { ShowcaseEditContext } from "@/app/projects/[projectId]/_lib/showcase-edit-context";
+import { ArtifactManagementForm } from "@/app/_components/artifact-management-form";
+import { ArtifactRegistrationForm } from "@/app/_components/artifact-registration-form";
+import { GithubDisconnectForm } from "@/app/_components/github-disconnect-form";
+import { GithubShowcaseImport } from "@/app/_components/github-showcase-import";
+import { ServiceLinkCard } from "@/app/_components/service-link-card";
+import { ShowcaseIntroEditor } from "@/app/_components/showcase-intro-editor";
+import { ShowcaseManager } from "@/app/_components/showcase-manager";
+import { ShowcaseVideoCard } from "@/app/_components/showcase-video-card";
+import type { ShowcaseEditContext } from "@/app/_lib/showcase-edit-context";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 
 type Props = { context: ShowcaseEditContext };
@@ -103,4 +103,49 @@ export function artifactRowAction(context: ShowcaseEditContext, artifactId: stri
   const artifact = context.artifacts.find(({ id }) => id === artifactId);
   if (!artifact || artifact.type === "PRESENTATION_VIDEO") return null;
   return <ArtifactManagementForm teamId={context.teamId} artifact={{ id: artifact.id, type: artifact.type, title: artifact.title, fileId: artifact.fileId ?? undefined }} />;
+}
+
+/** 편집 중이면 덩어리 모서리나 옆에 연필을 붙이고, 아니면 받은 그대로. 진행 중과 끝난 상세가 같이 쓴다. */
+type Editable = { context: ShowcaseEditContext | null; editing: boolean };
+
+export function EditableThumb({ context, editing, children }: Editable & { children: ReactNode }) {
+  return editing && context ? <WithBadge pencil={<ThumbnailEdit context={context} />}>{children}</WithBadge> : <>{children}</>;
+}
+
+/** 서비스 바로가기 단추. 편집 중 비어 있으면 '서비스 링크 추가'. */
+export function EditableServiceLink({ context, editing, button }: Editable & { button: ReactNode | null }) {
+  if (!editing || !context) return <>{button}</>;
+  return button ? <WithBadge pencil={<ServiceLinkEdit context={context} />}>{button}</WithBadge> : <ServiceLinkEdit context={context} />;
+}
+
+/** GitHub 단추. 주제에 박힌 주소(학생 결과물이 아닌 것)에는 연필을 달지 않는다. */
+export function EditableRepository({ context, editing, button }: Editable & { button: ReactNode | null }) {
+  if (!editing || !context) return <>{button}</>;
+  if (!button) return <GithubEdit context={context} />;
+  return context.githubArtifactId ? <WithBadge pencil={<GithubEdit context={context} />}>{button}</WithBadge> : <>{button}</>;
+}
+
+export function EditableMedia({ context, editing, carousel }: Editable & { carousel: ReactNode | null }) {
+  if (carousel) return <div className="px-5 pb-4">{carousel}</div>;
+  return editing && context ? <div className="px-5 pb-4"><EmptySlot><UiText>{"사진·영상"}</UiText></EmptySlot></div> : null;
+}
+
+/** 소개 글. 편집 중에는 오른쪽 위에 연필, 비어 있으면 빈 자리. */
+export function EditableIntro({ context, editing, hasText, children }: Editable & { hasText: boolean; children: ReactNode }) {
+  if (!editing || !context) return <div className="px-5">{children}</div>;
+  return (
+    <div className="flex items-start gap-2 px-5">
+      <div className="min-w-0 flex-1">{hasText ? children : <EmptySlot><UiText>{"소개 글"}</UiText></EmptySlot>}</div>
+      <IntroEdit context={context} />
+    </div>
+  );
+}
+
+/** 자료 목록에 넘길 편집 손잡이. 편집 중이 아니면 빈 값. */
+export function artifactEditProps({ context, editing }: Editable) {
+  if (!editing || !context) return {};
+  return {
+    renderRowAction: (artifactId: string) => artifactRowAction(context, artifactId),
+    footer: <ArtifactAddEdit context={context} />,
+  };
 }

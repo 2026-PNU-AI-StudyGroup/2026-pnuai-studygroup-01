@@ -8,12 +8,12 @@ const uploadTeamFile = vi.fn();
 const refresh = vi.fn();
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
-vi.mock("@/app/projects/[projectId]/_actions/team-report-actions", () => ({
+vi.mock("@/app/_actions/team-report-actions", () => ({
   registerShowcaseImageAction: (data: FormData) => registerShowcaseImageAction(data),
   setTeamThumbnailAction: (data: FormData) => setTeamThumbnailAction(data),
   registerArtifactAction: (data: FormData) => registerArtifactAction(data),
 }));
-vi.mock("@/app/projects/[projectId]/_lib/report-form-shared", () => ({
+vi.mock("@/app/_lib/report-form-shared", () => ({
   uploadTeamFile: (...args: unknown[]) => uploadTeamFile(...args),
   isUploadAbortError: () => false,
   uploadFailureMessage: "업로드에 실패했습니다.",

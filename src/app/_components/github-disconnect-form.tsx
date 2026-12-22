@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { removeArtifactAction, type ReportActionState } from "@/app/projects/[projectId]/_actions/team-report-actions";
+import { removeArtifactAction, type ReportActionState } from "@/app/_actions/team-report-actions";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { ConfirmSubmitButton } from "@/shared/ui/confirm-submit-button";
 

@@ -9,8 +9,8 @@ import {
   registerShowcaseImageAction,
   setTeamThumbnailAction,
   type ReportActionState,
-} from "@/app/projects/[projectId]/_actions/team-report-actions";
-import { FormSection } from "@/app/projects/[projectId]/_components/workspace-page-header";
+} from "@/app/_actions/team-report-actions";
+import { FormSection } from "@/app/_components/workspace-page-header";
 import {
   BULK_ACCEPT,
   BULK_UPLOAD_MAX_FILES,
@@ -18,7 +18,7 @@ import {
   planBulkUpload,
   type BulkUploadItem,
 } from "@/app/projects/[projectId]/_lib/bulk-upload-plan";
-import { isUploadAbortError, uploadFailureMessage, uploadTeamFile } from "@/app/projects/[projectId]/_lib/report-form-shared";
+import { isUploadAbortError, uploadFailureMessage, uploadTeamFile } from "@/app/_lib/report-form-shared";
 import { optimizeShowcaseImage } from "@/modules/file/ui/showcase-image-optimization";
 import { ARTIFACT_MAX_BYTES, SHOWCASE_IMAGE_MAX_BYTES } from "@/modules/file/domain/upload-policy";
 import { UiText } from "@/modules/translation/ui/i18n-provider";

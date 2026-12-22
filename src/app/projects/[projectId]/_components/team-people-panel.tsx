@@ -18,7 +18,7 @@ import { CustomSelect } from "@/shared/ui/custom-select";
 import { CloseIcon } from "@/shared/ui/workspace-icons";
 import { PersonAvatar } from "@/shared/ui/person-avatar";
 import { cardClass, CardHead, Pill } from "@/modules/project-program/ui/work-screen";
-import { rowActionClass } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { rowActionClass } from "@/app/_components/workspace-page-header";
 
 type TeamMember = TeamWorkspace["members"][number];
 type MemberActionKind = "LEAVE" | "REMOVE" | "TRANSFER" | "REMOVE_LEADER";

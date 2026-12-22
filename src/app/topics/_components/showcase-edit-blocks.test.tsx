@@ -1,8 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 import { ProjectArtifactSection } from "@/app/_components/project-showcase-sections";
-import { EmptySlot, ShowcaseViewSwitch } from "@/app/topics/_components/showcase-edit-blocks";
+import { EditableIntro, EditableServiceLink, EmptySlot, ShowcaseViewSwitch } from "@/app/topics/_components/showcase-edit-blocks";
+import type { ShowcaseEditContext } from "@/app/_lib/showcase-edit-context";
 
 const topicId = "50000000-0000-4000-8000-000000000001";
 
@@ -56,5 +59,34 @@ describe("EmptySlot", () => {
     render(<EmptySlot>소개 글</EmptySlot>);
     expect(screen.getByText("비어 있음")).toBeInTheDocument();
     expect(screen.getByText("소개 글")).toBeInTheDocument();
+  });
+});
+
+describe("진행 중과 끝난 상세가 같이 쓰는 편집 감싸개", () => {
+  const context: ShowcaseEditContext = {
+    teamId: "t1", topicId, firstUpload: false, serviceUrl: null, thumbnailPath: null, intro: "",
+    artifacts: [], showcaseImages: [], showcaseVideo: undefined, githubUrl: undefined, githubArtifactId: undefined,
+  };
+
+  it("편집 중이면 소개 글 연필과 빈 자리를, 아니면 글만 그린다", () => {
+    const { unmount } = render(<EditableIntro context={context} editing hasText={false}><p>본문</p></EditableIntro>);
+    expect(screen.getByRole("button", { name: "소개 글 고치기" })).toBeInTheDocument();
+    expect(screen.getByText("비어 있음")).toBeInTheDocument();
+    unmount();
+
+    render(<EditableIntro context={context} editing={false} hasText><p>본문</p></EditableIntro>);
+    expect(screen.queryByRole("button", { name: "소개 글 고치기" })).not.toBeInTheDocument();
+    expect(screen.getByText("본문")).toBeInTheDocument();
+  });
+
+  it("고칠 수 없으면(컨텍스트 없음) 편집 중이어도 연필이 없다", () => {
+    render(<EditableServiceLink context={null} editing button={<a href="https://example.com">서비스 바로가기</a>} />);
+    expect(screen.queryByRole("button", { name: "서비스 링크 고치기" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "서비스 바로가기" })).toBeInTheDocument();
+  });
+
+  it("서비스 링크가 비어 있으면 편집 중에 추가 단추가 보인다", () => {
+    render(<EditableServiceLink context={context} editing button={null} />);
+    expect(screen.getByRole("button", { name: "서비스 링크 고치기" })).toHaveTextContent("서비스 링크 추가");
   });
 });

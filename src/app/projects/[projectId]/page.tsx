@@ -11,7 +11,7 @@ import {
   schedulePhaseState,
   type SchedulePhaseState,
 } from "@/modules/team/ui/task-presentation";
-import { loadTeamWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
+import { loadTeamWorkspace } from "@/app/_lib/team-workspace-data";
 import { ConfirmTeamForm } from "@/app/projects/[projectId]/_components/confirm-team-form";
 import { TeamProjectInfoEditDialog } from "@/app/projects/[projectId]/_components/team-project-info-form";
 import { TeamRosterSummary } from "@/app/projects/[projectId]/_components/team-roster-summary";

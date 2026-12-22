@@ -1,4 +1,4 @@
-import type { GithubShowcaseApplyState } from "@/app/projects/[projectId]/_actions/github-showcase-actions";
+import type { GithubShowcaseApplyState } from "@/app/_actions/github-showcase-actions";
 
 type PendingSave = () => Promise<GithubShowcaseApplyState>;
 

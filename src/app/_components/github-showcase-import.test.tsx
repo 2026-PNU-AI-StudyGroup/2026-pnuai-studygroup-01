@@ -6,16 +6,16 @@ const applyGithubShowcaseAction = vi.fn();
 const refresh = vi.fn();
 const registerArtifactAction = vi.fn();
 
-vi.mock("@/app/projects/[projectId]/_actions/team-report-actions", () => ({
+vi.mock("@/app/_actions/team-report-actions", () => ({
   registerArtifactAction: (...args: unknown[]) => registerArtifactAction(...args),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
-vi.mock("@/app/projects/[projectId]/_actions/github-showcase-actions", () => ({
+vi.mock("@/app/_actions/github-showcase-actions", () => ({
   previewGithubShowcaseAction: (...args: unknown[]) => previewGithubShowcaseAction(...args),
   applyGithubShowcaseAction: (...args: unknown[]) => applyGithubShowcaseAction(...args),
 }));
 
-import { GithubShowcaseImport, defaultSelection } from "@/app/projects/[projectId]/_components/github-showcase-import";
+import { GithubShowcaseImport, defaultSelection } from "@/app/_components/github-showcase-import";
 
 const preview = {
   repoUrl: "https://github.com/alice/agent",

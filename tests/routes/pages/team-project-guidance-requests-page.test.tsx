@@ -11,7 +11,7 @@ const { findPage, loadActiveTeamWorkspace, notFound } = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({ notFound }));
 
-vi.mock("@/app/projects/[projectId]/_lib/team-workspace-data", () => ({
+vi.mock("@/app/_lib/team-workspace-data", () => ({
   loadActiveTeamWorkspace,
 }));
 

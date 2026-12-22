@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 import { EvaluationScoreForm } from "@/app/projects/[projectId]/_components/evaluation-score-form";
-import { monthDay, WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { monthDay, WorkspacePageHeader } from "@/app/_components/workspace-page-header";
 import { cardClass, CardHead, daysLabel, daysUntil, Pill, type PillTone } from "@/modules/project-program/ui/work-screen";
-import { loadActiveTeamWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
+import { loadActiveTeamWorkspace } from "@/app/_lib/team-workspace-data";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
 import { judgedProgramWhere } from "@/modules/advisor/infrastructure/prisma-advisor-invitation-query";
 import { judgeTotal } from "@/modules/advisor/domain/judge-total";
