@@ -12,8 +12,10 @@ import { CloseIcon, EditIcon } from "@/shared/ui/workspace-icons";
  * version 은 고치는 내용으로 만든 값이다. 저장이 성공하면 서버가 새 값으로 다시 그리므로 그때 창을 닫는다.
  * 실패하면 값이 그대로라 창이 열린 채 부품의 오류 문구가 보인다.
  */
-export function EditInPlace({ label, version, text, children }: {
+export function EditInPlace({ label, version, text, badge = false, children }: {
   label: string;
+  /** 단추나 그림 모서리에 겹쳐 놓는 작은 연필. 편집을 켜도 배치가 밀리지 않는다. */
+  badge?: boolean;
   version: string;
   /** 비어 있는 자리처럼 연필만으로는 뜻이 약할 때 옆에 붙이는 글자. */
   text?: string;
@@ -38,8 +40,8 @@ export function EditInPlace({ label, version, text, children }: {
           <EditIcon className="size-4 shrink-0" /><UiText>{text}</UiText>
         </UiButton>
       ) : (
-        <IconButton type="button" aria-label={label} title={label} className="size-9" onClick={open}>
-          <EditIcon className="size-4" />
+        <IconButton type="button" aria-label={label} title={label} className={badge ? "size-6! rounded-full border border-[var(--line)] bg-[var(--surface)] shadow-sm" : "size-9"} onClick={open}>
+          <EditIcon className={badge ? "size-3" : "size-4"} />
         </IconButton>
       )}
       <dialog

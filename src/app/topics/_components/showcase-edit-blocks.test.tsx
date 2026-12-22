@@ -24,7 +24,7 @@ describe("ShowcaseViewSwitch", () => {
 });
 
 describe("편집 모드의 자료 목록", () => {
-  const artifacts = [{ id: "a1", type: "POSTER" as const, title: "발표 자료", fileId: "f1", externalUrl: null }];
+  const artifacts = [{ id: "a1", type: "POSTER" as const, title: "발표 자료", fileId: "f1", position: 0 }];
 
   it("줄마다 수정 자리를 붙이고 목록 끝에 추가 자리를 둔다", () => {
     render(

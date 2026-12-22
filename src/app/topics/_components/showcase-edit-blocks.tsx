@@ -38,11 +38,16 @@ export function EmptySlot({ children }: { children: ReactNode }) {
   );
 }
 
+/** 이미 보이는 단추나 그림 모서리에 연필을 겹친다. */
+export function WithBadge({ children, pencil }: { children: ReactNode; pencil: ReactNode }) {
+  return <span className="relative inline-flex">{children}<span className="absolute right-0 top-0 z-10 -translate-y-1/2 translate-x-1/2">{pencil}</span></span>;
+}
+
 const imagesVersion = (context: ShowcaseEditContext) => [context.thumbnailPath ?? "", ...context.showcaseImages.map(({ id }) => id)].join(":");
 
 export function ThumbnailEdit({ context }: Props) {
   return (
-    <EditInPlace label="대표 이미지 고치기" version={imagesVersion(context)}>
+    <EditInPlace badge label="대표 이미지 고치기" version={imagesVersion(context)}>
       <ShowcaseManager key={imagesVersion(context)} teamId={context.teamId} thumbnailPath={context.thumbnailPath ?? undefined} githubUrl={context.githubUrl} images={context.showcaseImages} />
     </EditInPlace>
   );
@@ -50,7 +55,7 @@ export function ThumbnailEdit({ context }: Props) {
 
 export function ServiceLinkEdit({ context }: Props) {
   return (
-    <EditInPlace label="서비스 링크 고치기" version={context.serviceUrl ?? ""} text={context.serviceUrl ? undefined : "서비스 링크 추가"}>
+    <EditInPlace badge={Boolean(context.serviceUrl)} label="서비스 링크 고치기" version={context.serviceUrl ?? ""} text={context.serviceUrl ? undefined : "서비스 링크 추가"}>
       <ServiceLinkCard teamId={context.teamId} serviceUrl={context.serviceUrl} canManage />
     </EditInPlace>
   );
@@ -58,7 +63,7 @@ export function ServiceLinkEdit({ context }: Props) {
 
 export function GithubEdit({ context }: Props) {
   return (
-    <EditInPlace label="GitHub 고치기" version={context.githubArtifactId ?? ""} text={context.githubUrl ? undefined : "GitHub 추가"}>
+    <EditInPlace badge={Boolean(context.githubUrl)} label="GitHub 고치기" version={context.githubArtifactId ?? ""} text={context.githubUrl ? undefined : "GitHub 추가"}>
       {context.githubArtifactId && context.githubUrl
         ? <GithubDisconnectForm teamId={context.teamId} artifactId={context.githubArtifactId} url={context.githubUrl} />
         : null}

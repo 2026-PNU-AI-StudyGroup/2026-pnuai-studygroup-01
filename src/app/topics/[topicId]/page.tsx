@@ -16,6 +16,7 @@ import {
   ServiceLinkEdit,
   ShowcaseViewSwitch,
   ThumbnailEdit,
+  WithBadge,
 } from "@/app/topics/_components/showcase-edit-blocks";
 import { loadShowcaseEditContext } from "@/app/projects/[projectId]/_lib/showcase-edit-context";
 import { ProjectDetailShell } from "@/app/topics/_components/project-detail-shell";
@@ -178,7 +179,7 @@ export default async function TopicDetailPage({ params, searchParams }: { params
           <ObjectHeader
             id="project-title"
             media={editing && editContext
-              ? <div className="relative"><Thumb src={topic.thumbnailPath} fallback={<ProgramIcon icon={topic.programIcon} />} className="h-[3.875rem] w-[3.125rem]" /><div className="absolute -right-3 -top-3 rounded-full bg-[var(--surface)] shadow-sm"><ThumbnailEdit context={editContext} /></div></div>
+              ? <WithBadge pencil={<ThumbnailEdit context={editContext} />}><Thumb src={topic.thumbnailPath} fallback={<ProgramIcon icon={topic.programIcon} />} className="h-[3.875rem] w-[3.125rem]" /></WithBadge>
               : <Thumb src={topic.thumbnailPath} fallback={<ProgramIcon icon={topic.programIcon} />} className="h-[3.875rem] w-[3.125rem]" />}
             title={<UiText>{topic.title}</UiText>}
             titleAside={<Pill tone={status.tone}>{status.label}</Pill>}
@@ -186,13 +187,19 @@ export default async function TopicDetailPage({ params, searchParams }: { params
             finding={finding}
             actions={(
               <>
-                {topic.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={!hasApplicationAction} /> : null}
-                {editing && editContext ? <ServiceLinkEdit context={editContext} /> : null}
+                {topic.serviceUrl
+                  ? editing && editContext
+                    ? <WithBadge pencil={<ServiceLinkEdit context={editContext} />}><ServiceLinkButton url={topic.serviceUrl} primary={!hasApplicationAction} /></WithBadge>
+                    : <ServiceLinkButton url={topic.serviceUrl} primary={!hasApplicationAction} />
+                  : editing && editContext ? <ServiceLinkEdit context={editContext} /> : null}
                 {actor.role === "ADMIN" && editSwitch ? editSwitch : null}
                 {workspaceLink}
                 {judging ? <Link href={`/advisor/${topic.id}`} className="button-secondary button-compact"><UiText>{"채점하기"}</UiText></Link> : null}
-                {repository ? <ProjectRepositoryCallout repository={repository} primary={!hasApplicationAction && !topic.serviceUrl} /> : null}
-                {editing && editContext && (editContext.githubArtifactId || !repository) ? <GithubEdit context={editContext} /> : null}
+                {repository
+                  ? editing && editContext?.githubArtifactId
+                    ? <WithBadge pencil={<GithubEdit context={editContext} />}><ProjectRepositoryCallout repository={repository} primary={!hasApplicationAction && !topic.serviceUrl} /></WithBadge>
+                    : <ProjectRepositoryCallout repository={repository} primary={!hasApplicationAction && !topic.serviceUrl} />
+                  : editing && editContext ? <GithubEdit context={editContext} /> : null}
                 {joinGuide}
                 {hasApplicationAction ? <div className="min-w-32">{applicationAction}</div> : null}
               </>
