@@ -39,6 +39,8 @@ export type ShowcaseEditContext = ReturnType<typeof buildShowcaseEditData> & {
   thumbnailPath: string | null;
   intro: string;
   artifacts: ShowcaseArtifact[];
+  /** 서버가 이 값을 만든 시각. 저장이 성공하면 화면을 다시 그리므로 바뀌고, 실패하면 그대로다. */
+  renderedAt: string;
 };
 
 /**
@@ -75,5 +77,6 @@ export const loadShowcaseEditContext = cache(async (topicId: string, canOpenWork
     thumbnailPath: reportWorkspace.thumbnailPath ?? null,
     intro: reportWorkspace.showcaseIntro ?? workspace.topicDescription ?? "",
     artifacts: reportWorkspace.artifacts,
+    renderedAt: String(Date.now()),
   };
 });

@@ -65,7 +65,7 @@ describe("EmptySlot", () => {
 describe("진행 중과 끝난 상세가 같이 쓰는 편집 감싸개", () => {
   const context: ShowcaseEditContext = {
     teamId: "t1", topicId, firstUpload: false, serviceUrl: null, thumbnailPath: null, intro: "",
-    artifacts: [], showcaseImages: [], showcaseVideo: undefined, githubUrl: undefined, githubArtifactId: undefined,
+    artifacts: [], showcaseImages: [], showcaseVideo: undefined, githubUrl: undefined, githubArtifactId: undefined, renderedAt: "1",
   };
 
   it("편집 중이면 소개 글 연필과 빈 자리를, 아니면 글만 그린다", () => {

@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
+import { pendingShowcaseSave, setPendingShowcaseSave } from "@/app/_lib/pending-showcase-save";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
+import { ConfirmationDialog } from "@/shared/ui/confirmation-dialog";
 import { UiButton } from "@/modules/translation/ui/localized-elements";
 import { IconButton } from "@/shared/ui/icon-button";
 import { CloseIcon, EditIcon } from "@/shared/ui/workspace-icons";
@@ -31,13 +33,21 @@ export function EditInPlace({ label, version, text, badge = false, children }: {
     dialogRef.current?.close();
   }, [version]);
 
+  const [askDiscard, setAskDiscard] = useState(false);
   const open = () => dialogRef.current?.showModal();
+  // 불러온 README 를 저장하지 않고 닫으면 미리 본 내용이 사라진다. 한 번 묻는다.
+  const canClose = () => {
+    if (!pendingShowcaseSave()) return true;
+    setAskDiscard(true);
+    return false;
+  };
+  const close = () => { if (canClose()) dialogRef.current?.close(); };
 
   return (
     <>
       {text ? (
-        <UiButton type="button" aria-label={label} className="button-secondary button-compact gap-1.5" onClick={open}>
-          <EditIcon className="size-4 shrink-0" /><UiText>{text}</UiText>
+        <UiButton type="button" aria-label={label} title={label} className="button-secondary button-compact gap-1.5" onClick={open}>
+          <EditIcon className="size-4 shrink-0" /><span className="max-sm:sr-only"><UiText>{text}</UiText></span>
         </UiButton>
       ) : (
         <IconButton type="button" aria-label={label} title={label} className={badge ? "size-6! rounded-full border border-[var(--line)] bg-[var(--surface)] shadow-sm" : "size-9"} onClick={open}>
@@ -47,15 +57,23 @@ export function EditInPlace({ label, version, text, badge = false, children }: {
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
+        onCancel={(event) => { if (!canClose()) event.preventDefault(); }}
         className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100%-2rem))] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--line-strong)] bg-[var(--surface)] p-0 text-left text-[var(--ink)] [overscroll-behavior:contain] backdrop:bg-[var(--backdrop)]"
       >
         <header className="flex items-center justify-between gap-5 border-b border-[var(--line)] px-5 py-4 sm:px-6">
           <h2 id={titleId} className="text-lg font-bold tracking-[-0.02em]"><UiText>{label}</UiText></h2>
-          <UiButton type="button" aria-label={`${label} 닫기`} className="button-quiet min-w-11 shrink-0 px-0" onClick={() => dialogRef.current?.close()}>
+          <UiButton type="button" aria-label={`${label} 닫기`} className="button-quiet min-w-11 shrink-0 px-0" onClick={close}>
             <CloseIcon className="size-5" />
           </UiButton>
         </header>
         <div className="grid gap-5 px-5 py-5 sm:px-6">{children}</div>
+        <ConfirmationDialog
+          open={askDiscard}
+          description="불러온 README 를 아직 저장하지 않았습니다. 닫을까요?"
+          confirmLabel="닫기"
+          onConfirm={() => { setAskDiscard(false); setPendingShowcaseSave(null); dialogRef.current?.close(); }}
+          onCancel={() => setAskDiscard(false)}
+        />
       </dialog>
     </>
   );

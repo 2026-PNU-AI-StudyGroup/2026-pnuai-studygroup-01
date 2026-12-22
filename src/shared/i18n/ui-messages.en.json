@@ -3934,5 +3934,6 @@
   "소개 글 고치기": "Edit introduction",
   "소개 글 고치기 닫기": "Close edit introduction",
   "자료 추가 닫기": "Close add material",
-  "{0} 닫기": "Close {0}"
+  "{0} 닫기": "Close {0}",
+  "불러온 README 를 아직 저장하지 않았습니다. 닫을까요?": "The imported README is not saved yet. Close anyway?"
 }

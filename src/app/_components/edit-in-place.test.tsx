@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { EditInPlace } from "@/app/_components/edit-in-place";
+import { pendingShowcaseSave, setPendingShowcaseSave } from "@/app/_lib/pending-showcase-save";
 
 describe("EditInPlace", () => {
   it("연필을 누르면 그 자리에서 창이 열린다", () => {
@@ -31,5 +32,20 @@ describe("EditInPlace", () => {
     fireEvent.click(screen.getByRole("button", { name: "소개 글 고치기" }));
     fireEvent.click(screen.getByRole("button", { name: "소개 글 고치기 닫기" }));
     expect(screen.getByRole("dialog", { hidden: true })).not.toHaveAttribute("open");
+  });
+
+  it("불러온 README 를 저장하지 않았으면 닫기 전에 묻는다", () => {
+    setPendingShowcaseSave(async () => ({ status: "success", message: "" }));
+    render(<EditInPlace label="GitHub 고치기" version="a"><p>편집 칸</p></EditInPlace>);
+    fireEvent.click(screen.getByRole("button", { name: "GitHub 고치기" }));
+    const editor = screen.getAllByRole("dialog")[0];
+
+    fireEvent.click(screen.getByRole("button", { name: "GitHub 고치기 닫기" }));
+    expect(editor).toHaveAttribute("open");
+    expect(screen.getByText("불러온 README 를 아직 저장하지 않았습니다. 닫을까요?")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+    expect(editor).not.toHaveAttribute("open");
+    expect(pendingShowcaseSave()).toBeNull();
   });
 });

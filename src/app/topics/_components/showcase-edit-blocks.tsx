@@ -44,10 +44,12 @@ export function WithBadge({ children, pencil }: { children: ReactNode; pencil: R
 }
 
 const imagesVersion = (context: ShowcaseEditContext) => [context.thumbnailPath ?? "", ...context.showcaseImages.map(({ id }) => id)].join(":");
+// 사진 관리처럼 여러 번 고치는 창은 저장마다 닫히면 안 된다. 사용자가 닫을 때까지 열어 둔다.
+const KEEP_OPEN = "keep-open";
 
 export function ThumbnailEdit({ context }: Props) {
   return (
-    <EditInPlace badge label="대표 이미지 고치기" version={imagesVersion(context)}>
+    <EditInPlace badge label="대표 이미지 고치기" version={KEEP_OPEN}>
       <ShowcaseManager key={imagesVersion(context)} teamId={context.teamId} thumbnailPath={context.thumbnailPath ?? undefined} githubUrl={context.githubUrl} images={context.showcaseImages} />
     </EditInPlace>
   );
@@ -55,7 +57,7 @@ export function ThumbnailEdit({ context }: Props) {
 
 export function ServiceLinkEdit({ context }: Props) {
   return (
-    <EditInPlace badge={Boolean(context.serviceUrl)} label="서비스 링크 고치기" version={context.serviceUrl ?? ""} text={context.serviceUrl ? undefined : "서비스 링크 추가"}>
+    <EditInPlace badge={Boolean(context.serviceUrl)} label="서비스 링크 고치기" version={context.renderedAt} text={context.serviceUrl ? undefined : "서비스 링크 추가"}>
       <ServiceLinkCard teamId={context.teamId} serviceUrl={context.serviceUrl} canManage />
     </EditInPlace>
   );
@@ -63,7 +65,7 @@ export function ServiceLinkEdit({ context }: Props) {
 
 export function GithubEdit({ context }: Props) {
   return (
-    <EditInPlace badge={Boolean(context.githubUrl)} label="GitHub 고치기" version={context.githubArtifactId ?? ""} text={context.githubUrl ? undefined : "GitHub 추가"}>
+    <EditInPlace badge={Boolean(context.githubUrl)} label="GitHub 고치기" version={context.renderedAt} text={context.githubUrl ? undefined : "GitHub 추가"}>
       {context.githubArtifactId && context.githubUrl
         ? <GithubDisconnectForm teamId={context.teamId} artifactId={context.githubArtifactId} url={context.githubUrl} />
         : null}
@@ -75,7 +77,7 @@ export function GithubEdit({ context }: Props) {
 export function MediaEdit({ context }: Props) {
   const video = context.showcaseVideo;
   return (
-    <EditInPlace label="사진·영상 고치기" version={`${imagesVersion(context)}|${video?.externalUrl ?? ""}`}>
+    <EditInPlace label="사진·영상 고치기" version={KEEP_OPEN}>
       <ShowcaseVideoCard teamId={context.teamId} video={video ? { id: video.id, title: video.title, externalUrl: video.externalUrl ?? undefined } : undefined} canManage />
       <ShowcaseManager key={imagesVersion(context)} teamId={context.teamId} thumbnailPath={context.thumbnailPath ?? undefined} githubUrl={context.githubUrl} images={context.showcaseImages} />
     </EditInPlace>
@@ -84,7 +86,7 @@ export function MediaEdit({ context }: Props) {
 
 export function IntroEdit({ context }: Props) {
   return (
-    <EditInPlace label="소개 글 고치기" version={context.intro}>
+    <EditInPlace label="소개 글 고치기" version={context.renderedAt}>
       <ShowcaseIntroEditor teamId={context.teamId} intro={context.intro} canManage />
     </EditInPlace>
   );
@@ -92,7 +94,7 @@ export function IntroEdit({ context }: Props) {
 
 export function ArtifactAddEdit({ context }: Props) {
   return (
-    <EditInPlace label="자료 추가" version={context.artifacts.map(({ id }) => id).join(":")} text="자료 추가">
+    <EditInPlace label="자료 추가" version={context.renderedAt} text="자료 추가">
       <ArtifactRegistrationForm teamId={context.teamId} />
     </EditInPlace>
   );
@@ -133,10 +135,11 @@ export function EditableMedia({ context, editing, carousel }: Editable & { carou
 /** 소개 글. 편집 중에는 오른쪽 위에 연필, 비어 있으면 빈 자리. */
 export function EditableIntro({ context, editing, hasText, children }: Editable & { hasText: boolean; children: ReactNode }) {
   if (!editing || !context) return <div className="px-5">{children}</div>;
+  // 연필을 글 옆 칸으로 두면 글 폭이 줄어 방문자 화면과 달라진다. 오른쪽 위에 겹쳐 둔다.
   return (
-    <div className="flex items-start gap-2 px-5">
-      <div className="min-w-0 flex-1">{hasText ? children : <EmptySlot><UiText>{"소개 글"}</UiText></EmptySlot>}</div>
-      <IntroEdit context={context} />
+    <div className="relative px-5">
+      {hasText ? children : <EmptySlot><UiText>{"소개 글"}</UiText></EmptySlot>}
+      <div className="absolute -top-1 right-3"><IntroEdit context={context} /></div>
     </div>
   );
 }
