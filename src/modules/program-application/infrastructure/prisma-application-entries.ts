@@ -455,10 +455,14 @@ export async function loadMyApplication(client: PrismaClient, actor: CurrentActo
   };
 }
 
-/** 서명 그림. 관리자와 본인만. */
-export async function loadSignature(client: PrismaClient, viewer: { userId: string; isAdmin: boolean }, memberId: string): Promise<Uint8Array | null> {
-  const member = await client.programApplicationMember.findUnique({ where: { id: memberId }, select: { userId: true, signaturePng: true } });
+/** 서명 그림. 관리자와 본인만. 취소한 신청서는 관리자만. */
+export async function loadSignature(client: PrismaClient, viewer: { userId: string; isAdmin: boolean }, entryId: string, userId: string): Promise<Uint8Array | null> {
+  if (!viewer.isAdmin && viewer.userId !== userId) return null;
+  const member = await client.programApplicationMember.findUnique({
+    where: { entryId_userId: { entryId, userId } },
+    select: { signaturePng: true, entry: { select: { status: true } } },
+  });
   if (!member?.signaturePng) return null;
-  if (!viewer.isAdmin && member.userId !== viewer.userId) return null;
+  if (!viewer.isAdmin && member.entry.status === "CANCELED") return null;
   return member.signaturePng;
 }

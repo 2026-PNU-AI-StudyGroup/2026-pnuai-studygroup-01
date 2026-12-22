@@ -119,6 +119,14 @@ describe("화면 입력 신청서 PostgreSQL", () => {
       expect((entry.snapshot as { programName: string }).programName).toContain("신청 검증");
       expect(entry.members.every(({ contentHash }) => contentHash?.length === 64)).toBe(true);
 
+      // 서명 그림은 관리자와 본인만. 같은 팀 팀원도 못 본다. 신청서 한 장도 남은 못 본다.
+      expect(await store.loadSignature(client, { userId: actor(1).id, isAdmin: false }, entryId, actor(1).id)).not.toBeNull();
+      expect(await store.loadSignature(client, { userId: actor(1).id, isAdmin: false }, entryId, actor(0).id)).toBeNull();
+      expect(await store.loadSignature(client, { userId: "admin", isAdmin: true }, entryId, actor(0).id)).not.toBeNull();
+      expect(await store.loadEntryView(client, { userId: actor(3).id, isAdmin: false }, entryId)).toBeNull();
+      const memberView = await store.loadEntryView(client, { userId: actor(1).id, isAdmin: false }, entryId);
+      expect(memberView?.members.find(({ userId }) => userId === actor(0).id)?.personal.phone).toBe("");
+
       // 제출 완료 뒤에는 고칠 수 없다.
       expect(await store.saveTeamAnswers(client, actor(0), entryId, { item: "웹" })).toMatchObject({ ok: false });
 
