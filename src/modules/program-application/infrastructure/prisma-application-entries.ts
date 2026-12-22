@@ -466,3 +466,19 @@ export async function loadSignature(client: PrismaClient, viewer: { userId: stri
   if (!viewer.isAdmin && member.entry.status === "CANCELED") return null;
   return member.signaturePng;
 }
+
+/** 프로그램 화면 신청 카드에 쓰는 가벼운 상태. 내 신청서(취소 제외)와 받은 초대가 있는지. */
+export async function loadApplicationCardState(client: PrismaClient, userId: string, programId: string) {
+  const [membership, invited] = await Promise.all([
+    client.programApplicationMember.findFirst({
+      where: { userId, invite: "ACCEPTED", entry: { programId, status: { not: "CANCELED" } } },
+      select: { entry: { select: { status: true, members: { where: { invite: { not: "DECLINED" } }, select: { signedAt: true } } } } },
+    }),
+    client.programApplicationMember.count({ where: { userId, invite: "PENDING", entry: { programId, status: { not: "CANCELED" } } } }),
+  ]);
+  return {
+    status: membership?.entry.status ?? null,
+    waiting: membership ? membership.entry.members.filter(({ signedAt }) => !signedAt).length : 0,
+    invited: invited > 0,
+  };
+}

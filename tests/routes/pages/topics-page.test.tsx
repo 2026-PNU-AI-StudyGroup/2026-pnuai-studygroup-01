@@ -112,7 +112,7 @@ vi.mock("@/modules/team/infrastructure/prisma-admin-project-card-data-reader", (
 vi.mock("@/modules/team/infrastructure/prisma-admin-program-project-operations-reader", () => ({ PrismaAdminProgramProjectOperationsReader: class {} }));
 vi.mock("@/modules/team/infrastructure/prisma-team-archive-query-repository", () => ({ PrismaTeamArchiveQueryRepository: class {} }));
 vi.mock("@/modules/project-voting/infrastructure/prisma-project-voting-repository", () => ({ PrismaProjectVotingRepository: class {} }));
-vi.mock("@/shared/infrastructure/database/prisma", () => ({ prisma: { topic: { findFirst: vi.fn() }, projectProgram: { findUnique: vi.fn().mockResolvedValue(null) }, programApplication: { findUnique: vi.fn().mockResolvedValue(null) } } }));
+vi.mock("@/shared/infrastructure/database/prisma", () => ({ prisma: { topic: { findFirst: vi.fn() }, projectProgram: { findUnique: vi.fn().mockResolvedValue(null) }, programApplication: { findUnique: vi.fn().mockResolvedValue(null) }, programApplicationMember: { findFirst: vi.fn().mockResolvedValue(null), count: vi.fn().mockResolvedValue(0) } } }));
 
 vi.mock("@/app/_components/app-shell", () => ({
   AppShell: ({ children, ...props }: { children: ReactNode }) => {

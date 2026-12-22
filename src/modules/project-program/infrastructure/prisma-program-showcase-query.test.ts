@@ -15,6 +15,7 @@ function fakeClient() {
     projectProgram: { findMany: programFind },
     projectTeamMembership: { findMany: async () => [{ projectTeam: { project: { programId: "P1" } } }] },
     programApplication: { findMany: async () => [{ programId: "P9" }] },
+    programApplicationMember: { findMany: async () => [{ entry: { programId: "P3" } }] },
     programManager: { findMany: managerFind },
     programJudge: { findMany: async () => [] },
     programCategoryOrder: { findMany: async () => [] },
@@ -30,6 +31,13 @@ describe("loadProgramShowcase 역할 분기", () => {
     expect(managerFind).not.toHaveBeenCalled();
     expect(result.programs.map((p) => p.id)).toEqual(["P1"]);
     expect([...result.myProgramIds]).toEqual(["P1"]);
+  });
+
+  it("화면 입력 신청서에 들어간 공개 프로그램도 내 목록에 든다", async () => {
+    const { client, programFind } = fakeClient();
+    programFind.mockImplementation(async () => [program("P1"), program("P3")]);
+    const result = await loadProgramShowcase(client, { id: "u", role: "STUDENT" });
+    expect([...result.myProgramIds].sort()).toEqual(["P1", "P3"]);
   });
 
   it("관리자는 전부 받고 담당 프로그램이 내 목록에 든다", async () => {

@@ -3789,5 +3789,10 @@
   "팀원 학교 메일": "Member school email",
   "팀으로 신청": "Apply as a team",
   "학생 계정으로 신청할 수 있습니다.": "Only student accounts can apply.",
-  "확인과 서명": "Review and sign"
+  "확인과 서명": "Review and sign",
+  "서명 대기 {0}명": "Awaiting {0} signatures",
+  "예전에 낸 파일": "Earlier file",
+  "이어서 쓰기": "Continue",
+  "초대 확인": "View invitation",
+  "팀 초대 받음": "Team invitation"
 }
