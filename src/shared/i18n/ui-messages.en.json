@@ -3682,5 +3682,7 @@
   "이미 서명했습니다.": "You have already signed.",
   "서명을 다시 그려 주세요.": "Please draw your signature again.",
   "대표가 먼저 서명해야 합니다.": "The representative must sign first.",
-  "이름과 메일을 입력해 주세요.": "Please enter your name and email."
+  "이름과 메일을 입력해 주세요.": "Please enter your name and email.",
+  "손가락이나 마우스로 서명해 주세요": "Sign with your finger or mouse",
+  "다시 그리기": "Clear"
 }
