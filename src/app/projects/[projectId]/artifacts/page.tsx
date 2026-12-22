@@ -18,7 +18,8 @@ import { GithubShowcaseImport } from "@/app/projects/[projectId]/_components/git
 import { FirstUploadGate } from "@/app/projects/[projectId]/_components/first-upload-gate";
 import { isFirstUpload } from "@/app/projects/[projectId]/_lib/first-upload";
 import { loadTeamReportWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
-import { parseGithubRepo } from "@/modules/github-readme/domain/readme";
+import { buildShowcaseEditData } from "@/app/projects/[projectId]/_lib/showcase-edit-context";
+import { canEditShowcase } from "@/app/projects/[projectId]/_lib/showcase-edit-rule";
 import { ARTIFACT_TYPE_LABELS, ArtifactMedia } from "@/shared/ui/artifact-media";
 import { EmptyState } from "@/shared/ui/page-primitives";
 import { prisma } from "@/shared/infrastructure/database/prisma";
@@ -43,13 +44,14 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
   // 서비스 링크는 작업 공간 조회에 없어 따로 읽는다.
   const serviceUrl = (await prisma.topic.findUnique({ where: { id: workspace.topicId }, select: { serviceUrl: true } }))?.serviceUrl ?? null;
   const now = new Date();
-  const isStudentRegistrationPeriod = now >= workspace.schedule.executionStartsAt &&
-    now <= workspace.schedule.executionEndsAt;
-  // 관리자는 프로그램이 끝난 뒤에도 결과물을 채운다. 끝난 행사를 지난 프로젝트로 옮겨 넣고 발표 자료와
-  // 영상을 나중에 붙이는 일이 관리자 몫이다. 학생은 수행 기간 안에서만 등록한다.
-  const canRegisterArtifact = actor.role === "ADMIN"
-    ? workspace.status === "IN_PROGRESS" || workspace.status === "COMPLETED"
-    : workspace.status === "IN_PROGRESS" && workspace.access.canContribute && isStudentRegistrationPeriod;
+  const canRegisterArtifact = canEditShowcase({
+    role: actor.role,
+    status: workspace.status,
+    canContribute: workspace.access.canContribute,
+    executionStartsAt: workspace.schedule.executionStartsAt,
+    executionEndsAt: workspace.schedule.executionEndsAt,
+    now,
+  });
   const registrationPeriodState = workspace.status === "IN_PROGRESS" &&
     workspace.access.isTeamMember &&
     actor.role !== "ADMIN"
@@ -72,17 +74,7 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
           : registrationPeriodState === "AFTER"
             ? "결과물 등록 기간이 종료되어 새 결과물을 등록할 수 없습니다."
             : "공개할 소스 코드, 발표 영상, 포스터를 파일 또는 링크로 등록하세요.";
-  const showcaseImages = reportWorkspace.artifacts
-    .filter((artifact) => artifact.type === "IMAGE" && (artifact.fileId || artifact.externalUrl))
-    .map((artifact) => ({
-      id: artifact.id,
-      title: artifact.title,
-      src: artifact.externalUrl ?? `/api/files/${artifact.fileId}`,
-    }));
-  const showcaseVideo = reportWorkspace.artifacts.find((artifact) => artifact.type === "PRESENTATION_VIDEO");
-  const githubUrl = reportWorkspace.artifacts.find((artifact) => (
-    artifact.type === "SOURCE_CODE" && artifact.externalUrl && parseGithubRepo(artifact.externalUrl)
-  ))?.externalUrl ?? undefined;
+  const { showcaseImages, showcaseVideo, githubUrl } = buildShowcaseEditData(reportWorkspace);
   const visibleArtifacts = canRegisterArtifact
     ? reportWorkspace.artifacts.filter((artifact): artifact is typeof artifact & { type: "SOURCE_CODE" | "POSTER" | "OTHER" } => artifact.type !== "IMAGE" && artifact.type !== "PRESENTATION_VIDEO")
     : reportWorkspace.artifacts.filter((artifact) => artifact.type !== "PRESENTATION_VIDEO");
