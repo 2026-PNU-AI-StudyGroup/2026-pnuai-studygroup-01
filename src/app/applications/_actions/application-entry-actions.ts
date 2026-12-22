@@ -115,12 +115,13 @@ export async function signApplicationAction(_state: EntryActionState, formData: 
   if (!actor) return { status: "error", message: STUDENT_ONLY };
   const entryId = id.safeParse(formData.get("entryId"));
   const signature = z.string().max(400_000).safeParse(formData.get("signature"));
-  if (!entryId.success || !signature.success) return { status: "error", message: INVALID };
+  const fingerprint = z.string().length(64).safeParse(formData.get("fingerprint"));
+  if (!entryId.success || !signature.success || !fingerprint.success) return { status: "error", message: INVALID };
   const view = await entryDefinition(actor.id, entryId.data);
   if (!view) return { status: "error", message: INVALID };
   const consents = Object.fromEntries(view.definition.consents.map(({ id: consentId }) => [consentId, formData.get(`c:${consentId}`) === "AGREE"]));
   return done(
-    await signApplication(prisma, actor, entryId.data, { consents, signaturePng: signatureBytes(signature.data) }),
+    await signApplication(prisma, actor, entryId.data, { consents, signaturePng: signatureBytes(signature.data), fingerprint: fingerprint.data }),
     view.programId,
     "서명했습니다.",
   );

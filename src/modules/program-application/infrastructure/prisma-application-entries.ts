@@ -16,7 +16,9 @@ import {
   contentHash,
   EMPTY_PERSONAL,
   nextStatus,
+  sameContent,
   validateConsents,
+  viewFingerprint,
   visibleEntryFor,
   type EntryKind,
   type EntrySnapshot,
@@ -36,6 +38,8 @@ const CLOSED = "신청 기간이 아닙니다.";
 const NOT_FOUND = "신청서를 찾을 수 없습니다.";
 const LOCKED = "제출을 마친 신청서는 고칠 수 없습니다. 취소하고 다시 내 주세요.";
 const LEADER_ONLY = "대표만 할 수 있습니다.";
+const NOT_READY = "신청 항목이 아직 준비되지 않았습니다.";
+const CHANGED = "그 사이 신청 내용이 바뀌었습니다. 새로 고친 뒤 다시 확인하고 서명해 주세요.";
 const fail = (message: string): EntryResult => ({ ok: false, message });
 
 const programSelect = {
@@ -166,6 +170,7 @@ export function startApplication(client: PrismaClient, actor: CurrentActor, prog
     if (!program || !isApplicationFormOpen(program, new Date())) return fail(CLOSED);
     const existing = await activeMembership(transaction, programId, actor.id);
     if (existing) return { ok: true, entryId: existing.entryId };
+    if (programDefinition(program).fields.length === 0) return fail(NOT_READY);
     const allowed = program.applicationMode === "BOTH" || program.applicationMode === kind;
     if (!allowed) return fail(kind === "TEAM" ? "이 프로그램은 팀 신청을 받지 않습니다." : "이 프로그램은 개인 신청을 받지 않습니다.");
     const user = await transaction.user.findUniqueOrThrow({ where: { id: actor.id }, select: userPersonalSelect });
@@ -189,8 +194,11 @@ export function saveTeamAnswers(client: PrismaClient, actor: CurrentActor, entry
     const { fields } = programDefinition(program);
     const errors = validateAnswers(fields, "TEAM", answers, { final: false });
     if (errors.length) return fail(errors[0]);
+    const teamAnswers = pruneAnswers(fields.filter(({ scope }) => scope === "TEAM"), answers);
+    // 아무것도 안 바꾼 저장은 받은 서명을 지우지 않는다.
+    if (sameContent(teamAnswers, parseAnswers(entry.teamAnswers))) return { ok: true, entryId };
     if (entry.status !== "DRAFT") await invalidateSignatures(transaction, entryId);
-    await transaction.programApplicationEntry.update({ where: { id: entryId }, data: { teamAnswers: pruneAnswers(fields.filter(({ scope }) => scope === "TEAM"), answers) } });
+    await transaction.programApplicationEntry.update({ where: { id: entryId }, data: { teamAnswers } });
     return { ok: true, entryId };
   });
 }
@@ -216,6 +224,7 @@ export function saveMyPart(client: PrismaClient, actor: CurrentActor, entryId: s
     const errors = validateAnswers(fields, "PERSON", input.answers, { final: false });
     if (errors.length) return fail(errors[0]);
     const answers = pruneAnswers(fields.filter(({ scope }) => scope === "PERSON"), input.answers);
+    if (sameContent({ personal, answers }, { personal: parsePersonal(me.personal), answers: parseAnswers(me.answers) })) return { ok: true, entryId };
     if (me.role === "LEADER" && entry.status !== "DRAFT") {
       await invalidateSignatures(transaction, entryId);
     } else if (me.signedAt) {
@@ -311,7 +320,7 @@ export function signApplication(
   client: PrismaClient,
   actor: CurrentActor,
   entryId: string,
-  input: { consents: Record<string, boolean>; signaturePng: Uint8Array },
+  input: { consents: Record<string, boolean>; signaturePng: Uint8Array; fingerprint: string },
 ): Promise<EntryResult> {
   return withEntry(client, actor, entryId, async (transaction, { program, entry, now }) => {
     const me = entry.members.find(({ userId, invite }) => userId === actor.id && invite === "ACCEPTED");
@@ -326,6 +335,10 @@ export function signApplication(
     const isLeader = me.role === "LEADER";
     if (!isLeader && !snapshot) return fail("대표가 먼저 서명해야 합니다.");
     const definition = isLeader ? programDefinition(program) : snapshot!.definition;
+    if (definition.fields.length === 0) return fail(NOT_READY);
+    // 화면이 보여 준 내용과 지금 내용이 같아야 한다. 그 사이 대표가 고쳤거나 관리자가 문구를 바꿨으면 받지 않는다.
+    const current = viewFingerprint({ definition, teamAnswers: parseAnswers(entry.teamAnswers), snapshotSignedAt: isLeader ? null : snapshot!.signedAt });
+    if (input.fingerprint !== current) return fail(CHANGED);
     const consentError = validateConsents(definition.consents, input.consents);
     if (consentError) return fail(consentError);
     const teamAnswers = parseAnswers(entry.teamAnswers);
@@ -388,6 +401,8 @@ export type EntryView = {
   teamAnswers: Answers;
   submittedAt: Date | null;
   members: ViewerMember[];
+  /** 서명 화면이 실어 보내는 지문. 대표 서명 전에는 지금 양식, 뒤에는 사본 기준. */
+  fingerprint: string;
 };
 
 /** 보는 사람에 맞춰 줄인 신청서 한 장. 사본이 있으면 사본 양식, 없으면 지금 양식. 볼 수 없으면 null. */
@@ -410,6 +425,10 @@ export async function loadEntryView(client: PrismaClient, viewer: { userId: stri
   });
   if (!visible) return null;
   const snapshot = parseSnapshot(entry.snapshot);
+  const definition = snapshot?.definition ?? programDefinition(entry.program);
+  // 대표는 언제나 지금 양식으로 서명하고(서명하면 사본이 새로 생긴다), 팀원은 사본으로 서명한다.
+  const isLeaderViewer = viewer.userId === entry.leaderId;
+  const signDefinition = isLeaderViewer ? programDefinition(entry.program) : definition;
   return {
     id: entry.id,
     programId: entry.programId,
@@ -417,8 +436,9 @@ export async function loadEntryView(client: PrismaClient, viewer: { userId: stri
     status: entry.status,
     leaderId: entry.leaderId,
     programName: snapshot?.programName ?? entry.program.name,
-    definition: snapshot?.definition ?? programDefinition(entry.program),
+    definition,
     snapshot,
+    fingerprint: viewFingerprint({ definition: signDefinition, teamAnswers: parseAnswers(entry.teamAnswers), snapshotSignedAt: isLeaderViewer ? null : snapshot?.signedAt ?? null }),
     teamAnswers: visible.teamAnswers,
     submittedAt: entry.submittedAt,
     members: visible.members,

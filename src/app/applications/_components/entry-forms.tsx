@@ -143,7 +143,7 @@ export function RemoveMemberButton({ programId, entryId, userId, name }: { progr
 }
 
 /** 확인과 서명. 동의 문구마다 동의함/동의하지 않음, 그 아래 서명 칸. 필수 동의와 서명이 있어야 제출 단추가 켜진다. */
-export function SignForm({ entryId, consents, programName, isLeader }: { entryId: string; consents: ApplicationConsent[]; programName: string; isLeader: boolean }) {
+export function SignForm({ entryId, fingerprint, consents, programName, isLeader }: { entryId: string; fingerprint: string; consents: ApplicationConsent[]; programName: string; isLeader: boolean }) {
   const [state, action, pending] = useActionState(signApplicationAction, initialEntryActionState);
   const [agreed, setAgreed] = useState<Record<string, boolean>>({});
   const [inked, setInked] = useState(false);
@@ -151,6 +151,8 @@ export function SignForm({ entryId, consents, programName, isLeader }: { entryId
   return (
     <form action={action} className="grid gap-5">
       <input type="hidden" name="entryId" value={entryId} />
+      {/* 이 화면이 보여 준 내용의 지문. 그 사이 내용이 바뀌면 서버가 서명을 받지 않는다. */}
+      <input type="hidden" name="fingerprint" value={fingerprint} />
       {consents.map((consent) => (
         <fieldset key={consent.id} className="grid gap-2">
           <legend className="text-sm font-semibold">{consent.title}{consent.required ? <span className="text-[var(--danger)]">{" *"}</span> : null}</legend>

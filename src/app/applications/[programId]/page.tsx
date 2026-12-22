@@ -120,7 +120,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ programI
                 {me.signed ? (
                   <p className="text-sm"><UiText>{"서명했습니다."}</UiText>{" "}<Link href={`/applications/entries/${entry.id}`} className="text-[var(--primary)] hover:underline"><UiText>{"신청서 보기"}</UiText></Link></p>
                 ) : canSign ? (
-                  <SignForm entryId={entry.id} consents={entry.definition.consents} programName={entry.programName} isLeader={isLeader} />
+                  <SignForm entryId={entry.id} fingerprint={entry.fingerprint} consents={entry.definition.consents} programName={entry.programName} isLeader={isLeader} />
                 ) : (
                   <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{isLeader || !editable ? "지금은 서명할 수 없습니다." : "대표가 먼저 서명하면 서명할 수 있습니다."}</UiText></p>
                 )}

@@ -230,14 +230,15 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
   const applicationBanner = async (programId: string | undefined) => {
     if (actor.role !== "STUDENT" || !programId) return undefined;
     const [program, own, card] = await Promise.all([
-      prisma.projectProgram.findUnique({ where: { id: programId }, select: { applicationFormEnabled: true, applicationFormEndsAt: true } }),
+      prisma.projectProgram.findUnique({ where: { id: programId }, select: { applicationFormEnabled: true, applicationFormEndsAt: true, applicationFields: true } }),
       findOwnApplication(prisma, programId, actor.id),
       loadApplicationCardState(prisma, actor.id, programId),
     ]);
     if (!program || (!program.applicationFormEnabled && !own && !card.status && !card.invited)) return undefined;
     return <ProgramApplicationCard
       programId={programId}
-      open={isApplicationFormOpen(program, now)}
+      // 항목이 없는 신청서(화면 입력 전에 켜 둔 프로그램)는 받는 중으로 보이지 않게 한다.
+      open={isApplicationFormOpen(program, now) && Array.isArray(program.applicationFields) && program.applicationFields.length > 0}
       endsAt={program.applicationFormEndsAt}
       status={card.status}
       waiting={card.waiting}

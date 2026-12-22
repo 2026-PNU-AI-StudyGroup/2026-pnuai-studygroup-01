@@ -27,7 +27,7 @@ export function ProgramApplicationCard({ programId, open, endsAt, status, waitin
         {status
           ? <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${done ? "bg-[var(--success-subtle)] text-[var(--success)]" : "bg-[var(--warning-subtle)] text-[var(--warning-ink)]"}`}><UiText>{status === "AWAITING_SIGNATURES" ? `서명 대기 ${waiting}명` : ENTRY_STATUS_LABEL[status]}</UiText></span>
           : invited ? <span className="rounded-full bg-[var(--warning-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--warning-ink)]"><UiText>{"팀 초대 받음"}</UiText></span>
-          : open ? <span className="rounded-full bg-[var(--warning-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--warning-ink)]"><UiText>{"미제출"}</UiText></span> : null}
+          : open && !oldFile ? <span className="rounded-full bg-[var(--warning-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--warning-ink)]"><UiText>{"미제출"}</UiText></span> : null}
         <span className="text-xs text-[var(--muted)] tabular-nums">
           {open ? (endsAt ? <><UiDate value={endsAt} mode="dateTime" />{" "}<UiText>{"마감"}</UiText></> : <UiText>{"받는 중"}</UiText>) : <UiText>{"마감됨"}</UiText>}
         </span>

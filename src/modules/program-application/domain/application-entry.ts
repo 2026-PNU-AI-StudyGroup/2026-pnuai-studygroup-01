@@ -70,3 +70,16 @@ function stableStringify(value: unknown): string {
 export function contentHash(input: { snapshot: unknown; teamAnswers: unknown; personal: unknown; answers: unknown; consents: unknown }): string {
   return createHash("sha256").update(stableStringify(input)).digest("hex");
 }
+
+/** 두 값이 같은 내용인지(키 순서 무시). 아무것도 안 바꾼 저장이 서명을 지우지 않게 한다. */
+export function sameContent(left: unknown, right: unknown): boolean {
+  return stableStringify(left) === stableStringify(right);
+}
+
+/**
+ * 서명 화면이 보여 준 내용의 지문. 양식(항목, 동의 문구), 팀 공통 답, 사본 시각을 묶는다.
+ * 서명할 때 화면이 보낸 지문과 지금 지문이 다르면 그 사이에 내용이 바뀐 것이라 서명을 받지 않는다.
+ */
+export function viewFingerprint(input: { definition: ApplicationDefinition; teamAnswers: Answers; snapshotSignedAt: string | null }): string {
+  return createHash("sha256").update(stableStringify(input)).digest("hex");
+}

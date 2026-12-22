@@ -73,7 +73,14 @@ describe("화면 입력 신청서 PostgreSQL", () => {
     return { ids, programId, actor, cleanup, emails: ids.map((id) => `${id}@pusan.ac.kr`) };
   }
 
-  const sign = { consents: { c1: true }, signaturePng: PNG };
+  const sign = { consents: { c1: true }, signaturePng: PNG, fingerprint: "" };
+
+  /** 화면에서 본 내용 그대로 서명한다(지금 신청서 지문을 실어 보낸다). */
+  async function signNow(actor: { id: string; role: "STUDENT" }, entryId: string, over: Partial<typeof sign> = {}) {
+    const store = await import("./prisma-application-entries");
+    const view = await store.loadEntryView(prisma!, { userId: actor.id, isAdmin: false }, entryId);
+    return store.signApplication(prisma!, actor, entryId, { ...sign, fingerprint: view?.fingerprint ?? "", ...over });
+  }
 
   runIntegration("한 사람은 한 프로그램에서 신청서 하나에만 들어간다", async () => {
     const client = prisma!;
@@ -110,9 +117,9 @@ describe("화면 입력 신청서 PostgreSQL", () => {
       await store.saveMyPart(client, actor(0), entryId, { personal: { name: "가", department: "a", studentNumber: "1", grade: "3", phone: "010", email: "a@pusan.ac.kr" }, answers: { status: "미창업" } });
       await store.saveMyPart(client, actor(1), entryId, { personal: { name: "나", department: "a", studentNumber: "2", grade: "3", phone: "010", email: "b@pusan.ac.kr" }, answers: { status: "창업" } });
       // 팀원은 대표 서명 전에는 서명할 수 없다.
-      expect(await store.signApplication(client, actor(1), entryId, sign)).toMatchObject({ ok: false });
-      expect(await store.signApplication(client, actor(0), entryId, sign)).toMatchObject({ ok: true });
-      expect(await store.signApplication(client, actor(1), entryId, sign)).toMatchObject({ ok: true });
+      expect(await signNow(actor(1), entryId)).toMatchObject({ ok: false });
+      expect(await signNow(actor(0), entryId)).toMatchObject({ ok: true });
+      expect(await signNow(actor(1), entryId)).toMatchObject({ ok: true });
       let entry = await client.programApplicationEntry.findUniqueOrThrow({ where: { id: entryId }, include: { members: true } });
       expect(entry.status).toBe("SUBMITTED");
       expect(entry.submittedAt).not.toBeNull();
@@ -143,8 +150,8 @@ describe("화면 입력 신청서 PostgreSQL", () => {
       for (const index of [0, 1, 2]) {
         await store.saveMyPart(client, actor(index), again.entryId, { personal: { name: "x", department: "a", studentNumber: `${index}`, grade: "3", phone: "010", email: "x@pusan.ac.kr" }, answers: { status: "미창업" } });
       }
-      await store.signApplication(client, actor(0), again.entryId, sign);
-      await store.signApplication(client, actor(1), again.entryId, sign);
+      await signNow(actor(0), again.entryId);
+      await signNow(actor(1), again.entryId);
       entry = await client.programApplicationEntry.findUniqueOrThrow({ where: { id: again.entryId }, include: { members: true } });
       expect(entry.status).toBe("AWAITING_SIGNATURES");
       expect(await store.saveTeamAnswers(client, actor(0), again.entryId, { item: "웹" })).toMatchObject({ ok: true });
@@ -154,7 +161,7 @@ describe("화면 입력 신청서 PostgreSQL", () => {
       expect(entry.members.every(({ signedAt, signaturePng, contentHash }) => !signedAt && !signaturePng && !contentHash)).toBe(true);
 
       // 거절도 명단이 바뀐 것이라 무효.
-      await store.signApplication(client, actor(0), again.entryId, sign);
+      await signNow(actor(0), again.entryId);
       expect(await store.removeMember(client, actor(0), again.entryId, actor(2).id)).toMatchObject({ ok: true });
       entry = await client.programApplicationEntry.findUniqueOrThrow({ where: { id: again.entryId }, include: { members: true } });
       expect(entry.status).toBe("DRAFT");
@@ -172,23 +179,73 @@ describe("화면 입력 신청서 PostgreSQL", () => {
       if (!team.ok) throw new Error("start failed");
       await store.saveTeamAnswers(client, actor(0), team.entryId, { item: "앱" });
       await store.saveMyPart(client, actor(0), team.entryId, { personal: { name: "가", department: "a", studentNumber: "1", grade: "3", phone: "010", email: "a@pusan.ac.kr" }, answers: { status: "미창업" } });
-      expect(await store.signApplication(client, actor(0), team.entryId, sign)).toMatchObject({ ok: false }); // 2명 이상
+      expect(await signNow(actor(0), team.entryId)).toMatchObject({ ok: false }); // 2명 이상
 
       const solo = await store.startApplication(client, actor(3), programId, "INDIVIDUAL");
       if (!solo.ok) throw new Error("start failed");
       await store.saveTeamAnswers(client, actor(3), solo.entryId, { item: "앱" });
       await store.saveMyPart(client, actor(3), solo.entryId, { personal: { name: "라", department: "a", studentNumber: "4", grade: "3", phone: "010", email: "d@pusan.ac.kr" }, answers: { status: "미창업" } });
-      expect(await store.signApplication(client, actor(3), solo.entryId, { ...sign, consents: { c1: false } })).toMatchObject({ ok: false });
-      expect(await store.signApplication(client, actor(3), solo.entryId, { ...sign, signaturePng: new Uint8Array([1, 2, 3]) })).toMatchObject({ ok: false });
+      expect(await signNow(actor(3), solo.entryId, { consents: { c1: false } })).toMatchObject({ ok: false });
+      expect(await signNow(actor(3), solo.entryId, { signaturePng: new Uint8Array([1, 2, 3]) })).toMatchObject({ ok: false });
 
       await client.projectProgram.update({ where: { id: programId }, data: { applicationFormEndsAt: new Date(Date.now() - 1000) } });
-      expect(await store.signApplication(client, actor(3), solo.entryId, sign)).toMatchObject({ ok: false });
+      expect(await signNow(actor(3), solo.entryId)).toMatchObject({ ok: false });
       expect(await store.saveTeamAnswers(client, actor(3), solo.entryId, { item: "웹" })).toMatchObject({ ok: false });
 
       await client.projectProgram.update({ where: { id: programId }, data: { applicationFormEndsAt: new Date(Date.now() + 86_400_000) } });
-      expect(await store.signApplication(client, actor(3), solo.entryId, sign)).toMatchObject({ ok: true });
+      expect(await signNow(actor(3), solo.entryId)).toMatchObject({ ok: true });
       const entry = await client.programApplicationEntry.findUniqueOrThrow({ where: { id: solo.entryId } });
       expect(entry.status).toBe("SUBMITTED");
+    } finally {
+      await cleanup();
+    }
+  });
+
+  runIntegration("본 내용과 다르면 서명을 막고, 아무것도 안 바꾼 저장은 서명을 지우지 않는다", async () => {
+    const client = prisma!;
+    const store = await import("./prisma-application-entries");
+    const { programId, actor, cleanup, emails } = await setup(client);
+    try {
+      const started = await store.startApplication(client, actor(0), programId, "TEAM");
+      if (!started.ok) throw new Error("start failed");
+      const entryId = started.entryId;
+      await store.inviteMember(client, actor(0), entryId, emails[1]);
+      await store.respondInvite(client, actor(1), entryId, true);
+      await store.saveTeamAnswers(client, actor(0), entryId, { item: "앱" });
+      const mine = { personal: { name: "가", department: "a", studentNumber: "1", grade: "3", phone: "010", email: "a@pusan.ac.kr" }, answers: { status: "미창업" } };
+      await store.saveMyPart(client, actor(0), entryId, mine);
+      await store.saveMyPart(client, actor(1), entryId, { ...mine, personal: { ...mine.personal, name: "나" } });
+
+      const leaderView = await store.loadEntryView(client, { userId: actor(0).id, isAdmin: false }, entryId);
+      expect(await store.signApplication(client, actor(0), entryId, { ...sign, fingerprint: "stale" })).toMatchObject({ ok: false });
+      expect(await store.signApplication(client, actor(0), entryId, { ...sign, fingerprint: leaderView!.fingerprint })).toMatchObject({ ok: true });
+
+      // 팀원이 본 화면(사본 1) 뒤에 대표가 고치고 다시 서명하면, 옛 화면으로 낸 서명은 막힌다.
+      const memberSaw = (await store.loadEntryView(client, { userId: actor(1).id, isAdmin: false }, entryId))!.fingerprint;
+      // 아무것도 안 바꾼 저장은 서명을 지우지 않는다.
+      await store.saveTeamAnswers(client, actor(0), entryId, { item: "앱" });
+      let entry = await client.programApplicationEntry.findUniqueOrThrow({ where: { id: entryId } });
+      expect(entry.status).toBe("AWAITING_SIGNATURES");
+      await store.saveTeamAnswers(client, actor(0), entryId, { item: "웹" });
+      const again = await store.loadEntryView(client, { userId: actor(0).id, isAdmin: false }, entryId);
+      await store.signApplication(client, actor(0), entryId, { ...sign, fingerprint: again!.fingerprint });
+      expect(await store.signApplication(client, actor(1), entryId, { ...sign, fingerprint: memberSaw })).toMatchObject({ ok: false });
+      const fresh = (await store.loadEntryView(client, { userId: actor(1).id, isAdmin: false }, entryId))!.fingerprint;
+      expect(await store.signApplication(client, actor(1), entryId, { ...sign, fingerprint: fresh })).toMatchObject({ ok: true });
+      entry = await client.programApplicationEntry.findUniqueOrThrow({ where: { id: entryId } });
+      expect(entry.status).toBe("SUBMITTED");
+    } finally {
+      await cleanup();
+    }
+  });
+
+  runIntegration("항목이 없는 신청서는 시작하지 못한다", async () => {
+    const client = prisma!;
+    const store = await import("./prisma-application-entries");
+    const { programId, actor, cleanup } = await setup(client);
+    try {
+      await client.projectProgram.update({ where: { id: programId }, data: { applicationFields: [], applicationConsents: [] } });
+      expect(await store.startApplication(client, actor(0), programId, "INDIVIDUAL")).toMatchObject({ ok: false });
     } finally {
       await cleanup();
     }

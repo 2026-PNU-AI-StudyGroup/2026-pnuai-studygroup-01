@@ -21,7 +21,7 @@ describe("SignForm", () => {
   ];
 
   it("필수 동의와 서명이 있어야 제출 단추가 켜진다", () => {
-    render(<SignForm entryId="e1" consents={consents} programName="AI 창업캠프" isLeader />);
+    render(<SignForm entryId="e1" fingerprint={"a".repeat(64)} consents={consents} programName="AI 창업캠프" isLeader />);
     expect(screen.getByText("「AI 창업캠프」 운영에 씁니다")).toBeInTheDocument();
     const submit = screen.getByRole("button", { name: "서명하고 제출" });
     expect(submit).toBeDisabled();

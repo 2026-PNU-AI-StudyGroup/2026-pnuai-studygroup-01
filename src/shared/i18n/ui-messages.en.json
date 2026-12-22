@@ -3794,5 +3794,7 @@
   "예전에 낸 파일": "Earlier file",
   "이어서 쓰기": "Continue",
   "초대 확인": "View invitation",
-  "팀 초대 받음": "Team invitation"
+  "팀 초대 받음": "Team invitation",
+  "신청 항목이 아직 준비되지 않았습니다.": "The application items are not ready yet.",
+  "그 사이 신청 내용이 바뀌었습니다. 새로 고친 뒤 다시 확인하고 서명해 주세요.": "The application changed in the meantime. Refresh, review it again, and sign."
 }
