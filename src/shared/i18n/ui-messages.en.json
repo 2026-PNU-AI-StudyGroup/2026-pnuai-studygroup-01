@@ -3658,5 +3658,9 @@
   "필수 항목을 입력해 주세요: {0}": "Please fill in the required item: {0}",
   "입력 형식을 확인해 주세요: {0}": "Please check the input format: {0}",
   "글자 수를 넘었습니다: {0}": "Too many characters: {0}",
-  "{프로그램명}": "{programName}"
+  "{프로그램명}": "{programName}",
+  "초대에 아직 답하지 않은 팀원이 있습니다.": "Some invited members have not responded yet.",
+  "팀은 {0}명 이상이어야 합니다.": "A team needs at least {0} members.",
+  "팀은 {0}명 이하여야 합니다.": "A team can have at most {0} members.",
+  "필수 동의 항목에 동의해야 제출할 수 있습니다.": "You must agree to the required consents to submit."
 }
