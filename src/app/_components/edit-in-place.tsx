@@ -1,0 +1,60 @@
+"use client";
+
+import { useEffect, useId, useRef, type ReactNode } from "react";
+
+import { UiText } from "@/modules/translation/ui/i18n-provider";
+import { UiButton } from "@/modules/translation/ui/localized-elements";
+import { IconButton } from "@/shared/ui/icon-button";
+import { CloseIcon, EditIcon } from "@/shared/ui/workspace-icons";
+
+/**
+ * 보이는 내용 바로 옆 연필. 누르면 그 자리에서 창이 열리고, 안에 결과물 탭의 편집 부품을 그대로 넣는다.
+ * version 은 고치는 내용으로 만든 값이다. 저장이 성공하면 서버가 새 값으로 다시 그리므로 그때 창을 닫는다.
+ * 실패하면 값이 그대로라 창이 열린 채 부품의 오류 문구가 보인다.
+ */
+export function EditInPlace({ label, version, text, children }: {
+  label: string;
+  version: string;
+  /** 비어 있는 자리처럼 연필만으로는 뜻이 약할 때 옆에 붙이는 글자. */
+  text?: string;
+  children: ReactNode;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const firstVersion = useRef(version);
+
+  useEffect(() => {
+    if (firstVersion.current === version) return;
+    firstVersion.current = version;
+    dialogRef.current?.close();
+  }, [version]);
+
+  const open = () => dialogRef.current?.showModal();
+
+  return (
+    <>
+      {text ? (
+        <UiButton type="button" aria-label={label} className="button-secondary button-compact gap-1.5" onClick={open}>
+          <EditIcon className="size-4 shrink-0" /><UiText>{text}</UiText>
+        </UiButton>
+      ) : (
+        <IconButton type="button" aria-label={label} title={label} className="size-9" onClick={open}>
+          <EditIcon className="size-4" />
+        </IconButton>
+      )}
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={titleId}
+        className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100%-2rem))] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--line-strong)] bg-[var(--surface)] p-0 text-left text-[var(--ink)] [overscroll-behavior:contain] backdrop:bg-[var(--backdrop)]"
+      >
+        <header className="flex items-center justify-between gap-5 border-b border-[var(--line)] px-5 py-4 sm:px-6">
+          <h2 id={titleId} className="text-lg font-bold tracking-[-0.02em]"><UiText>{label}</UiText></h2>
+          <UiButton type="button" aria-label={`${label} 닫기`} className="button-quiet min-w-11 shrink-0 px-0" onClick={() => dialogRef.current?.close()}>
+            <CloseIcon className="size-5" />
+          </UiButton>
+        </header>
+        <div className="grid gap-5 px-5 py-5 sm:px-6">{children}</div>
+      </dialog>
+    </>
+  );
+}
