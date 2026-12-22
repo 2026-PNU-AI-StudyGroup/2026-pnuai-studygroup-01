@@ -5,8 +5,6 @@ import { canEditShowcase } from "@/app/_lib/showcase-edit-rule";
 import { loadTeamReportWorkspace } from "@/app/_lib/team-workspace-data";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { parseGithubRepo } from "@/modules/github-readme/domain/readme";
-import { TeamWorkspaceQueryService } from "@/modules/team/application/manage-team-workspace";
-import { PrismaTeamWorkspaceQueryRepository } from "@/modules/team/infrastructure/prisma-team-workspace-query-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 type ReportWorkspace = Awaited<ReturnType<typeof loadTeamReportWorkspace>>["reportWorkspace"];
@@ -43,12 +41,14 @@ export type ShowcaseEditContext = ReturnType<typeof buildShowcaseEditData> & {
   artifacts: ShowcaseArtifact[];
 };
 
-/** 공개 화면에서 편집을 켤 수 있으면 그 값을, 아니면 null. 권한은 결과물 탭과 같다. */
-export const loadShowcaseEditContext = cache(async (topicId: string): Promise<ShowcaseEditContext | null> => {
+/**
+ * 공개 화면에서 편집을 켤 수 있으면 그 값을, 아니면 null. 권한은 결과물 탭과 같다.
+ * canOpenWorkspace 는 페이지가 이미 물어본 값이다. 못 여는 사람에게 loadTeamReportWorkspace 는 404 를 던지므로 먼저 거른다.
+ */
+export const loadShowcaseEditContext = cache(async (topicId: string, canOpenWorkspace: boolean): Promise<ShowcaseEditContext | null> => {
+  if (!canOpenWorkspace) return null;
   const actor = await getCurrentActor();
   if (!actor || actor.role === "ADVISOR") return null;
-  // 작업 공간을 못 여는 사람에게 loadTeamReportWorkspace 는 404 를 던진다. 먼저 거른다.
-  if (!await new TeamWorkspaceQueryService(new PrismaTeamWorkspaceQueryRepository(prisma)).canOpen(actor, topicId)) return null;
   const { workspace, reportWorkspace } = await loadTeamReportWorkspace(topicId);
   const canEdit = canEditShowcase({
     role: actor.role,

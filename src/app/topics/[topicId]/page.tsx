@@ -76,14 +76,17 @@ export default async function TopicDetailPage({ params, searchParams }: { params
   if (canOpenWorkspace && actor.role !== "ADMIN" && query.view !== "public") redirect(`/projects/${topicId}`);
   // 결과물을 고칠 수 있는 사람(팀원 학생, 관리자)에게 이 화면이 곧 편집 화면이다. ?edit=1 이면 덩어리마다 연필.
   // 권한이 없으면 ?edit=1 이 붙어 와도 방문자 화면 그대로다.
-  const editContext = canOpenWorkspace ? await loadShowcaseEditContext(topicId) : null;
-  const editing = query.edit === "1" && editContext !== null && !editContext.firstUpload;
-  const editSwitch = editContext
-    ? <ShowcaseViewSwitch topicId={topicId} mode={editing ? "edit" : "visitor"} firstUpload={editContext.firstUpload} />
+  // 관리자는 모든 상세를 자주 보므로 방문자 모드에서는 무거운 편집 값을 읽지 않는다. 관리자의 편집 가능 여부는
+  // 팀 상태만으로 정해지고(진행 중, 끝남) 처음 올리기 단계도 없어서 각 분기에서 상태로 전환만 그린다.
+  const wantsEdit = query.edit === "1";
+  const editContext = canOpenWorkspace && (wantsEdit || actor.role !== "ADMIN") ? await loadShowcaseEditContext(topicId, canOpenWorkspace) : null;
+  const editing = wantsEdit && editContext !== null && !editContext.firstUpload;
+  const adminSwitch = (adminCanEdit: boolean) => actor.role === "ADMIN" && canOpenWorkspace && (editing || (!wantsEdit && adminCanEdit))
+    ? <ShowcaseViewSwitch topicId={topicId} mode={editing ? "edit" : "visitor"} firstUpload={false} />
     : null;
   // 팀원 학생은 결과물을 고치다 방문자 화면을 확인하러 오므로 편집으로 바로 돌아가는 전환을 둔다.
-  const workspaceLink = editSwitch && actor.role === "STUDENT"
-    ? editSwitch
+  const workspaceLink = editContext && actor.role === "STUDENT"
+    ? <ShowcaseViewSwitch topicId={topicId} mode={editing ? "edit" : "visitor"} firstUpload={editContext.firstUpload} />
     : canOpenWorkspace && actor.role === "STUDENT"
     ? <VisitorViewSwitch topicId={topicId} />
     : canOpenWorkspace
@@ -102,7 +105,7 @@ export default async function TopicDetailPage({ params, searchParams }: { params
       listProgramCategoryOrder(prisma),
     ]);
     return <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath={`/topics/${topicId}`} crumbs={[{ label: archivedProject.programName, href: `/topics?view=past&programId=${encodeURIComponent(archivedProject.programId)}` }, { label: archivedProject.topicTitle }]} panel={<ProgramSidebar selectedItemLinkable items={sidebarItems} selectedId={archivedProject.programId} showSettings={actor.role === "ADMIN"} categoryOrder={categoryOrder} />}><ExplorerLayout>
-      <ArchivedProjectDetail project={archivedProject} ballot={ballot ?? undefined} workspaceLink={<>{actor.role === "ADMIN" ? editSwitch : null}{workspaceLink}</>} editContext={editContext} editing={editing} /></ExplorerLayout></AppShell>;
+      <ArchivedProjectDetail project={archivedProject} ballot={ballot ?? undefined} workspaceLink={adminSwitch(true) || workspaceLink ? <>{adminSwitch(true)}{workspaceLink}</> : undefined} editContext={editContext} editing={editing} /></ExplorerLayout></AppShell>;
   }
 
   const topicRepository = new PrismaTopicQueryRepository(prisma, audience);
@@ -184,7 +187,7 @@ export default async function TopicDetailPage({ params, searchParams }: { params
             actions={(
               <>
                 <EditableServiceLink context={editContext} editing={editing} button={topic.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={!hasApplicationAction} /> : null} />
-                {actor.role === "ADMIN" && editSwitch ? editSwitch : null}
+                {adminSwitch(topic.effectiveStatus === "IN_PROGRESS")}
                 {workspaceLink}
                 {judging ? <Link href={`/advisor/${topic.id}`} className="button-secondary button-compact"><UiText>{"채점하기"}</UiText></Link> : null}
                 <EditableRepository context={editContext} editing={editing} button={repository ? <ProjectRepositoryCallout repository={repository} primary={!hasApplicationAction && !topic.serviceUrl} /> : null} />
