@@ -10,7 +10,7 @@ import {
 import type { TeamWorkspace } from "@/modules/team/application/team-workspace-ports";
 import { MemberContacts } from "@/modules/identity/ui/member-contacts";
 import { ProjectTeamInviteSection } from "@/app/projects/[projectId]/_components/project-team-invite-section";
-import { TeamNameSection } from "@/app/projects/[projectId]/_components/team-name-section";
+import { TeamNameHead } from "@/app/projects/[projectId]/_components/team-name-section";
 import type { ProjectTeamInvitationSummary } from "@/modules/project-team/application/project-team-invitation-ports";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { UiButton, UiUl } from "@/modules/translation/ui/localized-elements";
@@ -90,18 +90,21 @@ export function TeamPeoplePanel({
   const membersTitleId = useId();
   const staffTitleId = useId();
   const inviteTitleId = useId();
-  const teamNameTitleId = useId();
   const showStaff = advisorEnabled || assistants.length > 0;
   // 사람을 빼는 손잡이(팀원 표)와 들이는 손잡이(초대)는 같은 권한을 쓴다.
   const showInvite = canManageMembers && membershipChangesEnabled;
-  const hasSide = showStaff || showInvite || canRenameTeam;
+  const hasSide = showStaff || showInvite;
 
   return (
     <>
       <div className="@container">
         <div className={`grid items-start gap-3.5 ${hasSide ? "@min-[60rem]:grid-cols-[minmax(0,1fr)_20rem]" : ""}`}>
           <section aria-labelledby={membersTitleId} className={cardClass}>
-            <CardHead id={membersTitleId} title={<UiText>{"팀원"}</UiText>} count={<UiText>{`${members.length}명`}</UiText>} />
+            {teamName ? (
+              <TeamNameHead id={membersTitleId} projectTeamId={projectTeamId} teamName={teamName} canRename={canRenameTeam} count={<UiText>{`팀원 ${members.length}명`}</UiText>} />
+            ) : (
+              <CardHead id={membersTitleId} title={<UiText>{"팀원"}</UiText>} count={<UiText>{`${members.length}명`}</UiText>} />
+            )}
             {members.length ? (
               <UiUl aria-label="프로젝트 팀원">
                 {members.map((member) => (
@@ -137,12 +140,6 @@ export function TeamPeoplePanel({
 
           {hasSide ? (
             <div className="grid min-w-0 gap-3.5">
-              {canRenameTeam ? (
-                <section aria-labelledby={teamNameTitleId} className={cardClass}>
-                  <CardHead id={teamNameTitleId} title={<UiText>{"팀 이름"}</UiText>} />
-                  <TeamNameSection projectTeamId={projectTeamId} teamName={teamName} />
-                </section>
-              ) : null}
               {showStaff ? (
                 <section aria-labelledby={staffTitleId} className={cardClass}>
                   <CardHead id={staffTitleId} title={<UiText>{"지도"}</UiText>} />

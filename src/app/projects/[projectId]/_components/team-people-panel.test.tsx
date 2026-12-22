@@ -177,14 +177,20 @@ describe("TeamPeoplePanel", () => {
     expect(within(dialog).queryByText("현재 구성과 충돌하여 변경하지 못했습니다.")).not.toBeInTheDocument();
   });
 
-  it("팀 이름 칸은 바꿀 수 있는 사람에게만 보인다", () => {
+  it("팀원 카드 머리에 팀 이름을 두고 연필은 바꿀 수 있는 사람에게만 보인다", () => {
     const { unmount } = render(<TeamPeoplePanel {...defaults} members={members} actorId="leader-1" canManageMembers canRenameTeam />);
 
+    expect(screen.getByRole("heading", { name: /사다리타기 게임/ })).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "팀 이름" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "팀 이름 바꾸기" }));
     expect(screen.getByRole("textbox", { name: "팀 이름" })).toHaveValue("사다리타기 게임");
     expect(screen.getByRole("button", { name: "팀 이름 저장" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
+    expect(screen.queryByRole("textbox", { name: "팀 이름" })).not.toBeInTheDocument();
     unmount();
 
     render(<TeamPeoplePanel {...defaults} members={members} actorId="member-1" canManageMembers={false} canRenameTeam={false} />);
-    expect(screen.queryByRole("textbox", { name: "팀 이름" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /사다리타기 게임/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "팀 이름 바꾸기" })).not.toBeInTheDocument();
   });
 });

@@ -3913,5 +3913,6 @@
   "팀 이름 저장": "Save team name",
   "프로젝트 제목과 같게 두면 카드에 팀장 이름이 보입니다": "If it matches the project title, cards show the leader name instead",
   "팀 이름을 다시 확인해 주세요.": "Please check the team name.",
-  "팀 이름은 1자 이상 80자 이하여야 합니다.": "Team name must be 1 to 80 characters."
+  "팀 이름은 1자 이상 80자 이하여야 합니다.": "Team name must be 1 to 80 characters.",
+  "팀 이름 바꾸기": "Rename team"
 }
