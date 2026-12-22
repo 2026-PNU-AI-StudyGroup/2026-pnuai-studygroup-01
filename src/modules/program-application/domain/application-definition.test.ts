@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+
+import { APPLICATION_PRESETS } from "@/modules/program-application/domain/application-presets";
+import {
+  parseApplicationDefinition,
+  pruneAnswers,
+  renderProgramName,
+  validateAnswers,
+  validateDefinition,
+  type ApplicationField,
+} from "@/modules/program-application/domain/application-definition";
+
+const field = (over: Partial<ApplicationField>): ApplicationField => ({
+  id: "f1", label: "아이템명", type: "SHORT_TEXT", scope: "TEAM", required: true, ...over,
+});
+
+describe("validateAnswers", () => {
+  it("최종 제출만 필수를 본다", () => {
+    expect(validateAnswers([field({})], "TEAM", {}, { final: true })).toEqual(["필수 항목을 입력해 주세요: 아이템명"]);
+    expect(validateAnswers([field({})], "TEAM", {}, { final: false })).toEqual([]);
+  });
+
+  it("긴 글 글자 수, 고르기 보기, 날짜 형식을 본다", () => {
+    const long = field({ id: "l", label: "요약", type: "LONG_TEXT", maxLength: 1000 });
+    expect(validateAnswers([long], "TEAM", { l: "가".repeat(1001) }, { final: false })).toHaveLength(1);
+    expect(validateAnswers([long], "TEAM", { l: "가".repeat(1000) }, { final: false })).toEqual([]);
+
+    const single = field({ id: "s", label: "창업 여부", type: "SINGLE_CHOICE", options: ["미창업", "창업"] });
+    expect(validateAnswers([single], "TEAM", { s: "모름" }, { final: false })).toHaveLength(1);
+    expect(validateAnswers([{ ...single, allowOther: true }], "TEAM", { s: "기타:휴학 중 창업" }, { final: false })).toEqual([]);
+
+    const multi = field({ id: "m", label: "서비스 형태", type: "MULTI_CHOICE", options: ["웹", "모바일 앱"] });
+    expect(validateAnswers([multi], "TEAM", { m: [] }, { final: true })).toHaveLength(1);
+    expect(validateAnswers([multi], "TEAM", { m: ["웹"] }, { final: true })).toEqual([]);
+
+    const date = field({ id: "d", label: "창업 예정일", type: "DATE", required: false });
+    expect(validateAnswers([date], "TEAM", { d: "2026-13-01" }, { final: false })).toHaveLength(1);
+    expect(validateAnswers([date], "TEAM", { d: "2027-03-01" }, { final: false })).toEqual([]);
+  });
+
+  it("고른 범위의 항목만 본다", () => {
+    const person = field({ id: "p", label: "창업 여부", scope: "PERSON" });
+    expect(validateAnswers([person], "TEAM", {}, { final: true })).toEqual([]);
+    expect(validateAnswers([person], "PERSON", {}, { final: true })).toHaveLength(1);
+  });
+});
+
+describe("양식 정의", () => {
+  it("지운 항목의 답은 버린다", () => {
+    expect(pruneAnswers([field({})], { f1: "앱", gone: "x" })).toEqual({ f1: "앱" });
+  });
+
+  it("id 중복과 보기 없는 고르기를 잡는다", () => {
+    const errors = validateDefinition({
+      fields: [field({}), field({ label: "다른 것" }), field({ id: "c", label: "고르기", type: "SINGLE_CHOICE", options: [] })],
+      consents: [],
+    });
+    expect(errors.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("DB 값이 깨져 있으면 버리고 읽는다", () => {
+    expect(parseApplicationDefinition({ fields: [{ id: 1 }], consents: "x" })).toEqual({ fields: [], consents: [] });
+    expect(parseApplicationDefinition(null)).toEqual({ fields: [], consents: [] });
+  });
+
+  it("프로그램명 자리를 채운다", () => {
+    expect(renderProgramName("「{프로그램명}」에 신청", "AI 창업캠프")).toBe("「AI 창업캠프」에 신청");
+  });
+});
+
+describe("기본 묶음", () => {
+  it("창업캠프는 첨부 양식 항목과 필수 동의 셋", () => {
+    const startup = APPLICATION_PRESETS.find(({ key }) => key === "startup")!.definition;
+    expect(startup.fields.map(({ label, scope }) => [label, scope])).toEqual([
+      ["생년월일", "PERSON"],
+      ["창업 여부", "PERSON"],
+      ["창업 희망 업종", "PERSON"],
+      ["창업 예정일", "PERSON"],
+      ["아이템명", "TEAM"],
+      ["서비스 형태", "TEAM"],
+      ["창업 아이디어 요약", "TEAM"],
+      ["창업 관련 참여 프로그램", "PERSON"],
+    ]);
+    expect(startup.consents).toHaveLength(3);
+    expect(startup.consents.every(({ required }) => required)).toBe(true);
+    expect(validateDefinition(startup)).toEqual([]);
+  });
+
+  it("해커톤 묶음도 정의가 바르다", () => {
+    const hackathon = APPLICATION_PRESETS.find(({ key }) => key === "hackathon")!.definition;
+    expect(validateDefinition(hackathon)).toEqual([]);
+    expect(hackathon.consents).toHaveLength(2);
+  });
+});
