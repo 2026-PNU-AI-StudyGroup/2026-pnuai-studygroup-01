@@ -20,7 +20,9 @@ import { ProjectVoteResultsDialog } from "@/app/topics/_components/project-vote-
 import { ProgramAdvisorPanel } from "@/app/topics/_management/program-advisor-panel";
 import type { ProgramJudgeCandidate } from "@/app/topics/_management/program-judge-panel";
 import { ProgramSubmissionDownload } from "@/app/topics/_management/program-submission-download";
-import { ProgramApplicationSettingsForm } from "@/app/topics/_management/program-application-panel";
+import { ApplicationEntriesTable } from "@/app/topics/_management/application-entries-table";
+import { ApplicationSetupPanel } from "@/app/topics/_management/application-setup-panel";
+import { listApplicationEntries, loadApplicationSetup } from "@/modules/program-application/infrastructure/prisma-application-admin";
 import { ProgramBannerForm } from "@/app/topics/_management/program-banner-form";
 import { listProgramApplications } from "@/modules/program-application/infrastructure/prisma-program-applications";
 import { RubricManager, type RubricDivisionRow, type RubricRow } from "@/app/topics/_management/rubric-manager";
@@ -421,28 +423,39 @@ export async function ProgramManagementWorkspace({
     const judgeCandidates: ProgramJudgeCandidate[] = judgeUsers.map((user) => ({ ...user, role: user.role === "ADMIN" ? "ADMIN" : "PROFESSOR", assigned: judgeIds.has(user.id) }));
     content = <ProgramAdvisorPanel programId={program.id} advisors={advisors} judgeCandidates={judgeCandidates} scoreboard={scoreboard} />;
   } else if (tab === "applications") {
-    const [settings, applications] = await Promise.all([
-      prisma.projectProgram.findUnique({ where: { id: program.id }, select: { applicationFormEnabled: true, applicationFormEndsAt: true, applicationTemplate: { select: { id: true, originalName: true } } } }),
+    const [setup, entries, applications, otherPrograms] = await Promise.all([
+      loadApplicationSetup(prisma, program.id),
+      listApplicationEntries(prisma, program.id, new Date()),
       listProgramApplications(prisma, program.id),
+      prisma.projectProgram.findMany({ where: { id: { not: program.id } }, orderBy: { createdAt: "desc" }, select: { id: true, name: true } }),
     ]);
     const realCount = applications.filter(({ user }) => !user.isTestAccount).length;
+    const submittedCount = entries.filter(({ status, isTestAccount }) => status === "SUBMITTED" && !isTestAccount).length;
     content = <div className="grid gap-3.5">
       <SettingsRow
         id="application-settings"
         title="참가 신청서"
-        description="학생이 한글 파일 한 개를 냅니다. 팀은 생기지 않습니다."
+        description="학생이 화면에서 쓰고, 팀원 각자 동의하고 서명합니다."
         aside={(
           <span className="inline-flex flex-wrap items-center gap-2">
-            <Pill tone={settings?.applicationFormEnabled ? "accent" : "plain"}>{settings?.applicationFormEnabled ? "받는 중" : "꺼짐"}</Pill>
-            {settings?.applicationFormEndsAt ? <Pill tone="plain"><UiDate value={settings.applicationFormEndsAt} mode="dateTime" />{" "}<UiText>{"마감"}</UiText></Pill> : null}
+            <Pill tone={setup?.enabled ? "accent" : "plain"}>{setup?.enabled ? "받는 중" : "꺼짐"}</Pill>
+            {setup?.endsAt ? <Pill tone="plain"><UiDate value={setup.endsAt} mode="dateTime" />{" "}<UiText>{"마감"}</UiText></Pill> : null}
           </span>
         )}
       >
-        <div className={cardClass}><ProgramApplicationSettingsForm programId={program.id} enabled={settings?.applicationFormEnabled ?? false} endsAt={settings?.applicationFormEndsAt ?? null} template={settings?.applicationTemplate ?? null} /></div>
+        {setup ? <div className={cardClass}><ApplicationSetupPanel programId={program.id} enabled={setup.enabled} endsAt={setup.endsAt} mode={setup.mode} teamMin={setup.teamMin} teamMax={setup.teamMax} definition={setup.definition} otherPrograms={otherPrograms} /></div> : null}
       </SettingsRow>
       <WorkCard
+        id="application-entries-title"
+        title="받은 신청서"
+        count={<UiText>{`제출 완료 ${submittedCount}건`}</UiText>}
+        action={entries.length ? <a href={`/api/programs/${encodeURIComponent(program.id)}/application-entries`} className="button-secondary button-compact min-h-8 px-3 font-medium" download><UiText>{"엑셀(CSV) 내려받기"}</UiText></a> : undefined}
+      >
+        <ApplicationEntriesTable rows={entries} />
+      </WorkCard>
+      {applications.length ? <WorkCard
         id="application-list-title"
-        title="제출 서류"
+        title="예전 파일 신청서"
         count={<UiText>{`${realCount}명`}</UiText>}
         action={realCount ? <a href={`/api/programs/${encodeURIComponent(program.id)}/applications`} className="button-secondary button-compact min-h-8 px-3 font-medium" download><UiText>{"전체 내려받기"}</UiText></a> : undefined}
       >
@@ -473,8 +486,8 @@ export async function ProgramManagementWorkspace({
               </tbody>
             </table>
           </div>
-        ) : <div className="px-5 pb-5"><EmptyState title="아직 제출된 서류가 없습니다." /></div>}
-      </WorkCard>
+        ) : null}
+      </WorkCard> : null}
     </div>;
   }
 

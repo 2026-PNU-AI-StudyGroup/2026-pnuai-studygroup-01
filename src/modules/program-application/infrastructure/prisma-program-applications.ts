@@ -42,26 +42,6 @@ export function submitProgramApplication(client: PrismaClient, actor: CurrentAct
   });
 }
 
-export function updateApplicationFormSettings(client: PrismaClient, programId: string, input: {
-  enabled: boolean;
-  endsAt: Date | null;
-  templateFileId?: string;
-  ownerId: string;
-}): Promise<boolean> {
-  return client.$transaction(async (transaction) => {
-    if (input.templateFileId && !await attachFormFile(transaction, input.templateFileId, input.ownerId, programId)) return false;
-    const updated = await transaction.projectProgram.updateMany({
-      where: { id: programId },
-      data: {
-        applicationFormEnabled: input.enabled,
-        applicationFormEndsAt: input.endsAt,
-        ...(input.templateFileId ? { applicationTemplateFileId: input.templateFileId } : {}),
-      },
-    });
-    return updated.count === 1;
-  });
-}
-
 export function listProgramApplications(client: PrismaClient, programId: string) {
   return client.programApplication.findMany({
     where: { programId },
