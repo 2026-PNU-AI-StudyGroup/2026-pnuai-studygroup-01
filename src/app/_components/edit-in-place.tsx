@@ -66,7 +66,7 @@ export function EditInPlace({ label, version, text, badge = false, children }: {
             <CloseIcon className="size-5" />
           </UiButton>
         </header>
-        <div className="grid gap-5 px-5 py-5 sm:px-6">{children}</div>
+        <div className="@container grid gap-5 px-5 py-5 sm:px-6">{children}</div>
         <ConfirmationDialog
           open={askDiscard}
           description="불러온 README 를 아직 저장하지 않았습니다. 닫을까요?"
