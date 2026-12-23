@@ -24,7 +24,7 @@ export async function createRecruitmentPostAction(_state: RecruitmentActionState
   if (!parsed.success) return { status: "error", message: "모집 정보를 확인해 주세요." };
   try { await service().createPost(await actor(), parsed.data); }
   catch (error) { if (error instanceof StudentTeamRecruitmentError) return { status: "error", message: error.message }; throw error; }
-  revalidatePath("/recruitments"); revalidatePath("/teams"); revalidatePath(`/teams/manage/${parsed.data.teamId}`); return { status: "success", message: "모집 글을 등록했습니다." };
+  revalidatePath("/recruitments"); revalidatePath("/teams"); revalidatePath(`/teams/manage/${parsed.data.teamId}`); return { status: "success", message: "모집 공고를 등록했습니다." };
 }
 
 export async function applyRecruitmentAction(_state: RecruitmentActionState, formData: FormData): Promise<RecruitmentActionState> {
@@ -32,7 +32,7 @@ export async function applyRecruitmentAction(_state: RecruitmentActionState, for
   if (!parsed.success) return { status: "error", message: "입력값을 확인해 주세요." };
   try { await service().apply(await actor(), parsed.data); }
   catch (error) { if (error instanceof StudentTeamRecruitmentError) return { status: "error", message: error.message }; throw error; }
-  revalidatePath("/recruitments"); revalidatePath("/recruitments/received"); revalidatePath("/teams"); return { status: "success", message: "모집 글에 지원했습니다." };
+  revalidatePath("/recruitments"); revalidatePath("/recruitments/received"); revalidatePath("/teams"); return { status: "success", message: "모집 공고에 지원했습니다." };
 }
 
 export async function decideRecruitmentAction(_state: RecruitmentActionState, formData: FormData): Promise<RecruitmentActionState> {

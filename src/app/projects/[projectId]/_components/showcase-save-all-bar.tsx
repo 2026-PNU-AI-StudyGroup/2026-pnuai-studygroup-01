@@ -15,7 +15,7 @@ function hasUnsavedShowcase() {
   return Boolean(document.querySelector("form[data-showcase-form]") || pendingShowcaseSave());
 }
 
-// 소개 글, 영상 링크 폼은 각자 저장 버튼을 갖고 있다. "방문자 화면" 전환은 고친 폼의 값과
+// 소개 글, 영상 링크 폼은 각자 저장 버튼을 갖고 있다. "공개 화면" 전환은 고친 폼의 값과
 // 불러와 두고 저장하지 않은 README 를 저장하고 방문자에게 보이는 프로젝트 상세로 보낸다.
 // 사진, 대표 이미지, 자료는 고르는 즉시 올라가므로 여기서 다시 저장할 것이 없다.
 export function ShowcaseSaveAllBar({ teamId, topicId }: { teamId: string; topicId: string }) {
@@ -74,7 +74,7 @@ export function ShowcaseSaveAllBar({ teamId, topicId }: { teamId: string; topicI
       <ConfirmationDialog
         open={leaveHref !== null}
         title="저장하지 않은 내용이 있습니다"
-        description="떠나면 고친 내용이 사라집니다."
+        description="이동하면 수정한 내용이 사라집니다."
         confirmLabel="저장하지 않고 떠나기"
         cancelLabel="머무르기"
         onConfirm={() => { const href = leaveHref; setLeaveHref(null); if (href) router.push(href); }}
@@ -85,7 +85,7 @@ export function ShowcaseSaveAllBar({ teamId, topicId }: { teamId: string; topicI
         active="edit"
         other={(
           <button type="button" className={inactiveSegmentClass} disabled={pending} onClick={saveAll}>
-            <UiText>{pending ? "저장 중" : "방문자 화면"}</UiText>
+            <UiText>{pending ? "저장 중" : "공개 화면"}</UiText>
           </button>
         )}
       />

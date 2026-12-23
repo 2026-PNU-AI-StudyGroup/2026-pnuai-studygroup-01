@@ -36,7 +36,7 @@ export function validateProfileImageUpload(input: {
     throw new InvalidProfileImageError("JPEG, PNG, WebP 이미지만 올릴 수 있습니다.");
   }
   if (!Number.isSafeInteger(input.size) || input.size <= 0 || input.size > PROFILE_IMAGE_MAX_BYTES) {
-    throw new InvalidProfileImageError("사진은 5MiB 이하여야 합니다.");
+    throw new InvalidProfileImageError("사진은 5MB 이하여야 합니다.");
   }
   if (!/^[a-f0-9]{64}$/i.test(input.sha256)) {
     throw new InvalidProfileImageError("파일 무결성 정보를 확인할 수 없습니다.");

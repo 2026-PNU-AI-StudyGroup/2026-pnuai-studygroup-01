@@ -41,10 +41,10 @@ function usePreviewUrls(rows: Row[]): Map<string, string> {
   return urls;
 }
 
-/** "사진 3장, 자료 1개 올리기" 처럼 무엇을 올리는지 단추에 적는다. */
+/** "사진 3장, 자료 1개 업로드" 처럼 무엇을 올리는지 단추에 적는다. */
 export function uploadButtonLabel(photoCount: number, documentCount: number): string {
   const parts = [photoCount ? `사진 ${photoCount}장` : null, documentCount ? `자료 ${documentCount}개` : null].filter(Boolean);
-  return `${parts.join(", ")} 올리기`;
+  return `${parts.join(", ")} 업로드`;
 }
 
 /**
@@ -154,14 +154,14 @@ export function BulkArtifactUpload({ teamId, hasThumbnail }: { teamId: string; h
 
   const pickFiles = (
     <button type="button" className="button-secondary button-compact min-h-8 px-3 font-medium" disabled={uploading} onClick={() => inputRef.current?.click()}>
-      <UiText>{rows.length ? "더 추가" : "파일 고르기"}</UiText>
+      <UiText>{rows.length ? "더 추가" : "파일 선택"}</UiText>
     </button>
   );
 
   return (
     <FormSection
       id={titleId}
-      title={<UiText>{"한 번에 올리기"}</UiText>}
+      title={<UiText>{"일괄 업로드"}</UiText>}
       description={<UiText>{"사진은 갤러리, 문서는 자료로 들어갑니다"}</UiText>}
       bodyClassName="space-y-4 px-5 py-4"
     >
@@ -181,7 +181,7 @@ export function BulkArtifactUpload({ teamId, hasThumbnail }: { teamId: string; h
           multiple
           className="sr-only"
           tabIndex={-1}
-          aria-label="올릴 파일 고르기"
+          aria-label="업로드할 파일 선택"
           onChange={(event) => { const files = Array.from(event.target.files ?? []); event.target.value = ""; addFiles(files); }}
         />
       </div>
@@ -211,7 +211,7 @@ export function BulkArtifactUpload({ teamId, hasThumbnail }: { teamId: string; h
                     {isThumbnail ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[var(--primary)] px-2 py-0.5 text-[0.6875rem] font-bold text-white"><UiText>{"대표"}</UiText></span> : null}
                     <UiButton
                       type="button"
-                      aria-label={`${row.title} 빼기`}
+                      aria-label={`${row.title} 제외`}
                       className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-[var(--ink)]/70 text-sm text-white hover:bg-[var(--danger)] disabled:opacity-50"
                       disabled={uploading}
                       onClick={() => removeRow(row.key)}
@@ -251,7 +251,7 @@ export function BulkArtifactUpload({ teamId, hasThumbnail }: { teamId: string; h
                     className="h-8 min-h-8 min-w-0 flex-1 py-0 text-[0.8125rem]"
                   />
                   <button type="button" className="button-quiet button-compact min-h-8 px-3 font-medium" disabled={uploading} onClick={() => removeRow(row.key)}>
-                    <UiText>{"빼기"}</UiText>
+                    <UiText>{"제외"}</UiText>
                   </button>
                 </div>
                 {row.error ? <p className="text-xs text-[var(--danger)]"><UiText>{row.error}</UiText></p> : null}
@@ -264,13 +264,13 @@ export function BulkArtifactUpload({ teamId, hasThumbnail }: { teamId: string; h
       {rows.length ? (
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" className="button-primary button-compact min-h-8 px-3 font-medium" disabled={uploading} onClick={uploadAll}>
-            <UiText>{allFailed ? "다시 올리기" : uploadButtonLabel(photos.length, documents.length)}</UiText>
+            <UiText>{allFailed ? "다시 업로드" : uploadButtonLabel(photos.length, documents.length)}</UiText>
           </button>
           {uploading ? (
             <>
-              <span role="status" aria-live="polite" className="text-[0.8125rem] tabular-nums text-[var(--muted)]"><UiText>{`${progress.done}/${progress.total} 올리는 중`}</UiText></span>
+              <span role="status" aria-live="polite" className="text-[0.8125rem] tabular-nums text-[var(--muted)]"><UiText>{`${progress.done}/${progress.total} 업로드 중`}</UiText></span>
               <button type="button" className="button-quiet button-compact min-h-8 px-3 font-medium" onClick={() => controllerRef.current?.abort()}>
-                <UiText>{"멈추기"}</UiText>
+                <UiText>{"업로드 중지"}</UiText>
               </button>
             </>
           ) : null}

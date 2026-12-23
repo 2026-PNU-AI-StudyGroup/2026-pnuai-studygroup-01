@@ -30,7 +30,7 @@ vi.mock("@/app/projects/[projectId]/_components/first-upload-gate", () => ({
   FirstUploadGate: ({ show, allowSkip, children }: { show: boolean; allowSkip: boolean; children: React.ReactNode }) => (show ? <p>{allowSkip ? "시작 단계, 탈출구 있음" : "시작 단계, repository 필수"}</p> : <>{children}</>),
 }));
 vi.mock("@/app/projects/[projectId]/_components/bulk-artifact-upload", () => ({
-  BulkArtifactUpload: () => <section aria-label="한 번에 올리기" />,
+  BulkArtifactUpload: () => <section aria-label="일괄 업로드" />,
 }));
 vi.mock("@/app/_components/showcase-manager", () => ({
   ShowcaseManager: () => null,
@@ -197,7 +197,7 @@ describe("TeamArtifactsPage", () => {
     expect(screen.queryByRole("button", { name: "결과물 등록" })).not.toBeInTheDocument();
     // 시작 단계에는 빈 칸 안내와 전체 저장이 없다.
     expect(screen.queryByRole("button", { name: "전체 저장" })).not.toBeInTheDocument();
-    expect(screen.queryByText("방문자 화면")).not.toBeInTheDocument();
+    expect(screen.queryByText("공개 화면")).not.toBeInTheDocument();
   });
 
   it("GitHub repository 필수 프로그램은 시작 단계에 탈출구가 없다", async () => {

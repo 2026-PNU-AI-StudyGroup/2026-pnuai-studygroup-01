@@ -165,7 +165,7 @@ export function TopicApplicationEditor({ topicId, topicTitle, applicationMode, a
 
             <section aria-labelledby={`${titleId}-questions`} className="grid gap-5 border-t border-[var(--line)] pt-7">
               <div>
-                <h3 id={`${titleId}-questions`} className="text-lg font-bold"><UiText>{"지원 질문"}</UiText></h3>
+                <h3 id={`${titleId}-questions`} className="text-lg font-bold"><UiText>{"지원서 질문"}</UiText></h3>
                 <p className="mt-1 text-sm text-[var(--muted)]"><UiText>{"프로젝트 지원에 필요한 질문에 맞춰 작성해 주세요."}</UiText></p>
               </div>
               {applicationQuestions.map((question) => <ApplicationAnswerField key={question.id} question={question} />)}

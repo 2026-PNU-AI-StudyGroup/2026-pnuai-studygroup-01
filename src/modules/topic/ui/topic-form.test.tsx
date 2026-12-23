@@ -65,7 +65,7 @@ describe("TopicForm", () => {
     expect(screen.queryByRole("option", { name: /1인 팀/ })).not.toBeInTheDocument();
     expect(screen.getByRole("option", { name: /새 팀 만들기/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("option", { name: /코드웨이브/ }));
-    fireEvent.click(screen.getByRole("combobox", { name: "프로젝트 대표" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "팀장" }));
     fireEvent.click(screen.getByRole("option", { name: "김학생" }));
     fireEvent.click(screen.getByRole("button", { name: "다음" }));
 

@@ -62,7 +62,7 @@ export function PersonalProjectForm({ action, previewGithubReadme, program }: {
           <CustomSelect id="personal-division" name="divisionId" ariaLabel="분과" required value={divisionId} onValueChange={setDivisionId} placeholder="분과를 선택하세요" options={program.divisions.map((division) => ({ value: division.id, label: division.name }))} />
         </FormField>
       ) : null}
-      <FormField id="personal-github" label="GitHub repository 주소" optional description="README 로 제목, 설명, 대표 이미지를 채웁니다.">
+      <FormField id="personal-github" label="GitHub 저장소 주소" optional description="README 로 제목, 설명, 대표 이미지를 채웁니다.">
         <div className="flex gap-2">
           <TextInput id="personal-github" name="repoUrl" type="url" inputMode="url" placeholder="https://github.com/아이디/repository" value={repoUrl} onChange={(event) => setRepoUrl(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); loadReadme(); } }} />
           <button type="button" className="button-secondary shrink-0" onClick={loadReadme} disabled={readmePending || !repoUrl.trim()}>
@@ -79,7 +79,7 @@ export function PersonalProjectForm({ action, previewGithubReadme, program }: {
       </FormField>
       {state.status === "error" ? <p role="alert" className="text-sm text-[var(--danger)]"><UiText>{state.message}</UiText></p> : null}
       <div className="flex justify-end">
-        <button type="submit" className="button-primary" disabled={pending}><UiText>{pending ? "올리는 중" : "프로젝트 올리기"}</UiText></button>
+        <button type="submit" className="button-primary" disabled={pending}><UiText>{pending ? "등록 중" : "프로젝트 등록"}</UiText></button>
       </div>
     </form>
   );

@@ -56,7 +56,7 @@ export default async function AccountPage() {
   const emailOn = emailPreference ? Object.values(emailPreference).filter(Boolean).length : 0;
   const finding = (
     <span className="inline-flex flex-wrap items-center gap-2">
-      {emptyContacts ? <Pill tone="warning">{`빈 연락처 ${emptyContacts}칸`}</Pill> : null}
+      {emptyContacts ? <Pill tone="warning">{`미입력 연락처 ${emptyContacts}개`}</Pill> : null}
       <Pill tone="plain">{`이메일 알림 ${emailOn}/4`}</Pill>
     </span>
   );

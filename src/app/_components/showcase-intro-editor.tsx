@@ -21,7 +21,7 @@ export function ShowcaseIntroEditor({ teamId, intro = "", canManage }: {
   const [draft, setDraft] = useState(intro);
   const [preview, setPreview] = useState(false);
   // README 다시 불러오기처럼 다른 곳에서 소개 글이 저장되면 칸도 그 글로 바꾼다.
-  // 예전 글이 남아 있으면 "방문자 화면" 단추가 방금 저장한 글을 덮어쓴다.
+  // 예전 글이 남아 있으면 "공개 화면" 단추가 방금 저장한 글을 덮어쓴다.
   const [savedIntro, setSavedIntro] = useState(intro);
   if (intro !== savedIntro) {
     setSavedIntro(intro);

@@ -26,7 +26,7 @@ export function ManagedProjectSummary({ topic, description }: {
   const requirementRows: Array<[string, string]> = [
     ["필수 기술", topic.requiredSkills.join(", ") || "없음"],
     ["우대 기술", topic.preferredSkills.join(", ") || "없음"],
-    ["예상 역할", topic.roleExpectations.trim() || "없음"],
+    ["희망 역할", topic.roleExpectations.trim() || "없음"],
     ["활동 조건", topic.availabilityRequirement.trim() || "없음"],
   ];
 

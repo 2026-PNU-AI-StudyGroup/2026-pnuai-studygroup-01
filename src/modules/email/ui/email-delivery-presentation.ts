@@ -24,7 +24,7 @@ export const emailDeliveryKindLabel: Record<EmailDeliveryKind, string> = {
   ACCOUNT_STATUS: "계정 상태",
   PROFESSOR_ACCESS: "교수 권한",
   REPORT_ACTIVITY: "보고서 활동",
-  DISCUSSION: "프로젝트 토론",
+  DISCUSSION: "팀 대화",
 };
 
 export function maskEmailAddress(email: string) {

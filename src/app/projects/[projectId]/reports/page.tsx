@@ -35,7 +35,7 @@ const stateView = {
 /** 학생이 지금 챙길 보고서 한 건을 문장으로. 수정 요청이 먼저, 그다음 가장 가까운 마감. */
 function focusSentence({ kind, report }: StudentReportFocus, requiredCount: number, now: Date): string {
   const due = `${monthDay.format(report.dueAt)}(${daysLabel(daysUntil(report.dueAt, now))})`;
-  if (kind === "REVISION") return `${report.title} 수정 요청을 받았습니다. ${due}까지 수정본을 내 주세요.`;
+  if (kind === "REVISION") return `${report.title} 수정 요청을 받았습니다. ${due}까지 수정본을 제출해 주세요.`;
   if (kind === "SUBMIT") return `${report.title} ${due} 마감`;
   if (kind === "REVISION_BLOCKED") return `${report.title} 수정 요청이 남아 있지만 제출 기한이 지났습니다.`;
   if (kind === "SUBMIT_BLOCKED") return `${report.title} 제출 기한이 지났습니다.`;

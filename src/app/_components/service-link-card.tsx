@@ -13,7 +13,7 @@ const initialState: ReportActionState = { status: "idle", message: "" };
 export function ServiceLinkCard({ teamId, serviceUrl, canManage }: { teamId: string; serviceUrl: string | null; canManage: boolean }) {
   const titleId = useId();
   const [state, action, pending] = useActionState(setServiceUrlAction, initialState);
-  // 고쳤을 때만 "방문자 화면" 전체 저장이 함께 저장한다.
+  // 고쳤을 때만 "공개 화면" 전체 저장이 함께 저장한다.
   const [edited, setEdited] = useState(false);
 
   return (

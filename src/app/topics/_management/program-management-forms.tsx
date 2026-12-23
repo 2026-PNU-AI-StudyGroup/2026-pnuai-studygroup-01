@@ -169,7 +169,7 @@ function RequireGithubForm({ programId, enabled }: { programId: string; enabled:
         <ChoiceCard variant="inline" name="requireGithub" value="false" checked={!value} onChange={() => setValue(false)} required label="repository 없이도 올리기 허용 (기본)" />
         <ChoiceCard variant="inline" name="requireGithub" value="true" checked={value} onChange={() => setValue(true)} required label="GitHub repository 필수 (수업용)" />
       </fieldset>
-      <p className="text-sm text-[var(--muted)]"><UiText>{"필수면 'repository가 없어요'를 숨깁니다."}</UiText></p>
+      <p className="text-sm text-[var(--muted)]"><UiText>{"필수면 'GitHub 저장소 없음'을 숨깁니다."}</UiText></p>
     </div>
     <ActionBar state={state} pending={pending} label="repository 설정 저장" />
   </form>;

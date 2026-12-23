@@ -23,7 +23,7 @@ export type ProgramCreateRubricDraft = {
 export type ProgramCreateReportDraft = { id: string; title: string; dueAt: string; required: boolean };
 
 const audienceOptions = [
-  { value: "STAFF_ONLY", label: "관계자 전용", description: "관리자와 담당 교수·조교만 확인" },
+  { value: "STAFF_ONLY", label: "교수·관리자 전용", description: "관리자와 담당 교수·조교만 확인" },
   { value: "TEAM_MEMBERS", label: "팀원 공개", description: "채점 마감 후 팀원에게 공개" },
 ];
 
@@ -112,7 +112,7 @@ export function ProgramCreateRubricBuilder({ divisionNames, rubrics, onChange }:
       {rubrics.length ? <ol className={styles.definitionList}>{rubrics.map((rubric, index) => {
         const total = rubric.criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0);
         const scopeLabel = rubric.divisionName ?? "공통 채점표";
-        const audienceLabel = audienceOptions.find((option) => option.value === rubric.audience)?.label ?? "관계자 전용";
+        const audienceLabel = audienceOptions.find((option) => option.value === rubric.audience)?.label ?? "교수·관리자 전용";
         return <li key={rubric.id} className={styles.definitionItem}>
           <div className={styles.itemSummary}>
             <div className={styles.itemMeta}><strong><UiText>{rubric.title}</UiText></strong><span><UiText>{`${scopeLabel} · ${dateLabel(rubric.gradingDueAt)} · ${audienceLabel} · 항목 ${rubric.criteria.length}개 / ${total}점`}</UiText></span></div>

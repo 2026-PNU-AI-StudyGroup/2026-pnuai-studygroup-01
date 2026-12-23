@@ -280,7 +280,7 @@ export async function setServiceUrlAction(
     revalidatePath("/projects", "layout");
     revalidatePath("/topics", "layout");
     revalidatePath("/advisor", "layout");
-    return { status: "success", message: parsed.data.serviceUrl.trim() ? "서비스 링크를 저장했습니다." : "서비스 링크를 지웠습니다." };
+    return { status: "success", message: parsed.data.serviceUrl.trim() ? "서비스 링크를 저장했습니다." : "서비스 링크를 삭제했습니다." };
   } catch (error) {
     const expected = message(error);
     if (expected) return { status: "error", message: expected };

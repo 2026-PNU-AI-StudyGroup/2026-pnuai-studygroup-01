@@ -14,7 +14,7 @@ describe("ShowcaseIntroEditor", () => {
     expect(screen.getByRole("textbox")).toHaveValue("README 소개");
   });
 
-  it("글을 고쳤을 때만 방문자 화면 전환이 저장할 폼으로 표시한다", () => {
+  it("글을 고쳤을 때만 공개 화면 전환이 저장할 폼으로 표시한다", () => {
     const { container } = render(<ShowcaseIntroEditor teamId={teamId} intro="처음 글" canManage />);
     expect(container.querySelector("form[data-showcase-form]")).toBeNull();
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "고친 글" } });

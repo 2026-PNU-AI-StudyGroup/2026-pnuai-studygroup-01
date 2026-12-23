@@ -183,7 +183,7 @@ export default async function TeamTasksPage({ params }: { params: Promise<{ proj
 
           {showLoad ? (
             <section aria-labelledby="task-load-title" className={cardClass}>
-              <CardHead id="task-load-title" title={<UiText>{"담당별 남은 할 일"}</UiText>} />
+              <CardHead id="task-load-title" title={<UiText>{"담당자별 남은 할 일"}</UiText>} />
               <ul className="pb-1.5 text-[0.8125rem]">
                 {[...load.values()].map((person) => (
                   <li key={person.id} className="flex min-h-11 items-center gap-2.5 border-t border-[var(--line)] px-5 py-1.5">

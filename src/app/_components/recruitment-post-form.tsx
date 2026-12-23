@@ -104,7 +104,7 @@ export function RecruitmentPostForm({
         <FormField id="recruitment-skills" label="필요한 기술" description="항목을 입력하고 Enter를 누르세요.">
           <TagInput id="recruitment-skills" name="requiredSkills" ariaLabel="필요한 기술" value={requiredSkills} onValuesChange={setRequiredSkills} required placeholder="TypeScript, Python" />
         </FormField>
-        <FormField id="recruitment-role" label="맡을 역할">
+        <FormField id="recruitment-role" label="모집 역할">
           <UiInput id="recruitment-role" name="roleNeeded" value={roleNeeded} onChange={(e) => setRoleNeeded(e.target.value)} maxLength={500} required className="form-control" placeholder="예: 백엔드 API 설계와 구현" />
         </FormField>
         <FormField id="recruitment-capacity" label="팀 정원" description="현재 인원을 포함한 총원입니다.">

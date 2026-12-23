@@ -49,7 +49,7 @@ export function planBulkUpload(files: readonly File[], startKey = 0, photoStart 
     const isImage = IMAGE_TYPES.has(file.type);
     const isDocument = !isImage && (BULK_DOCUMENT_EXTENSIONS as readonly string[]).includes(extension(file.name));
     if (!isImage && !isDocument) {
-      rejected.push({ name: file.name, reason: "올릴 수 없는 형식입니다." });
+      rejected.push({ name: file.name, reason: "업로드할 수 없는 파일 형식입니다." });
       return;
     }
     if (isDocument && file.size > ARTIFACT_MAX_BYTES) {

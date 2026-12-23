@@ -133,7 +133,7 @@ describe("TeamWorkspaceLayout", () => {
     render(await TeamWorkspaceLayout({ children: <p>프로젝트 본문</p>, params: Promise.resolve({ projectId: "topic-1" }) }));
 
     expect(screen.queryByRole("button", { name: "프로젝트 정보 수정" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "방문자 화면 보기" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "공개 화면 보기" })).not.toBeInTheDocument();
     expect(screen.queryByText("보고서 제출 1/2")).not.toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "프로젝트 팀원" })).not.toBeInTheDocument();
     expect(screen.queryByText("모두의 길")).not.toBeInTheDocument();

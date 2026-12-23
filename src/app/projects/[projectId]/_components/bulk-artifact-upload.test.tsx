@@ -26,7 +26,7 @@ const ok = { status: "success" as const, message: "" };
 const file = (name: string, type: string) => new File(["x"], name, { type });
 
 function pick(files: File[]) {
-  const input = screen.getByLabelText("올릴 파일 고르기") as HTMLInputElement;
+  const input = screen.getByLabelText("업로드할 파일 선택") as HTMLInputElement;
   fireEvent.change(input, { target: { files } });
 }
 
@@ -45,11 +45,11 @@ describe("BulkArtifactUpload", () => {
     pick([file("화면.png", "image/png"), file("발표.pdf", "application/pdf")]);
 
     // 사진은 카드(빼기 단추로 찾는다), 문서는 제목을 고칠 수 있는 줄이다.
-    expect(screen.getByRole("button", { name: "화면 빼기" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "화면 제외" })).toBeInTheDocument();
     expect(screen.getByDisplayValue("발표")).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "대표 이미지" })).toBeChecked();
 
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "사진 1장, 자료 1개 올리기" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "사진 1장, 자료 1개 업로드" })); });
 
     await waitFor(() => expect(refresh).toHaveBeenCalled());
     expect(registerShowcaseImageAction).toHaveBeenCalledTimes(1);
@@ -64,7 +64,7 @@ describe("BulkArtifactUpload", () => {
     render(<BulkArtifactUpload teamId="team-1" hasThumbnail />);
     pick([file("화면.png", "image/png")]);
     expect(screen.getByRole("checkbox", { name: "대표 이미지" })).not.toBeChecked();
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "사진 1장 올리기" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "사진 1장 업로드" })); });
     await waitFor(() => expect(registerShowcaseImageAction).toHaveBeenCalled());
     expect(setTeamThumbnailAction).not.toHaveBeenCalled();
   });
@@ -75,25 +75,25 @@ describe("BulkArtifactUpload", () => {
       .mockResolvedValue(ok);
     render(<BulkArtifactUpload teamId="team-1" hasThumbnail />);
     pick([file("실패.png", "image/png"), file("성공.png", "image/png")]);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "사진 2장 올리기" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "사진 2장 업로드" })); });
 
     await waitFor(() => expect(registerShowcaseImageAction).toHaveBeenCalledTimes(2));
-    expect(screen.getByRole("button", { name: "실패 빼기" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "성공 빼기" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "실패 제외" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "성공 제외" })).not.toBeInTheDocument();
     expect(screen.getByText("이미지 정보를 확인해 주세요.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "다시 올리기" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "다시 업로드" })).toBeInTheDocument();
   });
 
   it("올릴 수 없는 형식은 목록에 넣지 않고 알린다", () => {
     render(<BulkArtifactUpload teamId="team-1" hasThumbnail />);
     pick([file("메모.hwp", "")]);
-    expect(screen.getByText("메모.hwp: 올릴 수 없는 형식입니다.")).toBeInTheDocument();
+    expect(screen.getByText("메모.hwp: 업로드할 수 없는 파일 형식입니다.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /올리기$/ })).not.toBeInTheDocument();
   });
 
   it("올리기 단추에 사진과 자료 수를 적는다", () => {
-    expect(uploadButtonLabel(3, 1)).toBe("사진 3장, 자료 1개 올리기");
-    expect(uploadButtonLabel(0, 2)).toBe("자료 2개 올리기");
+    expect(uploadButtonLabel(3, 1)).toBe("사진 3장, 자료 1개 업로드");
+    expect(uploadButtonLabel(0, 2)).toBe("자료 2개 업로드");
   });
 
   it("대표 이미지는 한 장만 체크된다", () => {

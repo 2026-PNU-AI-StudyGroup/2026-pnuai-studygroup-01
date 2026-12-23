@@ -44,7 +44,7 @@ function RecruitmentRow({ post, actorId, contactOptions, now }: {
         <TranslatedText text={post.content} className="mt-1.5 line-clamp-2 text-[0.8125rem] leading-5 text-[var(--muted)]" />
       </div>
       <div className="min-w-0 text-[0.8125rem] leading-5">
-        <span className={cellLabel}><UiText>{"맡을 역할"}</UiText></span>
+        <span className={cellLabel}><UiText>{"모집 역할"}</UiText></span>
         <p className="break-words text-[var(--ink)]"><UiText>{post.roleNeeded}</UiText></p>
         <p className="break-words text-xs leading-[1.125rem] text-[var(--muted)]"><UiText>{post.requiredSkills.join(", ")}</UiText></p>
       </div>
@@ -105,7 +105,7 @@ export function RecruitmentPostList({
         <>
           <div aria-hidden="true" className={`hidden h-9 items-center gap-x-5 px-5 text-xs text-[var(--muted)] @min-[48rem]:grid ${rowGrid}`}>
             <span><UiText>{"공고"}</UiText></span>
-            <span><UiText>{"맡을 역할"}</UiText></span>
+            <span><UiText>{"모집 역할"}</UiText></span>
             <span><UiText>{"활동 가능 시간"}</UiText></span>
             <span className="text-right"><UiText>{"인원"}</UiText></span>
             <span className="text-right"><UiText>{"마감"}</UiText></span>

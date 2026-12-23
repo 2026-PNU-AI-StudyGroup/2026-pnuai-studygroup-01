@@ -15,7 +15,7 @@ const options: Array<{ name: keyof EmailPreference; title: string; description: 
   { name: "reportActivityEnabled", title: "보고서 제출, 검토", description: "제출되거나 검토될 때" },
   { name: "discussionEnabled", title: "프로젝트 토론 활동", description: "새 글이 올라올 때" },
   { name: "programActivityEnabled", title: "프로그램 운영 알림", description: "담당 프로그램의 등록 검토 요청" },
-  { name: "deadlineEnabled", title: "마감 알림", description: "수행 기간, 할 일, 보고서 마감 전. 팀마다 따로 옵니다." },
+  { name: "deadlineEnabled", title: "마감 알림", description: "수행 기간·할 일·보고서 마감 전 발송 · 팀별 발송" },
 ];
 
 export function EmailPreferenceForm({ preference }: { preference: EmailPreference | null }) {

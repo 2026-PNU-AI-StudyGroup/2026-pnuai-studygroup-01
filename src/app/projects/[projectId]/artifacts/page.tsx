@@ -89,7 +89,7 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
   const finding = canRegisterArtifact
     ? (
       <span className="inline-flex flex-wrap items-center gap-2">
-        <b className="font-semibold"><UiText>{"방문자 화면"}</UiText></b>
+        <b className="font-semibold"><UiText>{"공개 화면"}</UiText></b>
         {missing.length
           ? missing.map((item) => <Pill key={item} tone="warning">{item}</Pill>)
           : <Pill tone="success">{"모두 채움"}</Pill>}

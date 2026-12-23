@@ -41,7 +41,7 @@ describe("ProgramCreateRubricBuilder", () => {
     render(<ProgramCreateRubricBuilder divisionNames={["창업 트랙"]} rubrics={[rubric]} onChange={onChange} />);
 
     expect(screen.queryByRole("dialog", { name: "채점표 세부 설정" })).not.toBeInTheDocument();
-    expect(screen.getByText("공통 채점표 · 2026. 08. 20. 18:00 · 관계자 전용 · 항목 1개 / 10점")).toBeInTheDocument();
+    expect(screen.getByText("공통 채점표 · 2026. 08. 20. 18:00 · 교수·관리자 전용 · 항목 1개 / 10점")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "세부 설정" }));
     const dialog = screen.getByRole("dialog", { name: "채점표 세부 설정" });

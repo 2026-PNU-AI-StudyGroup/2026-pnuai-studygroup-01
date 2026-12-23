@@ -82,7 +82,7 @@ export async function removeStudentTeamMemberAction(_state: StudentTeamActionSta
   const parsed = z.object({ teamId: z.string().uuid(), studentId: z.string().min(1) }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "팀원을 확인해 주세요." };
   const { actor, service } = await serviceAndActor();
-  return run(async () => { await service.removeMember(actor, parsed.data.teamId, parsed.data.studentId); }, "팀원을 내보냈습니다.");
+  return run(async () => { await service.removeMember(actor, parsed.data.teamId, parsed.data.studentId); }, "팀원을 제외했습니다.");
 }
 
 export async function leaveStudentTeamAction(_state: StudentTeamActionState, formData: FormData): Promise<StudentTeamActionState> {
