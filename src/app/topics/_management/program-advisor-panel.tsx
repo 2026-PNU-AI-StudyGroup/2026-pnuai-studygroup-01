@@ -57,7 +57,7 @@ export function ProgramAdvisorPanel({ programId, advisors, judgeCandidates, scor
       </section>
       {revoked.length > 0 ? (
         <section aria-labelledby="advisor-revoked-title" className={cardClass}>
-          <CardHead id="advisor-revoked-title" title={<UiText>{"초대 회수한 외부 심사위원"}</UiText>} count={<>{revoked.length}<UiText>{"명"}</UiText></>} />
+          <CardHead id="advisor-revoked-title" title={<UiText>{"초대 취소한 외부 심사위원"}</UiText>} count={<>{revoked.length}<UiText>{"명"}</UiText></>} />
           <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"다시 초대하면 새 링크가 발급됩니다."}</UiText></p>
           <ul>
             {revoked.map((advisor) => <RevokedAdvisorRow key={advisor.userId} programId={programId} advisor={advisor} />)}
@@ -209,7 +209,7 @@ function RevokedAdvisorRow({ programId, advisor }: { programId: string; advisor:
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-[var(--ink)]">
             {advisor.name}
-            <Pill>{"초대 회수됨"}</Pill>
+            <Pill>{"초대 취소됨"}</Pill>
           </p>
           <p className="mt-0.5 text-xs text-[var(--muted)]">{advisor.email}</p>
         </div>
