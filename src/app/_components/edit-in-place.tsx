@@ -27,21 +27,38 @@ export function EditInPlace({ label, version, text, badge = false, children }: {
   const titleId = useId();
   const firstVersion = useRef(version);
 
+  // 창 안에서 글을 고쳤는지. 저장을 누르거나 저장이 끝나 새 내용이 오면 지운다.
+  const dirty = useRef(false);
   useEffect(() => {
     if (firstVersion.current === version) return;
     firstVersion.current = version;
+    dirty.current = false;
     dialogRef.current?.close();
   }, [version]);
 
-  const [askDiscard, setAskDiscard] = useState(false);
+  const [askDiscard, setAskDiscard] = useState<"readme" | "edit" | null>(null);
+  // 버리고 닫으면 창 안 부품을 새로 그려, 다시 열었을 때 고치던 글이 남지 않게 한다.
+  const [resetKey, setResetKey] = useState(0);
   const open = () => dialogRef.current?.showModal();
-  // 불러온 README 를 저장하지 않고 닫으면 미리 본 내용이 사라진다. 한 번 묻는다.
+  // 저장하지 않은 내용(고친 글, 불러온 README)이 있으면 닫기 전에 한 번 묻는다.
   const canClose = () => {
-    if (!pendingShowcaseSave()) return true;
-    setAskDiscard(true);
-    return false;
+    if (pendingShowcaseSave()) { setAskDiscard("readme"); return false; }
+    if (dirty.current) { setAskDiscard("edit"); return false; }
+    return true;
   };
   const close = () => { if (canClose()) dialogRef.current?.close(); };
+  const discard = () => {
+    setAskDiscard(null);
+    setPendingShowcaseSave(null);
+    dirty.current = false;
+    setResetKey((key) => key + 1);
+    dialogRef.current?.close();
+  };
+  const markDirty = (event: React.FormEvent) => {
+    const target = event.target;
+    // 파일 고르기는 고르자마자 올라가 저장된다. 글을 쓰는 칸만 센다.
+    if (target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type !== "file" && target.type !== "hidden")) dirty.current = true;
+  };
 
   return (
     <>
@@ -66,13 +83,21 @@ export function EditInPlace({ label, version, text, badge = false, children }: {
             <CloseIcon className="size-5" />
           </UiButton>
         </header>
-        <div className="@container grid min-w-0 gap-5 px-5 py-5 sm:px-6 [&>*]:min-w-0">{children}</div>
+        <div
+          key={resetKey}
+          className="@container grid min-w-0 gap-5 px-5 py-5 sm:px-6 [&>*]:min-w-0"
+          onInput={markDirty}
+          onChange={markDirty}
+          onSubmit={() => { dirty.current = false; }}
+        >
+          {children}
+        </div>
         <ConfirmationDialog
-          open={askDiscard}
-          description="불러온 README 를 아직 저장하지 않았습니다. 닫을까요?"
+          open={askDiscard !== null}
+          description={askDiscard === "readme" ? "불러온 README 를 아직 저장하지 않았습니다. 닫을까요?" : "저장하지 않은 내용이 있습니다. 닫을까요?"}
           confirmLabel="닫기"
-          onConfirm={() => { setAskDiscard(false); setPendingShowcaseSave(null); dialogRef.current?.close(); }}
-          onCancel={() => setAskDiscard(false)}
+          onConfirm={discard}
+          onCancel={() => setAskDiscard(null)}
         />
       </dialog>
     </>

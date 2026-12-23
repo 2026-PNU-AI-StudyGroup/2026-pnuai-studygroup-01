@@ -48,4 +48,34 @@ describe("EditInPlace", () => {
     expect(editor).not.toHaveAttribute("open");
     expect(pendingShowcaseSave()).toBeNull();
   });
+
+  it("고친 내용이 있으면 닫기 전에 묻고, 버리면 처음 내용으로 돌아간다", () => {
+    render(<EditInPlace label="소개 글 고치기" version="a"><form><textarea aria-label="소개" defaultValue="원래 글" /></form></EditInPlace>);
+    fireEvent.click(screen.getByRole("button", { name: "소개 글 고치기" }));
+    const editor = screen.getAllByRole("dialog")[0];
+    fireEvent.input(screen.getByLabelText("소개"), { target: { value: "고친 글" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "소개 글 고치기 닫기" }));
+    expect(editor).toHaveAttribute("open");
+    expect(screen.getByText("저장하지 않은 내용이 있습니다. 닫을까요?")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+    expect(editor).not.toHaveAttribute("open");
+
+    fireEvent.click(screen.getByRole("button", { name: "소개 글 고치기" }));
+    expect(screen.getByLabelText("소개")).toHaveValue("원래 글");
+  });
+
+  it("저장을 누른 뒤에는 묻지 않고, 아무것도 안 고쳤으면 바로 닫힌다", () => {
+    render(<EditInPlace label="소개 글 고치기" version="a"><form onSubmit={(event) => event.preventDefault()}><textarea aria-label="소개" defaultValue="원래 글" /><button type="submit">저장</button></form></EditInPlace>);
+    fireEvent.click(screen.getByRole("button", { name: "소개 글 고치기" }));
+    const editor = screen.getAllByRole("dialog")[0];
+    fireEvent.click(screen.getByRole("button", { name: "소개 글 고치기 닫기" }));
+    expect(editor).not.toHaveAttribute("open");
+
+    fireEvent.click(screen.getByRole("button", { name: "소개 글 고치기" }));
+    fireEvent.input(screen.getByLabelText("소개"), { target: { value: "고친 글" } });
+    fireEvent.click(screen.getByRole("button", { name: "저장" }));
+    fireEvent.click(screen.getByRole("button", { name: "소개 글 고치기 닫기" }));
+    expect(editor).not.toHaveAttribute("open");
+  });
 });
