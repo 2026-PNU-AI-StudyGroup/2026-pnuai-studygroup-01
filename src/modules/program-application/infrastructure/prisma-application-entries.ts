@@ -9,6 +9,7 @@ import {
   parseApplicationDefinition,
   pruneAnswers,
   validateAnswers,
+  withProgramName,
   type Answers,
   type ApplicationDefinition,
 } from "@/modules/program-application/domain/application-definition";
@@ -445,7 +446,8 @@ export async function loadEntryView(client: PrismaClient, viewer: { userId: stri
     status: entry.status,
     leaderId: entry.leaderId,
     programName: snapshot?.programName ?? entry.program.name,
-    definition,
+    // 화면에는 {프로그램명} 을 이름으로 바꿔 보여 준다. 지문은 원문으로 계산한다(아래).
+    definition: withProgramName(definition, snapshot?.programName ?? entry.program.name),
     snapshot,
     fingerprint: viewFingerprint({ definition: signDefinition, teamAnswers: parseAnswers(entry.teamAnswers), snapshotSignedAt: isLeaderViewer ? null : snapshot?.signedAt ?? null }),
     teamAnswers: visible.teamAnswers,
@@ -477,7 +479,7 @@ export async function loadMyApplication(client: PrismaClient, actor: CurrentActo
       mode: program.applicationMode,
       teamMin: program.applicationTeamMin,
       teamMax: program.applicationTeamMax,
-      definition: programDefinition(program),
+      definition: withProgramName(programDefinition(program), program.name),
     },
     entry: membership ? await loadEntryView(client, { userId: actor.id, isAdmin: false }, membership.entryId) : null,
     invitations: invitations.map(({ entryId, entry }) => ({ entryId, leaderName: entry.leader.name })),

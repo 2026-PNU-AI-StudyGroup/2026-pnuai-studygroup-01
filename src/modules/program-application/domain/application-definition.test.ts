@@ -10,6 +10,7 @@ import {
   renderProgramName,
   validateAnswers,
   validateDefinition,
+  withProgramName,
   type ApplicationField,
 } from "@/modules/program-application/domain/application-definition";
 
@@ -136,5 +137,20 @@ describe("구글 폼 블록", () => {
   it("섹션별 저장은 그 섹션 질문만 덮어쓴다", () => {
     expect(mergeAnswers({ a: "1", b: "2" }, { b: "3" }, ["b"])).toEqual({ a: "1", b: "3" });
     expect(mergeAnswers({ a: "1", b: "2" }, {}, ["b"])).toEqual({ a: "1" });
+  });
+});
+
+describe("withProgramName", () => {
+  it("제목, 설명, 질문, 동의, 확인 메시지의 {프로그램명}을 바꾸고 옵션(답으로 저장되는 값)은 그대로 둔다. 바꾸는 대상: 현재 프로그램 이름으로 바꾼다", () => {
+    const def = withProgramName({
+      title: "{프로그램명} 신청", description: "「{프로그램명}」 안내", confirmationMessage: "{프로그램명} 접수 완료",
+      fields: [{ id: "a", label: "{프로그램명} 참가 동기", type: "SINGLE_CHOICE", scope: "TEAM", required: true, help: "{프로그램명} 관련", options: ["{프로그램명} 처음"] }],
+      consents: [{ id: "c", title: "{프로그램명} 동의", body: "「{프로그램명}」에 신청", required: true }],
+    }, "AI 창업캠프");
+    expect(def.title).toBe("AI 창업캠프 신청");
+    expect(def.description).toBe("「AI 창업캠프」 안내");
+    expect(def.confirmationMessage).toBe("AI 창업캠프 접수 완료");
+    expect(def.fields[0]).toMatchObject({ label: "AI 창업캠프 참가 동기", help: "AI 창업캠프 관련", options: ["{프로그램명} 처음"] });
+    expect(def.consents[0]).toMatchObject({ title: "AI 창업캠프 동의", body: "「AI 창업캠프」에 신청" });
   });
 });

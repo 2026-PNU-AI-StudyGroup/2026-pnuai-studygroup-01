@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { AppShell } from "@/app/_components/app-shell";
 import { ApplicationStepper } from "@/app/applications/_components/application-stepper";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { withProgramName } from "@/modules/program-application/domain/application-definition";
 import { EMPTY_PERSONAL } from "@/modules/program-application/domain/application-entry";
 import { loadApplicationSetup } from "@/modules/program-application/infrastructure/prisma-application-admin";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
@@ -34,7 +35,7 @@ export default async function ApplicationPreviewPage({ params }: { params: Promi
         <ApplicationStepper
           entryId={null}
           programName={program.name}
-          definition={setup.definition}
+          definition={withProgramName(setup.definition, program.name)}
           teamAnswers={{}}
           myAnswers={{}}
           personal={{ ...EMPTY_PERSONAL, name: "홍길동", department: "정보컴퓨터공학부", studentNumber: "202612345", grade: "3", email: "student@pusan.ac.kr" }}

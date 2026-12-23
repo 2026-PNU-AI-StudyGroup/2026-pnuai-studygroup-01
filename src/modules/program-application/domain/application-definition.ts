@@ -204,3 +204,25 @@ export function mergeAnswers(existing: Answers, incoming: Answers, fieldIds: str
   }
   return merged;
 }
+
+/**
+ * 양식 글자 속 {프로그램명} 을 지금 프로그램 이름으로 바꾼 정의. 화면에 보여 줄 때만 쓰고 저장은 원문 그대로 한다.
+ * 그래서 프로그램 이름을 바꾸면 신청서도 따라 바뀐다(서명한 사본은 서명 당시 이름). 옵션은 바꾸지 않는다.
+ */
+export function withProgramName(definition: ApplicationDefinition, programName: string): ApplicationDefinition {
+  const text = (value: string | undefined) => value === undefined ? undefined : renderProgramName(value, programName);
+  return {
+    ...definition,
+    ...(definition.title !== undefined ? { title: text(definition.title) } : {}),
+    ...(definition.description !== undefined ? { description: text(definition.description) } : {}),
+    ...(definition.confirmationMessage !== undefined ? { confirmationMessage: text(definition.confirmationMessage) } : {}),
+    ...(definition.recipient !== undefined ? { recipient: text(definition.recipient) } : {}),
+    fields: definition.fields.map((field) => ({
+      ...field,
+      label: renderProgramName(field.label, programName),
+      ...(field.help !== undefined ? { help: text(field.help) } : {}),
+      // 옵션은 학생 답으로 그대로 저장되고 서버가 원문 옵션과 맞춰 보므로 바꾸지 않는다.
+    })),
+    consents: definition.consents.map((consent) => ({ ...consent, title: renderProgramName(consent.title, programName), body: renderProgramName(consent.body, programName) })),
+  };
+}

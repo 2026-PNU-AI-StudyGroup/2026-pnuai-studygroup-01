@@ -344,10 +344,11 @@ export function ApplicationFormEditor({ programId, programName, definition, othe
             <div className="grid gap-2.5">
               <TextInput aria-label="신청서 제목" placeholder={`${programName} 참가 신청서`} value={title} maxLength={120} onChange={(event) => setTitle(event.target.value)} className="border-0! border-b-2! border-[var(--accent)]! bg-transparent! text-2xl! font-bold" />
               <Textarea aria-label="신청서 설명" placeholder="신청서 설명" rows={3} value={description} onChange={(event) => setDescription(event.target.value)} />
+              <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"제목을 비우면 프로그램 이름을 따라 자동으로 바뀝니다 · 질문·설명·동의 항목에 {프로그램명} 을 쓰면 지금 프로그램 이름으로 바뀝니다"}</UiText></p>
             </div>
           ) : (
             <div>
-              <h3 className="text-2xl font-bold tracking-[-0.02em]">{title || `${programName} 참가 신청서`}</h3>
+              <h3 className="text-2xl font-bold tracking-[-0.02em]">{(title || `${programName} 참가 신청서`).replaceAll("{프로그램명}", programName)}</h3>
               {description ? <p className="mt-1.5 whitespace-pre-line text-sm text-[var(--muted)]">{description}</p> : null}
             </div>
           ), undefined, "border-t-[10px]! border-t-[var(--accent)]!")}

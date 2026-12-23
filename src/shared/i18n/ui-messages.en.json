@@ -3903,5 +3903,6 @@
   "팀 공통 응답 · 대표가 작성": "Team response · written by the representative",
   "팀 신청은 팀원 전원 서명 후 제출 완료": "Team applications are submitted after all members sign",
   "팀원 전원이 서명하면 제출이 완료됩니다.": "Submission completes when all members have signed.",
-  "홍길동": "Hong Gil-dong"
+  "홍길동": "Hong Gil-dong",
+  "제목을 비우면 프로그램 이름을 따라 자동으로 바뀝니다 · 질문·설명·동의 항목에 {프로그램명} 을 쓰면 지금 프로그램 이름으로 바뀝니다": "Leave the title empty to follow the program name · {programName} in questions, descriptions, and consents becomes the current program name"
 }
