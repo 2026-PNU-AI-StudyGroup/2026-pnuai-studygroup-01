@@ -71,7 +71,7 @@ export function CancelStudentTeamInvitationForm({ invitationId, email }: { invit
   return (
     <form action={action} className="flex flex-wrap items-center justify-end gap-2" aria-busy={pending}>
       <input type="hidden" name="invitationId" value={invitationId} />
-      <ConfirmSubmitButton className="button-quiet button-compact min-h-8 px-3 font-medium text-[var(--danger)] hover:bg-[var(--danger-subtle)]" disabled={pending} confirmMessage={`${email} 님에게 보낸 초대를 철회하시겠습니까?`}><UiText>{"초대 취소"}</UiText></ConfirmSubmitButton>
+      <ConfirmSubmitButton className="button-quiet button-compact min-h-8 px-3 font-medium text-[var(--danger)] hover:bg-[var(--danger-subtle)]" disabled={pending} confirmMessage={`${email} 님에게 보낸 초대를 취소하시겠습니까?`}><UiText>{"초대 취소"}</UiText></ConfirmSubmitButton>
       <ActionMessage state={state} />
     </form>
   );

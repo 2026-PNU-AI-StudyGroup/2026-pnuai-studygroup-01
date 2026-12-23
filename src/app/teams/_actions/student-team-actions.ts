@@ -68,7 +68,7 @@ export async function cancelStudentTeamInvitationAction(_state: StudentTeamActio
   const parsed = z.object({ invitationId: z.string().uuid() }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "초대를 확인해 주세요." };
   const { actor, service } = await serviceAndActor();
-  return run(async () => { await service.cancelInvitation(actor, parsed.data.invitationId); }, "초대를 철회했습니다.");
+  return run(async () => { await service.cancelInvitation(actor, parsed.data.invitationId); }, "초대를 취소했습니다.");
 }
 
 export async function transferStudentTeamLeadershipAction(_state: StudentTeamActionState, formData: FormData): Promise<StudentTeamActionState> {
