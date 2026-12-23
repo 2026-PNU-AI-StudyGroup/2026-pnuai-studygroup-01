@@ -1,3 +1,4 @@
+import { loadApplicationCardState } from "@/modules/program-application/infrastructure/prisma-application-entries";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -228,17 +229,21 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
   // 학생에게만 참가 신청서 칸을 보인다. 받기가 꺼졌어도 이미 낸 것은 보인다.
   const applicationBanner = async (programId: string | undefined) => {
     if (actor.role !== "STUDENT" || !programId) return undefined;
-    const [program, own] = await Promise.all([
-      prisma.projectProgram.findUnique({ where: { id: programId }, select: { applicationFormEnabled: true, applicationFormEndsAt: true, applicationTemplateFileId: true } }),
+    const [program, own, card] = await Promise.all([
+      prisma.projectProgram.findUnique({ where: { id: programId }, select: { applicationFormEnabled: true, applicationFormEndsAt: true, applicationFields: true } }),
       findOwnApplication(prisma, programId, actor.id),
+      loadApplicationCardState(prisma, actor.id, programId),
     ]);
-    if (!program || (!program.applicationFormEnabled && !own)) return undefined;
+    if (!program || (!program.applicationFormEnabled && !own && !card.status && !card.invited)) return undefined;
     return <ProgramApplicationCard
       programId={programId}
-      open={isApplicationFormOpen(program, now)}
+      // 항목이 없는 신청서(화면 입력 전에 켜 둔 프로그램)는 받는 중으로 보이지 않게 한다.
+      open={isApplicationFormOpen(program, now) && Array.isArray(program.applicationFields) && program.applicationFields.length > 0}
       endsAt={program.applicationFormEndsAt}
-      templateFileId={program.applicationTemplateFileId}
-      submitted={own ? { submittedAt: own.submittedAt, fileId: own.file.id, originalName: own.file.originalName } : null}
+      status={card.status}
+      waiting={card.waiting}
+      invited={card.invited}
+      oldFile={own ? { submittedAt: own.submittedAt, fileId: own.file.id, originalName: own.file.originalName } : null}
     />;
   };
   // 초대가 하나도 없으면 프로그램을 고르지 못해 필터가 풀린 목록(=전체 프로젝트)이 나간다.

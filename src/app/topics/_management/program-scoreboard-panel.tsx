@@ -1,5 +1,6 @@
 "use client";
 
+import { csvCell } from "@/shared/csv";
 import { useActionState, useMemo, useState, useTransition } from "react";
 
 import { saveArchiveOrderAction, saveProgramTeamResultsAction, saveScoreboardWeightAction } from "@/app/topics/_management/program-actions";
@@ -295,12 +296,6 @@ function downloadCsv(programName: string, rows: ProgramScoreboardRow[], advisorC
   URL.revokeObjectURL(url);
 }
 
-function csvCell(value: string | number): string {
-  // 팀 이름과 프로젝트명은 학생이 짓는다. =, +, -, @ 로 시작하면 엑셀이 수식으로 실행하므로 ' 를 앞에 붙인다.
-  const raw = String(value);
-  const text = typeof value === "string" && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-}
 
 function Progress({ text }: { text: string }) {
   return <span className="mt-0.5 block text-[0.6875rem] font-normal text-[var(--muted)]"><UiText>{text}</UiText></span>;

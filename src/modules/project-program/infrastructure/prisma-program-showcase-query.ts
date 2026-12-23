@@ -12,7 +12,7 @@ export async function loadProgramShowcase(
   actor: { id: string; role: UserRole },
 ): Promise<{ programs: ShowcaseProgram[]; myProgramIds: Set<string>; categoryOrder: string[] }> {
   const userId = actor.id;
-  const [programs, memberships, applications, managed, judged, categoryOrder] = await Promise.all([
+  const [programs, memberships, applications, applicationEntries, managed, judged, categoryOrder] = await Promise.all([
     client.projectProgram.findMany({
       where: actor.role === "ADMIN" ? {} : { isPublic: true },
       select: showcaseSelect,
@@ -22,6 +22,11 @@ export async function loadProgramShowcase(
       select: { projectTeam: { select: { project: { select: { programId: true } } } } },
     }),
     client.programApplication.findMany({ where: { userId }, select: { programId: true } }),
+    // 화면 입력 신청서에 들어간 프로그램도 "내 프로그램". 거절한 초대와 취소한 신청서는 뺀다.
+    client.programApplicationMember.findMany({
+      where: { userId, invite: { not: "DECLINED" }, entry: { status: { not: "CANCELED" } } },
+      select: { entry: { select: { programId: true } } },
+    }),
     actor.role === "STUDENT"
       ? Promise.resolve([] as { programId: string }[])
       : client.programManager.findMany({ where: { userId }, select: { programId: true } }),
@@ -32,6 +37,7 @@ export async function loadProgramShowcase(
   const mine = new Set<string>([
     ...memberships.map((row) => row.projectTeam.project.programId),
     ...applications.map((row) => row.programId),
+    ...applicationEntries.map((row) => row.entry.programId),
     ...managed.map((row) => row.programId),
     ...judged.map((row) => row.programId),
   ]);

@@ -392,6 +392,9 @@ model User {
   oauthAccessTokens                  OauthAccessToken[]
   oauthConsents                      OauthConsent[]
   programApplications                ProgramApplication[]
+  applicationEntriesLed              ProgramApplicationEntry[]
+  applicationMemberships             ProgramApplicationMember[]
+  applicationImagesUploaded          ProgramApplicationImage[]
 
   @@map("user")
 }
@@ -704,6 +707,13 @@ model ProjectProgram {
   applicationFormEnabled        Boolean                    @default(false)
   applicationFormEndsAt         DateTime?
   applicationTemplateFileId     String?                    @unique
+  applicationMode               ApplicationMode            @default(INDIVIDUAL)
+  applicationTeamMin            Int?
+  applicationTeamMax            Int?
+  applicationFields             Json                       @default("[]")
+  applicationConsents           Json                       @default("[]")
+  /// 신청서 제목, 설명, 제출 후 확인 메시지, 수신처.
+  applicationMeta               Json                       @default("{}")
   /// 프로그램 첫 화면 카드에 쓰는 가로 배너(2:1). 관리자만 올린다.
   bannerFileId                  String?                    @unique
   /// 심사 집계 환산 점수에서 내부 심사 비율(%). 나머지는 자문위원 평균. DB CHECK 0~100.
@@ -732,6 +742,8 @@ model ProjectProgram {
   applicationTemplate           StoredFile?                @relation("ProgramApplicationTemplate", fields: [applicationTemplateFileId], references: [id], onDelete: SetNull)
   banner                        StoredFile?                @relation("ProgramBanner", fields: [bannerFileId], references: [id], onDelete: SetNull)
   applications                  ProgramApplication[]
+  applicationEntries            ProgramApplicationEntry[]
+  applicationImages             ProgramApplicationImage[]
 
   @@unique([name, startsAt])
   @@index([endsAt, endProcessedAt])
@@ -1942,4 +1954,91 @@ model OauthClientAssertion {
   expiresAt DateTime
 
   @@map("oauth_client_assertion")
+}
+
+enum ApplicationMode {
+  INDIVIDUAL
+  TEAM
+  BOTH
+}
+
+enum ApplicationKind {
+  INDIVIDUAL
+  TEAM
+}
+
+enum ApplicationEntryStatus {
+  DRAFT
+  AWAITING_SIGNATURES
+  SUBMITTED
+  CANCELED
+}
+
+enum ApplicationMemberRole {
+  LEADER
+  MEMBER
+}
+
+enum ApplicationMemberInvite {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+/// 화면 입력 참가 신청서 한 장. 팀 공통 답과 대표 서명 순간의 양식 사본(snapshot)을 둔다.
+model ProgramApplicationEntry {
+  id          String                     @id @default(uuid())
+  programId   String
+  kind        ApplicationKind
+  leaderId    String
+  status      ApplicationEntryStatus     @default(DRAFT)
+  teamAnswers Json                       @default("{}")
+  snapshot    Json?
+  submittedAt DateTime?
+  createdAt   DateTime                   @default(now())
+  updatedAt   DateTime                   @updatedAt
+  program     ProjectProgram             @relation(fields: [programId], references: [id], onDelete: Cascade)
+  leader      User                       @relation(fields: [leaderId], references: [id], onDelete: Cascade)
+  members     ProgramApplicationMember[]
+
+  @@index([programId, status])
+  @@index([leaderId])
+  @@map("program_application_entry")
+}
+
+/// 신청서의 한 사람. 인적 사항, 사람마다 답, 동의, 서명 그림과 서명한 내용의 지문.
+model ProgramApplicationMember {
+  id           String                  @id @default(uuid())
+  entryId      String
+  userId       String
+  role         ApplicationMemberRole   @default(MEMBER)
+  invite       ApplicationMemberInvite @default(PENDING)
+  personal     Json                    @default("{}")
+  answers      Json                    @default("{}")
+  consents     Json                    @default("{}")
+  signaturePng Bytes?
+  signedAt     DateTime?
+  contentHash  String?
+  createdAt    DateTime                @default(now())
+  entry        ProgramApplicationEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  user         User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([entryId, userId])
+  @@index([userId])
+  @@map("program_application_member")
+}
+
+/// 신청서 질문·이미지 블록에 붙인 이미지. 서명한 사본이 가리키므로 지우지 않는다(프로그램과 함께 지워짐).
+model ProgramApplicationImage {
+  id          String         @id @default(uuid())
+  programId   String
+  bytes       Bytes
+  contentType String
+  createdById String?
+  createdAt   DateTime       @default(now())
+  program     ProjectProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  createdBy   User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([programId])
+  @@map("program_application_image")
 }

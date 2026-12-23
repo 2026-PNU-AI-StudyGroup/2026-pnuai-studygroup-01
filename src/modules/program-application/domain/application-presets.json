@@ -1,0 +1,152 @@
+[
+  {
+    "key": "startup",
+    "label": "창업캠프 기본 양식",
+    "definition": {
+      "fields": [
+        {
+          "id": "birthDate",
+          "label": "생년월일",
+          "type": "DATE",
+          "scope": "PERSON",
+          "required": true
+        },
+        {
+          "id": "startupStatus",
+          "label": "창업 여부",
+          "type": "SINGLE_CHOICE",
+          "scope": "PERSON",
+          "required": true,
+          "options": [
+            "미창업",
+            "창업"
+          ]
+        },
+        {
+          "id": "desiredIndustry",
+          "label": "창업 희망 업종",
+          "type": "SHORT_TEXT",
+          "scope": "PERSON",
+          "required": false,
+          "help": "[별표1]을 참고하여 작성"
+        },
+        {
+          "id": "plannedDate",
+          "label": "창업 예정일",
+          "type": "DATE",
+          "scope": "PERSON",
+          "required": false,
+          "help": "25.1.1 이후 SW 관련 창업자 참가 가능(사업자등록증 제출)"
+        },
+        {
+          "id": "itemName",
+          "label": "아이템명",
+          "type": "SHORT_TEXT",
+          "scope": "TEAM",
+          "required": true
+        },
+        {
+          "id": "serviceType",
+          "label": "서비스 형태",
+          "type": "MULTI_CHOICE",
+          "scope": "TEAM",
+          "required": true,
+          "options": [
+            "모바일 앱",
+            "웹"
+          ],
+          "allowOther": true
+        },
+        {
+          "id": "ideaSummary",
+          "label": "창업 아이디어 요약",
+          "type": "LONG_TEXT",
+          "scope": "TEAM",
+          "required": true,
+          "maxLength": 1000,
+          "help": "개인 아이디어 기획(누가 어떤 문제를 겪고 있는가, 어떻게 해결하는가, AI는 어디에 쓰는가, 핵심기능 2~3가지 등)\nBM(목표고객은 누구인가, 고객이 얻는 가치는 무엇인가, 어떻게 수익을 내는가, 비슷한 서비스와 무엇이 다른가 등)"
+        },
+        {
+          "id": "pastPrograms",
+          "label": "창업 관련 참여 프로그램",
+          "type": "LONG_TEXT",
+          "scope": "PERSON",
+          "required": false,
+          "maxLength": 1000,
+          "help": "운영기관, 참여 프로그램명. 기 참여 프로그램이 없으면 비워 두세요."
+        }
+      ],
+      "consents": [
+        {
+          "id": "pledge",
+          "title": "서약",
+          "required": true,
+          "body": "상기 본인은 「{프로그램명}」에 신청하며 다음 사항에 서약합니다.\n1. 본인은 「{프로그램명}」 신청서 작성의 내용 중 허위기재 사항이 없음을 확인합니다.\n2. 본인은 「{프로그램명}」 선발 시, 프로그램의 취지를 이해하고, 그 일정을 성실히 준수하며 운영 상 요청사항이 있을시 성실하게 응합니다.\n3. 본인은 「{프로그램명}」 선발 시, 참가와 관련된 개인정보 활용에 대하여 동의합니다.\n4. 본인은 「{프로그램명}」 관련 아래 “개인정보 수집 및 이용”, “개인정보의 제3자 제공” 내용을 읽고 명확히 이해하였으며 이에 동의합니다."
+        },
+        {
+          "id": "privacyCollect",
+          "title": "개인정보 수집 및 이용에 대한 동의",
+          "required": true,
+          "body": "○ 개인정보 수집・이용 목적: {프로그램명} 창업 교육 프로그램 관련 아래의 사항\n- 신청자 식별, 팀구성 및 상금 지급 등\n- 프로그램 운영 관련 통계자료 등\n○ 수집하는 개인정보 항목: 성명, 생년월일, 연락처, 이메일, 학과(부), 전공, 학년\n○ 개인정보 보호・이용 기간: AI거점대학 사업 종료 후 1년\n※ 귀하는 상기 동의를 거부할 수 있습니다. 해당 사항은 본 교육 운영에 반드시 필요한 사항으로 이에 대한 동의를 하지 않을 경우에는 심사 대상에서 제외됩니다."
+        },
+        {
+          "id": "privacyThirdParty",
+          "title": "개인정보의 제3자 제공에 대한 동의",
+          "required": true,
+          "body": "○ 개인정보의 제3자 제공 목적: 심사 및 참가자 통계자료 제공\n○ 개인정보를 제공받는 자: AI거점대학 전문기관, 부산대학교 산학협력단, 대회 주최/주관기관\n○ 개인정보를 제공받는 자의 이용목적: AI거점대학 수혜내역, 상금지급, 관련 통계 등 활용\n○ 제공하는 개인정보 항목: 성명, 생년월일, 연락처, 이메일, 학과(부), 전공, 학년, 기업명\n○ 정보를 제공 받는 자의 개인정보 보유・이용기간: 이용목적 달성 시\n※ 귀하는 상기 동의를 거부할 수 있습니다. 해당 사항은 본 교육에 반드시 필요한 사항으로 이에 대한 동의를 하지 않을 경우에는 심사 대상에서 제외됩니다."
+        }
+      ]
+    }
+  },
+  {
+    "key": "hackathon",
+    "label": "해커톤 기본 양식",
+    "definition": {
+      "fields": [
+        {
+          "id": "teamName",
+          "label": "팀명",
+          "type": "SHORT_TEXT",
+          "scope": "TEAM",
+          "required": true
+        },
+        {
+          "id": "ideaSummary",
+          "label": "아이디어 요약",
+          "type": "LONG_TEXT",
+          "scope": "TEAM",
+          "required": true,
+          "maxLength": 1000
+        },
+        {
+          "id": "techStack",
+          "label": "사용 기술",
+          "type": "SHORT_TEXT",
+          "scope": "TEAM",
+          "required": false
+        },
+        {
+          "id": "role",
+          "label": "맡을 역할",
+          "type": "SHORT_TEXT",
+          "scope": "PERSON",
+          "required": false
+        }
+      ],
+      "consents": [
+        {
+          "id": "privacyCollect",
+          "title": "개인정보 수집 및 이용에 대한 동의",
+          "required": true,
+          "body": "○ 개인정보 수집・이용 목적: {프로그램명} 관련 아래의 사항\n- 신청자 식별, 팀구성 및 상금 지급 등\n- 프로그램 운영 관련 통계자료 등\n○ 수집하는 개인정보 항목: 성명, 생년월일, 연락처, 이메일, 학과(부), 전공, 학년\n○ 개인정보 보호・이용 기간: AI거점대학 사업 종료 후 1년\n※ 귀하는 상기 동의를 거부할 수 있습니다. 해당 사항은 본 교육 운영에 반드시 필요한 사항으로 이에 대한 동의를 하지 않을 경우에는 심사 대상에서 제외됩니다."
+        },
+        {
+          "id": "privacyThirdParty",
+          "title": "개인정보의 제3자 제공에 대한 동의",
+          "required": true,
+          "body": "○ 개인정보의 제3자 제공 목적: 심사 및 참가자 통계자료 제공\n○ 개인정보를 제공받는 자: AI거점대학 전문기관, 부산대학교 산학협력단, 대회 주최/주관기관\n○ 개인정보를 제공받는 자의 이용목적: AI거점대학 수혜내역, 상금지급, 관련 통계 등 활용\n○ 제공하는 개인정보 항목: 성명, 생년월일, 연락처, 이메일, 학과(부), 전공, 학년, 기업명\n○ 정보를 제공 받는 자의 개인정보 보유・이용기간: 이용목적 달성 시\n※ 귀하는 상기 동의를 거부할 수 있습니다. 해당 사항은 본 교육에 반드시 필요한 사항으로 이에 대한 동의를 하지 않을 경우에는 심사 대상에서 제외됩니다."
+        }
+      ]
+    }
+  }
+]
