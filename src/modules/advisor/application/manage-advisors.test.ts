@@ -118,7 +118,7 @@ describe("AdvisorAdminService", () => {
     expect(repo.issueToken).toHaveBeenCalledOnce();
   });
 
-  it("회수한 위원을 다시 부르면 초대를 되살리고 링크까지 낸다", async () => {
+  it("초대 회수한 외부 심사위원을 다시 부르면 초대를 되살리고 링크까지 낸다", async () => {
     // 회수가 링크도 거둬 갔으니 초대만 세워서는 위원이 들어올 수 없다.
     const repo = repository();
     const service = new AdvisorAdminService(repo);
@@ -148,7 +148,7 @@ describe("AdvisorAdminService", () => {
     }
   });
 
-  it("심사 멈춤은 링크도 초대도 건드리지 않는다", async () => {
+  it("심사 일시 중지는 링크도 초대도 건드리지 않는다", async () => {
     // 링크를 거두면 풀 때 새 링크를 전달해야 한다. 원문을 저장하지 않아 다시 보여 줄 수 없기 때문이다.
     const repo = repository();
     const service = new AdvisorAdminService(repo);

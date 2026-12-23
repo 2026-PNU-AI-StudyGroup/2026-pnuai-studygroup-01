@@ -58,7 +58,7 @@ describe("교수 권한 관리", () => {
     expect(target.revoke).toHaveBeenCalledWith("professor@pusan.ac.kr", "admin", revokedAt);
   });
 
-  it("담당 프로젝트가 있는 교수 권한 회수를 차단한다", async () => {
+  it("담당 프로젝트가 있는 교수 권한 해제를 차단한다", async () => {
     const target = repository({ revoke: vi.fn(async () => "ACTIVE_PROJECTS" as const) });
     await expect(new ProfessorAccessService(target).revoke(
       { id: "admin", role: "ADMIN" },

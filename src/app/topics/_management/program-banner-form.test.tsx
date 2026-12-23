@@ -17,13 +17,13 @@ describe("ProgramBannerForm", () => {
     render(<ProgramBannerForm programId={programId} bannerFileId={null} />);
     expect(screen.getByLabelText("배너 이미지")).toBeTruthy();
     expect(screen.getByText("PNG, JPEG, WebP · 2:1 권장 · 큰 그림은 줄여서 올립니다")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "배너 지우기" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "배너 삭제" })).toBeNull();
   });
 
   it("배너가 있으면 미리보기와 지우기 단추가 보인다", () => {
     const { container } = render(<ProgramBannerForm programId={programId} bannerFileId="file-1" />);
     expect(container.querySelector("img")?.getAttribute("src")).toBe("/api/files/file-1");
-    expect(screen.getByRole("button", { name: "배너 지우기" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "배너 삭제" })).toBeTruthy();
   });
 
   it("큰 포스터는 줄인 파일로 올린다", async () => {

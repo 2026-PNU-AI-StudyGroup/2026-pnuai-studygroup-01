@@ -58,7 +58,7 @@ describe("saveAdjustedTotalsAction", () => {
 
   it("관리자가 아니면 거부", async () => {
     mocks.getCurrentActor.mockResolvedValue({ id: "u1", role: "PROFESSOR" });
-    expect(await save([{ teamId, judgeId: "judge-a", total: 27 }])).toEqual({ ok: false, message: "관리자만 고칠 수 있습니다." });
+    expect(await save([{ teamId, judgeId: "judge-a", total: 27 }])).toEqual({ ok: false, message: "관리자만 수정할 수 있습니다." });
   });
 
   it("같은 팀·위원 칸이 두 번 오면 거부", async () => {
@@ -69,7 +69,7 @@ describe("saveAdjustedTotalsAction", () => {
 
   it("마감 전에는 고칠 수 없다", async () => {
     setRubric(day);
-    expect(await save([{ teamId, judgeId: "judge-a", total: 27 }])).toEqual({ ok: false, message: "마감 뒤에 고칠 수 있습니다." });
+    expect(await save([{ teamId, judgeId: "judge-a", total: 27 }])).toEqual({ ok: false, message: "마감 후에 수정할 수 있습니다." });
     expect(mocks.evaluationUpdate).not.toHaveBeenCalled();
   });
 

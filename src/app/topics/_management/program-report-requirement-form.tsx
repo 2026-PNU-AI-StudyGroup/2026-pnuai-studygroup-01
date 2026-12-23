@@ -123,7 +123,7 @@ function ReportDefinitionDialog({ programId, editor, onRequestClose }: { program
           <div className={styles.formGrid}>
             <label className={styles.field}><span><UiText>{"보고서 제목"}</UiText></span><TextInput name="title" defaultValue={definition?.title ?? ""} maxLength={100} required placeholder="예: 요구사항 분석 보고서" /></label>
             <label className={styles.field}><span><UiText>{"제출 마감"}</UiText></span><DateTimeInput name="dueAt" defaultValue={definition ? koreanDateTimeInput(definition.dueAt) : ""} required aria-label="제출 마감" /></label>
-            <label className={styles.field}><span><UiText>{"제출 구분"}</UiText></span><CustomSelect name="required" ariaLabel="제출 구분" value={String(required)} onValueChange={(value) => setRequired(value === "true")} options={[{ value: "true", label: "필수 제출" }, { value: "false", label: "선택 제출" }]} /></label>
+            <label className={styles.field}><span><UiText>{"필수 여부"}</UiText></span><CustomSelect name="required" ariaLabel="필수 여부" value={String(required)} onValueChange={(value) => setRequired(value === "true")} options={[{ value: "true", label: "필수 제출" }, { value: "false", label: "선택 제출" }]} /></label>
           </div>
           <ActionMessage state={state} />
         </div>

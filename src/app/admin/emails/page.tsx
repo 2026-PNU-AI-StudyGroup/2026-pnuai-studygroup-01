@@ -53,11 +53,11 @@ export default async function EmailDeliveryAdminPage() {
         title="이메일 전송"
         description={waitMinutes !== null
           ? <b className={`font-semibold ${stalled ? "text-[var(--danger)]" : ""}`}><UiText>{`가장 오래된 대기 메일이 ${formatAge(waitMinutes)}째 발송되지 않았습니다.`}</UiText></b>
-          : <UiText>{"보낼 메일이 밀려 있지 않습니다."}</UiText>}
+          : <UiText>{"대기 중인 메일이 없습니다."}</UiText>}
       >
         {/* 대기열의 상태 여섯 가지를 한 판에 나눠 담는다. 빨강은 실패가 있을 때 그 숫자에만. */}
         <KpiStrip items={[
-          { label: "대기", value: count("PENDING"), unit: "건", note: oldest ? <><UiText>{"가장 오래된 것"}</UiText> <UiDate value={oldest.createdAt} mode="date" /></> : <UiText>{"밀린 메일 없음"}</UiText> },
+          { label: "대기", value: count("PENDING"), unit: "건", note: oldest ? <><UiText>{"가장 오래된 것"}</UiText> <UiDate value={oldest.createdAt} mode="date" /></> : <UiText>{"대기 중인 메일 없음"}</UiText> },
           { label: "재시도 대기", value: count("RETRY_WAIT"), unit: "건" },
           { label: "처리 중", value: count("PROCESSING"), unit: "건", note: <UiText>{`대기열 합계 ${queueCount}건`}</UiText> },
           { label: "실패", value: count("FAILED"), unit: "건", alert: true },

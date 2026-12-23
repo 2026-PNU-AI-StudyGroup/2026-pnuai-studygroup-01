@@ -70,7 +70,7 @@ export function ProgramBasicInfoPanel({ program, categoryOptions, tracks }: {
             <ProgramIconSelect defaultValue={program.icon} />
           </FormField>
           <FormField id="management-program-division-names" label="분과 설정" description="Enter로 추가" className={formStyles.fullRow}>
-            <TagInput id="management-program-division-names" name="divisionNames" ariaLabel="분과 이름" value={divisionNames} onValuesChange={setDivisionNames} maxLength={40} placeholder="예: 창업 트랙, 융합 트랙" />
+            <TagInput id="management-program-division-names" name="divisionNames" ariaLabel="분과 이름" value={divisionNames} onValuesChange={setDivisionNames} maxLength={40} placeholder="예: 창업 분과, 융합 분과" />
           </FormField>
       </div>
       {state.status === "confirm" && state.divisionSyncImpact ? <div className={styles.confirm} role="alert">
@@ -106,8 +106,8 @@ export function ProgramOperationPanel({ program }: { program: { id: string; advi
           </fieldset>
           <fieldset className={formStyles.radioGroup}>
             <legend><UiText>{"프로젝트 참여 방식"}</UiText></legend>
-            <ChoiceCard variant="inline" name="enabled" value="false" checked={!registrationMode} onChange={() => setRegistrationMode(false)} required label="관계자가 등록, 학생이 지원 (졸업과제 등)" />
-            <ChoiceCard variant="inline" name="enabled" value="true" checked={registrationMode} onChange={() => setRegistrationMode(true)} required label="학생이 등록, 관계자가 승인 (해커톤 등)" />
+            <ChoiceCard variant="inline" name="enabled" value="false" checked={!registrationMode} onChange={() => setRegistrationMode(false)} required label="교수·관리자가 등록, 학생이 지원 (졸업과제 등)" />
+            <ChoiceCard variant="inline" name="enabled" value="true" checked={registrationMode} onChange={() => setRegistrationMode(true)} required label="학생이 등록, 교수·관리자가 승인 (해커톤 등)" />
           </fieldset>
           <div className={formStyles.teamPolicy}>
             <strong><UiText>{"팀 인원"}</UiText></strong>
@@ -141,13 +141,13 @@ function InstantPublishForm({ programId, enabled }: { programId: string; enabled
     <input type="hidden" name="programId" value={programId} />
     <div className={styles.fields}>
       <fieldset className={formStyles.radioGroup}>
-        <legend><UiText>{"개인 프로젝트 바로 올리기"}</UiText></legend>
+        <legend><UiText>{"개인 프로젝트 바로 공개"}</UiText></legend>
         <ChoiceCard variant="inline" name="instantPublish" value="false" checked={!value} onChange={() => setValue(false)} required label="승인 후 공개 (팀 프로젝트)" />
         <ChoiceCard variant="inline" name="instantPublish" value="true" checked={value} onChange={() => setValue(true)} required label="바로 공개 (1인 개인 프로젝트, 수업용)" />
       </fieldset>
       <p className="text-sm text-[var(--muted)]"><UiText>{"바로 공개는 저장 즉시 공개, 학생 1명당 1개입니다."}</UiText></p>
     </div>
-    <ActionBar state={state} pending={pending} label="바로 올리기 설정 저장" />
+    <ActionBar state={state} pending={pending} label="바로 공개 설정 저장" />
   </form>;
 }
 
@@ -165,13 +165,13 @@ function RequireGithubForm({ programId, enabled }: { programId: string; enabled:
     <input type="hidden" name="programId" value={programId} />
     <div className={styles.fields}>
       <fieldset className={formStyles.radioGroup}>
-        <legend><UiText>{"결과물 GitHub repository"}</UiText></legend>
-        <ChoiceCard variant="inline" name="requireGithub" value="false" checked={!value} onChange={() => setValue(false)} required label="repository 없이도 올리기 허용 (기본)" />
-        <ChoiceCard variant="inline" name="requireGithub" value="true" checked={value} onChange={() => setValue(true)} required label="GitHub repository 필수 (수업용)" />
+        <legend><UiText>{"결과물 GitHub 저장소"}</UiText></legend>
+        <ChoiceCard variant="inline" name="requireGithub" value="false" checked={!value} onChange={() => setValue(false)} required label="GitHub 저장소 없이 등록 허용 (기본)" />
+        <ChoiceCard variant="inline" name="requireGithub" value="true" checked={value} onChange={() => setValue(true)} required label="GitHub 저장소 필수 (수업용)" />
       </fieldset>
       <p className="text-sm text-[var(--muted)]"><UiText>{"필수면 'GitHub 저장소 없음'을 숨깁니다."}</UiText></p>
     </div>
-    <ActionBar state={state} pending={pending} label="repository 설정 저장" />
+    <ActionBar state={state} pending={pending} label="GitHub 저장소 설정 저장" />
   </form>;
 }
 

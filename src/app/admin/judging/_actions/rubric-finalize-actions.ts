@@ -47,7 +47,7 @@ async function changeFinalization(rubricId: string, mode: "finalize" | "reopen")
       if (now <= rubric.gradingDueAt) return { ok: false, message: "마감 뒤에 확정할 수 있습니다." };
       if (rubric.finalizedAt) return { ok: true };
     } else {
-      if (now > program.endsAt) return { ok: false, message: "끝난 프로그램은 다시 열 수 없습니다." };
+      if (now > program.endsAt) return { ok: false, message: "종료된 프로그램은 다시 열 수 없습니다." };
       if (!rubric.finalizedAt) return { ok: true };
     }
     await tx.rubricDefinition.update({ where: { id: rubricId }, data: { finalizedAt: mode === "finalize" ? now : null } });

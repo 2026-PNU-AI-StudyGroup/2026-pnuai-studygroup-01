@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const actionLabel: Record<AuditAction, string> = {
   PROFESSOR_ACCESS_GRANTED: "교수 권한 부여",
-  PROFESSOR_ACCESS_REVOKED: "교수 권한 회수",
+  PROFESSOR_ACCESS_REVOKED: "교수 권한 해제",
   USER_DEACTIVATED: "사용자 비활성화",
   USER_REACTIVATED: "사용자 재활성화",
   ADMIN_ROLE_GRANTED: "관리자 권한 부여",
@@ -35,7 +35,7 @@ const actionLabel: Record<AuditAction, string> = {
   PROJECT_REVIEW_REQUESTED: "프로젝트 재검토 요청",
   PROJECT_TEAM_MEMBER_LEFT: "프로젝트 팀원 탈퇴",
   PROJECT_TEAM_MEMBER_REMOVED: "프로젝트 팀원 제외",
-  PROJECT_TEAM_LEADERSHIP_TRANSFERRED: "프로젝트 팀장 이전",
+  PROJECT_TEAM_LEADERSHIP_TRANSFERRED: "팀장 변경",
   PROJECT_TEAM_MEMBERSHIP_CORRECTED: "프로젝트 팀 명단 정정",
   PROGRAM_CLOSED: "프로그램 종료",
   REPORT_REQUIREMENT_SET: "보고서 요구 설정",
@@ -70,7 +70,7 @@ const actionLabel: Record<AuditAction, string> = {
   TEST_ACCOUNT_LINK_REVOKED: "임시 학생 계정 링크 회수",
   ADVISOR_TOKEN_ISSUED: "외부 심사위원 초대 링크 발급",
   ADVISOR_TOKEN_REVOKED: "외부 심사위원 초대 링크 회수",
-  ADVISOR_TEAMS_ASSIGNED: "외부 심사위원 팀 할당",
+  ADVISOR_TEAMS_ASSIGNED: "외부 심사위원 팀 배정",
 };
 
 // 권한을 거두거나 막은 변경만 노란 알약. 나머지는 회색이다.
@@ -96,7 +96,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         description={latest ? <span className="inline-flex flex-wrap items-center gap-2"><b className="font-semibold"><UiText>{"마지막 변경"}</UiText></b><span className="tabular-nums"><UiDate value={latest.createdAt} mode="dateTime" /></span><Pill tone="accent">{actionLabel[latest.action]}</Pill><span>{latest.actorName}</span></span> : undefined}
       >
         <section aria-labelledby="audit-list-title" className={`${cardClass} @container`}>
-          <CardHead id="audit-list-title" title={<UiText>{"운영 변경 기록"}</UiText>} count={<>{data.total.toLocaleString("ko-KR")}<UiText>{"건"}</UiText></>} />
+          <CardHead id="audit-list-title" title={<UiText>{"관리 이력"}</UiText>} count={<>{data.total.toLocaleString("ko-KR")}<UiText>{"건"}</UiText></>} />
           {data.items.length === 0 ? (
             <p role="status" className="border-t border-[var(--line)] px-5 py-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"아직 변경 기록이 없습니다."}</UiText></p>
           ) : (

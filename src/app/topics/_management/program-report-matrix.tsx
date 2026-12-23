@@ -20,7 +20,7 @@ const cellPresentation: Record<Exclude<ProgramReportCellState, "NOT_SUBMITTED">,
  */
 export function ProgramReportMatrixTable({ matrix }: { matrix: ProgramReportMatrix }) {
   if (!matrix.columns.length) return <EmptyLine title="등록된 보고서가 없습니다" description="아래에서 보고서를 추가하세요." />;
-  if (!matrix.rows.length) return <EmptyLine title="아직 꾸려진 팀이 없습니다" description="팀이 확정되면 팀별 제출 현황이 표로 보입니다." />;
+  if (!matrix.rows.length) return <EmptyLine title="아직 구성된 팀이 없습니다" description="팀이 확정되면 팀별 제출 현황이 표로 보입니다." />;
 
   const submittedCount = (columnId: string) => matrix.rows.filter((row) => {
     const state = row.cells[columnId];

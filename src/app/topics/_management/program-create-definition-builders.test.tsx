@@ -92,7 +92,7 @@ describe("ProgramCreateReportBuilder", () => {
 
     const dialog = screen.getByRole("dialog", { name: "보고서 수정" });
     expect(dialog).toHaveAttribute("open");
-    expect(within(dialog).getByRole("combobox", { name: "중간 보고서 제출 구분" })).toHaveTextContent("필수 제출");
+    expect(within(dialog).getByRole("combobox", { name: "중간 보고서 필수 여부" })).toHaveTextContent("필수 제출");
     fireEvent.change(within(dialog).getByRole("textbox", { name: "보고서 제목" }), { target: { value: "최종 보고서" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "취소" }));
     expect(onChange).not.toHaveBeenCalled();
@@ -101,7 +101,7 @@ describe("ProgramCreateReportBuilder", () => {
     const reopenedDialog = screen.getByRole("dialog", { name: "보고서 수정" });
     expect(within(reopenedDialog).getByRole("textbox", { name: "보고서 제목" })).toHaveValue("중간 보고서");
     fireEvent.change(within(reopenedDialog).getByRole("textbox", { name: "보고서 제목" }), { target: { value: "최종 보고서" } });
-    fireEvent.click(within(reopenedDialog).getByRole("combobox", { name: "최종 보고서 제출 구분" }));
+    fireEvent.click(within(reopenedDialog).getByRole("combobox", { name: "최종 보고서 필수 여부" }));
     fireEvent.click(screen.getByRole("option", { name: "선택 제출" }));
     fireEvent.click(within(reopenedDialog).getByRole("button", { name: "저장" }));
 

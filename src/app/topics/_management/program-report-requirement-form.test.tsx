@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ProgramReportRequirementForm } from "@/app/topics/_management/program-report-requirement-form";
 
 describe("ProgramReportRequirementForm", () => {
-  it("제출 이력이 있는 보고서는 삭제를 비활성화하고 제목·제출 구분 수정은 허용한다", () => {
+  it("제출 이력이 있는 보고서는 삭제를 비활성화하고 제목·필수 여부 수정은 허용한다", () => {
     render(<ProgramReportRequirementForm programId="40000000-0000-4000-8000-000000000001" definitions={[{
       id: "40000000-0000-4000-8000-000000000002",
       title: "중간 보고서",
@@ -20,6 +20,6 @@ describe("ProgramReportRequirementForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "수정" }));
     const dialog = screen.getByRole("dialog", { name: "보고서 수정" });
     expect(within(dialog).getByRole("textbox", { name: "보고서 제목" })).not.toHaveAttribute("readonly");
-    expect(within(dialog).getByRole("combobox", { name: "제출 구분" })).toHaveTextContent("선택 제출");
+    expect(within(dialog).getByRole("combobox", { name: "필수 여부" })).toHaveTextContent("선택 제출");
   });
 });

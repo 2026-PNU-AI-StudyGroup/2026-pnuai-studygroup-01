@@ -178,7 +178,7 @@ type ScheduleProgram = {
  * 기간은 겹친다(운영 안에 등록, 모집, 수행). 사업 화면 일정 카드처럼 가장 좁은 기간 하나를 고른다.
  */
 function scheduleFinding(program: ScheduleProgram, now: Date): ReactNode {
-  if (now > program.endsAt) return <UiText>{"운영이 끝난 프로그램입니다."}</UiText>;
+  if (now > program.endsAt) return <UiText>{"운영이 종료된 프로그램입니다."}</UiText>;
   if (now < program.startsAt) return <UiText>{`운영 시작까지 ${daysUntil(program.startsAt, now)}일 남았습니다.`}</UiText>;
   const periods: Array<[string, Date | null | undefined, Date | null | undefined]> = [
     ["운영", program.startsAt, program.endsAt],
@@ -316,7 +316,7 @@ export async function ProgramManagementWorkspace({
       <SettingsRow
         id="managers"
         title="담당 관리자"
-        description="알림 메일 받는 사람. 비우면 관리자 전체에게 보냅니다."
+        description="알림 메일 수신자 · 비워 두면 관리자 전체"
         aside={assignedNames.length ? (
           <span className="inline-flex flex-wrap items-center gap-2">
             {assignedNames.map((name) => <Pill key={name} tone="accent">{name}</Pill>)}
@@ -370,7 +370,7 @@ export async function ProgramManagementWorkspace({
                 <Pill tone="plain">{`심사위원, 관리자 ${policy.staffVoteLimit}표`}</Pill>
               </span>
             ) : <p><UiText>{"투표를 쓰지 않습니다."}</UiText></p>}
-            {votingResults ? <div className="[&>button]:min-h-8 [&>button]:px-3 [&>button]:py-1 [&>button]:text-[0.8125rem] [&>button]:font-medium"><ProjectVoteResultsDialog view={{ mode: "ADMIN", results: votingResults }} triggerLabel="득표현황" /></div> : null}
+            {votingResults ? <div className="[&>button]:min-h-8 [&>button]:px-3 [&>button]:py-1 [&>button]:text-[0.8125rem] [&>button]:font-medium"><ProjectVoteResultsDialog view={{ mode: "ADMIN", results: votingResults }} triggerLabel="득표 현황" /></div> : null}
           </div>
         )}
       >

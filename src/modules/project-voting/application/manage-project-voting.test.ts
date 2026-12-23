@@ -144,7 +144,7 @@ describe("프로그램 프로젝트 투표", () => {
   it("관리자만 득표현황을 조회한다", async () => {
     const value = repository();
     await expect(new ProjectVotingService(value, () => now).getResults({ id: "student-1", role: "STUDENT" }, "program-1"))
-      .rejects.toThrow(new ProjectVotingOperationError("관리자만 득표현황을 볼 수 있습니다."));
+      .rejects.toThrow(new ProjectVotingOperationError("관리자만 득표 현황을 볼 수 있습니다."));
     expect(value.findResults).not.toHaveBeenCalled();
   });
 
@@ -172,7 +172,7 @@ describe("프로그램 프로젝트 투표", () => {
     await expect(new ProjectVotingService(value, () => now).getPublicResults(
       { id: "admin-1", role: "ADMIN", name: "관리자", email: "admin@example.com", image: null },
       "program-1",
-    )).rejects.toThrow("관리자는 상세 득표현황을 조회해 주세요.");
+    )).rejects.toThrow("관리자는 상세 득표 현황을 조회해 주세요.");
     expect(value.findPublicResults).not.toHaveBeenCalled();
   });
 });

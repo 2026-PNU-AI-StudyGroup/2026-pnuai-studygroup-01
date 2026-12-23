@@ -54,7 +54,7 @@ function VisibilityForm({ id, visible, pending, action }: {
 }) {
   return (
     <form action={action} aria-busy={pending} className="flex items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-[var(--line)] p-4">
-      <div><p className="font-bold"><UiText>{"프로그램 공개"}</UiText></p><p className="mt-1 text-sm text-[var(--muted)]"><UiText>{visible ? "학생과 교수진에게 공개 중" : "관리자만 볼 수 있음"}</UiText></p></div>
+      <div><p className="font-bold"><UiText>{"프로그램 공개"}</UiText></p><p className="mt-1 text-sm text-[var(--muted)]"><UiText>{visible ? "학생·교수에게 공개 중" : "관리자만 볼 수 있음"}</UiText></p></div>
       <input type="hidden" name="programId" value={id} />
       <input type="hidden" name="operation" value="SET_PUBLIC" />
       <input type="hidden" name="visible" value={String(!visible)} />

@@ -9,7 +9,7 @@ const adminNavigationItems = [
   { href: "/admin/test-accounts", label: "임시 학생 계정", hint: "학생 화면 확인용", icon: "users" },
   { href: "/admin/categories", label: "대분류 순서", hint: "사이드바에 세우는 차례", icon: "order" },
   { href: "/admin/emails", label: "이메일 전송", hint: "대기열과 실패 작업", icon: "email" },
-  { href: "/admin/audit", label: "관리 이력", hint: "주요 변경 기록", icon: "audit" },
+  { href: "/admin/audit", label: "관리 이력", hint: "관리 이력", icon: "audit" },
   { href: "/admin/help-questions", label: "도움말 질문", hint: "챗봇에 들어온 질문", icon: "help" },
 ] as const;
 

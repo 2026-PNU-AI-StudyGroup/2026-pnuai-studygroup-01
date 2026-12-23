@@ -103,7 +103,7 @@ describe("채점표 관리 액션", () => {
 
       await expect(updateRubricAction(rubricId, programId, initialState, rubricForm("채점표", new Date(pastDue.getTime() + hour)))).resolves.toEqual({
         status: "error",
-        message: "마감이 지난 채점표는 고칠 수 없습니다.",
+        message: "마감이 지난 채점표는 수정할 수 없습니다.",
       });
       expect(transaction.rubricDefinition.update).not.toHaveBeenCalled();
     });
@@ -157,7 +157,7 @@ describe("채점표 관리 액션", () => {
 
       await expect(createCriterionAction(rubricId, programId, initialState, formData)).resolves.toEqual({
         status: "error",
-        message: "마감이 지난 채점표는 고칠 수 없습니다.",
+        message: "마감이 지난 채점표는 수정할 수 없습니다.",
       });
       expect(transaction.rubricCriterion.create).not.toHaveBeenCalled();
     });

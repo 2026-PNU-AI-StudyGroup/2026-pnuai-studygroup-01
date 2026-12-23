@@ -50,7 +50,7 @@ function navigationFor(role: UserRole, locale: SiteLocale, judging = false, prof
         mentoredProjects: "지도 현황",
         manageTopics: "프로젝트 관리",
         manageOps: "운영 관리",
-        judgingResults: "심사 취합",
+        judgingResults: "심사 집계",
       }
     : {
         programs: "Programs",

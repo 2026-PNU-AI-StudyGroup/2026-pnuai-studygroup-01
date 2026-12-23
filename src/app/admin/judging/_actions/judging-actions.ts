@@ -28,7 +28,7 @@ const schema = z.object({
 export async function saveAdjustedTotalsAction(input: z.input<typeof schema>): Promise<SaveResult> {
   const actor = await getCurrentActor();
   if (!actor) redirect("/sign-in");
-  if (actor.role !== "ADMIN") return { ok: false, message: "관리자만 고칠 수 있습니다." };
+  if (actor.role !== "ADMIN") return { ok: false, message: "관리자만 수정할 수 있습니다." };
   const parsed = schema.safeParse(input);
   if (!parsed.success) {
     return parsed.error.issues.some((issue) => issue.path.at(-1) === "total") ? { ok: false, message: OUT_OF_RANGE } : NOT_FOUND;
@@ -49,7 +49,7 @@ export async function saveAdjustedTotalsAction(input: z.input<typeof schema>): P
     });
     if (!rubric) return NOT_FOUND;
     const phase = scoringPhase(rubric, program.endsAt, new Date());
-    if (phase === "SCORING") return { ok: false, message: "마감 뒤에 고칠 수 있습니다." };
+    if (phase === "SCORING") return { ok: false, message: "마감 후에 수정할 수 있습니다." };
     if (phase === "FINAL") return { ok: false, message: "확정된 채점표입니다." };
     const maxTotal = rubric.criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0);
     if (entries.some(({ total }) => total !== null && (total < 0 || total > maxTotal))) return { ok: false, message: OUT_OF_RANGE };

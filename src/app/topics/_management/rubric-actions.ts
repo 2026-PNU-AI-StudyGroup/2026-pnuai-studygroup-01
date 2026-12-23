@@ -47,7 +47,7 @@ async function lockProgram(tx: PrismaTypes.TransactionClient, programId: string)
   return rows[0] ?? null;
 }
 
-const LOCKED_MESSAGE = "마감이 지난 채점표는 고칠 수 없습니다.";
+const LOCKED_MESSAGE = "마감이 지난 채점표는 수정할 수 없습니다.";
 class RubricLockedError extends Error {}
 
 // 마감이 지나면 점수 기록의 기준이 되므로 채점표 구조를 고정한다. 마감 시각과 같은 순간은 아직 채점 중이다.

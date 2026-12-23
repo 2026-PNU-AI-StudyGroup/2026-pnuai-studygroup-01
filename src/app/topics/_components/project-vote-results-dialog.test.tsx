@@ -94,10 +94,10 @@ beforeEach(() => {
 });
 
 describe("프로젝트 투표 결과 모달", () => {
-  it("관리 화면에서는 전달된 득표현황 문구로 결과 모달을 연다", () => {
-    render(<ProjectVoteResultsDialog view={{ mode: "ADMIN", results }} triggerLabel="득표현황" />);
+  it("관리 화면에서는 전달된 득표 현황 문구로 결과 모달을 연다", () => {
+    render(<ProjectVoteResultsDialog view={{ mode: "ADMIN", results }} triggerLabel="득표 현황" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "득표현황" }));
+    fireEvent.click(screen.getByRole("button", { name: "득표 현황" }));
 
     expect(screen.getByRole("dialog", { name: "투표 결과" })).toBeInTheDocument();
   });

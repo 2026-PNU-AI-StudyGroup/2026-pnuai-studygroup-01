@@ -222,7 +222,7 @@ describe("AppShell", () => {
       "프로그램",
       "프로젝트 현황",
       "프로젝트 승인",
-      "심사 취합",
+      "심사 집계",
       "공지사항",
       "운영 관리",
     ]);
@@ -261,10 +261,10 @@ describe("AppShell", () => {
     expect(trail.getByText("프로젝트 찾기")).toHaveAttribute("aria-current", "page");
   });
 
-  it("심사 취합 화면에서는 심사 취합만 현재 메뉴로 표시한다", async () => {
+  it("심사 집계 화면에서는 심사 집계만 현재 메뉴로 표시한다", async () => {
     render(await AppShell({ role: "ADMIN", userId: "admin-1", userName: "테스트", currentPath: "/admin/judging", preferredLocale: "ko", children: <p>본문</p> }));
 
-    expect(primary().getByRole("link", { name: "심사 취합" })).toHaveAttribute("aria-current", "page");
+    expect(primary().getByRole("link", { name: "심사 집계" })).toHaveAttribute("aria-current", "page");
     expect(primary().getByRole("link", { name: "운영 관리" })).not.toHaveAttribute("aria-current");
   });
 

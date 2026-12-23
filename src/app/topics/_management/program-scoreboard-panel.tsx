@@ -36,7 +36,7 @@ export function ProgramScoreboardPanel({ programId, programName, rows, staffWeig
         count={<>{rows.length}<UiText>{"팀"}</UiText></>}
         action={rows.length ? (
           <button type="button" onClick={() => downloadCsv(programName, ranked, advisorColumns, staffWeight)} className="button-secondary button-compact min-h-8 px-3 font-medium">
-            <UiText>{"CSV 내려받기"}</UiText>
+            <UiText>{"CSV 다운로드"}</UiText>
           </button>
         ) : undefined}
       />
@@ -63,7 +63,7 @@ export function ProgramScoreboardPanel({ programId, programName, rows, staffWeig
               <SortHeader label="팀" columnKey="team" sortKey={sortKey} onSort={setSortKey} />
               <th scope="col" className="px-3 py-2 text-xs font-normal text-[var(--muted)]"><UiText>{"프로젝트"}</UiText></th>
               <th scope="col" className="px-3 py-2 text-xs font-normal text-[var(--muted)]"><UiText>{"분과"}</UiText></th>
-              <SortHeader label="내부 심사" columnKey="staff" sortKey={sortKey} onSort={setSortKey} align="right" />
+              <SortHeader label="지도교수·관리자 채점" columnKey="staff" sortKey={sortKey} onSort={setSortKey} align="right" />
               {advisorColumns.map(([advisorId, advisorLabel]) => (
                 <th key={advisorId} scope="col" className="px-3 py-2 text-right text-xs font-normal text-[var(--muted)]">{advisorLabel}</th>
               ))}
@@ -258,7 +258,7 @@ export function divisionRanks(sorted: ProgramScoreboardRow[], staffWeight = 50):
 
 export function buildScoreboardCsv(rows: ProgramScoreboardRow[], advisorColumns: Array<[string, string]>, staffWeight = 50): string {
   const ranks = divisionRanks(rows, staffWeight);
-  const header = ["순위", "번호", "팀", "프로젝트", "분과", "내부 심사", "채점자", ...advisorColumns.map(([, label]) => label), "심사위원 평균", "심사 완료", "만점", "득표", `환산 점수 (내부 ${staffWeight}%, 심사위원 ${100 - staffWeight}%)`, "수상"];
+  const header = ["순위", "번호", "팀", "프로젝트", "분과", "지도교수·관리자 채점", "채점자", ...advisorColumns.map(([, label]) => label), "심사위원 평균", "심사 완료", "만점", "득표", `환산 점수 (내부 ${staffWeight}%, 심사위원 ${100 - staffWeight}%)`, "수상"];
   const lines = rows.map((row, index) => {
     const scoreByAdvisor = new Map(row.advisorScores.map((score) => [score.advisorId, score]));
     const combined = combinedScore(row, staffWeight);
@@ -322,7 +322,7 @@ function WeightForm({ programId, staffWeight }: { programId: string; staffWeight
       <input type="hidden" name="programId" value={programId} />
       <label htmlFor="scoreboard-staff-weight" className="font-medium text-[var(--ink)]"><UiText>{"환산 비율"}</UiText></label>
       <span className="flex items-center gap-1.5 text-[var(--muted)]">
-        <UiText>{"내부 심사"}</UiText>
+        <UiText>{"지도교수·관리자 채점"}</UiText>
         <TextInput
           id="scoreboard-staff-weight"
           name="staffWeight"
