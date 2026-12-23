@@ -36,7 +36,7 @@ function dependencies() {
   return { reader, tasks, discussion };
 }
 
-describe("팀 워크스페이스 기록", () => {
+describe("팀 작업 공간 기록", () => {
   it("대화 이력 페이지를 정규화해 조회 저장소에 전달한다", async () => {
     const deps = dependencies();
     vi.mocked(deps.reader.findWorkspaceForActor).mockResolvedValue({} as never);

@@ -132,7 +132,7 @@ describe("ProgramsPage", () => {
   it("대분류가 없으면 내 프로그램과 대분류 카드", async () => {
     await renderPage();
     expect(screen.getByRole("heading", { name: "내 프로그램" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "사업 둘러보기" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "프로그램 둘러보기" })).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: new RegExp("부트캠프") })[0].getAttribute("href")).toBe(`/programs?category=${encodeURIComponent(bootcamp)}`);
   });
 

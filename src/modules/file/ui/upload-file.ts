@@ -234,7 +234,7 @@ function validateUploadCandidate(purpose: FilePurpose, file: File): void {
         purpose === "REPORT"
           ? "PDF 또는 Word 파일만 제출할 수 있으며 최대 용량은 25MB입니다."
           : purpose === "ARTIFACT"
-            ? "지원되는 결과물 파일만 등록할 수 있으며 최대 용량은 100MB입니다."
+            ? "허용된 결과물 파일만 등록할 수 있으며 최대 용량은 100MB입니다."
             : purpose === "APPLICATION_FORM"
               ? "한글(HWP, HWPX) 또는 PDF 파일만 제출할 수 있으며 최대 용량은 20MB입니다."
               : purpose === "PROGRAM_BANNER"

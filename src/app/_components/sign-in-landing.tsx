@@ -26,7 +26,7 @@ const STEPS = [
   },
   {
     title: "프로그램 참여",
-    body: "공개된 주제에 지원하거나, 이미 꾸린 팀으로 주제를 제안합니다.",
+    body: "공개된 프로젝트에 지원하거나, 구성한 팀으로 프로젝트를 등록합니다.",
   },
   {
     title: "결과물 제출",
@@ -55,16 +55,16 @@ const SCREENS = [
 
 const FEATURES = [
   { name: "프로그램 운영", body: "시작일과 종료일을 정해 프로그램을 개설하고, 공개와 마감을 관리합니다." },
-  { name: "주제와 지원", body: "교수가 주제와 정원을 등록하고, 학생 지원을 검토해 팀을 확정합니다." },
-  { name: "팀 작업공간", body: "할 일과 담당자, 팀과 지도교수 대화, 진행 현황을 한자리에서 다룹니다." },
+  { name: "프로젝트와 지원", body: "교수가 프로젝트와 정원을 등록하고, 학생 지원을 검토해 팀을 확정합니다." },
+  { name: "팀 작업 공간", body: "할 일과 담당자, 팀과 지도교수 대화, 진행 현황을 한자리에서 다룹니다." },
   { name: "보고서와 승인", body: "요구사항과 기한을 정해 버전으로 제출받고, 승인하거나 수정을 요청합니다." },
   { name: "결과물 아카이브", body: "승인된 결과물이 연도별로 남아 다음 프로젝트의 참고 자료가 됩니다." },
   { name: "투표와 채점", body: "프로그램 단위 투표와 채점표 기반 평가를 함께 운영합니다." },
 ];
 
 const ROLES = [
-  { name: "학생", work: "주제를 찾아 지원하고, 팀을 꾸리고, 보고서와 결과물을 제출합니다.", access: "구글 로그인" },
-  { name: "교수", work: "주제를 등록하고 지원을 검토해 팀을 확정하며, 보고서를 승인합니다.", access: "구글 로그인" },
+  { name: "학생", work: "프로젝트에 지원하고, 팀을 구성하고, 보고서와 결과물을 제출합니다.", access: "구글 로그인" },
+  { name: "교수", work: "프로젝트를 등록하고 지원을 검토해 팀을 확정하며, 보고서를 승인합니다.", access: "구글 로그인" },
   { name: "관리자", work: "프로그램을 개설하고 운영 일정과 투표, 사용자 권한을 관리합니다.", access: "구글 로그인" },
   { name: "외부 심사위원", work: "배정된 팀의 제출물을 열람하고 채점표와 피드백을 작성합니다.", access: "초대 링크" },
 ];
@@ -203,7 +203,7 @@ export function SignInLanding({
         {archive ? (
           <section className={`${styles.stats} ${chrome.wrap}`} id="numbers" aria-labelledby="numbers-title">
             <div className={chrome.grid}>
-              <h2 id="numbers-title" data-reveal="0"><UiText>{"끝난 사업은 결과물로 남습니다"}</UiText></h2>
+              <h2 id="numbers-title" data-reveal="0"><UiText>{"종료된 프로그램은 결과물로 남습니다"}</UiText></h2>
               <div className={styles.statsFigure} data-reveal="1">
                 <p className={styles.figure} data-speed="0.1">
                   <Odometer value={archive.projectCount} /><sup><UiText>{"건"}</UiText></sup>

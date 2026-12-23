@@ -72,7 +72,7 @@ export default async function ProgramsPage({ searchParams }: { searchParams: Pro
         ) : null}
         <section className={styles.section} aria-labelledby="browse-programs">
           <div className={styles.head}>
-            <h2 id="browse-programs"><UiText>{"사업 둘러보기"}</UiText></h2>
+            <h2 id="browse-programs"><UiText>{"프로그램 둘러보기"}</UiText></h2>
             <span><UiText>{`대분류 ${cards.length}개`}</UiText></span>
           </div>
           {cards.length > 0

@@ -6,7 +6,7 @@ import {
   normalizeTaskTitle,
 } from "@/modules/team/domain/team-workspace-policy";
 
-describe("팀 워크스페이스 권한", () => {
+describe("팀 작업 공간 권한", () => {
   it("팀원과 지도교수, 관리자의 접근을 허용한다", () => {
     expect(
       canAccessTeam(
