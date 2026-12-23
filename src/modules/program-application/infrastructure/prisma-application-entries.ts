@@ -4,6 +4,7 @@ import { enqueueEmailEvents } from "@/modules/email/infrastructure/email-events"
 import type { CurrentActor } from "@/modules/identity/domain/current-actor";
 import { detectRasterImageType } from "@/modules/file/domain/upload-policy";
 import {
+  mergeAnswers,
   parseAnswers,
   parseApplicationDefinition,
   pruneAnswers,
@@ -52,14 +53,16 @@ const programSelect = {
   applicationTeamMax: true,
   applicationFields: true,
   applicationConsents: true,
+  applicationMeta: true,
 } as const;
 
 type ProgramRow = Prisma.ProjectProgramGetPayload<{ select: typeof programSelect }>;
 const entryInclude = { members: { include: { user: { select: { name: true } } }, orderBy: { createdAt: "asc" as const } } } as const;
 type EntryRow = Prisma.ProgramApplicationEntryGetPayload<{ include: typeof entryInclude }>;
 
-export function programDefinition(program: Pick<ProgramRow, "applicationFields" | "applicationConsents">): ApplicationDefinition {
-  return parseApplicationDefinition({ fields: program.applicationFields, consents: program.applicationConsents });
+export function programDefinition(program: Pick<ProgramRow, "applicationFields" | "applicationConsents" | "applicationMeta">): ApplicationDefinition {
+  const meta = program.applicationMeta && typeof program.applicationMeta === "object" && !Array.isArray(program.applicationMeta) ? program.applicationMeta : {};
+  return parseApplicationDefinition({ ...meta, fields: program.applicationFields, consents: program.applicationConsents });
 }
 
 export function parseSnapshot(value: unknown): EntrySnapshot | null {
@@ -187,14 +190,17 @@ export function startApplication(client: PrismaClient, actor: CurrentActor, prog
   });
 }
 
-export function saveTeamAnswers(client: PrismaClient, actor: CurrentActor, entryId: string, answers: Answers): Promise<EntryResult> {
+/** 팀 공통 답 저장. fieldIds 를 주면(섹션 하나 저장) 그 질문만 바꾸고 나머지 답은 둔다. */
+export function saveTeamAnswers(client: PrismaClient, actor: CurrentActor, entryId: string, answers: Answers, fieldIds?: string[]): Promise<EntryResult> {
   return withEntry(client, actor, entryId, async (transaction, { program, entry }) => {
     if (entry.leaderId !== actor.id) return fail(LEADER_ONLY);
     if (entry.status === "SUBMITTED") return fail(LOCKED);
     const { fields } = programDefinition(program);
     const errors = validateAnswers(fields, "TEAM", answers, { final: false });
     if (errors.length) return fail(errors[0]);
-    const teamAnswers = pruneAnswers(fields.filter(({ scope }) => scope === "TEAM"), answers);
+    const teamFields = fields.filter(({ scope }) => scope === "TEAM");
+    const targets = fieldIds ? teamFields.filter(({ id }) => fieldIds.includes(id)) : teamFields;
+    const teamAnswers = pruneAnswers(teamFields, mergeAnswers(parseAnswers(entry.teamAnswers), answers, targets.map(({ id }) => id)));
     // 아무것도 안 바꾼 저장은 받은 서명을 지우지 않는다.
     if (sameContent(teamAnswers, parseAnswers(entry.teamAnswers))) return { ok: true, entryId };
     if (entry.status !== "DRAFT") await invalidateSignatures(transaction, entryId);
@@ -212,18 +218,21 @@ function cleanPersonal(personal: PersonalInfo): PersonalInfo | null {
   return cleaned;
 }
 
-export function saveMyPart(client: PrismaClient, actor: CurrentActor, entryId: string, input: { personal: PersonalInfo; answers: Answers }): Promise<EntryResult> {
+/** 인적 사항과 개인별 답 저장. fieldIds 를 주면(섹션 하나 저장) 그 질문만 바꾼다. personal 을 빼면 인적 사항은 그대로. */
+export function saveMyPart(client: PrismaClient, actor: CurrentActor, entryId: string, input: { personal?: PersonalInfo; answers: Answers; fieldIds?: string[] }): Promise<EntryResult> {
   return withEntry(client, actor, entryId, async (transaction, { program, entry, now }) => {
     const me = entry.members.find(({ userId, invite }) => userId === actor.id && invite === "ACCEPTED");
     if (!me) return fail(NOT_FOUND);
     if (entry.status === "SUBMITTED") return fail(LOCKED);
-    const personal = cleanPersonal(input.personal);
+    const personal = input.personal ? cleanPersonal(input.personal) : parsePersonal(me.personal);
     if (!personal) return fail("인적 사항은 칸마다 100자까지 쓸 수 있습니다.");
     const snapshot = parseSnapshot(entry.snapshot);
     const { fields } = me.role === "MEMBER" && snapshot ? snapshot.definition : programDefinition(program);
     const errors = validateAnswers(fields, "PERSON", input.answers, { final: false });
     if (errors.length) return fail(errors[0]);
-    const answers = pruneAnswers(fields.filter(({ scope }) => scope === "PERSON"), input.answers);
+    const personFields = fields.filter(({ scope }) => scope === "PERSON");
+    const targets = input.fieldIds ? personFields.filter(({ id }) => input.fieldIds!.includes(id)) : personFields;
+    const answers = pruneAnswers(personFields, mergeAnswers(parseAnswers(me.answers), input.answers, targets.map(({ id }) => id)));
     if (sameContent({ personal, answers }, { personal: parsePersonal(me.personal), answers: parseAnswers(me.answers) })) return { ok: true, entryId };
     if (me.role === "LEADER" && entry.status !== "DRAFT") {
       await invalidateSignatures(transaction, entryId);

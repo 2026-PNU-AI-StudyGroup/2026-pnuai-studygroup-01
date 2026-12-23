@@ -394,6 +394,7 @@ model User {
   programApplications                ProgramApplication[]
   applicationEntriesLed              ProgramApplicationEntry[]
   applicationMemberships             ProgramApplicationMember[]
+  applicationImagesUploaded          ProgramApplicationImage[]
 
   @@map("user")
 }
@@ -711,6 +712,8 @@ model ProjectProgram {
   applicationTeamMax            Int?
   applicationFields             Json                       @default("[]")
   applicationConsents           Json                       @default("[]")
+  /// 신청서 제목, 설명, 제출 후 확인 메시지, 수신처.
+  applicationMeta               Json                       @default("{}")
   /// 프로그램 첫 화면 카드에 쓰는 가로 배너(2:1). 관리자만 올린다.
   bannerFileId                  String?                    @unique
   /// 심사 집계 환산 점수에서 내부 심사 비율(%). 나머지는 자문위원 평균. DB CHECK 0~100.
@@ -740,6 +743,7 @@ model ProjectProgram {
   banner                        StoredFile?                @relation("ProgramBanner", fields: [bannerFileId], references: [id], onDelete: SetNull)
   applications                  ProgramApplication[]
   applicationEntries            ProgramApplicationEntry[]
+  applicationImages             ProgramApplicationImage[]
 
   @@unique([name, startsAt])
   @@index([endsAt, endProcessedAt])
@@ -2022,4 +2026,19 @@ model ProgramApplicationMember {
   @@unique([entryId, userId])
   @@index([userId])
   @@map("program_application_member")
+}
+
+/// 신청서 질문·이미지 블록에 붙인 이미지. 서명한 사본이 가리키므로 지우지 않는다(프로그램과 함께 지워짐).
+model ProgramApplicationImage {
+  id          String         @id @default(uuid())
+  programId   String
+  bytes       Bytes
+  contentType String
+  createdById String?
+  createdAt   DateTime       @default(now())
+  program     ProjectProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  createdBy   User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([programId])
+  @@map("program_application_image")
 }

@@ -1,3 +1,4 @@
+import { ApplicationFormWorkspace, type ApplicationView } from "@/app/topics/_management/application-form-workspace";
 import Link from "next/link";
 
 import type { CurrentActor } from "@/modules/identity/domain/current-actor";
@@ -20,9 +21,6 @@ import { ProjectVoteResultsDialog } from "@/app/topics/_components/project-vote-
 import { ProgramAdvisorPanel } from "@/app/topics/_management/program-advisor-panel";
 import type { ProgramJudgeCandidate } from "@/app/topics/_management/program-judge-panel";
 import { ProgramSubmissionDownload } from "@/app/topics/_management/program-submission-download";
-import { ApplicationEntriesTable } from "@/app/topics/_management/application-entries-table";
-import { ApplicationSetupPanel } from "@/app/topics/_management/application-setup-panel";
-import { listApplicationEntries, loadApplicationSetup } from "@/modules/program-application/infrastructure/prisma-application-admin";
 import { ProgramBannerForm } from "@/app/topics/_management/program-banner-form";
 import { listProgramApplications } from "@/modules/program-application/infrastructure/prisma-program-applications";
 import { RubricManager, type RubricDivisionRow, type RubricRow } from "@/app/topics/_management/rubric-manager";
@@ -260,12 +258,14 @@ export async function ProgramManagementWorkspace({
   actor,
   programId,
   tab,
+  applicationView = "questions",
   targetMode = "CURRENT",
   pendingApprovalCount = 0,
 }: {
   actor: CurrentActor;
   programId: string;
   tab: ProgramManagementTab;
+  applicationView?: ApplicationView;
   targetMode?: "CURRENT" | "DIRECT";
   pendingApprovalCount?: number;
 }) {
@@ -423,72 +423,7 @@ export async function ProgramManagementWorkspace({
     const judgeCandidates: ProgramJudgeCandidate[] = judgeUsers.map((user) => ({ ...user, role: user.role === "ADMIN" ? "ADMIN" : "PROFESSOR", assigned: judgeIds.has(user.id) }));
     content = <ProgramAdvisorPanel programId={program.id} advisors={advisors} judgeCandidates={judgeCandidates} scoreboard={scoreboard} />;
   } else if (tab === "applications") {
-    const [setup, entries, applications, otherPrograms] = await Promise.all([
-      loadApplicationSetup(prisma, program.id),
-      listApplicationEntries(prisma, program.id, new Date()),
-      listProgramApplications(prisma, program.id),
-      prisma.projectProgram.findMany({ where: { id: { not: program.id } }, orderBy: { createdAt: "desc" }, select: { id: true, name: true } }),
-    ]);
-    const realCount = applications.filter(({ user }) => !user.isTestAccount).length;
-    const submittedCount = entries.filter(({ status, isTestAccount }) => status === "SUBMITTED" && !isTestAccount).length;
-    content = <div className="grid gap-3.5">
-      <SettingsRow
-        id="application-settings"
-        title="참가 신청서"
-        description="학생이 화면에서 쓰고, 팀원 각자 동의하고 서명합니다."
-        aside={(
-          <span className="inline-flex flex-wrap items-center gap-2">
-            <Pill tone={setup?.enabled ? "accent" : "plain"}>{setup?.enabled ? "받는 중" : "꺼짐"}</Pill>
-            {setup?.endsAt ? <Pill tone="plain"><UiDate value={setup.endsAt} mode="dateTime" />{" "}<UiText>{"마감"}</UiText></Pill> : null}
-          </span>
-        )}
-      >
-        {setup ? <div className={cardClass}><ApplicationSetupPanel programId={program.id} enabled={setup.enabled} endsAt={setup.endsAt} mode={setup.mode} teamMin={setup.teamMin} teamMax={setup.teamMax} definition={setup.definition} otherPrograms={otherPrograms} /></div> : null}
-      </SettingsRow>
-      <WorkCard
-        id="application-entries-title"
-        title="받은 신청서"
-        count={<UiText>{`제출 완료 ${submittedCount}건`}</UiText>}
-        action={entries.length ? <a href={`/api/programs/${encodeURIComponent(program.id)}/application-entries`} className="button-secondary button-compact min-h-8 px-3 font-medium" download><UiText>{"엑셀(CSV) 내려받기"}</UiText></a> : undefined}
-      >
-        <ApplicationEntriesTable rows={entries} />
-      </WorkCard>
-      {applications.length ? <WorkCard
-        id="application-list-title"
-        title="예전 파일 신청서"
-        count={<UiText>{`${realCount}명`}</UiText>}
-        action={realCount ? <a href={`/api/programs/${encodeURIComponent(program.id)}/applications`} className="button-secondary button-compact min-h-8 px-3 font-medium" download><UiText>{"전체 내려받기"}</UiText></a> : undefined}
-      >
-        {applications.length ? (
-          <div className="min-w-0 overflow-x-auto">
-            <table className="w-full min-w-max border-collapse text-[0.8125rem]">
-              <thead>
-                <tr className="text-left text-xs text-[var(--muted)]">
-                  <th scope="col" className="px-5 pb-2 font-normal"><UiText>{"이름"}</UiText></th>
-                  <th scope="col" className="px-4 pb-2 font-normal"><UiText>{"학번"}</UiText></th>
-                  <th scope="col" className="px-4 pb-2 font-normal"><UiText>{"학과"}</UiText></th>
-                  <th scope="col" className="px-4 pb-2 font-normal"><UiText>{"제출 일시"}</UiText></th>
-                  <th scope="col" className="px-4 pb-2 pr-5 font-normal"><UiText>{"파일"}</UiText></th>
-                </tr>
-              </thead>
-              <tbody>
-                {applications.map((application) => (
-                  <tr key={application.id} className="border-t border-[var(--line)]">
-                    <th scope="row" className="px-5 py-2.5 text-left font-medium text-[var(--ink)]">
-                      {application.user.name}{application.user.isTestAccount ? <> <Pill tone="plain">{"임시"}</Pill></> : null}
-                    </th>
-                    <td className="px-4 py-2.5 tabular-nums">{application.user.studentNumber ?? "-"}</td>
-                    <td className="px-4 py-2.5">{application.user.department ?? "-"}</td>
-                    <td className="px-4 py-2.5 tabular-nums"><UiDate value={application.submittedAt} mode="dateTime" /></td>
-                    <td className="px-4 py-2.5 pr-5"><a href={`/api/files/${application.file.id}`} className="text-[var(--primary)] hover:underline">{application.file.originalName}</a></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-      </WorkCard> : null}
-    </div>;
+    content = <ApplicationFormWorkspace program={{ id: program.id, name: program.name }} view={applicationView} />;
   }
 
   return (

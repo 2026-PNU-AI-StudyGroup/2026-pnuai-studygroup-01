@@ -2,7 +2,10 @@
  * 화면 입력 참가 신청서의 항목과 동의 문구. 관리자가 프로그램마다 만들고, 대표가 서명하는 순간 사본이 신청서에 남는다.
  * 인적 사항(이름, 학과, 학번, 학년, 연락처, 메일)은 항목이 아니라 고정 칸이다.
  */
-export type ApplicationFieldType = "SHORT_TEXT" | "LONG_TEXT" | "SINGLE_CHOICE" | "MULTI_CHOICE" | "DATE";
+/** 답을 받는 질문 유형(구글 폼 이름: 단답형, 장문형, 객관식 질문, 체크박스, 드롭다운, 날짜)과 답이 없는 블록(섹션, 제목 및 설명, 이미지). */
+export type ApplicationQuestionType = "SHORT_TEXT" | "LONG_TEXT" | "SINGLE_CHOICE" | "MULTI_CHOICE" | "DROPDOWN" | "DATE";
+export type ApplicationBlockType = "SECTION" | "TEXT" | "IMAGE";
+export type ApplicationFieldType = ApplicationQuestionType | ApplicationBlockType;
 export type ApplicationFieldScope = "TEAM" | "PERSON";
 
 export type ApplicationField = {
@@ -17,14 +20,35 @@ export type ApplicationField = {
   options?: string[];
   /** 고르기에 "기타" 직접 입력을 허용. 답은 "기타:내용" 으로 저장한다. */
   allowOther?: boolean;
+  /** 질문이나 이미지 블록에 붙인 이미지(program_application_image). */
+  imageId?: string;
 };
 
 export type ApplicationConsent = { id: string; title: string; body: string; required: boolean };
-export type ApplicationDefinition = { fields: ApplicationField[]; consents: ApplicationConsent[] };
+export type ApplicationDefinition = {
+  fields: ApplicationField[];
+  consents: ApplicationConsent[];
+  /** 신청서 제목. 비우면 "{프로그램명} 참가 신청서". */
+  title?: string;
+  description?: string;
+  /** 제출 뒤 보여 주는 확인 메시지. */
+  confirmationMessage?: string;
+  /** 인쇄용 신청서 맨 아래 수신처. */
+  recipient?: string;
+};
 export type AnswerValue = string | string[];
 export type Answers = Record<string, AnswerValue>;
 
-export const APPLICATION_FIELD_TYPES: ApplicationFieldType[] = ["SHORT_TEXT", "LONG_TEXT", "SINGLE_CHOICE", "MULTI_CHOICE", "DATE"];
+export const APPLICATION_QUESTION_TYPES: ApplicationQuestionType[] = ["SHORT_TEXT", "LONG_TEXT", "SINGLE_CHOICE", "MULTI_CHOICE", "DROPDOWN", "DATE"];
+export const APPLICATION_FIELD_TYPES: ApplicationFieldType[] = [...APPLICATION_QUESTION_TYPES, "SECTION", "TEXT", "IMAGE"];
+export const DEFAULT_RECIPIENT = "부산대학교 AI융합교육원장 귀중";
+
+/** 답을 받는 질문인지. 섹션, 제목 및 설명, 이미지는 답이 없다. */
+export function isAnswerField(field: Pick<ApplicationField, "type">): boolean {
+  return (APPLICATION_QUESTION_TYPES as string[]).includes(field.type);
+}
+
+const isChoice = (type: ApplicationFieldType) => type === "SINGLE_CHOICE" || type === "MULTI_CHOICE" || type === "DROPDOWN";
 const SHORT_TEXT_MAX = 200;
 const LONG_TEXT_MAX = 20000;
 export const OTHER_PREFIX = "기타:";
@@ -34,7 +58,7 @@ const isStringArray = (value: unknown): value is string[] => Array.isArray(value
 
 function parseField(value: unknown): ApplicationField | null {
   if (!isRecord(value)) return null;
-  const { id, label, type, scope, required, help, maxLength, options, allowOther } = value;
+  const { id, label, type, scope, required, help, maxLength, options, allowOther, imageId } = value;
   if (typeof id !== "string" || typeof label !== "string") return null;
   if (!APPLICATION_FIELD_TYPES.includes(type as ApplicationFieldType)) return null;
   if (scope !== "TEAM" && scope !== "PERSON") return null;
@@ -48,6 +72,7 @@ function parseField(value: unknown): ApplicationField | null {
     ...(typeof maxLength === "number" ? { maxLength } : {}),
     ...(isStringArray(options) ? { options } : {}),
     ...(allowOther === true ? { allowOther: true } : {}),
+    ...(typeof imageId === "string" && imageId ? { imageId } : {}),
   };
 }
 
@@ -61,7 +86,12 @@ function parseConsent(value: unknown): ApplicationConsent | null {
 /** DB 의 JSON 을 믿지 않고 읽는다. 모양이 틀린 항목은 버린다. */
 export function parseApplicationDefinition(input: unknown): ApplicationDefinition {
   const record = isRecord(input) ? input : {};
+  const text = (value: unknown) => typeof value === "string" && value.trim() ? { value } : null;
   return {
+    ...(text(record.title) ? { title: record.title as string } : {}),
+    ...(text(record.description) ? { description: record.description as string } : {}),
+    ...(text(record.confirmationMessage) ? { confirmationMessage: record.confirmationMessage as string } : {}),
+    ...(text(record.recipient) ? { recipient: record.recipient as string } : {}),
     fields: Array.isArray(record.fields) ? record.fields.map(parseField).filter((item): item is ApplicationField => item !== null) : [],
     consents: Array.isArray(record.consents) ? record.consents.map(parseConsent).filter((item): item is ApplicationConsent => item !== null) : [],
   };
@@ -81,7 +111,12 @@ export function validateDefinition(definition: ApplicationDefinition): string[] 
   }
   for (const field of definition.fields) {
     if (!field.label.trim()) errors.push("이름이 빈 항목이 있습니다.");
-    if ((field.type === "SINGLE_CHOICE" || field.type === "MULTI_CHOICE") && !field.options?.filter((option) => option.trim()).length) {
+    if (field.type === "SECTION" || field.type === "TEXT") continue;
+    if (field.type === "IMAGE") {
+      if (!field.imageId) errors.push("이미지가 없는 이미지 블록이 있습니다.");
+      continue;
+    }
+    if (isChoice(field.type) && !field.options?.filter((option) => option.trim()).length) {
       errors.push(`보기가 없는 고르기 항목이 있습니다: ${field.label}`);
     }
     if (field.type === "LONG_TEXT" && (!field.maxLength || field.maxLength < 1 || field.maxLength > LONG_TEXT_MAX)) {
@@ -110,7 +145,7 @@ function choiceAllowed(field: ApplicationField, value: string): boolean {
 /** final 이 거짓이면(중간 저장) 형식만, 참이면 필수까지 본다. 고른 범위(scope)의 항목만 본다. */
 export function validateAnswers(fields: ApplicationField[], scope: ApplicationFieldScope, answers: Answers, { final }: { final: boolean }): string[] {
   const errors: string[] = [];
-  for (const field of fields.filter((item) => item.scope === scope)) {
+  for (const field of fields.filter((item) => item.scope === scope && isAnswerField(item))) {
     const value = answers[field.id];
     if (isEmpty(value)) {
       if (final && field.required) errors.push(`필수 항목을 입력해 주세요: ${field.label}`);
@@ -124,7 +159,7 @@ export function validateAnswers(fields: ApplicationField[], scope: ApplicationFi
     if (typeof value !== "string") { errors.push(invalid); continue; }
     if (field.type === "SHORT_TEXT" && value.length > SHORT_TEXT_MAX) errors.push(invalid);
     if (field.type === "LONG_TEXT" && value.length > (field.maxLength ?? LONG_TEXT_MAX)) errors.push(`글자 수를 넘었습니다: ${field.label}`);
-    if (field.type === "SINGLE_CHOICE" && !choiceAllowed(field, value)) errors.push(invalid);
+    if ((field.type === "SINGLE_CHOICE" || field.type === "DROPDOWN") && !choiceAllowed(field, value)) errors.push(invalid);
     if (field.type === "DATE" && !isValidDate(value)) errors.push(invalid);
   }
   return errors;
@@ -138,4 +173,34 @@ export function pruneAnswers(fields: ApplicationField[], answers: Answers): Answ
 
 export function renderProgramName(text: string, programName: string): string {
   return text.replaceAll("{프로그램명}", programName);
+}
+
+export type ApplicationSection = { section: ApplicationField | null; items: ApplicationField[] };
+
+/** 섹션 블록으로 나눈다. 첫 섹션 블록 앞의 것은 이름 없는 첫 섹션에 든다. 학생 화면은 섹션마다 한 페이지. */
+export function splitSections(fields: ApplicationField[]): ApplicationSection[] {
+  const sections: ApplicationSection[] = [];
+  let current: ApplicationSection = { section: null, items: [] };
+  for (const field of fields) {
+    if (field.type === "SECTION") {
+      if (current.section || current.items.length) sections.push(current);
+      current = { section: field, items: [] };
+    } else {
+      current.items.push(field);
+    }
+  }
+  if (current.section || current.items.length || !sections.length) sections.push(current);
+  return sections;
+}
+
+/** 섹션 하나를 저장할 때 그 섹션 질문(fieldIds)만 새 답으로 바꾸고 나머지 답은 둔다. 빈 답은 지운다. */
+export function mergeAnswers(existing: Answers, incoming: Answers, fieldIds: string[]): Answers {
+  const merged: Answers = { ...existing };
+  for (const id of fieldIds) {
+    const value = incoming[id];
+    const empty = value === undefined || (Array.isArray(value) ? value.length === 0 : !value.trim());
+    if (empty) delete merged[id];
+    else merged[id] = value;
+  }
+  return merged;
 }

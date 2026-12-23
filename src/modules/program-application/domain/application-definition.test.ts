@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { APPLICATION_PRESETS } from "@/modules/program-application/domain/application-presets";
 import {
+  isAnswerField,
+  mergeAnswers,
   parseApplicationDefinition,
+  splitSections,
   pruneAnswers,
   renderProgramName,
   validateAnswers,
@@ -90,5 +93,48 @@ describe("기본 묶음", () => {
     const hackathon = APPLICATION_PRESETS.find(({ key }) => key === "hackathon")!.definition;
     expect(validateDefinition(hackathon)).toEqual([]);
     expect(hackathon.consents).toHaveLength(2);
+  });
+});
+
+describe("구글 폼 블록", () => {
+  it("드롭다운, 섹션, 제목 및 설명, 이미지를 읽고 그림 번호와 머리 정보를 지킨다", () => {
+    const def = parseApplicationDefinition({
+      title: "참가 신청서", description: "안내", confirmationMessage: "접수되었습니다.", recipient: "원장 귀중",
+      fields: [
+        { id: "s1", label: "신청 내용", type: "SECTION", scope: "TEAM", required: false },
+        { id: "d", label: "트랙", type: "DROPDOWN", scope: "TEAM", required: true, options: ["A", "B"], imageId: "img-1" },
+        { id: "t", label: "안내", type: "TEXT", scope: "TEAM", required: false, help: "설명" },
+        { id: "i", label: "[별표1]", type: "IMAGE", scope: "TEAM", required: false, imageId: "img-2" },
+      ],
+      consents: [],
+    });
+    expect(def.fields.map(({ type }) => type)).toEqual(["SECTION", "DROPDOWN", "TEXT", "IMAGE"]);
+    expect(def.fields[1].imageId).toBe("img-1");
+    expect(def).toMatchObject({ title: "참가 신청서", description: "안내", confirmationMessage: "접수되었습니다.", recipient: "원장 귀중" });
+  });
+
+  it("답이 없는 블록은 검증에서 빠지고 드롭다운은 옵션만 받는다", () => {
+    const fields = parseApplicationDefinition({ fields: [
+      { id: "t", label: "안내", type: "TEXT", scope: "TEAM", required: true },
+      { id: "d", label: "트랙", type: "DROPDOWN", scope: "TEAM", required: true, options: ["A", "B"] },
+    ] }).fields;
+    expect(isAnswerField(fields[0])).toBe(false);
+    expect(validateAnswers(fields, "TEAM", { d: "A" }, { final: true })).toEqual([]);
+    expect(validateAnswers(fields, "TEAM", { d: "C" }, { final: true })).toHaveLength(1);
+  });
+
+  it("섹션으로 나눈다. 첫 섹션 앞 블록은 이름 없는 첫 섹션에 든다", () => {
+    const fields = parseApplicationDefinition({ fields: [
+      { id: "a", label: "아이템명", type: "SHORT_TEXT", scope: "TEAM", required: true },
+      { id: "s2", label: "추가 정보", type: "SECTION", scope: "TEAM", required: false },
+      { id: "b", label: "역할", type: "SHORT_TEXT", scope: "PERSON", required: false },
+    ] }).fields;
+    const sections = splitSections(fields);
+    expect(sections.map(({ section, items }) => [section?.label ?? null, items.map(({ id }) => id)])).toEqual([[null, ["a"]], ["추가 정보", ["b"]]]);
+  });
+
+  it("섹션별 저장은 그 섹션 질문만 덮어쓴다", () => {
+    expect(mergeAnswers({ a: "1", b: "2" }, { b: "3" }, ["b"])).toEqual({ a: "1", b: "3" });
+    expect(mergeAnswers({ a: "1", b: "2" }, {}, ["b"])).toEqual({ a: "1" });
   });
 });

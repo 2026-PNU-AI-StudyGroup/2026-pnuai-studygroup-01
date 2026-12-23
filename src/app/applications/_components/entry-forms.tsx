@@ -1,36 +1,22 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useActionState, useState } from "react";
 
 import {
   cancelApplicationAction,
   inviteMemberAction,
   removeMemberAction,
   respondInviteAction,
-  saveMyPartAction,
-  saveTeamAnswersAction,
   signApplicationAction,
   startApplicationAction,
 } from "@/app/applications/_actions/application-entry-actions";
-import { AnswerInput } from "@/app/applications/_components/answer-input";
-import { PERSONAL_KEYS } from "@/app/applications/_lib/answer-form-data";
 import { initialEntryActionState, type EntryActionState } from "@/app/applications/_lib/entry-action-state";
-import type { Answers, ApplicationConsent, ApplicationField } from "@/modules/program-application/domain/application-definition";
-import type { PersonalInfo } from "@/modules/program-application/domain/application-entry";
+import type { ApplicationConsent } from "@/modules/program-application/domain/application-definition";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { UiButton } from "@/modules/translation/ui/localized-elements";
 import { ConfirmSubmitButton } from "@/shared/ui/confirm-submit-button";
 import { ChoiceCard, FormField, TextInput } from "@/shared/ui/form-system";
 import { SignaturePad } from "@/shared/ui/signature-pad";
-
-const PERSONAL_LABEL: Record<keyof PersonalInfo, string> = {
-  name: "이름",
-  department: "학과",
-  studentNumber: "학번",
-  grade: "학년",
-  phone: "연락처",
-  email: "메일",
-};
 
 function Message({ state }: { state: EntryActionState }) {
   if (!state.message) return null;
@@ -75,37 +61,6 @@ export function RespondForm({ programId, entryId, leaderName }: { programId: str
         <UiButton type="submit" name="intent" value="ACCEPT" className="button-primary button-compact min-h-9 px-3" disabled={pending}><UiText>{"수락"}</UiText></UiButton>
       </span>
       <Message state={state} />
-    </form>
-  );
-}
-
-export function TeamAnswersForm({ entryId, fields, answers, note }: { entryId: string; fields: ApplicationField[]; answers: Answers; note?: ReactNode }) {
-  const [state, action, pending] = useActionState(saveTeamAnswersAction, initialEntryActionState);
-  return (
-    <form action={action} className="grid gap-4">
-      <input type="hidden" name="entryId" value={entryId} />
-      {fields.map((field) => <AnswerInput key={field.id} field={field} value={answers[field.id]} disabled={pending} />)}
-      {note}
-      <SubmitRow state={state} pending={pending} label="저장" />
-    </form>
-  );
-}
-
-export function MyPartForm({ entryId, fields, answers, personal, note }: { entryId: string; fields: ApplicationField[]; answers: Answers; personal: PersonalInfo; note?: ReactNode }) {
-  const [state, action, pending] = useActionState(saveMyPartAction, initialEntryActionState);
-  return (
-    <form action={action} className="grid gap-4">
-      <input type="hidden" name="entryId" value={entryId} />
-      <div className="grid gap-3 sm:grid-cols-2">
-        {PERSONAL_KEYS.map((key) => (
-          <FormField key={key} id={`personal-${key}`} label={PERSONAL_LABEL[key]} required={key === "name" || key === "email"}>
-            <TextInput id={`personal-${key}`} name={`p:${key}`} defaultValue={personal[key]} maxLength={100} disabled={pending} />
-          </FormField>
-        ))}
-      </div>
-      {fields.map((field) => <AnswerInput key={field.id} field={field} value={answers[field.id]} disabled={pending} />)}
-      {note}
-      <SubmitRow state={state} pending={pending} label="저장" />
     </form>
   );
 }

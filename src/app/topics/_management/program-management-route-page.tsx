@@ -64,19 +64,28 @@ function defaultProgramId(
   return ordered[0] ?? programs[0]?.id;
 }
 
+// 신청서 탭 안의 구글 폼 탭(질문 | 응답 | 설정). 질문은 기본이라 주소에 붙이지 않는다.
+const APPLICATION_VIEWS = ["responses", "settings"] as const;
+export type ApplicationView = "questions" | (typeof APPLICATION_VIEWS)[number];
+
 function canonicalManagementTab(tabSegments: string[] | undefined): {
   tab: ProgramManagementTab;
   canonical: boolean;
   legacy: LegacyProgramManagementTab | null;
+  applicationView: ApplicationView;
 } {
-  if (!tabSegments?.length) return { tab: "settings", canonical: true, legacy: null };
-  if (tabSegments.length !== 1) return { tab: "settings", canonical: false, legacy: null };
+  if (!tabSegments?.length) return { tab: "settings", canonical: true, legacy: null, applicationView: "questions" };
+  if (tabSegments.length === 2 && tabSegments[0] === "applications" && (APPLICATION_VIEWS as readonly string[]).includes(tabSegments[1])) {
+    return { tab: "applications", canonical: true, legacy: null, applicationView: tabSegments[1] as ApplicationView };
+  }
+  if (tabSegments.length !== 1) return { tab: "settings", canonical: false, legacy: null, applicationView: "questions" };
   const [rawTab] = tabSegments;
   const { tab, legacy } = resolveProgramManagementTab(rawTab);
   return {
     tab,
     canonical: legacy === null && rawTab === tab && rawTab !== "settings" && programManagementTabs.includes(tab),
     legacy,
+    applicationView: "questions",
   };
 }
 
@@ -98,7 +107,7 @@ export async function ProgramManagementRoutePage({
   const selectedProgramId = programs.some(({ id }) => id === requestedProgramId)
     ? requestedProgramId!
     : fallbackProgramId;
-  const { tab, canonical, legacy } = canonicalManagementTab(tabSegments);
+  const { tab, canonical, legacy, applicationView } = canonicalManagementTab(tabSegments);
   if (selectedProgramId !== requestedProgramId || !canonical) {
     // 예전 일정 탭으로 직접 지원 전환을 이어 가던 링크는 targetMode 를 들고 온다. 설정으로 옮겨도 이어지게 남긴다.
     const query = targetMode === "DIRECT" ? "?targetMode=DIRECT" : "";
@@ -118,6 +127,7 @@ export async function ProgramManagementRoutePage({
           actor={actor}
           programId={selectedProgramId}
           tab={tab}
+          applicationView={applicationView}
           targetMode={targetMode === "DIRECT" ? "DIRECT" : "CURRENT"}
           pendingApprovalCount={pendingApprovalCounts.get(selectedProgramId) ?? 0}
         />

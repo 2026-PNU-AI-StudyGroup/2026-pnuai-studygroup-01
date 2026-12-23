@@ -1,4 +1,4 @@
-import type { Answers, AnswerValue, ApplicationDefinition } from "@/modules/program-application/domain/application-definition";
+import { isAnswerField, type Answers, type AnswerValue, type ApplicationDefinition } from "@/modules/program-application/domain/application-definition";
 import type { EntryKind, EntryStatus, PersonalInfo } from "@/modules/program-application/domain/application-entry";
 import { csvCell } from "@/shared/csv";
 
@@ -29,12 +29,12 @@ export function buildApplicationCsv(entries: ExportEntry[]): string {
   const fieldLabels: string[] = [];
   const consentTitles: string[] = [];
   for (const { definition } of entries) {
-    for (const { label } of definition.fields) if (!fieldLabels.includes(label)) fieldLabels.push(label);
+    for (const { label } of definition.fields.filter(isAnswerField)) if (!fieldLabels.includes(label)) fieldLabels.push(label);
     for (const { title } of definition.consents) if (!consentTitles.includes(title)) consentTitles.push(title);
   }
   const header = ["신청서", "방식", "상태", "역할", "이름", "학과", "학번", "학년", "연락처", "메일", ...fieldLabels, ...consentTitles, "서명 시각"];
   const lines = entries.flatMap((entry) => entry.members.map((member) => {
-    const byLabel = new Map(entry.definition.fields.map((field) => [field.label, field]));
+    const byLabel = new Map(entry.definition.fields.filter(isAnswerField).map((field) => [field.label, field]));
     const consentByTitle = new Map(entry.definition.consents.map((consent) => [consent.title, consent]));
     return [
       entry.id,
@@ -61,4 +61,30 @@ export function buildApplicationCsv(entries: ExportEntry[]): string {
     ];
   }));
   return `\uFEFF${[header, ...lines].map((cells) => cells.map(csvCell).join(",")).join("\r\n")}\r\n`;
+}
+
+export type ChoiceSummary = { label: string; total: number; counts: Array<{ option: string; count: number }> };
+
+/**
+ * 응답 탭 요약: 제출 완료된 신청서의 객관식 질문·체크박스·드롭다운 응답을 옵션별로 센다.
+ * 팀 공통 질문은 신청서마다 한 번, 개인별 질문은 사람마다 센다. 같은 이름의 질문은 한 줄로 모은다.
+ */
+export function summarizeChoices(entries: ExportEntry[]): ChoiceSummary[] {
+  const byLabel = new Map<string, { total: number; counts: Map<string, number> }>();
+  const bump = (label: string, options: string[], value: AnswerValue | undefined) => {
+    const row = byLabel.get(label) ?? { total: 0, counts: new Map(options.map((option) => [option, 0])) };
+    byLabel.set(label, row);
+    const values = Array.isArray(value) ? value : value ? [value] : [];
+    if (!values.length) return;
+    row.total += 1;
+    for (const item of values) row.counts.set(item, (row.counts.get(item) ?? 0) + 1);
+  };
+  for (const entry of entries.filter(({ status }) => status === "SUBMITTED")) {
+    for (const field of entry.definition.fields) {
+      if (field.type !== "SINGLE_CHOICE" && field.type !== "MULTI_CHOICE" && field.type !== "DROPDOWN") continue;
+      if (field.scope === "TEAM") bump(field.label, field.options ?? [], entry.teamAnswers[field.id]);
+      else for (const member of entry.members) bump(field.label, field.options ?? [], member.answers[field.id]);
+    }
+  }
+  return [...byLabel].map(([label, { total, counts }]) => ({ label, total, counts: [...counts].map(([option, count]) => ({ option, count })) }));
 }

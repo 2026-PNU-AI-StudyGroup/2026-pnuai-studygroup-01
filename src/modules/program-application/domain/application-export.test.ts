@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ApplicationDefinition } from "@/modules/program-application/domain/application-definition";
-import { buildApplicationCsv, type ExportEntry } from "@/modules/program-application/domain/application-export";
+import { buildApplicationCsv, summarizeChoices, type ExportEntry } from "@/modules/program-application/domain/application-export";
 
 const current: ApplicationDefinition = {
   fields: [{ id: "item", label: "아이템명", type: "SHORT_TEXT", scope: "TEAM", required: true }],
@@ -45,5 +45,29 @@ describe("buildApplicationCsv", () => {
     expect(lines[1]).toContain("'=1+1");
     expect(lines[2]).toContain("'=1+1");
     expect(lines[3]).toContain("웹");
+  });
+});
+
+describe("summarizeChoices", () => {
+  it("제출 완료된 신청서의 객관식·체크박스·드롭다운 응답을 옵션별로 센다", () => {
+    const def: ApplicationDefinition = {
+      fields: [
+        { id: "kind", label: "서비스 형태", type: "MULTI_CHOICE", scope: "TEAM", required: true, options: ["웹", "모바일 앱"] },
+        { id: "status", label: "창업 여부", type: "SINGLE_CHOICE", scope: "PERSON", required: true, options: ["미창업", "창업"] },
+      ],
+      consents: [],
+    };
+    const person = { name: "가", department: "", studentNumber: "", grade: "", phone: "", email: "" };
+    const summary = summarizeChoices([
+      { id: "e1", kind: "TEAM", status: "SUBMITTED", definition: def, teamAnswers: { kind: ["웹", "모바일 앱"] }, members: [
+        { role: "LEADER", personal: person, answers: { status: "미창업" }, consents: {}, signedAt: null },
+        { role: "MEMBER", personal: person, answers: { status: "창업" }, consents: {}, signedAt: null },
+      ] },
+      { id: "e2", kind: "INDIVIDUAL", status: "DRAFT", definition: def, teamAnswers: { kind: ["웹"] }, members: [] },
+    ]);
+    expect(summary).toEqual([
+      { label: "서비스 형태", total: 1, counts: [{ option: "웹", count: 1 }, { option: "모바일 앱", count: 1 }] },
+      { label: "창업 여부", total: 2, counts: [{ option: "미창업", count: 1 }, { option: "창업", count: 1 }] },
+    ]);
   });
 });

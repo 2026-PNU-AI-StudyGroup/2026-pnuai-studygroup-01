@@ -5,6 +5,7 @@ import { useState } from "react";
 import { answerName, OTHER_CHOICE, otherName } from "@/app/applications/_lib/answer-form-data";
 import { OTHER_PREFIX, type AnswerValue, type ApplicationField } from "@/modules/program-application/domain/application-definition";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
+import { CustomSelect } from "@/shared/ui/custom-select";
 import { ChoiceCard, FormField, Textarea, TextInput } from "@/shared/ui/form-system";
 
 const otherText = (value: string) => value.startsWith(OTHER_PREFIX) ? value.slice(OTHER_PREFIX.length) : "";
@@ -16,9 +17,15 @@ export function AnswerInput({ field, value, disabled }: { field: ApplicationFiel
   const [chosen, setChosen] = useState<string[]>(initial.map((item) => item.startsWith(OTHER_PREFIX) ? OTHER_CHOICE : item));
   const [other, setOther] = useState(otherText(initial.find((item) => item.startsWith(OTHER_PREFIX)) ?? ""));
   const choice = field.type === "SINGLE_CHOICE" || field.type === "MULTI_CHOICE";
+  const image = field.imageId
+    // eslint-disable-next-line @next/next/no-img-element -- 로그인한 사람만 받는 신청서 이미지라 next/image 최적화 대상이 아니다.
+    ? <img src={`/api/program-applications/images/${field.imageId}`} alt="" className="max-h-80 max-w-full rounded-[var(--radius-control)] border border-[var(--line)]" />
+    : null;
 
   return (
     <FormField id={id} label={field.label} description={field.help} required={field.required} optional={!field.required}>
+      {image}
+      {field.type === "DROPDOWN" ? <CustomSelect id={id} name={answerName(field.id)} ariaLabel={field.label} options={(field.options ?? []).map((option) => ({ value: option, label: option }))} defaultValue={typeof value === "string" ? value : ""} placeholder="선택" disabled={disabled} /> : null}
       {field.type === "SHORT_TEXT" ? <TextInput id={id} name={answerName(field.id)} defaultValue={typeof value === "string" ? value : ""} maxLength={200} disabled={disabled} /> : null}
       {field.type === "LONG_TEXT" ? (
         <>

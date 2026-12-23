@@ -57,28 +57,6 @@ export async function startApplicationAction(_state: EntryActionState, formData:
   return done(await startApplication(prisma, actor, programId.data, kind.data), programId.data, "신청서를 만들었습니다.");
 }
 
-export async function saveTeamAnswersAction(_state: EntryActionState, formData: FormData): Promise<EntryActionState> {
-  const actor = await student();
-  if (!actor) return { status: "error", message: STUDENT_ONLY };
-  const entryId = id.safeParse(formData.get("entryId"));
-  if (!entryId.success) return { status: "error", message: INVALID };
-  const view = await entryDefinition(actor.id, entryId.data);
-  if (!view) return { status: "error", message: INVALID };
-  const answers = readAnswers(formData, view.definition.fields.filter(({ scope }) => scope === "TEAM"));
-  return done(await saveTeamAnswers(prisma, actor, entryId.data, answers), view.programId, "저장했습니다.");
-}
-
-export async function saveMyPartAction(_state: EntryActionState, formData: FormData): Promise<EntryActionState> {
-  const actor = await student();
-  if (!actor) return { status: "error", message: STUDENT_ONLY };
-  const entryId = id.safeParse(formData.get("entryId"));
-  if (!entryId.success) return { status: "error", message: INVALID };
-  const view = await entryDefinition(actor.id, entryId.data);
-  if (!view) return { status: "error", message: INVALID };
-  const answers = readAnswers(formData, view.definition.fields.filter(({ scope }) => scope === "PERSON"));
-  return done(await saveMyPart(prisma, actor, entryId.data, { personal: readPersonal(formData), answers }), view.programId, "저장했습니다.");
-}
-
 export async function inviteMemberAction(_state: EntryActionState, formData: FormData): Promise<EntryActionState> {
   const actor = await student();
   if (!actor) return { status: "error", message: STUDENT_ONLY };
@@ -134,4 +112,36 @@ export async function cancelApplicationAction(_state: EntryActionState, formData
   const programId = id.safeParse(formData.get("programId"));
   if (!entryId.success || !programId.success) return { status: "error", message: INVALID };
   return done(await cancelApplication(prisma, actor, entryId.data), programId.data, "신청을 취소했습니다.");
+}
+
+/**
+ * 섹션 한 페이지 저장(구글 폼의 "다음"). 그 섹션 질문만 저장하고 다른 섹션 답은 둔다.
+ * 팀 공통 질문은 대표만 저장하고, 개인별 질문과 인적 사항(첫 섹션)은 본인 것으로 저장한다.
+ */
+export async function saveSectionAction(_state: EntryActionState, formData: FormData): Promise<EntryActionState> {
+  const actor = await student();
+  if (!actor) return { status: "error", message: STUDENT_ONLY };
+  const entryId = id.safeParse(formData.get("entryId"));
+  if (!entryId.success) return { status: "error", message: INVALID };
+  const view = await entryDefinition(actor.id, entryId.data);
+  if (!view) return { status: "error", message: INVALID };
+  const sectionIds = new Set(String(formData.get("fieldIds") ?? "").split(",").filter(Boolean));
+  const sectionFields = view.definition.fields.filter(({ id: fieldId }) => sectionIds.has(fieldId));
+  const teamFields = sectionFields.filter(({ scope }) => scope === "TEAM");
+  const personFields = sectionFields.filter(({ scope }) => scope === "PERSON");
+  if (teamFields.length && view.leaderId === actor.id) {
+    const result = await saveTeamAnswers(prisma, actor, entryId.data, readAnswers(formData, teamFields), teamFields.map(({ id: fieldId }) => fieldId));
+    if (!result.ok) return { status: "error", message: result.message };
+  }
+  const withPersonal = formData.has("p:name");
+  if (personFields.length || withPersonal) {
+    const result = await saveMyPart(prisma, actor, entryId.data, {
+      ...(withPersonal ? { personal: readPersonal(formData) } : {}),
+      answers: readAnswers(formData, personFields),
+      fieldIds: personFields.map(({ id: fieldId }) => fieldId),
+    });
+    if (!result.ok) return { status: "error", message: result.message };
+  }
+  revalidatePath(`/applications/${view.programId}`);
+  return { status: "success", message: "저장했습니다." };
 }

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { AppShell } from "@/app/_components/app-shell";
-import { AnswerView } from "@/app/applications/_components/answer-view";
+import { AnswerSheet, AnswerView } from "@/app/applications/_components/answer-view";
 import { PrintButton } from "@/app/applications/_components/print-button";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
-import { renderProgramName } from "@/modules/program-application/domain/application-definition";
+import { DEFAULT_RECIPIENT, renderProgramName } from "@/modules/program-application/domain/application-definition";
 import { ENTRY_STATUS_LABEL } from "@/modules/program-application/domain/application-export";
 import { loadEntryView } from "@/modules/program-application/infrastructure/prisma-application-entries";
 import { Pill } from "@/modules/project-program/ui/work-screen";
@@ -35,7 +35,7 @@ export default async function ApplicationEntryPage({ params }: { params: Promise
     <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath={backHref} crumbs={[{ label: entry.programName, href: backHref }, { label: "참가 신청서" }]}>
       <article aria-labelledby="entry-title" className="mx-auto grid w-full max-w-3xl gap-6 bg-[var(--surface)] p-6 print:max-w-none print:p-0 sm:p-10">
         <header className="grid gap-2 text-center">
-          <h1 id="entry-title" className="text-2xl font-bold"><UiText>{`${entry.programName} 참가 신청서`}</UiText></h1>
+          <h1 id="entry-title" className="text-2xl font-bold"><UiText>{entry.definition.title ?? `${entry.programName} 참가 신청서`}</UiText></h1>
           <span className="flex flex-wrap items-center justify-center gap-2 print:hidden">
             <Pill tone={entry.status === "SUBMITTED" ? "success" : "accent"}>{ENTRY_STATUS_LABEL[entry.status]}</Pill>
             <Pill tone="plain">{entry.kind === "TEAM" ? "팀 신청" : "개인 신청"}</Pill>
@@ -47,7 +47,7 @@ export default async function ApplicationEntryPage({ params }: { params: Promise
         {teamFields.length ? (
           <section aria-labelledby="entry-team" className="grid gap-2">
             <h2 id="entry-team" className="border-b border-[var(--line-strong)] pb-1 text-base font-semibold"><UiText>{entry.kind === "TEAM" ? "팀 공통" : "신청 내용"}</UiText></h2>
-            <AnswerView fields={teamFields} answers={entry.teamAnswers} />
+            <AnswerSheet fields={entry.definition.fields} answers={entry.teamAnswers} />
           </section>
         ) : null}
 
@@ -103,7 +103,7 @@ export default async function ApplicationEntryPage({ params }: { params: Promise
           </section>
         ) : null}
 
-        <footer className="pt-4 text-center text-lg font-semibold"><UiText>{"부산대학교 AI융합교육원장 귀중"}</UiText></footer>
+        <footer className="pt-4 text-center text-lg font-semibold"><UiText>{entry.definition.recipient ?? DEFAULT_RECIPIENT}</UiText></footer>
       </article>
     </AppShell>
   );
