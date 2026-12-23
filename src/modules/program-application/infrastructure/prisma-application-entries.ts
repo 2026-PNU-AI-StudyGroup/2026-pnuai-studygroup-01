@@ -102,7 +102,7 @@ function activeMembership(transaction: Tx, programId: string, userId: string, ex
 }
 
 /** 서명한 내용과 달라졌다. 모든 동의, 서명, 사본을 지우고 작성 중으로 돌린다. */
-async function invalidateSignatures(transaction: Tx, entryId: string) {
+export async function invalidateSignatures(transaction: Prisma.TransactionClient, entryId: string) {
   await transaction.programApplicationMember.updateMany({
     where: { entryId },
     data: { consents: {}, signaturePng: null, signedAt: null, contentHash: null },

@@ -1,3 +1,4 @@
+import { withdrawFromApplications } from "@/modules/program-application/infrastructure/prisma-application-retention";
 import { randomUUID } from "node:crypto";
 
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
@@ -136,6 +137,8 @@ export class PrismaAccountWithdrawalRepository implements AccountWithdrawalRepos
         data: { status: "CANCELED", respondedAt: withdrawnAt, updatedAt: withdrawnAt },
       });
       // 개인정보 처리방침의 "탈퇴 시 삭제" 항목: 연락처, SNS 주소, 프로필 사진, 로그인 인증 토큰.
+      // 낸 참가 신청서는 1년 보관하고, 쓰다 만 것만 정리한다.
+      await withdrawFromApplications(transaction, user.id);
       await transaction.studentProfile.updateMany({
         where: { userId: user.id },
         data: { phone: "", kakao: "", github: "", instagram: "" },
