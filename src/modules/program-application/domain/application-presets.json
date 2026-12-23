@@ -1,7 +1,7 @@
 [
   {
     "key": "startup",
-    "label": "창업캠프 기본",
+    "label": "창업캠프 기본 양식",
     "definition": {
       "fields": [
         {
@@ -100,7 +100,7 @@
   },
   {
     "key": "hackathon",
-    "label": "해커톤 기본",
+    "label": "해커톤 기본 양식",
     "definition": {
       "fields": [
         {
