@@ -152,7 +152,7 @@ export function AnnouncementForm({
                   checked={visibility === "TARGET_MEMBERS"}
                   onChange={setVisibility}
                   label="프로그램 구성원만"
-                  description="소속 학생, 지도교수, 담당 교수"
+                  description="팀원, 지도교수"
                 />
               </fieldset>
             ) : <input type="hidden" name="visibility" value={visibility} />}

@@ -63,7 +63,7 @@ export function menuForPage(page: string | null, role: UserRole): string {
     case "announcements": return "공지사항";
     case "project-approvals": return "프로젝트 승인";
     case "admin": return "운영 관리";
-    case "professor": return "주제 관리";
+    case "professor": return "프로젝트 관리";
     case "advisor": return "심사";
     case "account": return "내 계정";
     case "notifications": return "알림";

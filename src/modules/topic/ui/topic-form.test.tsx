@@ -169,7 +169,7 @@ describe("TopicForm", () => {
 
     expect(questionInput).toHaveValue("수정된 테스트 질문");
 
-    const addButton = screen.getByRole("button", { name: "문항 추가" });
+    const addButton = screen.getByRole("button", { name: "질문 추가" });
     fireEvent.click(addButton);
 
     const inputs = screen.getAllByPlaceholderText("예: 이 프로젝트에서 해결하고 싶은 문제는 무엇인가요?");

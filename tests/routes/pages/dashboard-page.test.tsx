@@ -59,7 +59,7 @@ vi.mock("@/modules/translation/infrastructure/localized-metadata", () => ({ getL
 vi.mock("@/app/_components/app-shell", () => ({ AppShell: ({ children }: { children: ReactNode }) => <>{children}</> }));
 vi.mock("@/shared/ui/explorer-layout", () => ({ ExplorerLayout: ({ children }: { children: ReactNode }) => <>{children}</> }));
 vi.mock("@/app/dashboard/_components/project-dashboard-hero", () => ({
-  ProjectDashboardHero: () => <Link href="/professor/topics">주제 관리</Link>,
+  ProjectDashboardHero: () => <Link href="/professor/topics">프로젝트 관리</Link>,
 }));
 vi.mock("@/app/dashboard/_components/project-dashboard-sidebar", () => ({ ProjectDashboardSidebar: () => null }));
 vi.mock("@/app/dashboard/_components/project-application-list", () => ({ ProjectApplicationList: () => null }));
@@ -96,7 +96,7 @@ describe("DashboardPage empty states", () => {
     // 빈 상태도 카드 틀과 머리를 지키고 한 문장만 둔다.
     expect(screen.getByText("검토할 승인 요청이 없습니다.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "아직 연결된 프로젝트가 없습니다" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "주제 관리" })).toHaveAttribute("href", "/professor/topics");
+    expect(screen.getByRole("link", { name: "프로젝트 관리" })).toHaveAttribute("href", "/professor/topics");
     expect(screen.queryByRole("link", { name: "새 주제 등록" })).not.toBeInTheDocument();
   });
 

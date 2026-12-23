@@ -521,7 +521,7 @@ function TopicFormEditor({ action: createTopic, programs, defaultProgramId, succ
         </fieldset>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h3 className="font-semibold"><UiText>{"문항"}</UiText></h3>
-          <button type="button" className="button-secondary gap-2" onClick={() => setQuestions((current) => [...current, { localId: nextQuestionId.current++, label: "", maxLength: 500, required: true }])} disabled={questions.length >= 20}><AddIcon className="size-4 shrink-0" /><UiText>{"문항 추가"}</UiText></button>
+          <button type="button" className="button-secondary gap-2" onClick={() => setQuestions((current) => [...current, { localId: nextQuestionId.current++, label: "", maxLength: 500, required: true }])} disabled={questions.length >= 20}><AddIcon className="size-4 shrink-0" /><UiText>{"질문 추가"}</UiText></button>
         </div>
         <ol className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {questions.map((question, index) => (
@@ -551,7 +551,7 @@ function TopicFormEditor({ action: createTopic, programs, defaultProgramId, succ
                 />
               </label>
               <label className="grid gap-2 text-sm font-medium">
-                <UiText>{"응답 조건"}</UiText>
+                <UiText>{"필수 여부·글자 수 제한"}</UiText>
                 <CustomSelect
                   name="questionRequired"
                   ariaLabel={`문항 ${index + 1} 응답 조건`}
@@ -605,7 +605,7 @@ function TopicFormEditor({ action: createTopic, programs, defaultProgramId, succ
               <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"활동 조건"}</UiText></dt><dd className="mt-1 leading-6"><UiText>{availabilityRequirement}</UiText></dd></div>
               <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"지원 방식"}</UiText></dt><dd className="mt-1 font-semibold"><UiText>{{ INDIVIDUAL_ONLY: "개인만", TEAM_ONLY: "팀만", INDIVIDUAL_OR_TEAM: "개인·팀" }[applicationMode]}</UiText></dd></div>
               <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"지원서 문항"}</UiText></dt><dd className="mt-1 font-semibold">{questions.length}<UiText>{"개"}</UiText></dd></div>
-              <div className="sm:col-span-2"><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"문항 목록"}</UiText></dt><dd className="mt-1"><ol className="grid gap-1">{questions.map((question, index) => <li key={question.localId}>{index + 1}. <UiText>{question.label}</UiText></li>)}</ol></dd></div>
+              <div className="sm:col-span-2"><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"질문 목록"}</UiText></dt><dd className="mt-1"><ol className="grid gap-1">{questions.map((question, index) => <li key={question.localId}>{index + 1}. <UiText>{question.label}</UiText></li>)}</ol></dd></div>
             </> : null}
             {recruitmentEnabled ? <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"모집 인원"}</UiText></dt><dd className="mt-1 font-semibold">{capacity}<UiText>{"명"}</UiText></dd></div> : null}
             <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"참여 팀"}</UiText></dt><dd className="mt-1 font-semibold"><UiText>{studentApproval?.studentTeams.find(({ id }) => id === studentTeamId)?.name ?? "선택 안 됨"}</UiText></dd></div>

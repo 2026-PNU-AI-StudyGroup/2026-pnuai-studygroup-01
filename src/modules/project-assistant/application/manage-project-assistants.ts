@@ -64,7 +64,7 @@ export class ProjectAssistantCommandService {
     const messages = {
       NOT_FOUND: "해당 이메일로 가입한 사용자를 찾을 수 없습니다.",
       INACTIVE: "비활성화된 사용자는 조교로 초대할 수 없습니다.",
-      SELF: "프로젝트 관리자 본인은 조교로 초대할 수 없습니다.",
+      SELF: "담당 교수 본인은 조교로 초대할 수 없습니다.",
       ALREADY_ASSISTANT: "이미 이 프로젝트의 조교입니다.",
       ALREADY_INVITED: "아직 응답하지 않은 초대가 있습니다.",
       FORBIDDEN: "프로젝트 조교를 초대할 권한이 없습니다.",

@@ -183,7 +183,7 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ p
             {topic?.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={false} /> : null}
             <Link href={`/topics/${workspace.topicId}?view=public`} className="button-secondary button-compact"><UiText>{"공개 화면 보기"}</UiText></Link>
             {/* 모집 마감, 내용 편집, 조교 관리는 주제 관리 화면에 있다. */}
-            {workspace.access.canSupervise && !workspace.access.isAssistant ? <Link href={`/professor/topics/${workspace.topicId}`} className="button-secondary button-compact"><UiText>{"주제 관리"}</UiText></Link> : null}
+            {workspace.access.canSupervise && !workspace.access.isAssistant ? <Link href={`/professor/topics/${workspace.topicId}`} className="button-secondary button-compact"><UiText>{"프로젝트 관리"}</UiText></Link> : null}
             {workspace.status === "FORMING" && workspace.access.canSupervise ? <ConfirmTeamForm teamId={workspace.id} buttonClassName="button-primary button-compact" /> : null}
             {nextReport && workspace.access.canContribute ? <Link href={`/projects/${projectId}/reports`} className="button-primary button-compact"><UiText>{"보고서 제출"}</UiText></Link> : null}
           </>
