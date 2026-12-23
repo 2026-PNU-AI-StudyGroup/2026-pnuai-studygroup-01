@@ -58,7 +58,7 @@ export function EditInPlace({ label, version, text, badge = false, children }: {
         ref={dialogRef}
         aria-labelledby={titleId}
         onCancel={(event) => { if (!canClose()) event.preventDefault(); }}
-        className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100%-2rem))] overflow-y-auto rounded-[var(--radius-panel)] border border-[var(--line-strong)] bg-[var(--surface)] p-0 text-left text-[var(--ink)] [overscroll-behavior:contain] backdrop:bg-[var(--backdrop)]"
+        className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100%-2rem))] overflow-y-auto overflow-x-hidden rounded-[var(--radius-panel)] border border-[var(--line-strong)] bg-[var(--surface)] p-0 text-left text-[var(--ink)] [overscroll-behavior:contain] backdrop:bg-[var(--backdrop)]"
       >
         <header className="flex items-center justify-between gap-5 border-b border-[var(--line)] px-5 py-4 sm:px-6">
           <h2 id={titleId} className="text-lg font-bold tracking-[-0.02em]"><UiText>{label}</UiText></h2>
@@ -66,7 +66,7 @@ export function EditInPlace({ label, version, text, badge = false, children }: {
             <CloseIcon className="size-5" />
           </UiButton>
         </header>
-        <div className="@container grid gap-5 px-5 py-5 sm:px-6">{children}</div>
+        <div className="@container grid min-w-0 gap-5 px-5 py-5 sm:px-6 [&>*]:min-w-0">{children}</div>
         <ConfirmationDialog
           open={askDiscard}
           description="불러온 README 를 아직 저장하지 않았습니다. 닫을까요?"
