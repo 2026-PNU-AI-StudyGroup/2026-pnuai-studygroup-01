@@ -2853,7 +2853,7 @@
   "GitHub 가져오기 요청이 너무 많습니다. 10분 후 다시 시도해 주세요.": "Too many GitHub import requests. Try again in 10 minutes.",
   "설정 값을 확인해 주세요.": "Check the setting value.",
   "개인 프로젝트 바로 공개를 켰습니다.": "Personal project instant publish is on.",
-  "개인 프로젝트 바로 올리기를 껐습니다.": "Personal project instant publish is off.",
+  "개인 프로젝트 바로 공개를 껐습니다.": "Personal project instant publish is off.",
   "개인 프로젝트 바로 공개": "Personal project instant publish",
   "승인 후 공개 (팀 프로젝트)": "Publish after approval (team project)",
   "바로 공개 (1인 개인 프로젝트, 수업용)": "Publish immediately (solo personal project, for classes)",

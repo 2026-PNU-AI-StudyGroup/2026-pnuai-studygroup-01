@@ -11,7 +11,7 @@ vi.mock("@/app/_actions/team-report-actions", () => ({ registerArtifactAction: v
 import { FirstUploadGate } from "@/app/projects/[projectId]/_components/first-upload-gate";
 
 describe("FirstUploadGate", () => {
-  it("GitHub 저장소 없음를 누르면 편집 화면을 보인다", () => {
+  it("GitHub 저장소 없음을 누르면 편집 화면을 보인다", () => {
     render(<FirstUploadGate show teamId="11111111-1111-4111-8111-111111111111" allowSkip><p>편집 화면</p></FirstUploadGate>);
     expect(screen.queryByText("편집 화면")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "GitHub 저장소 없음" }));
