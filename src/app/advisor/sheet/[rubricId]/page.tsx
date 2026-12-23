@@ -46,7 +46,7 @@ export default async function ScoringSheetPage({ params }: { params: Promise<{ r
   );
 
   const tabs = (
-    <UiNav aria-label="채점 시트" className="flex overflow-x-auto border-t border-[var(--line)] bg-[var(--surface-subtle)] px-1.5 text-[0.8125rem]">
+    <UiNav aria-label="채점표" className="flex overflow-x-auto border-t border-[var(--line)] bg-[var(--surface-subtle)] px-1.5 text-[0.8125rem]">
       {rubrics.map((item) => {
         const current = item.rubricId === rubric.id;
         return (

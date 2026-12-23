@@ -57,10 +57,10 @@ describe("ScoringSheetTable", () => {
     type("나팀 완성도", "7");
 
     expect(cell("나팀 완성도").closest("td")).toHaveAttribute("data-unsaved", "true");
-    expect(screen.getByText("저장 안 한 칸 1")).toBeInTheDocument();
+    expect(screen.getByText("미저장 항목 1개")).toBeInTheDocument();
     expect(screen.getByRole("row", { name: /나팀/ })).toHaveTextContent("7");
     expect(ranking()[0]).toContain("나팀");
-    expect(screen.getByText("1 / 4칸")).toBeInTheDocument();
+    expect(screen.getByText("1 / 4개 항목")).toBeInTheDocument();
   });
 
   it("만점을 넘는 칸이 있으면 빨갛게 표시하고 저장 버튼을 끈다", () => {
@@ -99,15 +99,15 @@ describe("ScoringSheetTable", () => {
     renderTable();
     type("가팀 완성도", "8");
     fireEvent.click(saveButton());
-    expect(await screen.findByRole("status")).toHaveTextContent("저장했습니다 · 3칸 비었음 · 비운 칸은 0점");
+    expect(await screen.findByRole("status")).toHaveTextContent("저장했습니다 · 미입력 3개 · 미입력 항목은 0점");
     expect(cell("가팀 완성도").closest("td")).not.toHaveAttribute("data-unsaved");
-    expect(screen.getByText("저장 안 한 칸 0")).toBeInTheDocument();
+    expect(screen.getByText("미저장 항목 0개")).toBeInTheDocument();
 
     type("가팀 발표", "4");
     type("나팀 완성도", "9");
     type("나팀 발표", "5");
     fireEvent.click(saveButton());
-    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("저장했습니다 · 다 채웠습니다"));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("저장했습니다 · 모든 항목 입력 완료"));
   });
 
   it("저장이 거절되면 이유를 보이고 적은 값과 노란 표시를 남긴다", async () => {
@@ -119,7 +119,7 @@ describe("ScoringSheetTable", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("마감된 채점표입니다.");
     expect(cell("가팀 완성도")).toHaveValue("7");
     expect(cell("가팀 완성도").closest("td")).toHaveAttribute("data-unsaved", "true");
-    expect(screen.getByText("저장 안 한 칸 1")).toBeInTheDocument();
+    expect(screen.getByText("미저장 항목 1개")).toBeInTheDocument();
   });
 
   it("방향키, Enter, Tab 으로 점수 칸 사이를 옮긴다", () => {
@@ -166,7 +166,7 @@ describe("ScoringSheetTable", () => {
     expect(cell("나팀 발표")).toHaveValue("1");
     expect(cell("가팀 완성도")).toHaveValue("");
     expect(cell("나팀 완성도")).toHaveValue("");
-    expect(screen.getByText("저장 안 한 칸 2")).toBeInTheDocument();
+    expect(screen.getByText("미저장 항목 2개")).toBeInTheDocument();
   });
 
   it("숫자가 아닌 값을 붙이면 그 칸에 넣고 빨갛게 둔다", () => {
@@ -225,7 +225,7 @@ describe("ScoringSheetTable", () => {
     it("확인하면 제출하고 완료 화면을 보인다", async () => {
       renderTable({ cells: full });
       fireEvent.click(submitButton());
-      expect(screen.getByText("제출하면 더 고칠 수 없습니다")).toBeInTheDocument();
+      expect(screen.getByText("제출하면 수정할 수 없습니다")).toBeInTheDocument();
       expect(actions.submitSheetAction).not.toHaveBeenCalled();
 
       fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "최종 제출" }));

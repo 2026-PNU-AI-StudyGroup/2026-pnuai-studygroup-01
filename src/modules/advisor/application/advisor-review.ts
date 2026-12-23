@@ -26,7 +26,7 @@ export function assertSubmittable(progress: SheetProgress | null, now: Date): as
   const phase = scoringPhase(progress, progress.programEndsAt, now);
   if (phase === "FINAL") throw new AdvisorOperationError("확정된 채점표입니다.");
   if (phase === "MEETING") throw new AdvisorOperationError("마감된 채점표입니다.");
-  if (!progress.submitted && !progress.complete) throw new AdvisorOperationError("모든 칸을 채우고 저장한 뒤 제출할 수 있습니다.");
+  if (!progress.submitted && !progress.complete) throw new AdvisorOperationError("모든 항목을 입력하고 저장한 뒤 제출할 수 있습니다.");
 }
 
 export interface AdvisorReviewRepository {

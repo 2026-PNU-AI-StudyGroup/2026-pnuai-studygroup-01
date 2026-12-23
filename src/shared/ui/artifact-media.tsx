@@ -46,7 +46,7 @@ export function ArtifactMedia({ type, title, fileId, externalUrl }: {
   }
   if (fileId) {
     return (
-      <a className="button-secondary gap-2" href={`/api/files/${fileId}`}><DocumentIcon className="size-4" /><UiText>{"파일 받기"}</UiText></a>
+      <a className="button-secondary gap-2" href={`/api/files/${fileId}`}><DocumentIcon className="size-4" /><UiText>{"파일 다운로드"}</UiText></a>
     );
   }
   return null;

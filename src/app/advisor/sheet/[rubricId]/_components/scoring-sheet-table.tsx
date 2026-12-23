@@ -249,7 +249,7 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, edi
         finding={(
           <span className="inline-flex flex-wrap items-center gap-2">
             {deadline}
-            {editing ? <Pill tone={dirty ? "warning" : "plain"}>{`저장 안 한 칸 ${unsaved.length}`}</Pill> : null}
+            {editing ? <Pill tone={dirty ? "warning" : "plain"}>{`미저장 항목 ${unsaved.length}개`}</Pill> : null}
           </span>
         )}
         actions={editing ? (
@@ -265,7 +265,7 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, edi
       />
       <ConfirmationDialog
         open={asking}
-        description="제출하면 더 고칠 수 없습니다"
+        description="제출하면 수정할 수 없습니다"
         confirmLabel="최종 제출"
         confirmClassName="button-primary"
         onConfirm={() => void submit()}
@@ -293,10 +293,10 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, edi
         <p role="status" className="rounded-[var(--radius-panel)] bg-[var(--success-subtle)] px-3.5 py-2.5 text-sm text-[#14532d]">
           <UiText>{"저장했습니다"}</UiText>{" · "}
           {notice.empty ? (
-            <><UiText>{`${notice.empty}칸 비었음`}</UiText>{" · "}<UiText>{"비운 칸은 0점"}</UiText></>
+            <><UiText>{`미입력 ${notice.empty}개`}</UiText>{" · "}<UiText>{"미입력 항목은 0점"}</UiText></>
           ) : (
             <>
-              <UiText>{"다 채웠습니다"}</UiText>
+              <UiText>{"모든 항목 입력 완료"}</UiText>
               {nextRubric ? <>{" · "}<UiText>{"다음 심사"}</UiText> <UiText>{nextRubric.title}</UiText> <UiDate value={nextRubric.gradingDueAt} /></> : null}
             </>
           )}
@@ -330,8 +330,8 @@ export function ScoringSheetTable({ rubricId, criteria, teams, cells, notes, edi
           </div>
 
           <aside aria-labelledby="scoring-sheet-summary" className={`${cardClass} p-3.5 @min-[56.25rem]:sticky @min-[56.25rem]:top-3`}>
-            <h2 id="scoring-sheet-summary" className="text-sm font-semibold text-[var(--ink)]"><UiText>{"내 채점 정리"}</UiText></h2>
-            <p className="mt-2 text-[0.8125rem] tabular-nums text-[var(--muted)]"><UiText>{`${filled} / ${pointKeys.length}칸`}</UiText></p>
+            <h2 id="scoring-sheet-summary" className="text-sm font-semibold text-[var(--ink)]"><UiText>{"내 채점 현황"}</UiText></h2>
+            <p className="mt-2 text-[0.8125rem] tabular-nums text-[var(--muted)]"><UiText>{`${filled} / ${pointKeys.length}개 항목`}</UiText></p>
             <div aria-hidden="true" className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--surface-subtle)]">
               <div className="h-full bg-[var(--accent)]" style={{ width: `${pointKeys.length ? (filled / pointKeys.length) * 100 : 0}%` }} />
             </div>
