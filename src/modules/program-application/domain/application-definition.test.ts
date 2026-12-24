@@ -154,3 +154,13 @@ describe("withProgramName", () => {
     expect(def.consents[0]).toMatchObject({ title: "AI 창업캠프 동의", body: "「AI 창업캠프」에 신청" });
   });
 });
+
+describe("hasQuestions", () => {
+  it("섹션·제목 및 설명·이미지만 있으면 질문이 없다", async () => {
+    const { hasQuestions } = await import("@/modules/program-application/domain/application-definition");
+    expect(hasQuestions([])).toBe(false);
+    expect(hasQuestions([{ id: "s", label: "안내", type: "TEXT", scope: "TEAM", required: false }])).toBe(false);
+    expect(hasQuestions([{ id: "q", label: "이름", type: "SHORT_TEXT", scope: "TEAM", required: true }])).toBe(true);
+    expect(hasQuestions("x")).toBe(false);
+  });
+});

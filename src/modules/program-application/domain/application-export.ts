@@ -1,4 +1,4 @@
-import { isAnswerField, type Answers, type AnswerValue, type ApplicationDefinition } from "@/modules/program-application/domain/application-definition";
+import { isAnswerField, type Answers, type AnswerValue, type ApplicationDefinition, type ApplicationField } from "@/modules/program-application/domain/application-definition";
 import type { EntryKind, EntryStatus, PersonalInfo } from "@/modules/program-application/domain/application-entry";
 import { csvCell } from "@/shared/csv";
 
@@ -19,6 +19,19 @@ export const ENTRY_STATUS_LABEL: Record<EntryStatus, string> = {
   CANCELED: "취소",
 };
 
+/** 양식 안에서 이름이 겹치는 질문(복사한 질문 등)은 "이름 (2)" 처럼 열 이름을 따로 준다. 안 그러면 한쪽 답이 빠진다. */
+function answerColumns(definition: ApplicationDefinition): Array<[string, ApplicationField]> {
+  const seen = new Map<string, number>();
+  return definition.fields.filter(isAnswerField).map((field) => {
+    const count = (seen.get(field.label) ?? 0) + 1;
+    seen.set(field.label, count);
+    return [count === 1 ? field.label : `${field.label} (${count})`, field];
+  });
+}
+
+/** 서명 시각은 한국 시간으로 적는다(엑셀에서 9시간 어긋나지 않게). */
+const koreanTime = (date: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", dateStyle: "short", timeStyle: "medium" }).format(date);
+
 const answerText = (value: AnswerValue | undefined) => Array.isArray(value) ? value.join(", ") : value ?? "";
 
 /**
@@ -29,12 +42,12 @@ export function buildApplicationCsv(entries: ExportEntry[]): string {
   const fieldLabels: string[] = [];
   const consentTitles: string[] = [];
   for (const { definition } of entries) {
-    for (const { label } of definition.fields.filter(isAnswerField)) if (!fieldLabels.includes(label)) fieldLabels.push(label);
+    for (const [label] of answerColumns(definition)) if (!fieldLabels.includes(label)) fieldLabels.push(label);
     for (const { title } of definition.consents) if (!consentTitles.includes(title)) consentTitles.push(title);
   }
   const header = ["신청서", "방식", "상태", "역할", "이름", "학과", "학번", "학년", "연락처", "메일", ...fieldLabels, ...consentTitles, "서명 시각"];
   const lines = entries.flatMap((entry) => entry.members.map((member) => {
-    const byLabel = new Map(entry.definition.fields.filter(isAnswerField).map((field) => [field.label, field]));
+    const byLabel = new Map(answerColumns(entry.definition));
     const consentByTitle = new Map(entry.definition.consents.map((consent) => [consent.title, consent]));
     return [
       entry.id,
@@ -57,7 +70,7 @@ export function buildApplicationCsv(entries: ExportEntry[]): string {
         if (!consent || !(consent.id in member.consents)) return "";
         return member.consents[consent.id] ? "동의" : "동의 안 함";
       }),
-      member.signedAt ? member.signedAt.toISOString() : "",
+      member.signedAt ? koreanTime(member.signedAt) : "",
     ];
   }));
   return `\uFEFF${[header, ...lines].map((cells) => cells.map(csvCell).join(",")).join("\r\n")}\r\n`;
@@ -80,10 +93,10 @@ export function summarizeChoices(entries: ExportEntry[]): ChoiceSummary[] {
     for (const item of values) row.counts.set(item, (row.counts.get(item) ?? 0) + 1);
   };
   for (const entry of entries.filter(({ status }) => status === "SUBMITTED")) {
-    for (const field of entry.definition.fields) {
+    for (const [label, field] of answerColumns(entry.definition)) {
       if (field.type !== "SINGLE_CHOICE" && field.type !== "MULTI_CHOICE" && field.type !== "DROPDOWN") continue;
-      if (field.scope === "TEAM") bump(field.label, field.options ?? [], entry.teamAnswers[field.id]);
-      else for (const member of entry.members) bump(field.label, field.options ?? [], member.answers[field.id]);
+      if (field.scope === "TEAM") bump(label, field.options ?? [], entry.teamAnswers[field.id]);
+      else for (const member of entry.members) bump(label, field.options ?? [], member.answers[field.id]);
     }
   }
   return [...byLabel].map(([label, { total, counts }]) => ({ label, total, counts: [...counts].map(([option, count]) => ({ option, count })) }));

@@ -48,6 +48,11 @@ export function isAnswerField(field: Pick<ApplicationField, "type">): boolean {
   return (APPLICATION_QUESTION_TYPES as string[]).includes(field.type);
 }
 
+/** 답을 받는 질문이 하나라도 있는지. 없으면 신청서를 받을 수 없다. */
+export function hasQuestions(fields: unknown): boolean {
+  return Array.isArray(fields) && fields.some((field) => field && typeof field === "object" && isAnswerField(field as ApplicationField));
+}
+
 const isChoice = (type: ApplicationFieldType) => type === "SINGLE_CHOICE" || type === "MULTI_CHOICE" || type === "DROPDOWN";
 const SHORT_TEXT_MAX = 200;
 const LONG_TEXT_MAX = 20000;

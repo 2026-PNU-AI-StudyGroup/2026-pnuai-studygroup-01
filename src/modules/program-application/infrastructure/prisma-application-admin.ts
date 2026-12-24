@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
-import { isAnswerField, parseAnswers, type ApplicationDefinition } from "@/modules/program-application/domain/application-definition";
+import { hasQuestions, parseAnswers, withProgramName, type ApplicationDefinition } from "@/modules/program-application/domain/application-definition";
 import { detectRasterImageType } from "@/modules/file/domain/upload-policy";
 import type { EntryKind, EntryStatus } from "@/modules/program-application/domain/application-entry";
 import type { ExportEntry } from "@/modules/program-application/domain/application-export";
@@ -43,6 +43,8 @@ export async function saveApplicationQuestions(client: PrismaClient, programId: 
       applicationFields: definition.fields,
       applicationConsents: definition.consents,
       applicationMeta: { ...meta, title: definition.title ?? null, description: definition.description ?? null },
+      // 질문을 다 지우면 응답 받기도 끈다. 켜 둔 채 비면 학생에게 마감으로 보인다.
+      ...(hasQuestions(definition.fields) ? {} : { applicationFormEnabled: false }),
     },
   });
   return updated.count === 1;
@@ -79,7 +81,7 @@ export async function saveApplicationSettings(client: PrismaClient, programId: s
 export async function setApplicationOpen(client: PrismaClient, programId: string, enabled: boolean): Promise<"ok" | "no-questions" | "not-found"> {
   const program = await client.projectProgram.findUnique({ where: { id: programId }, select: setupSelect });
   if (!program) return "not-found";
-  if (enabled && !programDefinition(program).fields.some(isAnswerField)) return "no-questions";
+  if (enabled && !hasQuestions(programDefinition(program).fields)) return "no-questions";
   await client.projectProgram.update({ where: { id: programId }, data: { applicationFormEnabled: enabled } });
   return "ok";
 }
@@ -142,7 +144,7 @@ export async function listApplicationEntries(client: PrismaClient, programId: st
 
 /** CSV 로 내보낼 신청서 전부(취소 제외, 임시 계정 제외). 사본이 있으면 사본 양식 기준. */
 export async function loadApplicationExport(client: PrismaClient, programId: string): Promise<ExportEntry[]> {
-  const program = await client.projectProgram.findUnique({ where: { id: programId }, select: { applicationFields: true, applicationConsents: true, applicationMeta: true } });
+  const program = await client.projectProgram.findUnique({ where: { id: programId }, select: { name: true, applicationFields: true, applicationConsents: true, applicationMeta: true } });
   if (!program) return [];
   const current = programDefinition(program);
   const entries = await client.programApplicationEntry.findMany({
@@ -157,7 +159,8 @@ export async function loadApplicationExport(client: PrismaClient, programId: str
     id: entry.id,
     kind: entry.kind,
     status: entry.status,
-    definition: parseSnapshot(entry.snapshot)?.definition ?? current,
+    // 열 이름과 요약의 {프로그램명} 을 실제 이름으로 바꾼다.
+    definition: ((snapshot) => snapshot ? withProgramName(snapshot.definition, snapshot.programName) : withProgramName(current, program.name))(parseSnapshot(entry.snapshot)),
     teamAnswers: parseAnswers(entry.teamAnswers),
     members: entry.members.map((member) => ({
       role: member.role,

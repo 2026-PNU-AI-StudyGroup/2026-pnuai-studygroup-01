@@ -13,6 +13,7 @@ import { ProgramAnnouncementRail } from "@/app/topics/_components/program-announ
 import { ProgramApprovalLink } from "@/app/topics/_components/program-approval-link";
 import { ProgramApplicationCard } from "@/app/topics/_components/program-application-card";
 import { isApplicationFormOpen } from "@/modules/program-application/domain/application-form";
+import { hasQuestions } from "@/modules/program-application/domain/application-definition";
 import { findOwnApplication } from "@/modules/program-application/infrastructure/prisma-program-applications";
 import { ProjectSearchForm } from "@/app/topics/_components/project-search-form";
 import { ProgramSidebar } from "@/app/topics/_components/program-sidebar";
@@ -234,11 +235,12 @@ export default async function TopicsPage({ searchParams }: { searchParams: Promi
       findOwnApplication(prisma, programId, actor.id),
       loadApplicationCardState(prisma, actor.id, programId),
     ]);
-    if (!program || (!program.applicationFormEnabled && !own && !card.status && !card.invited)) return undefined;
+    // 질문이 없는 신청서(화면 입력 전에 켜 둔 프로그램)는 받는 중이 아니다. 낸 것도 없으면 칸을 숨긴다.
+    const ready = Boolean(program?.applicationFormEnabled) && hasQuestions(program?.applicationFields);
+    if (!program || (!ready && !own && !card.status && !card.invited)) return undefined;
     return <ProgramApplicationCard
       programId={programId}
-      // 항목이 없는 신청서(화면 입력 전에 켜 둔 프로그램)는 받는 중으로 보이지 않게 한다.
-      open={isApplicationFormOpen(program, now) && Array.isArray(program.applicationFields) && program.applicationFields.length > 0}
+      open={ready && isApplicationFormOpen(program, now)}
       endsAt={program.applicationFormEndsAt}
       status={card.status}
       waiting={card.waiting}

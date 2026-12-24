@@ -7,6 +7,7 @@ import {
   mergeAnswers,
   parseAnswers,
   parseApplicationDefinition,
+  hasQuestions,
   pruneAnswers,
   validateAnswers,
   withProgramName,
@@ -174,7 +175,7 @@ export function startApplication(client: PrismaClient, actor: CurrentActor, prog
     if (!program || !isApplicationFormOpen(program, new Date())) return fail(CLOSED);
     const existing = await activeMembership(transaction, programId, actor.id);
     if (existing) return { ok: true, entryId: existing.entryId };
-    if (programDefinition(program).fields.length === 0) return fail(NOT_READY);
+    if (!hasQuestions(programDefinition(program).fields)) return fail(NOT_READY);
     const allowed = program.applicationMode === "BOTH" || program.applicationMode === kind;
     if (!allowed) return fail(kind === "TEAM" ? "이 프로그램은 팀 신청을 받지 않습니다." : "이 프로그램은 개인 신청을 받지 않습니다.");
     const user = await transaction.user.findUniqueOrThrow({ where: { id: actor.id }, select: userPersonalSelect });
@@ -201,7 +202,8 @@ export function saveTeamAnswers(client: PrismaClient, actor: CurrentActor, entry
     if (errors.length) return fail(errors[0]);
     const teamFields = fields.filter(({ scope }) => scope === "TEAM");
     const targets = fieldIds ? teamFields.filter(({ id }) => fieldIds.includes(id)) : teamFields;
-    const teamAnswers = pruneAnswers(teamFields, mergeAnswers(parseAnswers(entry.teamAnswers), answers, targets.map(({ id }) => id)));
+    // 지금 양식에 없는 질문의 답도 지우지 않는다. 관리자가 질문을 되살리면 그대로 돌아오고, 서명할 때 정리된다.
+    const teamAnswers = mergeAnswers(parseAnswers(entry.teamAnswers), answers, targets.map(({ id }) => id));
     // 아무것도 안 바꾼 저장은 받은 서명을 지우지 않는다.
     if (sameContent(teamAnswers, parseAnswers(entry.teamAnswers))) return { ok: true, entryId };
     if (entry.status !== "DRAFT") await invalidateSignatures(transaction, entryId);
@@ -233,7 +235,7 @@ export function saveMyPart(client: PrismaClient, actor: CurrentActor, entryId: s
     if (errors.length) return fail(errors[0]);
     const personFields = fields.filter(({ scope }) => scope === "PERSON");
     const targets = input.fieldIds ? personFields.filter(({ id }) => input.fieldIds!.includes(id)) : personFields;
-    const answers = pruneAnswers(personFields, mergeAnswers(parseAnswers(me.answers), input.answers, targets.map(({ id }) => id)));
+    const answers = mergeAnswers(parseAnswers(me.answers), input.answers, targets.map(({ id }) => id));
     if (sameContent({ personal, answers }, { personal: parsePersonal(me.personal), answers: parseAnswers(me.answers) })) return { ok: true, entryId };
     if (me.role === "LEADER" && entry.status !== "DRAFT") {
       await invalidateSignatures(transaction, entryId);
@@ -345,7 +347,7 @@ export function signApplication(
     const isLeader = me.role === "LEADER";
     if (!isLeader && !snapshot) return fail("대표가 먼저 서명해야 합니다.");
     const definition = isLeader ? programDefinition(program) : snapshot!.definition;
-    if (definition.fields.length === 0) return fail(NOT_READY);
+    if (!hasQuestions(definition.fields)) return fail(NOT_READY);
     // 화면이 보여 준 내용과 지금 내용이 같아야 한다. 그 사이 대표가 고쳤거나 관리자가 문구를 바꿨으면 받지 않는다.
     const current = viewFingerprint({ definition, teamAnswers: parseAnswers(entry.teamAnswers), snapshotSignedAt: isLeader ? null : snapshot!.signedAt });
     if (input.fingerprint !== current) return fail(CHANGED);

@@ -71,3 +71,21 @@ describe("summarizeChoices", () => {
     ]);
   });
 });
+
+describe("CSV 열 이름이 겹칠 때", () => {
+  it("이름이 같은 질문 두 개를 따로 적고, 서명 시각은 한국 시간이다", () => {
+    const csv = buildApplicationCsv([{
+      id: "e1", kind: "INDIVIDUAL", status: "SUBMITTED",
+      definition: { fields: [
+        { id: "a", label: "기타 의견", type: "SHORT_TEXT", scope: "PERSON", required: false },
+        { id: "b", label: "기타 의견", type: "SHORT_TEXT", scope: "PERSON", required: false },
+      ], consents: [] },
+      teamAnswers: {},
+      members: [{ role: "LEADER", personal: { name: "가", department: "", studentNumber: "", grade: "", phone: "", email: "" }, answers: { a: "첫째", b: "둘째" }, consents: {}, signedAt: new Date("2026-12-24T03:00:00Z") }],
+    }]);
+    const [header, row] = csv.replace("\uFEFF", "").trim().split("\r\n");
+    expect(header).toContain("기타 의견,기타 의견 (2)");
+    expect(row).toContain("첫째,둘째");
+    expect(row).toContain("2026-12-24 12:00:00");
+  });
+});
