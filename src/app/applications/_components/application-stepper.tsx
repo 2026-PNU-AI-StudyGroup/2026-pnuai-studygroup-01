@@ -68,7 +68,9 @@ export function ApplicationStepper({ entryId, programName, definition, teamAnswe
   const [step, setStep] = useState(0);
   const [state, action, pending] = useActionState(async (previous: EntryActionState, formData: FormData) => {
     const result = await saveSectionAction(previous, formData);
-    if (result.status === "success") { setStep((current) => current + 1); window.scrollTo({ top: 0 }); }
+    // '이전'도 저장한 뒤 넘어간다. 안 그러면 이 쪽에 적던 답이 사라진다.
+    const move = formData.get("nav") === "back" ? -1 : 1;
+    if (result.status === "success") { setStep((current) => Math.max(0, current + move)); window.scrollTo({ top: 0 }); }
     return result;
   }, initialEntryActionState);
 
@@ -107,7 +109,8 @@ export function ApplicationStepper({ entryId, programName, definition, teamAnswe
 
   const { section, items } = sections[step];
   const answerIds = items.filter((field) => isAnswerField(field) && (field.scope === "PERSON" || isLeader)).map(({ id }) => id);
-  const form = (children: ReactNode) => preview || !editable || !entryId
+  const saving = !(preview || !editable || !entryId);
+  const form = (children: ReactNode) => !saving
     ? <form onSubmit={(event) => { event.preventDefault(); setStep(step + 1); window.scrollTo({ top: 0 }); }} className="grid gap-3">{children}</form>
     : <form action={action} className="grid gap-3"><input type="hidden" name="entryId" value={entryId} /><input type="hidden" name="fieldIds" value={answerIds.join(",")} />{children}</form>;
 
@@ -146,9 +149,14 @@ export function ApplicationStepper({ entryId, programName, definition, teamAnswe
         return <div key={field.id} className={card}><AnswerInput field={field} value={value} disabled={(!editable && !preview) || pending} /></div>;
       })}
       {state.status === "error" ? <p role="alert" className="text-sm font-medium text-[var(--danger)]"><UiText>{state.message}</UiText></p> : null}
-      <div className="flex justify-between gap-2">
-        {step > 0 ? <UiButton type="button" className="button-secondary min-h-10 px-4" onClick={back}><UiText>{"이전"}</UiText></UiButton> : <span />}
+      <div className="flex flex-row-reverse justify-between gap-2">
+        {/* Enter 는 첫 제출 단추를 누른다. 다음을 앞에 두고 row-reverse 로 자리만 바꾼다. */}
         <UiButton type="submit" className="button-primary min-h-10 px-5" disabled={pending}><UiText>{pending ? "저장 중" : "다음"}</UiText></UiButton>
+        {step > 0
+          ? saving
+            ? <UiButton type="submit" name="nav" value="back" className="button-secondary min-h-10 px-4" disabled={pending}><UiText>{"이전"}</UiText></UiButton>
+            : <UiButton type="button" className="button-secondary min-h-10 px-4" onClick={back}><UiText>{"이전"}</UiText></UiButton>
+          : <span />}
       </div>
     </>,
   );

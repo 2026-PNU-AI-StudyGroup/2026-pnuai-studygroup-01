@@ -6,12 +6,12 @@ export const APPLICATION_RETENTION_DAYS = 365;
 
 /**
  * 탈퇴할 때 신청서를 정리한다. 낸 신청서는 서명까지 그대로 둔다(1년 보관).
- * 쓰다 만 신청서 중 대표인 것은 취소하고, 팀원으로 들어가 있던 것에서는 빠진다. 명단이 바뀌었으니 남은 서명은 다시 받는다.
+ * 내지 않은 신청서 중 대표인 것은 지운다(연락처 같은 인적 사항이 남지 않게). 팀원으로 들어가 있던 것에서는 빠진다.
+ * 명단이 바뀌었으니 남은 서명은 다시 받는다.
  */
 export async function withdrawFromApplications(transaction: Prisma.TransactionClient, userId: string): Promise<void> {
   const unfinished = { status: { in: ["DRAFT", "AWAITING_SIGNATURES"] as Array<"DRAFT" | "AWAITING_SIGNATURES"> } };
-  await transaction.programApplicationEntry.updateMany({ where: { leaderId: userId, ...unfinished }, data: { status: "CANCELED" } });
-  await transaction.programApplicationMember.updateMany({ where: { userId, invite: "PENDING" }, data: { invite: "DECLINED" } });
+  await transaction.programApplicationEntry.deleteMany({ where: { leaderId: userId, status: { not: "SUBMITTED" } } });
   const memberships = await transaction.programApplicationMember.findMany({
     where: { userId, role: "MEMBER", invite: "ACCEPTED", entry: unfinished },
     select: { id: true, entryId: true, entry: { select: { status: true } } },
@@ -20,6 +20,8 @@ export async function withdrawFromApplications(transaction: Prisma.TransactionCl
     await transaction.programApplicationMember.delete({ where: { id: membership.id } });
     if (membership.entry.status !== "DRAFT") await invalidateSignatures(transaction, membership.entryId);
   }
+  // 받기만 한 초대, 거절한 초대, 취소된 신청서에 남은 자리도 지운다.
+  await transaction.programApplicationMember.deleteMany({ where: { userId, role: "MEMBER", entry: { status: { not: "SUBMITTED" } } } });
 }
 
 /** 프로그램이 끝나고 보관 기간이 지난 신청서를 서명 그림까지 지운다. 매일 도는 마감 작업이 부른다. */

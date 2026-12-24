@@ -8,6 +8,7 @@ import { summarizeChoices } from "@/modules/program-application/domain/applicati
 import { listApplicationEntries, loadApplicationExport, loadApplicationSetup } from "@/modules/program-application/infrastructure/prisma-application-admin";
 import { listProgramApplications } from "@/modules/program-application/infrastructure/prisma-program-applications";
 import { cardClass, CardHead, Pill } from "@/modules/project-program/ui/work-screen";
+import { hasQuestions } from "@/modules/program-application/domain/application-definition";
 import { programManagementHref } from "@/modules/project-program/ui/program-management-route";
 import { UiDate, UiText } from "@/modules/translation/ui/i18n-provider";
 import { UiNav, UiSection } from "@/modules/translation/ui/localized-elements";
@@ -132,6 +133,7 @@ export async function ApplicationFormWorkspace({ program, view }: { program: { i
       <header className={`${cardClass} grid gap-3 px-5 pt-4`}>
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="mr-auto text-base font-semibold"><UiText>{setup.definition.title ?? `${program.name} 참가 신청서`}</UiText></h2>
+          {setup.enabled && !hasQuestions(setup.definition.fields) ? <Pill tone="warning"><UiText>{"질문이 없어 학생에게 보이지 않습니다"}</UiText></Pill> : null}
           {setup.endsAt ? <Pill tone="plain"><UiText>{"마감"}</UiText>{" "}<UiDate value={setup.endsAt} mode="dateTime" /></Pill> : null}
           <Link href={`/applications/${program.id}/preview`} target="_blank" className="button-secondary button-compact min-h-8 gap-1.5 px-3 font-medium"><UiText>{"미리보기"}</UiText></Link>
           <ApplicationOpenSwitch programId={program.id} enabled={setup.enabled} />

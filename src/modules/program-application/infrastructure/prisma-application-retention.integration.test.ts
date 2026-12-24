@@ -59,9 +59,9 @@ describe("신청서 보관과 탈퇴 PostgreSQL", () => {
       // 다 가 대표인 작성 중 신청서
       const draft = await client.programApplicationEntry.create({ data: { programId, kind: "TEAM", leaderId: ids[2], members: { create: { userId: ids[2], role: "LEADER", invite: "ACCEPTED" } } } });
 
-      // 다 가 탈퇴: 자기가 대표인 작성 중 신청서는 취소, 팀원으로 있던 신청서에서는 빠지고 남은 서명은 무효.
+      // 다 가 탈퇴: 자기가 대표인 작성 중 신청서는 지우고(인적 사항이 남지 않게), 팀원으로 있던 신청서에서는 빠지고 남은 서명은 무효.
       await client.$transaction((transaction) => withdrawFromApplications(transaction, ids[2]));
-      expect((await client.programApplicationEntry.findUniqueOrThrow({ where: { id: draft.id } })).status).toBe("CANCELED");
+      expect(await client.programApplicationEntry.findUnique({ where: { id: draft.id } })).toBeNull();
       const teamAfter = await client.programApplicationEntry.findUniqueOrThrow({ where: { id: team.id }, include: { members: true } });
       expect(teamAfter.status).toBe("DRAFT");
       expect(teamAfter.snapshot).toBeNull();
