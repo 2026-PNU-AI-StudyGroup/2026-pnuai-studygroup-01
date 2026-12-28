@@ -45,7 +45,7 @@ export function ShowcaseIntroEditor({ teamId, intro = "", canManage }: {
           ? <div className="space-y-3 text-sm leading-6 text-[var(--ink)]">{renderMarkdown(intro, { allowHtml: true })}</div>
           : <p className="text-[0.8125rem] text-[var(--muted)]"><UiText>{"팀이 프로젝트 소개를 작성하면 이곳에 표시됩니다."}</UiText></p>
       ) : (
-        // 미리보기로 바꿔도 폼은 그대로 둔다. 고친 글이 있을 때만 "방문자 화면" 전환이 이 폼의 값을 읽어 간다.
+        // 미리보기로 바꿔도 폼은 그대로 둔다. 고친 글이 있을 때만 "공개 화면" 전환이 이 폼의 값을 읽어 간다.
         <form action={action} data-showcase-form={draft !== intro ? "" : undefined} className="grid min-w-0 gap-3">
           <input type="hidden" name="teamId" value={teamId} />
           {preview ? (

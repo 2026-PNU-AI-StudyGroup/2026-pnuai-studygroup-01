@@ -95,7 +95,7 @@ function ImagePicker({ programId, onUploaded, variant }: { programId: string; on
       />
       {variant === "icon"
         ? <ToolButton label="이미지 추가" icon="image" onClick={() => inputRef.current?.click()} disabled={busy} />
-        : <UiButton type="button" className="button-secondary min-h-24 border-dashed" onClick={() => inputRef.current?.click()} disabled={busy}><UiText>{busy ? "올리는 중" : "이미지 선택 (PNG, JPEG, WEBP · 2MB)"}</UiText></UiButton>}
+        : <UiButton type="button" className="button-secondary min-h-24 border-dashed" onClick={() => inputRef.current?.click()} disabled={busy}><UiText>{busy ? "업로드 중" : "이미지 선택 (PNG, JPEG, WEBP · 2MB)"}</UiText></UiButton>}
       {error ? <p role="alert" className="text-[0.8125rem] text-[var(--danger)]"><UiText>{error}</UiText></p> : null}
     </>
   );

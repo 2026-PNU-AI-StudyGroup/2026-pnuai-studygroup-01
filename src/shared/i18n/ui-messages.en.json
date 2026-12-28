@@ -3792,7 +3792,6 @@
   "개인·팀 모두": "Individual and team",
   "팀 최소 인원 (대표 포함)": "Team minimum (incl. representative)",
   "질문이 없습니다. 기본 양식을 불러오거나 질문을 추가하십시오.": "No questions. Load a template or add a question.",
-  "질문 추가": "Add question",
   "동의 항목": "Consent items",
   "동의 항목 추가": "Add consent item",
   "질문 가져오기 (다른 프로그램)": "Import questions (another program)",
@@ -3912,5 +3911,7 @@
   "자료 추가 닫기": "Close add material",
   "{0} 닫기": "Close {0}",
   "불러온 README 를 아직 저장하지 않았습니다. 닫을까요?": "The imported README is not saved yet. Close anyway?",
-  "저장하지 않은 내용이 있습니다. 닫을까요?": "You have unsaved changes. Close anyway?"
+  "저장하지 않은 내용이 있습니다. 닫을까요?": "You have unsaved changes. Close anyway?",
+  "대표 담당 관리자": "Lead manager",
+  "업로드 중": "Uploading"
 }

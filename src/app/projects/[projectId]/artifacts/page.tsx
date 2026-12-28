@@ -115,7 +115,7 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
         actions={firstUpload ? undefined : canRegisterArtifact
           // 고치는 일은 방문자 화면에서 한다. 여기 카드들은 1차에서 그대로 두고 그쪽으로 가는 길을 앞에 둔다.
           ? <><Link href={`/topics/${workspace.topicId}?view=public&edit=1`} className="button-primary button-compact"><UiText>{"공개 화면에서 고치기"}</UiText></Link><ShowcaseSaveAllBar teamId={workspace.id} topicId={workspace.topicId} /></>
-          : <Link href={`/topics/${workspace.topicId}?view=public`} className={rowActionClass}><UiText>{"방문자 화면 보기"}</UiText></Link>}
+          : <Link href={`/topics/${workspace.topicId}?view=public`} className={rowActionClass}><UiText>{"공개 화면 보기"}</UiText></Link>}
       />
 
       {firstUpload ? null : <KpiStrip items={[

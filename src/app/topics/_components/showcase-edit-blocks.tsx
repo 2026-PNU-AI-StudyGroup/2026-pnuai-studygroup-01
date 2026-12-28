@@ -24,7 +24,7 @@ export function ShowcaseViewSwitch({ topicId, mode, firstUpload }: { topicId: st
   const visitorHref = `/topics/${topicId}?view=public`;
   const editHref = firstUpload ? `/projects/${topicId}/artifacts` : `${visitorHref}&edit=1`;
   return mode === "edit"
-    ? <ViewSwitch active="edit" other={<Link href={visitorHref} className={inactiveSegmentClass}><UiText>{"방문자 화면"}</UiText></Link>} />
+    ? <ViewSwitch active="edit" other={<Link href={visitorHref} className={inactiveSegmentClass}><UiText>{"공개 화면"}</UiText></Link>} />
     : <ViewSwitch active="visitor" other={<Link href={editHref} className={inactiveSegmentClass}><UiText>{"편집"}</UiText></Link>} />;
 }
 

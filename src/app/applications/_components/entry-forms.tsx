@@ -90,7 +90,7 @@ export function RemoveMemberButton({ programId, entryId, userId, name }: { progr
       <input type="hidden" name="entryId" value={entryId} />
       <input type="hidden" name="userId" value={userId} />
       <ConfirmSubmitButton className="button-quiet button-compact min-h-8 px-2 text-[var(--danger)]" disabled={pending} confirmMessage={`${name} 님을 명단에서 뺄까요? 받은 서명은 모두 다시 받아야 합니다.`}>
-        <UiText>{"빼기"}</UiText>
+        <UiText>{"제외"}</UiText>
       </ConfirmSubmitButton>
       {state.status === "error" ? <Message state={state} /> : null}
     </form>
