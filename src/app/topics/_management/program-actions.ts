@@ -312,7 +312,7 @@ export async function updateProgramInstantPublishAction(_state: ProgramActionSta
     throw error;
   }
   refreshManagement(programId.data);
-  return { status: "success", message: enabled ? "개인 프로젝트 바로 올리기를 켰습니다." : "개인 프로젝트 바로 올리기를 껐습니다." };
+  return { status: "success", message: enabled ? "개인 프로젝트 바로 공개를 켰습니다." : "개인 프로젝트 바로 공개를 껐습니다." };
 }
 
 export async function updateProgramRequireGithubAction(_state: ProgramActionState, formData: FormData): Promise<ProgramActionState> {

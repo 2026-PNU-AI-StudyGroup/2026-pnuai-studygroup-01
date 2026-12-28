@@ -137,7 +137,7 @@ export function ProgramForm({ categoryOptions, cancelHref }: { categoryOptions: 
             setDivisionNames(names);
             setRubrics((current) => current.map((rubric) => rubric.divisionName && !names.includes(rubric.divisionName) ? { ...rubric, divisionName: null } : rubric));
             if (names.length === 0) setVoteLimitScope("PROGRAM");
-          }} maxLength={40} placeholder="예: 창업 트랙, 융합 트랙" />
+          }} maxLength={40} placeholder="예: 창업 분과, 융합 분과" />
         </FormField>
       </FormSection>
 
@@ -149,8 +149,8 @@ export function ProgramForm({ categoryOptions, cancelHref }: { categoryOptions: 
         </fieldset>
         <fieldset className={styles.radioGroup}>
           <legend><UiText>{"프로젝트 참여 방식"}</UiText></legend>
-          <ChoiceCard variant="inline" name="studentProjectCreationEnabled" value="false" checked={!studentProjectCreationEnabled} onChange={() => setStudentProjectCreationEnabled(false)} required label="관계자가 등록, 학생이 지원 (졸업과제 등)" />
-          <ChoiceCard variant="inline" name="studentProjectCreationEnabled" value="true" checked={studentProjectCreationEnabled} onChange={() => setStudentProjectCreationEnabled(true)} required label="학생이 등록, 관계자가 승인 (해커톤 등)" />
+          <ChoiceCard variant="inline" name="studentProjectCreationEnabled" value="false" checked={!studentProjectCreationEnabled} onChange={() => setStudentProjectCreationEnabled(false)} required label="교수·관리자가 등록, 학생이 지원 (졸업과제 등)" />
+          <ChoiceCard variant="inline" name="studentProjectCreationEnabled" value="true" checked={studentProjectCreationEnabled} onChange={() => setStudentProjectCreationEnabled(true)} required label="학생이 등록, 교수·관리자가 승인 (해커톤 등)" />
         </fieldset>
         <div className={styles.teamPolicy}>
           <strong><UiText>{"팀 인원"}</UiText></strong>
@@ -159,14 +159,14 @@ export function ProgramForm({ categoryOptions, cancelHref }: { categoryOptions: 
         </div>
         {/* 관리 화면 운영 설정과 같은 세 가지. 만든 뒤 설정에 다시 들어가지 않게 여기서 함께 고른다. */}
         {studentProjectCreationEnabled ? <fieldset className={styles.radioGroup}>
-          <legend><UiText>{"개인 프로젝트 바로 올리기"}</UiText></legend>
+          <legend><UiText>{"개인 프로젝트 바로 공개"}</UiText></legend>
           <ChoiceCard variant="inline" name="instantPublish" value="false" defaultChecked required label="승인 후 공개 (팀 프로젝트)" />
           <ChoiceCard variant="inline" name="instantPublish" value="true" required label="바로 공개 (1인 개인 프로젝트, 수업용)" />
         </fieldset> : null}
         <fieldset className={styles.radioGroup}>
-          <legend><UiText>{"결과물 GitHub repository"}</UiText></legend>
-          <ChoiceCard variant="inline" name="requireGithub" value="false" defaultChecked required label="repository 없이도 올리기 허용 (기본)" />
-          <ChoiceCard variant="inline" name="requireGithub" value="true" required label="GitHub repository 필수 (수업용)" />
+          <legend><UiText>{"결과물 GitHub 저장소"}</UiText></legend>
+          <ChoiceCard variant="inline" name="requireGithub" value="false" defaultChecked required label="GitHub 저장소 없이 등록 허용 (기본)" />
+          <ChoiceCard variant="inline" name="requireGithub" value="true" required label="GitHub 저장소 필수 (수업용)" />
         </fieldset>
         <fieldset className={styles.radioGroup}>
           <legend><UiText>{"AI 연결(MCP)"}</UiText></legend>

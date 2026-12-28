@@ -22,7 +22,7 @@ export const FEEDBACK_PRIORITIES = [
 export const FEEDBACK_AREAS = [
   "프로젝트 탐색·지원",
   "팀원 모집",
-  "팀 워크스페이스",
+  "팀 작업 공간",
   "보고서·점수·피드백",
   "공지·알림",
   "관리자 설정",

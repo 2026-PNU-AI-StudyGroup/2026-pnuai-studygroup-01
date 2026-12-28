@@ -128,7 +128,7 @@ export class TopicApprovalService {
       throw new TopicApprovalOperationError("이 프로그램은 학생 프로젝트 등록을 허용하지 않습니다.");
     }
     if (!sourceStudentTeamId) throw new TopicApprovalOperationError("프로젝트를 등록할 팀을 선택해 주세요.");
-    if (!projectRepresentativeId) throw new TopicApprovalOperationError("프로젝트 대표를 지정해 주세요.");
+    if (!projectRepresentativeId) throw new TopicApprovalOperationError("팀장을 지정해 주세요.");
     if (!projectTeamName?.trim()) throw new TopicApprovalOperationError("프로젝트 팀명을 입력해 주세요.");
     if (!program.advisorEnabled && route !== "ADMIN") {
       throw new TopicApprovalOperationError("지도교수가 없는 프로그램은 관리자에게만 승인을 요청할 수 있습니다.");

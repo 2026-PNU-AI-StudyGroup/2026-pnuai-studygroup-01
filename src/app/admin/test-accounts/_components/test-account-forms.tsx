@@ -40,7 +40,7 @@ export function TestAccountLinkControls({ userId, hasActiveLink }: { userId: str
       <div className="flex flex-wrap justify-end gap-2">
         <form action={issue}>
           <input type="hidden" name="userId" value={userId} />
-          <button type="submit" disabled={issuing} className="button-secondary button-compact"><UiText>{issuing ? "만드는 중" : hasActiveLink ? "새 링크 받기" : "로그인 링크 받기"}</UiText></button>
+          <button type="submit" disabled={issuing} className="button-secondary button-compact"><UiText>{issuing ? "만드는 중" : hasActiveLink ? "새 링크 발급" : "로그인 링크 발급"}</UiText></button>
         </form>
         {hasActiveLink ? (
           <form action={revoke}>

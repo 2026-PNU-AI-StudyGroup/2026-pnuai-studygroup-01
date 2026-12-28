@@ -58,7 +58,7 @@ export function ProgramManagerPanel({ programId, candidates }: {
                 {checked.has(candidate.id) ? (
                   <label className="flex shrink-0 items-center gap-1.5 text-[0.8125rem] text-[var(--muted)]">
                     <UiInput name="primaryManagerId" type="radio" value={candidate.id} checked={effectivePrimary === candidate.id} onChange={() => setPrimaryId(candidate.id)} />
-                    <UiText>{"대표"}</UiText>
+                    <UiText>{"대표 담당 관리자"}</UiText>
                   </label>
                 ) : null}
               </div>

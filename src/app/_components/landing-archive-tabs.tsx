@@ -28,7 +28,7 @@ export function LandingArchiveTabs({ digest }: { digest: PublicArchiveDigest }) 
   return (
     <div className={styles.ui} data-ui="">
       <div className={styles.uiHead}>
-        <strong id="landing-archive-title"><UiText>{"사업별 결과물"}</UiText></strong>
+        <strong id="landing-archive-title"><UiText>{"프로그램별 결과물"}</UiText></strong>
         <span><UiText>{`사업 ${digest.programCount}개, 프로젝트 ${digest.projectCount}건`}</UiText></span>
       </div>
       <div className={styles.uiTabs} role="tablist" aria-labelledby="landing-archive-title" onKeyDown={onKeyDown}>

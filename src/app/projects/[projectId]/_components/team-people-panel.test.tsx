@@ -98,7 +98,7 @@ describe("TeamPeoplePanel", () => {
     );
 
     expect(screen.queryByRole("heading", { name: "팀원 관리" })).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "이팀원 팀장 위임" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "이팀원 팀장 변경" })).toHaveLength(1);
     expect(screen.getAllByRole("button", { name: "이팀원 프로젝트 팀에서 제외" })).toHaveLength(1);
     expect(screen.getAllByRole("button", { name: "김팀장 팀장 인계 후 제외" })).toHaveLength(1);
   });
@@ -115,7 +115,7 @@ describe("TeamPeoplePanel", () => {
 
     expect(screen.getAllByRole("button", { name: "이팀원 프로젝트 팀 탈퇴" })).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "김팀장 팀장 인계 후 제외" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "이팀원 팀장 위임" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "이팀원 팀장 변경" })).not.toBeInTheDocument();
   });
 
   it("팀장 제외 모달에서 활성 일반 팀원에게만 인계를 요구한다", () => {
@@ -172,8 +172,8 @@ describe("TeamPeoplePanel", () => {
     await waitFor(() => expect(within(dialog).getByRole("alert")).toHaveTextContent("현재 구성과 충돌하여 변경하지 못했습니다."));
     fireEvent.click(within(dialog).getByRole("button", { name: "취소" }));
 
-    fireEvent.click(screen.getAllByRole("button", { name: "이팀원 팀장 위임" })[0]);
-    dialog = screen.getByRole("dialog", { name: "팀장 위임" });
+    fireEvent.click(screen.getAllByRole("button", { name: "이팀원 팀장 변경" })[0]);
+    dialog = screen.getByRole("dialog", { name: "팀장 변경" });
     expect(within(dialog).queryByText("현재 구성과 충돌하여 변경하지 못했습니다.")).not.toBeInTheDocument();
   });
 

@@ -46,7 +46,7 @@ export function ProjectExplorerView({
         {privatePreview ? (
           <aside role="status" className="flex items-center gap-2 rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface-subtle)] px-4 py-2.5 text-[0.8125rem] text-[var(--muted)]">
             <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 fill-none stroke-current stroke-[1.5]"><rect x="4.5" y="8.5" width="11" height="8" rx="2" /><path d="M7 8.5V6a3 3 0 0 1 6 0v2.5" strokeLinecap="round" /></svg>
-            <UiText>{"관리자에게만 보이는 비공개 사업 미리보기입니다."}</UiText>
+            <UiText>{"관리자에게만 보이는 비공개 프로그램 미리보기입니다."}</UiText>
           </aside>
         ) : null}
         {summary}

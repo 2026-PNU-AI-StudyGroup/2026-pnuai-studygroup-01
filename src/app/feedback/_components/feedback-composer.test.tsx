@@ -13,7 +13,7 @@ describe("FeedbackComposer", () => {
   it("작은 선택지는 ChoiceCard로, 긴 관련 기능 목록은 FormData를 유지하는 Combobox로 이관한다", () => {
     const { container } = render(<FeedbackComposer signedInAs={signedInAs} />);
     const pageHeader = screen.getByRole("heading", { level: 1, name: "피드백 게시판" }).closest("header")!;
-    const writeButton = within(pageHeader).getByRole("button", { name: "게시글 쓰기" });
+    const writeButton = within(pageHeader).getByRole("button", { name: "피드백 작성" });
 
     fireEvent.click(writeButton);
 
@@ -37,7 +37,7 @@ describe("FeedbackComposer", () => {
   it("로그인한 사람의 이름과 메일을 쓰기 전에 보여 준다", () => {
     render(<FeedbackComposer signedInAs={signedInAs} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "게시글 쓰기" }));
+    fireEvent.click(screen.getByRole("button", { name: "피드백 작성" }));
 
     expect(screen.getByText("김사용자")).toBeInTheDocument();
     expect(screen.getByText("kim@pusan.ac.kr")).toBeInTheDocument();
@@ -47,7 +47,7 @@ describe("FeedbackComposer", () => {
     // 읽기는 열어 두고 글쓰기만 막는다. 세션이 없으면 이름·메일을 가져올 데가 없다.
     render(<FeedbackComposer />);
 
-    expect(screen.queryByRole("button", { name: "게시글 쓰기" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "피드백 작성" })).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("피드백을 남기려면 로그인해 주세요.");
   });
 });

@@ -124,7 +124,7 @@ export default async function AdvisorProjectDetailPage({ params }: { params: Pro
                             ) : <p className="text-xs text-[var(--muted)]"><UiText>{"제출 전"}</UiText></p>}
                           </div>
                           {latest ? (
-                            <a className="button-secondary button-compact font-medium" href={`/api/files/${latest.fileId}`}><UiText>{"파일 받기"}</UiText></a>
+                            <a className="button-secondary button-compact font-medium" href={`/api/files/${latest.fileId}`}><UiText>{"파일 다운로드"}</UiText></a>
                           ) : null}
                         </li>
                       );

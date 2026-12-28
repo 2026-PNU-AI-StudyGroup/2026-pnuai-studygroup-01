@@ -81,7 +81,7 @@ describe("GithubShowcaseImport", () => {
 
   it("주소 칸에서 Enter 를 누르면 불러온다", async () => {
     render(<GithubShowcaseImport variant="start" teamId="11111111-1111-4111-8111-111111111111" defaultRepoUrl="https://github.com/alice/agent" />);
-    await act(async () => { fireEvent.keyDown(screen.getByRole("textbox", { name: "GitHub repository 주소" }), { key: "Enter" }); });
+    await act(async () => { fireEvent.keyDown(screen.getByRole("textbox", { name: "GitHub 저장소 주소" }), { key: "Enter" }); });
     expect(previewGithubShowcaseAction).toHaveBeenCalledWith("11111111-1111-4111-8111-111111111111", "https://github.com/alice/agent");
   });
 
@@ -93,17 +93,17 @@ describe("GithubShowcaseImport", () => {
     expect(screen.queryByRole("textbox", { name: "가져올 소개 글" })).not.toBeInTheDocument();
     expect(screen.getByText("메일을 읽고 일정을 잡습니다.")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "직접 고치기" }));
+    fireEvent.click(screen.getByRole("button", { name: "직접 수정" }));
     expect(screen.getByRole("textbox", { name: "가져올 소개 글" })).toHaveValue("메일을 읽고 일정을 잡습니다.");
     fireEvent.click(screen.getByRole("button", { name: "미리보기" }));
     expect(screen.queryByRole("textbox", { name: "가져올 소개 글" })).not.toBeInTheDocument();
   });
 
   it("README 를 못 읽으면 이유를 보여 준다", async () => {
-    previewGithubShowcaseAction.mockResolvedValue({ status: "error", message: "README 가 없어요. 칸을 직접 채워 주세요." });
+    previewGithubShowcaseAction.mockResolvedValue({ status: "error", message: "README가 없습니다. 항목을 직접 입력해 주세요." });
     render(<GithubShowcaseImport teamId="11111111-1111-4111-8111-111111111111" defaultRepoUrl="https://github.com/alice/agent" />);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "가져오기" })); });
-    expect(screen.getByRole("alert")).toHaveTextContent("README 가 없어요.");
+    expect(screen.getByRole("alert")).toHaveTextContent("README가 없습니다.");
   });
 
   it("시작 단계는 링크 한 칸과 안내만 보인다", () => {
@@ -111,15 +111,15 @@ describe("GithubShowcaseImport", () => {
     expect(screen.getByText("프로젝트 결과물 올리기")).toBeInTheDocument();
     expect(screen.getByText("README 에서 소개, 사진, 영상을 채웁니다")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "불러오기" })).toBeDisabled();
-    expect(screen.getByRole("link", { name: "README 양식 받기" })).toHaveAttribute("href", "/templates/README.md");
-    expect(screen.queryByRole("button", { name: "repository가 없어요" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "README 양식 다운로드" })).toHaveAttribute("href", "/templates/README.md");
+    expect(screen.queryByRole("button", { name: "GitHub 저장소 없음" })).not.toBeInTheDocument();
   });
 
   it("README 가 없으면 repository 링크만 소스 코드로 저장하고 넘어간다", async () => {
-    previewGithubShowcaseAction.mockResolvedValue({ status: "error", message: "README 가 없어요. 칸을 직접 채워 주세요.", reason: "NO_README" });
+    previewGithubShowcaseAction.mockResolvedValue({ status: "error", message: "README가 없습니다. 항목을 직접 입력해 주세요.", reason: "NO_README" });
     registerArtifactAction.mockResolvedValue({ status: "success", message: "결과물을 등록했습니다." });
     render(<GithubShowcaseImport variant="start" teamId="11111111-1111-4111-8111-111111111111" />);
-    fireEvent.change(screen.getByRole("textbox", { name: "GitHub repository 주소" }), { target: { value: " https://github.com/alice/agent " } });
+    fireEvent.change(screen.getByRole("textbox", { name: "GitHub 저장소 주소" }), { target: { value: " https://github.com/alice/agent " } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "불러오기" })); });
     expect(screen.getByText("README 가 없습니다. repository 링크만 저장하고 직접 채울 수 있습니다.")).toBeInTheDocument();
 
@@ -144,10 +144,10 @@ describe("GithubShowcaseImport", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
-  it("탈출구가 있으면 repository가 없어요 단추로 넘어간다", () => {
+  it("탈출구가 있으면 GitHub 저장소 없음 단추로 넘어간다", () => {
     const onSkip = vi.fn();
     render(<GithubShowcaseImport variant="start" teamId="11111111-1111-4111-8111-111111111111" onSkip={onSkip} />);
-    fireEvent.click(screen.getByRole("button", { name: "repository가 없어요" }));
+    fireEvent.click(screen.getByRole("button", { name: "GitHub 저장소 없음" }));
     expect(onSkip).toHaveBeenCalled();
   });
 
@@ -163,7 +163,7 @@ describe("GithubShowcaseImport", () => {
     previewGithubShowcaseAction.mockResolvedValue({ status: "error", message: "README 가 없어요.", reason: "NO_README" });
     render(<GithubShowcaseImport variant="start" teamId="11111111-1111-4111-8111-111111111111" defaultRepoUrl="https://github.com/alice/agent" />);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "불러오기" })); });
-    fireEvent.change(screen.getByRole("textbox", { name: "GitHub repository 주소" }), { target: { value: "https://gitlab.com/alice/agent" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "GitHub 저장소 주소" }), { target: { value: "https://gitlab.com/alice/agent" } });
     expect(screen.queryByRole("button", { name: "링크 저장하고 계속" })).not.toBeInTheDocument();
   });
 });

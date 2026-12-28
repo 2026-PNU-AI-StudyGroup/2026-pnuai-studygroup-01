@@ -34,7 +34,7 @@ function TeamProjectInfoFields({ title, description, pending, introHref }: {
         <>
           <input type="hidden" name="description" value={description} />
           <p className="text-sm text-[var(--muted)]">
-            <UiText>{"프로젝트 소개 글은 결과물 화면에서 고칩니다."}</UiText>{" "}
+            <UiText>{"프로젝트 소개 글은 결과물 화면에서 수정합니다."}</UiText>{" "}
             <Link href={introHref} className="font-medium text-[var(--primary)] underline underline-offset-2"><UiText>{"결과물 화면으로"}</UiText></Link>
           </p>
         </>

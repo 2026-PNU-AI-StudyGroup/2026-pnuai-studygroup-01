@@ -29,7 +29,7 @@ describe("ProgramForm", () => {
     expect(screen.getByRole("radio", { name: "전체 공개" })).not.toBeChecked();
     fireEvent.click(screen.getByRole("radio", { name: "전체 공개" }));
     expect(screen.getByRole("radio", { name: "전체 공개" })).toBeChecked();
-    expect(screen.getByRole("textbox", { name: "분과 이름" })).toHaveAttribute("placeholder", "예: 창업 트랙, 융합 트랙");
+    expect(screen.getByRole("textbox", { name: "분과 이름" })).toHaveAttribute("placeholder", "예: 창업 분과, 융합 분과");
     expect(screen.getByRole("button", { name: "운영 설정" })).toHaveAttribute("aria-controls", "program-operation");
     expect(screen.getByRole("button", { name: "운영 설정" })).toHaveTextContent("2. 운영 설정");
     expect(screen.getByRole("button", { name: "일정" })).toHaveAttribute("aria-controls", "program-schedule");
@@ -160,12 +160,12 @@ describe("ProgramForm", () => {
     renderForm();
     fireEvent.click(screen.getByRole("button", { name: "운영 설정" }));
 
-    expect(screen.getByRole("radio", { name: "관계자가 등록, 학생이 지원 (졸업과제 등)" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "교수·관리자가 등록, 학생이 지원 (졸업과제 등)" })).toBeChecked();
     expect(screen.getByRole("spinbutton", { name: "팀 최대 인원" })).toHaveValue(6);
     expect(screen.queryByRole("spinbutton", { name: "팀 최소 인원" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /팀 최대 인원 (줄이기|늘리기)/ })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("radio", { name: "학생이 등록, 관계자가 승인 (해커톤 등)" }));
+    fireEvent.click(screen.getByRole("radio", { name: "학생이 등록, 교수·관리자가 승인 (해커톤 등)" }));
     expect(screen.getByRole("spinbutton", { name: "팀 최소 인원" })).toHaveValue(2);
     expect(screen.getByRole("spinbutton", { name: "팀 최대 인원" })).toHaveValue(6);
     expect(screen.getByRole("group", { name: "팀 인원" })).toHaveTextContent("~");

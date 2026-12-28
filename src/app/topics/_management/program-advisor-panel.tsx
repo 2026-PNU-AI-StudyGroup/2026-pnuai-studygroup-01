@@ -57,8 +57,8 @@ export function ProgramAdvisorPanel({ programId, advisors, judgeCandidates, scor
       </section>
       {revoked.length > 0 ? (
         <section aria-labelledby="advisor-revoked-title" className={cardClass}>
-          <CardHead id="advisor-revoked-title" title={<UiText>{"회수한 위원"}</UiText>} count={<>{revoked.length}<UiText>{"명"}</UiText></>} />
-          <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"다시 부르면 새 링크가 발급됩니다."}</UiText></p>
+          <CardHead id="advisor-revoked-title" title={<UiText>{"초대 취소한 외부 심사위원"}</UiText>} count={<>{revoked.length}<UiText>{"명"}</UiText></>} />
+          <p className="px-5 pb-3 text-xs text-[var(--muted)]"><UiText>{"다시 초대하면 새 링크가 발급됩니다."}</UiText></p>
           <ul>
             {revoked.map((advisor) => <RevokedAdvisorRow key={advisor.userId} programId={programId} advisor={advisor} />)}
           </ul>
@@ -166,7 +166,7 @@ function AdvisorRow({ programId, advisor }: { programId: string; advisor: Progra
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
           {suspended ? (
-            <Pill tone="warning">{"심사 멈춤"}</Pill>
+            <Pill tone="warning">{"심사 일시 중지"}</Pill>
           ) : advisor.activeToken ? (
             <span className="text-xs tabular-nums text-[var(--muted)]"><UiText>{"링크 만료"}</UiText>{" "}<UiDate value={advisor.activeToken.expiresAt} mode="dateTime" /></span>
           ) : (
@@ -180,9 +180,9 @@ function AdvisorRow({ programId, advisor }: { programId: string; advisor: Progra
             <button type="submit" name="intent" value="reissue" className={rowButton} disabled={pending || accountDisabled || suspended}><UiText>{pending ? "처리 중" : "링크 재발급"}</UiText></button>
             {/* 회수보다 가벼운 수단이라 회수 왼쪽에 둔다. 링크·초대·담당 팀이 모두 남는다. */}
             <button type="submit" name="intent" value={suspended ? "resume" : "suspend"} className={rowButton} disabled={pending}>
-              <UiText>{suspended ? "심사 다시 열기" : "심사 멈춤"}</UiText>
+              <UiText>{suspended ? "심사 다시 열기" : "심사 일시 중지"}</UiText>
             </button>
-            <button type="submit" name="intent" value="revoke" className={rowButton} disabled={pending}><UiText>{"초대 회수"}</UiText></button>
+            <button type="submit" name="intent" value="revoke" className={rowButton} disabled={pending}><UiText>{"초대 취소"}</UiText></button>
           </form>
         </div>
       </div>
@@ -209,7 +209,7 @@ function RevokedAdvisorRow({ programId, advisor }: { programId: string; advisor:
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-[var(--ink)]">
             {advisor.name}
-            <Pill>{"초대 회수됨"}</Pill>
+            <Pill>{"초대 취소됨"}</Pill>
           </p>
           <p className="mt-0.5 text-xs text-[var(--muted)]">{advisor.email}</p>
         </div>
@@ -269,7 +269,7 @@ function ScoringProgress({ scoreboard }: { scoreboard: ProgramScoreboardRow[] })
             <tr key={advisor.userId} className="border-t border-[var(--line)]">
               <th scope="row" className="px-5 py-2.5 text-left text-sm font-medium text-[var(--ink)]">
                 {advisor.name}
-                <span className="ml-2"><Pill>{advisor.internal ? "학교" : "외부"}</Pill></span>
+                <span className="ml-2"><Pill>{advisor.internal ? "학교 심사위원" : "외부 심사위원"}</Pill></span>
                 <span className="ml-2 text-xs font-normal text-[var(--muted)]">{advisor.email}</span>
               </th>
               <td className="px-4 py-2.5 text-right tabular-nums">{assigned}</td>

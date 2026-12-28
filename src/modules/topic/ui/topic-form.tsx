@@ -210,7 +210,7 @@ function StudentProjectRegistrationWizard({ action: createTopic, programs, defau
           <div><p className="text-sm font-semibold"><UiText>{"팀원"}</UiText></p><ul className="mt-2 flex flex-wrap gap-2">{(selectedStudentTeam.members ?? []).map((member) => <li key={member.id} className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-sm font-semibold"><UiText>{member.name}</UiText></li>)}</ul></div>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField id="topic-project-team-name" label="프로젝트 팀명" required><TextInput id="topic-project-team-name" name="projectTeamName" value={projectTeamName} onChange={(event) => setProjectTeamName(event.target.value)} maxLength={100} required /></FormField>
-            <FormField id="topic-project-representative" label="프로젝트 대표" required><CustomSelect id="topic-project-representative" name="projectRepresentativeId" ariaLabel="프로젝트 대표" value={projectRepresentativeId} onValueChange={setProjectRepresentativeId} required placeholder="대표를 선택하세요" options={(selectedStudentTeam.members ?? []).map((member) => ({ value: member.id, label: member.name }))} /></FormField>
+            <FormField id="topic-project-representative" label="팀장" required><CustomSelect id="topic-project-representative" name="projectRepresentativeId" ariaLabel="팀장" value={projectRepresentativeId} onValueChange={setProjectRepresentativeId} required placeholder="대표를 선택하세요" options={(selectedStudentTeam.members ?? []).map((member) => ({ value: member.id, label: member.name }))} /></FormField>
           </div>
         </div> : null}
         {invalidSizeTeams.length ? <p className="text-sm text-[var(--muted)]"><UiText>{`인원 기준 밖 팀 ${invalidSizeTeams.length}개 제외`}</UiText></p> : null}
@@ -245,7 +245,7 @@ function StudentProjectRegistrationWizard({ action: createTopic, programs, defau
           </FormField> : null}
         </div>
         {previewGithubReadme ? (
-          <FormField id="topic-github" label="GitHub repository 주소" optional description="README 로 제목과 설명을 채웁니다.">
+          <FormField id="topic-github" label="GitHub 저장소 주소" optional description="README 로 제목과 설명을 채웁니다.">
             <div className="flex gap-2">
               <TextInput id="topic-github" type="url" inputMode="url" placeholder="https://github.com/아이디/repository" value={repoUrl} onChange={(event) => setRepoUrl(event.target.value)} />
               <button type="button" className="button-secondary shrink-0" onClick={loadReadme} disabled={readmePending || !repoUrl.trim()}>
@@ -283,7 +283,7 @@ function StudentProjectRegistrationWizard({ action: createTopic, programs, defau
             줄마다 시작점이 달라 읽기 어려웠다. 소개 글만 아래에 폭 전체로 둔다. */}
         <dl className="overflow-hidden rounded-[var(--radius-control)] border border-[var(--line)] text-sm">
           <ReviewRow label="프로젝트 팀" value={projectTeamName || "입력 안 됨"} />
-          <ReviewRow label="프로젝트 대표" value={selectedStudentTeam?.members?.find(({ id }) => id === projectRepresentativeId)?.name ?? "선택 안 됨"} />
+          <ReviewRow label="팀장" value={selectedStudentTeam?.members?.find(({ id }) => id === projectRepresentativeId)?.name ?? "선택 안 됨"} />
           <ReviewRow label="검토 요청 대상" value={advisorEnabled === false || approvalRoute === "ADMIN" ? "관리자" : studentApproval.professors.find(({ id }) => id === requestedProfessorId)?.name ?? "교수 선택 안 됨"} />
           <ReviewRow
             label="프로그램"
@@ -503,7 +503,7 @@ function TopicFormEditor({ action: createTopic, programs, defaultProgramId, succ
         <FormField id="topic-preferred-skills" label="우대 기술" optional>
           <TagInput id="topic-preferred-skills" name="preferredSkills" ariaLabel="우대 기술" value={preferredSkills} onValuesChange={setPreferredSkills} maxLength={1000} placeholder="Docker, Figma" />
         </FormField>
-        <FormField id="topic-role-expectations" label="예상 역할">
+        <FormField id="topic-role-expectations" label="희망 역할">
           <UiTextarea id="topic-role-expectations" name="roleExpectations" value={roleExpectations} onChange={(e) => setRoleExpectations(e.target.value)} maxLength={500} required rows={3} className="form-control" placeholder="예: 프론트엔드 구현과 사용자 테스트" />
         </FormField>
         <FormField id="topic-availability" label="활동 조건">
@@ -521,7 +521,7 @@ function TopicFormEditor({ action: createTopic, programs, defaultProgramId, succ
         </fieldset>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h3 className="font-semibold"><UiText>{"문항"}</UiText></h3>
-          <button type="button" className="button-secondary gap-2" onClick={() => setQuestions((current) => [...current, { localId: nextQuestionId.current++, label: "", maxLength: 500, required: true }])} disabled={questions.length >= 20}><AddIcon className="size-4 shrink-0" /><UiText>{"문항 추가"}</UiText></button>
+          <button type="button" className="button-secondary gap-2" onClick={() => setQuestions((current) => [...current, { localId: nextQuestionId.current++, label: "", maxLength: 500, required: true }])} disabled={questions.length >= 20}><AddIcon className="size-4 shrink-0" /><UiText>{"질문 추가"}</UiText></button>
         </div>
         <ol className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {questions.map((question, index) => (
@@ -551,7 +551,7 @@ function TopicFormEditor({ action: createTopic, programs, defaultProgramId, succ
                 />
               </label>
               <label className="grid gap-2 text-sm font-medium">
-                <UiText>{"응답 조건"}</UiText>
+                <UiText>{"필수 여부·글자 수 제한"}</UiText>
                 <CustomSelect
                   name="questionRequired"
                   ariaLabel={`문항 ${index + 1} 응답 조건`}
@@ -595,17 +595,17 @@ function TopicFormEditor({ action: createTopic, programs, defaultProgramId, succ
           </div>
           <dl className="grid gap-4 text-sm sm:grid-cols-2">
             <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"프로그램"}</UiText></dt><dd className="mt-1 font-semibold"><UiText>{selectedProgram?.name ?? "선택 안 됨"}</UiText>{selectedDivision ? <><span className="text-[var(--muted)]"> · </span><UiText>{selectedDivision.name}</UiText></> : null}</dd></div>
-            {!studentRegistration ? <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"팀원 모집"}</UiText></dt><dd className="mt-1 font-semibold"><UiText>{recruitmentEnabled ? "지원 받기" : "지원 안 받기"}</UiText></dd></div> : null}
+            {!studentRegistration ? <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"팀원 모집"}</UiText></dt><dd className="mt-1 font-semibold"><UiText>{recruitmentEnabled ? "팀원 모집함" : "팀원 모집 안 함"}</UiText></dd></div> : null}
             <div className="sm:col-span-2"><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"프로젝트명"}</UiText></dt><dd className="mt-1 font-semibold"><UiText>{title}</UiText></dd></div>
             <div className="sm:col-span-2"><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"설명"}</UiText></dt><dd className="mt-1 max-h-32 overflow-y-auto whitespace-pre-wrap leading-6"><UiText>{description}</UiText></dd></div>
             {recruitmentEnabled ? <>
               <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"필수 기술"}</UiText></dt><dd className="mt-1 font-semibold">{requiredSkills.join(", ")}</dd></div>
               <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"우대 기술"}</UiText></dt><dd className="mt-1 font-semibold"><UiText>{preferredSkills.join(", ") || "없음"}</UiText></dd></div>
-              <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"예상 역할"}</UiText></dt><dd className="mt-1 leading-6"><UiText>{roleExpectations}</UiText></dd></div>
+              <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"희망 역할"}</UiText></dt><dd className="mt-1 leading-6"><UiText>{roleExpectations}</UiText></dd></div>
               <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"활동 조건"}</UiText></dt><dd className="mt-1 leading-6"><UiText>{availabilityRequirement}</UiText></dd></div>
               <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"지원 방식"}</UiText></dt><dd className="mt-1 font-semibold"><UiText>{{ INDIVIDUAL_ONLY: "개인만", TEAM_ONLY: "팀만", INDIVIDUAL_OR_TEAM: "개인·팀" }[applicationMode]}</UiText></dd></div>
               <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"지원서 문항"}</UiText></dt><dd className="mt-1 font-semibold">{questions.length}<UiText>{"개"}</UiText></dd></div>
-              <div className="sm:col-span-2"><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"문항 목록"}</UiText></dt><dd className="mt-1"><ol className="grid gap-1">{questions.map((question, index) => <li key={question.localId}>{index + 1}. <UiText>{question.label}</UiText></li>)}</ol></dd></div>
+              <div className="sm:col-span-2"><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"질문 목록"}</UiText></dt><dd className="mt-1"><ol className="grid gap-1">{questions.map((question, index) => <li key={question.localId}>{index + 1}. <UiText>{question.label}</UiText></li>)}</ol></dd></div>
             </> : null}
             {recruitmentEnabled ? <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"모집 인원"}</UiText></dt><dd className="mt-1 font-semibold">{capacity}<UiText>{"명"}</UiText></dd></div> : null}
             <div><dt className="text-xs font-semibold text-[var(--muted)]"><UiText>{"참여 팀"}</UiText></dt><dd className="mt-1 font-semibold"><UiText>{studentApproval?.studentTeams.find(({ id }) => id === studentTeamId)?.name ?? "선택 안 됨"}</UiText></dd></div>

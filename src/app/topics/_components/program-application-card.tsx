@@ -29,7 +29,7 @@ export function ProgramApplicationCard({ programId, open, endsAt, status, waitin
           : invited ? <span className="rounded-full bg-[var(--warning-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--warning-ink)]"><UiText>{"팀 초대 받음"}</UiText></span>
           : open && !oldFile ? <span className="rounded-full bg-[var(--warning-subtle)] px-2 py-0.5 text-xs font-semibold text-[var(--warning-ink)]"><UiText>{"미제출"}</UiText></span> : null}
         <span className="text-xs text-[var(--muted)] tabular-nums">
-          {open ? (endsAt ? <><UiDate value={endsAt} mode="dateTime" />{" "}<UiText>{"마감"}</UiText></> : <UiText>{"받는 중"}</UiText>) : <UiText>{"마감됨"}</UiText>}
+          {open ? (endsAt ? <><UiDate value={endsAt} mode="dateTime" />{" "}<UiText>{"마감"}</UiText></> : <UiText>{"접수 중"}</UiText>) : <UiText>{"마감됨"}</UiText>}
         </span>
         {open || status ? <Link href={`/applications/${programId}`} className={`${done ? "button-secondary" : "button-primary"} button-compact ml-auto min-h-9 px-4 font-medium`}><UiText>{label}</UiText></Link> : null}
       </div>

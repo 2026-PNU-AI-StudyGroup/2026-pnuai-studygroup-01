@@ -19,8 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 function statusOf(input: { legacy: boolean; legacyMemberVisible: boolean | null; audience: "STAFF_ONLY" | "TEAM_MEMBERS"; complete: boolean; dueAt: Date }, now: Date): { label: string; tone: PillTone } {
-  if (input.legacy) return input.legacyMemberVisible ? { label: "팀원 공개", tone: "success" } : { label: "관계자 전용", tone: "plain" };
-  if (input.audience === "STAFF_ONLY") return { label: "관계자 전용", tone: "plain" };
+  if (input.legacy) return input.legacyMemberVisible ? { label: "팀원 공개", tone: "success" } : { label: "교수·관리자 전용", tone: "plain" };
+  if (input.audience === "STAFF_ONLY") return { label: "교수·관리자 전용", tone: "plain" };
   if (!input.complete) return { label: "채점 중", tone: "accent" };
   if (now < input.dueAt) return { label: "마감 후 공개 예정", tone: "warning" };
   return { label: "팀원 공개", tone: "success" };
@@ -119,7 +119,7 @@ export default async function TeamEvaluationsPage({ params }: { params: Promise<
         <div className="grid min-w-0 gap-3.5">
           {rows.length === 0 ? (
             <div className={cardClass}>
-              <EmptyState variant="section" title={isStaff ? "할당된 채점표가 없습니다" : "공개된 평가가 없습니다"} description={isStaff ? "프로그램 채점표 설정을 확인해 주세요." : "팀원 공개 대상 평가가 완료되고 마감되면 이곳에 표시됩니다."} />
+              <EmptyState variant="section" title={isStaff ? "배정된 채점표가 없습니다" : "공개된 평가가 없습니다"} description={isStaff ? "프로그램 채점표 설정을 확인해 주세요." : "팀원 공개 대상 평가가 완료되고 마감되면 이곳에 표시됩니다."} />
             </div>
           ) : rows.map((row) => (
             <article key={row.id} aria-labelledby={`rubric-title-${row.id}`} className={cardClass}>

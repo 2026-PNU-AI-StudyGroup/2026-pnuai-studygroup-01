@@ -33,7 +33,7 @@ describe("RecruitmentPostForm", () => {
 
     const titleInput = screen.getByLabelText("모집 제목");
     const contentInput = screen.getByLabelText("모집 내용");
-    const roleInput = screen.getByLabelText("맡을 역할");
+    const roleInput = screen.getByLabelText("모집 역할");
     const availabilityInput = screen.getByLabelText("활동 가능 시간");
     const capacityInput = screen.getByLabelText("팀 정원");
 

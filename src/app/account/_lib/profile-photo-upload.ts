@@ -15,7 +15,7 @@ export function validateProfilePhotoFile(file: File): void {
     throw new ProfilePhotoUploadError("JPEG, PNG, WebP 이미지만 올릴 수 있습니다.");
   }
   if (file.size <= 0 || file.size > PROFILE_IMAGE_MAX_BYTES) {
-    throw new ProfilePhotoUploadError("사진은 5MiB 이하여야 합니다.");
+    throw new ProfilePhotoUploadError("사진은 5MB 이하여야 합니다.");
   }
 }
 

@@ -147,12 +147,12 @@ export class ProjectVotingService {
   }
 
   async getResults(actor: CurrentActor, programId: string) {
-    if (actor.role !== "ADMIN") throw new ProjectVotingOperationError("관리자만 득표현황을 볼 수 있습니다.");
+    if (actor.role !== "ADMIN") throw new ProjectVotingOperationError("관리자만 득표 현황을 볼 수 있습니다.");
     return this.repository.findResults(programId, this.now());
   }
 
   async getPublicResults(actor: CurrentUser, programId: string) {
-    if (actor.role === "ADMIN") throw new ProjectVotingOperationError("관리자는 상세 득표현황을 조회해 주세요.");
+    if (actor.role === "ADMIN") throw new ProjectVotingOperationError("관리자는 상세 득표 현황을 조회해 주세요.");
     return this.repository.findPublicResults(programId, { id: actor.id, role: actor.role }, this.now());
   }
 }

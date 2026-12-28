@@ -58,7 +58,7 @@ function ApplicationRow({
           </p>
           {status === "PENDING" ? (
             <p className="mt-2 max-w-2xl text-[0.8125rem] leading-5 text-[var(--muted)]">
-              <UiText>{"담당자 결정 대기"}</UiText>
+              <UiText>{"담당 교수 결정 대기"}</UiText>
             </p>
           ) : application.reviewComment ? (
             <div className="mt-2 border-l-2 border-[var(--line-strong)] pl-3">

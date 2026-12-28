@@ -188,7 +188,7 @@ export function ShowcaseManager({
             <p><UiText>{"JPG, PNG 또는 WebP · 최대 20MB"}</UiText></p>
             <div className="flex flex-wrap gap-2 pt-1">
               <button type="button" className="button-secondary button-compact min-h-8 px-3 font-medium" disabled={pending} onClick={() => thumbnailInputRef.current?.click()}>
-                <UiText>{thumbnailPath ? "이미지 교체" : "이미지 올리기"}</UiText>
+                <UiText>{thumbnailPath ? "이미지 교체" : "이미지 업로드"}</UiText>
               </button>
               {githubUrl ? (
                 <button type="button" className="button-quiet button-compact min-h-8 px-3 font-medium" disabled={pending} onClick={importFromGithub}>

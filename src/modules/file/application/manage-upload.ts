@@ -184,7 +184,7 @@ export class UploadService {
       ? await this.storage.readPrefix(intent.uploadObjectKey, 16)
       : null;
     if (prefix && intent.consumer === "APPLICATION_FORM" && !isApplicationFormBytes(prefix)) {
-      throw new InvalidUploadError("한글(HWP, HWPX) 또는 PDF 파일만 낼 수 있습니다.");
+      throw new InvalidUploadError("한글(HWP, HWPX) 또는 PDF 파일만 제출할 수 있습니다.");
     }
     if (!prefix || !matchesDeclaredImageType(intent.contentType, prefix)) {
       throw new UploadNotFoundError();

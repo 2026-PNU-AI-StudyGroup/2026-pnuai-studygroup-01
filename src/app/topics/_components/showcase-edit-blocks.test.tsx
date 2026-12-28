@@ -22,7 +22,7 @@ describe("ShowcaseViewSwitch", () => {
 
   it("편집 중에는 방문자 화면으로 돌아가는 링크가 있다", () => {
     render(<ShowcaseViewSwitch topicId={topicId} mode="edit" firstUpload={false} />);
-    expect(screen.getByRole("link", { name: "방문자 화면" })).toHaveAttribute("href", `/topics/${topicId}?view=public`);
+    expect(screen.getByRole("link", { name: "공개 화면" })).toHaveAttribute("href", `/topics/${topicId}?view=public`);
   });
 });
 

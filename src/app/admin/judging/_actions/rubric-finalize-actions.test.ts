@@ -83,7 +83,7 @@ describe("채점표 확정", () => {
 
   it("끝난 프로그램은 확정 취소할 수 없다", async () => {
     setRubric(-2 * day, new Date(0), -day);
-    expect(await reopenRubricAction(rubricId)).toEqual({ ok: false, message: "끝난 프로그램은 다시 열 수 없습니다." });
+    expect(await reopenRubricAction(rubricId)).toEqual({ ok: false, message: "종료된 프로그램은 다시 열 수 없습니다." });
     expect(mocks.update).not.toHaveBeenCalled();
   });
 });

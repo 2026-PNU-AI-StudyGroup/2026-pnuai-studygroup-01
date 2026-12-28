@@ -60,7 +60,7 @@ export type TeamWorkspace = TeamListItem & {
     votingStartsAt: Date | null;
     votingEndsAt: Date | null;
   };
-  /** 프로그램이 결과물에 GitHub repository를 필수로 하는지. 처음 올리기의 "repository가 없어요" 를 숨긴다. */
+  /** 프로그램이 결과물에 GitHub repository를 필수로 하는지. 처음 올리기의 "GitHub 저장소 없음" 을 숨긴다. */
   requireGithubRepo: boolean;
   assistants: Array<{
     id: string;

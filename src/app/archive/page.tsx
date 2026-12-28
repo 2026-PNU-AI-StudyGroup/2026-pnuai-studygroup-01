@@ -20,7 +20,7 @@ import styles from "./_components/archive.module.css";
 const GRADUATION_TAB = "졸업과제";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return getLocalizedMetadata("사업별 결과물");
+  return getLocalizedMetadata("프로그램별 결과물");
 }
 
 // 현장평가 평가위원이 계정 없이 들어와 보는 화면이다. 로그인 전 첫 화면과 같은 바탕(colour chapters)으로 그린다.
@@ -63,7 +63,7 @@ export default async function PublicArchivePage({ searchParams }: {
         </div>
         <div className={`${chrome.grid} ${styles.headBody}`}>
           <div className={styles.headCopy}>
-            <h1 className={chrome.display} data-reveal="0"><UiText>{"사업별 결과물"}</UiText></h1>
+            <h1 className={chrome.display} data-reveal="0"><UiText>{"프로그램별 결과물"}</UiText></h1>
             <p data-reveal="1">
               <UiText>{"부산대학교 AI융합교육원이 운영한 사업의 결과물입니다. 줄을 누르면 GitHub 저장소가 새 창으로 열립니다."}</UiText>
             </p>

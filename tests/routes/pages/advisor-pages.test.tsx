@@ -35,7 +35,7 @@ vi.mock("@/shared/ui/artifact-media", () => ({ ARTIFACT_TYPE_LABELS: { LINK: "�
 const advisor = { id: "advisor-1", name: "정민서", email: "advisor@pusan.ac.kr", image: null, role: "ADVISOR" as const };
 const program = { id: "program-1", name: "제7회 해커톤", endsAt: new Date("2099-12-31T00:00:00Z") };
 
-describe("채점 시트 화면", () => {
+describe("채점표 화면", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     listJudgeRubrics.mockResolvedValue([]);

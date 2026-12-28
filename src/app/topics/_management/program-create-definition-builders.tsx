@@ -23,7 +23,7 @@ export type ProgramCreateRubricDraft = {
 export type ProgramCreateReportDraft = { id: string; title: string; dueAt: string; required: boolean };
 
 const audienceOptions = [
-  { value: "STAFF_ONLY", label: "관계자 전용", description: "관리자와 담당 교수·조교만 확인" },
+  { value: "STAFF_ONLY", label: "교수·관리자 전용", description: "관리자·지도교수·조교만 확인" },
   { value: "TEAM_MEMBERS", label: "팀원 공개", description: "채점 마감 후 팀원에게 공개" },
 ];
 
@@ -112,7 +112,7 @@ export function ProgramCreateRubricBuilder({ divisionNames, rubrics, onChange }:
       {rubrics.length ? <ol className={styles.definitionList}>{rubrics.map((rubric, index) => {
         const total = rubric.criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0);
         const scopeLabel = rubric.divisionName ?? "공통 채점표";
-        const audienceLabel = audienceOptions.find((option) => option.value === rubric.audience)?.label ?? "관계자 전용";
+        const audienceLabel = audienceOptions.find((option) => option.value === rubric.audience)?.label ?? "교수·관리자 전용";
         return <li key={rubric.id} className={styles.definitionItem}>
           <div className={styles.itemSummary}>
             <div className={styles.itemMeta}><strong><UiText>{rubric.title}</UiText></strong><span><UiText>{`${scopeLabel} · ${dateLabel(rubric.gradingDueAt)} · ${audienceLabel} · 항목 ${rubric.criteria.length}개 / ${total}점`}</UiText></span></div>
@@ -281,7 +281,7 @@ export function ProgramCreateReportBuilder({ reports, onChange }: { reports: Pro
       <div className={`${styles.quickAddRow} ${styles.reportQuickAdd}`}>
         <label className={styles.field}><span><UiText>{"보고서 제목"}</UiText></span><UiInput value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100} className="form-control" placeholder="예: 요구사항 분석 보고서" /></label>
         <label className={styles.field}><span><UiText>{"제출 마감"}</UiText></span><DateTimeInput value={dueAt} onValueChange={setDueAt} aria-label="새 보고서 제출 마감" /></label>
-        <label className={styles.field}><span><UiText>{"제출 구분"}</UiText></span><CustomSelect name="_newReportRequired" ariaLabel="새 보고서 제출 구분" value={String(required)} onValueChange={(value) => setRequired(value === "true")} options={[{ value: "true", label: "필수 제출" }, { value: "false", label: "선택 제출" }]} /></label>
+        <label className={styles.field}><span><UiText>{"필수 여부"}</UiText></span><CustomSelect name="_newReportRequired" ariaLabel="새 보고서 필수 여부" value={String(required)} onValueChange={(value) => setRequired(value === "true")} options={[{ value: "true", label: "필수 제출" }, { value: "false", label: "선택 제출" }]} /></label>
         <button type="button" className={`button-primary ${styles.addButton}`} onClick={add} disabled={!title.trim() || !dueAt}><AddIcon className="size-4" /><UiText>{"추가"}</UiText></button>
       </div>
       {reports.length ? <ol className={styles.definitionList}>{reports.map((report, index) => <li key={report.id} className={styles.definitionItem}>
@@ -351,7 +351,7 @@ function ReportSettingsDialog({ report, onSave, onRequestClose }: {
           <div className={styles.reportSettings}>
             <label className={styles.field}><span><UiText>{"보고서 제목"}</UiText></span><UiInput value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} maxLength={100} className="form-control" /></label>
             <label className={styles.field}><span><UiText>{"제출 마감"}</UiText></span><DateTimeInput value={draft.dueAt} onValueChange={(dueAt) => setDraft({ ...draft, dueAt })} aria-label={`${draft.title} 제출 마감`} /></label>
-            <label className={styles.field}><span><UiText>{"제출 구분"}</UiText></span><CustomSelect name={`_reportRequired_${draft.id}`} ariaLabel={`${draft.title} 제출 구분`} value={String(draft.required)} onValueChange={(value) => setDraft({ ...draft, required: value === "true" })} options={[{ value: "true", label: "필수 제출" }, { value: "false", label: "선택 제출" }]} /></label>
+            <label className={styles.field}><span><UiText>{"필수 여부"}</UiText></span><CustomSelect name={`_reportRequired_${draft.id}`} ariaLabel={`${draft.title} 필수 여부`} value={String(draft.required)} onValueChange={(value) => setDraft({ ...draft, required: value === "true" })} options={[{ value: "true", label: "필수 제출" }, { value: "false", label: "선택 제출" }]} /></label>
           </div>
         </div>
         <footer className={styles.dialogFooter}>

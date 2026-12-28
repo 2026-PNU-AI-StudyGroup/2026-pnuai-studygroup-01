@@ -101,7 +101,7 @@ export async function addFeedbackCommentAction(
     data: { postId: parsedId.data, body: parsed.data.body, authorId: actor.id, authorName: actor.name },
   });
   revalidatePath("/feedback");
-  return { status: "success", message: "코멘트를 남겼습니다." };
+  return { status: "success", message: "피드백을 남겼습니다." };
 }
 
 export async function toggleFeedbackResolvedAction(

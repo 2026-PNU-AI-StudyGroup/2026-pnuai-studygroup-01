@@ -101,7 +101,7 @@ export default async function ManagedTopicPage({ params }: { params: Promise<{ t
                         <dd className="tabular-nums text-[var(--ink)]">{topic.capacity}<UiText>{"명"}</UiText></dd>
                       </div>
                       <div className="flex items-baseline justify-between gap-3 border-t border-[var(--line)] py-2">
-                        <dt className="text-[var(--muted)]"><UiText>{"열린 팀원 모집 글"}</UiText></dt>
+                        <dt className="text-[var(--muted)]"><UiText>{"모집 중인 팀원 모집 공고"}</UiText></dt>
                         <dd className="tabular-nums text-[var(--ink)]">{topic.openRecruitmentPostCount}<UiText>{"건"}</UiText></dd>
                       </div>
                     </>

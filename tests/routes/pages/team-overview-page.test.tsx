@@ -126,7 +126,7 @@ describe("TeamOverviewPage", () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it("머리에 프로젝트 이름, 사업, 팀, 상태를 한 번씩 두고 방문자 화면으로 보낸다", async () => {
+  it("머리에 프로젝트 이름, 사업, 팀, 상태를 한 번씩 두고 공개 화면으로 보낸다", async () => {
     loadTeamWorkspace.mockResolvedValue({ actor: { id: "student-1", role: "STUDENT" }, workspace });
 
     render(await TeamOverviewPage({ params: Promise.resolve({ projectId: "team-1" }) }));
@@ -136,7 +136,7 @@ describe("TeamOverviewPage", () => {
     const header = screen.getByRole("region", { name: "실내 길찾기" });
     expect(header).toHaveTextContent("2026 캡스톤디자인, 모두의 길 팀");
     expect(screen.getByText("진행 중")).toHaveClass("bg-[var(--accent-subtle)]");
-    expect(screen.getByRole("link", { name: "방문자 화면 보기" })).toHaveAttribute("href", "/topics/topic-1?view=public");
+    expect(screen.getByRole("link", { name: "공개 화면 보기" })).toHaveAttribute("href", "/topics/topic-1?view=public");
     expect(screen.getByRole("heading", { name: "프로그램 일정" })).toBeInTheDocument();
     // 연락처와 작업 메뉴는 팀 관리와 왼쪽 메뉴에 있다. 개요에 다시 싣지 않는다.
     expect(screen.queryByText("student@pusan.ac.kr")).not.toBeInTheDocument();

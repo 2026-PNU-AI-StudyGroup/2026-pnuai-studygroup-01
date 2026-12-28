@@ -21,7 +21,7 @@ describe("help usage", () => {
   });
 
   it("빠진 주의 칸만 붙인다", () => {
-    const path = "주제 관리 > 지원 검토 > (지원서) 검토 > 선정 또는 미선정";
+    const path = "프로젝트 관리 > 지원 검토 > (지원서) 검토 > 선정 또는 미선정";
     expect(withCautions(path, ["PROFESSOR"], tasks)).toBe(`${path}\n주의: 미선정은 의견 필수. 되돌릴 수 없음`);
     expect(withCautions(`${path}\n미선정은 의견 필수. 되돌릴 수 없음`, ["PROFESSOR"], tasks)).toBe(`${path}\n미선정은 의견 필수. 되돌릴 수 없음`);
     expect(withCautions(path, ["ADMIN"], tasks)).toBe(path);

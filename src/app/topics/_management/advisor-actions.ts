@@ -98,7 +98,7 @@ export async function suspendAdvisorAction(_state: AdvisorActionState, formData:
     revalidatePath(programManagementHref(parsed.data.programId, "advisors"));
     return {
       status: "success",
-      message: "심사를 멈췄습니다.",
+      message: "심사를 일시 중지했습니다.",
     };
   } catch (error) {
     if (error instanceof AdvisorOperationError) return { status: "error", message: error.message };

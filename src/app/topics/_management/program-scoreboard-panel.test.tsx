@@ -46,12 +46,12 @@ describe("집계표 줄 세우기", () => {
     row({ teamName: "다팀", staffTotal: null, advisorAverage: null, voteCount: 5 }),
   ];
 
-  it("환산 점수는 내부 심사와 자문 평균을 만점 대비 100점으로 바꿔 평균한다", () => {
+  it("환산 점수는 지도교수·관리자 채점과 자문 평균을 만점 대비 100점으로 바꿔 평균한다", () => {
     expect(combinedScore(rows[0]!)).toBe(45);
     expect(combinedScore(row({ teamName: "x", staffTotal: 120, maxPoints: 150 }))).toBe(80);
   });
 
-  it("비율을 주면 내부 심사와 자문 평균을 그 비율로 섞는다", () => {
+  it("비율을 주면 지도교수·관리자 채점과 자문 평균을 그 비율로 섞는다", () => {
     const entry = row({ teamName: "x", staffTotal: 80, advisorAverage: 60 });
     expect(combinedScore(entry, 30)).toBeCloseTo(66);
     expect(combinedScore(entry, 50)).toBe(70);
@@ -157,7 +157,7 @@ describe("집계표 줄 세우기", () => {
     });
     const csv = buildScoreboardCsv([entry], [["adv-1", "박위원"]]);
 
-    expect(csv.startsWith("﻿순위,번호,팀,프로젝트,분과,내부 심사,채점자,박위원,심사위원 평균,심사 완료,만점,득표,\"환산 점수 (내부 50%, 심사위원 50%)\",수상\r\n")).toBe(true);
+    expect(csv.startsWith("﻿순위,번호,팀,프로젝트,분과,지도교수·관리자 채점,채점자,박위원,심사위원 평균,심사 완료,만점,득표,\"환산 점수 (내부 50%, 심사위원 50%)\",수상\r\n")).toBe(true);
     expect(csv).toContain('1,7,마팀,"AI, 그리고 교육",미분과,70,김교수,45 (일부),,0/1,100,0,70.0,대상');
   });
 

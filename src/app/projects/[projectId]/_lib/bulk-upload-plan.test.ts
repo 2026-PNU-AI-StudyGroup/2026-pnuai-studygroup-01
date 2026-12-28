@@ -14,7 +14,7 @@ describe("planBulkUpload", () => {
   it("문서는 확장자로도 알아본다", () => {
     const plan = planBulkUpload([file("slides.pptx", ""), file("report.hwp", "")]);
     expect(plan.items.map(({ kind }) => kind)).toEqual(["DOCUMENT"]);
-    expect(plan.rejected).toEqual([{ name: "report.hwp", reason: "올릴 수 없는 형식입니다." }]);
+    expect(plan.rejected).toEqual([{ name: "report.hwp", reason: "업로드할 수 없는 파일 형식입니다." }]);
   });
 
   it("문서는 100MB 를 넘으면 받지 않는다", () => {

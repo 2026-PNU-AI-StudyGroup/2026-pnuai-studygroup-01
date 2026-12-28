@@ -29,7 +29,7 @@ export function UnsavedGuardLink({ href, ...props }: Omit<ComponentProps<typeof 
       />
       <ConfirmationDialog
         open={asking}
-        description="저장되지 않은 칸이 있습니다. 이동할까요?"
+        description="저장하지 않은 항목이 있습니다. 이동할까요?"
         confirmLabel="이동"
         onConfirm={() => {
           setAsking(false);

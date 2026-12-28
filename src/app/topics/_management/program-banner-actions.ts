@@ -25,5 +25,5 @@ export async function saveProgramBannerAction(_state: ProgramActionState, formDa
   if (!saved) return { status: "error", message: "저장하지 못했습니다. 이미지를 다시 올려 주세요." };
   revalidatePath("/programs");
   revalidatePath("/topics");
-  return { status: "success", message: remove ? "배너를 지웠습니다." : "배너를 저장했습니다." };
+  return { status: "success", message: remove ? "배너를 삭제했습니다." : "배너를 저장했습니다." };
 }

@@ -53,7 +53,7 @@ export function ApplicationDecisionForm({ applicationId, impact }: {
           value="accept"
           disabled={pending}
           className="button-primary button-compact"
-          confirmMessage={`선정하면 ${impact.acceptedMemberCount}명이 팀에 추가됩니다. ${impact.automaticallyRejectedApplicationCount ? `다른 검토 중 지원 ${impact.automaticallyRejectedApplicationCount}건이 자동 미선정됩니다. ` : ""}${impact.closesRecruitment ? "정원이 충족되어 모집 글도 마감됩니다. " : ""}이 결정은 취소할 수 없습니다. 계속하시겠습니까?`}
+          confirmMessage={`선정하면 ${impact.acceptedMemberCount}명이 팀에 추가됩니다. ${impact.automaticallyRejectedApplicationCount ? `다른 검토 중 지원 ${impact.automaticallyRejectedApplicationCount}건이 자동 미선정됩니다. ` : ""}${impact.closesRecruitment ? "정원이 충족되어 모집 공고도 마감됩니다. " : ""}이 결정은 취소할 수 없습니다. 계속하시겠습니까?`}
         >
           <UiText>{"선정"}</UiText>
         </ConfirmSubmitButton>

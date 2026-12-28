@@ -22,7 +22,7 @@ export function ShowcaseVideoCard({
 }) {
   const titleId = useId();
   const [state, action, pending] = useActionState(upsertShowcaseVideoAction, initialState);
-  // 링크를 고쳤을 때만 "방문자 화면" 전환이 함께 저장한다.
+  // 링크를 고쳤을 때만 "공개 화면" 전환이 함께 저장한다.
   const [edited, setEdited] = useState(false);
 
   return (
@@ -50,7 +50,7 @@ export function ShowcaseVideoCard({
           <input type="hidden" name="type" value="PRESENTATION_VIDEO" />
           <label className="grid gap-2 text-sm font-medium">
             <UiText>{"YouTube 링크"}</UiText>
-            {/* README 에서 영상을 저장하면 저장된 주소로 다시 그린다. 예전 값이 "방문자 화면" 단추로 되돌아가지 않게. */}
+            {/* README 에서 영상을 저장하면 저장된 주소로 다시 그린다. 예전 값이 "공개 화면" 단추로 되돌아가지 않게. */}
             <TextInput key={video?.externalUrl ?? ""} name="externalUrl" type="url" required defaultValue={video?.externalUrl} onChange={() => setEdited(true)} placeholder="https://www.youtube.com/watch?v=..." />
           </label>
           <div className="flex flex-wrap items-center justify-end gap-3">

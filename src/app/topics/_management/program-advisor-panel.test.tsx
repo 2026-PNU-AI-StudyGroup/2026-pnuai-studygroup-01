@@ -49,18 +49,18 @@ function sectionFor(title: string) {
 }
 
 describe("ProgramAdvisorPanel", () => {
-  it("회수한 위원을 따로 세우고 다시 초대할 수 있게 한다", () => {
+  it("초대 취소한 외부 심사위원을 따로 세우고 다시 초대할 수 있게 한다", () => {
     // 예전에는 걸러 내서 화면에서 사라졌고, 계정을 다시 활성화해도 돌아오지 않아 운영자가
     // 다시 부르는 길을 찾을 수 없었다.
     render(panel([serving, withdrawn]));
 
-    const revokedSection = sectionFor("회수한 위원");
+    const revokedSection = sectionFor("초대 취소한 외부 심사위원");
     expect(within(revokedSection).getByText("박위원")).toBeInTheDocument();
-    expect(within(revokedSection).getByText("초대 회수됨")).toBeInTheDocument();
+    expect(within(revokedSection).getByText("초대 취소됨")).toBeInTheDocument();
     expect(within(revokedSection).getByRole("button", { name: "다시 초대" })).toBeEnabled();
   });
 
-  it("현재 심사단 목록에는 회수한 위원을 넣지 않는다", () => {
+  it("현재 심사단 목록에는 초대 취소한 외부 심사위원을 넣지 않는다", () => {
     render(panel([serving, withdrawn]));
 
     const listSection = sectionFor("외부 심사위원");
@@ -81,29 +81,29 @@ describe("ProgramAdvisorPanel", () => {
     render(panel([{ ...serving, suspendedAt: new Date("2026-09-10T00:00:00Z") }]));
 
     const listSection = sectionFor("외부 심사위원");
-    expect(within(listSection).getByText("심사 멈춤")).toBeInTheDocument();
+    expect(within(listSection).getByText("심사 일시 중지")).toBeInTheDocument();
     expect(within(listSection).getByRole("button", { name: "심사 다시 열기" })).toBeEnabled();
     expect(within(listSection).getByRole("button", { name: "링크 재발급" })).toBeDisabled();
   });
 
-  it("회수한 위원이 없으면 그 자리를 만들지 않는다", () => {
+  it("초대 취소한 외부 심사위원이 없으면 그 자리를 만들지 않는다", () => {
     render(panel([serving]));
 
-    expect(screen.queryByRole("heading", { name: "회수한 위원" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "초대 취소한 외부 심사위원" })).not.toBeInTheDocument();
   });
 
-  it("심사단이 비어도 회수한 위원은 보여 준다", () => {
+  it("심사단이 비어도 초대 취소한 외부 심사위원은 보여 준다", () => {
     // 전원을 회수한 프로그램에서 목록이 통째로 비면 되살릴 대상조차 볼 수 없다.
     render(panel([withdrawn]));
 
     expect(screen.getByText("이 프로그램에 초대한 외부 심사위원이 없습니다.")).toBeInTheDocument();
-    expect(within(sectionFor("회수한 위원")).getByRole("button", { name: "다시 초대" })).toBeEnabled();
+    expect(within(sectionFor("초대 취소한 외부 심사위원")).getByRole("button", { name: "다시 초대" })).toBeEnabled();
   });
 
   it("탈퇴한 계정은 다시 초대하지 못하게 막고 이유를 밝힌다", () => {
     render(panel([{ ...withdrawn, accountStatus: "WITHDRAWN" }]));
 
-    const revokedSection = sectionFor("회수한 위원");
+    const revokedSection = sectionFor("초대 취소한 외부 심사위원");
     expect(within(revokedSection).getByRole("button", { name: "다시 초대" })).toBeDisabled();
     expect(within(revokedSection).getByText("탈퇴한 계정은 다시 초대할 수 없습니다.")).toBeInTheDocument();
   });

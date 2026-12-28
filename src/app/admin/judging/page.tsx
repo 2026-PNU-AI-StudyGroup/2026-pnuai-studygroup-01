@@ -10,7 +10,7 @@ import { prisma } from "@/shared/infrastructure/database/prisma";
 import { ExplorerLayout } from "@/shared/ui/explorer-layout";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return getLocalizedMetadata("심사 취합");
+  return getLocalizedMetadata("심사 집계");
 }
 
 export default async function JudgingIndexPage() {

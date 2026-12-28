@@ -83,7 +83,7 @@ export function LandingFooter({ signInHref }: { signInHref: string }) {
         <div>
           <h2><UiText>{"안내"}</UiText></h2>
           <ul>
-            <li><Link href="/archive"><UiText>{"사업별 결과물"}</UiText></Link></li>
+            <li><Link href="/archive"><UiText>{"프로그램별 결과물"}</UiText></Link></li>
             <li><a href={MANUAL_URL} target="_blank" rel="noreferrer"><UiText>{"사용 매뉴얼"}</UiText></a></li>
             <li><Link href="/feedback"><UiText>{"피드백 게시판"}</UiText></Link></li>
             <li><Link href="/privacy"><UiText>{"개인정보 처리방침"}</UiText></Link></li>

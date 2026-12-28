@@ -83,7 +83,7 @@ function CancelInvitationButton({ projectId, invitationId }: { projectId: string
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="invitationId" value={invitationId} />
       <UiButton type="submit" className="inline-flex min-h-8 items-center px-1 text-[0.8125rem] font-medium text-[var(--danger)] hover:underline hover:underline-offset-[3px]" disabled={pending}>
-        <UiText>{"철회"}</UiText>
+        <UiText>{"초대 취소"}</UiText>
       </UiButton>
       {state.status === "error" ? (
         <span role="alert" className="sr-only"><UiText>{state.message}</UiText></span>

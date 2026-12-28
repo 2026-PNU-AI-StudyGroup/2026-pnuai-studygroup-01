@@ -44,7 +44,7 @@ type Editor =
   | { mode: "edit"; rubric: RubricRow };
 
 const audienceOptions = [
-  { value: "STAFF_ONLY", label: "관계자 전용", description: "관리자와 담당 교수·조교만 확인" },
+  { value: "STAFF_ONLY", label: "교수·관리자 전용", description: "관리자·지도교수·조교만 확인" },
   { value: "TEAM_MEMBERS", label: "팀원 공개", description: "채점 마감 후 팀원에게 공개" },
 ];
 
@@ -129,14 +129,14 @@ function RubricListItem({ programId, showSheetLink, rubric, scopeLabel, index, c
 }) {
   const [deleteState, deleteAction, deleting] = useActionState(archiveRubricAction.bind(null, rubric.id, programId), initialState);
   const total = rubric.criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0);
-  const audience = rubric.audience === "TEAM_MEMBERS" ? "팀원 공개" : "관계자 전용";
+  const audience = rubric.audience === "TEAM_MEMBERS" ? "팀원 공개" : "교수·관리자 전용";
   const locked = rubric.scoreCount > 0;
   const deletionHintId = `rubric-delete-restriction-${rubric.id}`;
   return <li className={builderStyles.definitionItem}>
     <div className={builderStyles.itemSummary}>
       <div className={builderStyles.itemMeta}><strong>{rubric.title}</strong><span>{`${scopeLabel} · ${formatDate(rubric.gradingDueAt)} · ${audience} · 항목 ${rubric.criteria.length}개 / ${total}점${locked ? " · 구조 잠김" : ""}`}</span></div>
       <div className={builderStyles.summaryActions}>
-        {showSheetLink ? <Link href={`/admin/judging/${rubric.id}`} className={`button-secondary ${builderStyles.settingsButton}`}><UiText>{"심사 취합"}</UiText></Link> : null}
+        {showSheetLink ? <Link href={`/admin/judging/${rubric.id}`} className={`button-secondary ${builderStyles.settingsButton}`}><UiText>{"심사 집계"}</UiText></Link> : null}
         <button type="button" className={`button-secondary ${builderStyles.settingsButton}`} onClick={onEdit}><UiText>{"세부 설정"}</UiText></button>
         <RubricMove rubric={rubric} programId={programId} direction="up" disabled={locked || index === 0} />
         <RubricMove rubric={rubric} programId={programId} direction="down" disabled={locked || index === count - 1} />

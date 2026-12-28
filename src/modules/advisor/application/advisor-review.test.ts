@@ -231,7 +231,7 @@ describe("AdvisorReviewService", () => {
     it("빈 칸이 있으면 제출을 거부한다", async () => {
       const repo = repository({ findSheetProgress: vi.fn().mockResolvedValue(progress({ complete: false })) });
       await expect(new AdvisorReviewService(repo).submitSheet(advisor, { rubricId: "rubric-1" }, now))
-        .rejects.toThrow("모든 칸을 채우고 저장한 뒤 제출할 수 있습니다.");
+        .rejects.toThrow("모든 항목을 입력하고 저장한 뒤 제출할 수 있습니다.");
       expect(repo.submitSheet).not.toHaveBeenCalled();
     });
 

@@ -73,7 +73,7 @@ export async function applyGithubShowcaseAction(input: z.input<typeof applySchem
       result.thumbnail === "FAILED" ? "대표 이미지는 받지 못함" : null,
       result.video === "FAILED" ? "영상 링크는 유튜브 주소가 아니라 넣지 못함" : null,
     ].filter(Boolean);
-    const message = [done.length ? `${done.join(", ")}을 저장했습니다.` : "저장한 것이 없습니다.", problems.join(", ")].filter(Boolean).join(" ");
+    const message = [done.length ? `${done.join(", ")}을 저장했습니다.` : "저장한 항목이 없습니다.", problems.join(", ")].filter(Boolean).join(" ");
     return { status: done.length ? "success" : "error", message };
   } catch (error) {
     console.error("applyGithubShowcaseAction failed", error);

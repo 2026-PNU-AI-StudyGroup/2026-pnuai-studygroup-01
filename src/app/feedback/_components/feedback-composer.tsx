@@ -46,7 +46,7 @@ export function FeedbackComposer({ signedInAs, finding }: { signedInAs?: { name:
         finding={finding}
         actions={!open && signedInAs ? (
           <button className="button-primary button-compact gap-1.5" type="button" onClick={() => setOpen(true)}>
-            <AddIcon className="size-4 shrink-0" /><UiText>{"게시글 쓰기"}</UiText>
+            <AddIcon className="size-4 shrink-0" /><UiText>{"피드백 작성"}</UiText>
           </button>
         ) : undefined}
       />
@@ -63,7 +63,7 @@ export function FeedbackComposer({ signedInAs, finding }: { signedInAs?: { name:
           <CardHead
             id="feedback-compose-title"
             title={<UiText>{"새 피드백"}</UiText>}
-            count={<><UiText>{"글쓴이"}</UiText>{" "}<strong className="font-medium text-[var(--ink)]">{signedInAs.name}</strong>{" "}<span className="break-all">{signedInAs.email}</span></>}
+            count={<><UiText>{"작성자"}</UiText>{" "}<strong className="font-medium text-[var(--ink)]">{signedInAs.name}</strong>{" "}<span className="break-all">{signedInAs.email}</span></>}
           />
           <div className="grid gap-5 px-5 pb-5 pt-1">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -100,7 +100,7 @@ export function FeedbackComposer({ signedInAs, finding }: { signedInAs?: { name:
               <UiInput className="form-control bg-[var(--surface)]" name="title" type="text" maxLength={FEEDBACK_LIMITS.title} placeholder="제목을 입력하세요" required />
             </label>
             <label className="grid gap-2">
-              <FieldLabel>{"내용 (마크다운 지원)"}</FieldLabel>
+              <FieldLabel>{"내용 (마크다운 사용 가능)"}</FieldLabel>
               <UiTextarea className="form-control min-h-44 bg-[var(--surface)] leading-7" name="body" maxLength={FEEDBACK_LIMITS.body} placeholder="무엇을 개선하면 좋을지 자유롭게 적어 주세요. 마크다운을 사용할 수 있습니다." required />
             </label>
           </div>

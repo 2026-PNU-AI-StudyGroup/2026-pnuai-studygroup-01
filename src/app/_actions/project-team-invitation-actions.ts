@@ -22,7 +22,7 @@ const INVITE_FAILURE_MESSAGE: Record<string, string> = {
   NOT_STUDENT: "학생 계정만 프로젝트 팀원으로 초대할 수 있습니다. 교수·조교는 지도 담당으로 지정해 주세요.",
   ALREADY_MEMBER: "이미 이 프로젝트의 팀원입니다.",
   ALREADY_IN_PROGRAM_TEAM: "이 프로그램의 다른 프로젝트 팀에 이미 소속된 학생입니다. 한 프로그램에서는 한 팀에만 참여할 수 있습니다.",
-  CAPACITY_REACHED: "팀 최대 인원에 도달했습니다. 보낸 초대를 철회하거나 프로그램의 팀 최대 인원을 늘려 주세요.",
+  CAPACITY_REACHED: "팀 최대 인원에 도달했습니다. 보낸 초대를 취소하거나 프로그램의 팀 최대 인원을 늘려 주세요.",
 };
 
 export async function inviteProjectTeamMemberAction(
@@ -69,9 +69,9 @@ export async function cancelProjectTeamInvitationAction(
     actorId: actor.id,
     canceledAt: new Date(),
   });
-  if (!canceled) return { status: "error", message: "초대를 철회하지 못했습니다." };
+  if (!canceled) return { status: "error", message: "초대를 취소하지 못했습니다." };
   revalidatePath(`/projects/${parsed.data.projectId}`, "layout");
-  return { status: "success", message: "초대를 철회했습니다." };
+  return { status: "success", message: "초대를 취소했습니다." };
 }
 
 const RESPOND_FAILURE_MESSAGE: Record<string, string> = {

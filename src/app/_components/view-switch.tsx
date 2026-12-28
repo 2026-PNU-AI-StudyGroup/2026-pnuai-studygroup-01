@@ -13,7 +13,7 @@ export const inactiveSegmentClass = `${segmentBase} text-[var(--muted)] hover:te
  * 결과물 편집 화면과 방문자 화면을 오가는 두 칸 전환. 지금 화면 칸은 눌린 모양, 다른 칸은 그쪽으로 가는 링크나 단추다.
  */
 export function ViewSwitch({ active, other }: { active: "edit" | "visitor"; other: ReactNode }) {
-  const current = <span aria-current="page" className={activeClass}><UiText>{active === "edit" ? "편집" : "방문자 화면"}</UiText></span>;
+  const current = <span aria-current="page" className={activeClass}><UiText>{active === "edit" ? "편집" : "공개 화면"}</UiText></span>;
   return (
     <UiNav aria-label="화면 전환" className={frameClass}>
       {active === "edit" ? <>{current}{other}</> : <>{other}{current}</>}

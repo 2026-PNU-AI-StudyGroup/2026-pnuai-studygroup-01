@@ -181,9 +181,9 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ p
           <>
             {/* 작업 공간을 여는 사람은 프로젝트 상세로 가도 이리로 돌아온다. 방문자 눈에 어떻게 보이는지는 여기서 연다. */}
             {topic?.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={false} /> : null}
-            <Link href={`/topics/${workspace.topicId}?view=public`} className="button-secondary button-compact"><UiText>{"방문자 화면 보기"}</UiText></Link>
+            <Link href={`/topics/${workspace.topicId}?view=public`} className="button-secondary button-compact"><UiText>{"공개 화면 보기"}</UiText></Link>
             {/* 모집 마감, 내용 편집, 조교 관리는 주제 관리 화면에 있다. */}
-            {workspace.access.canSupervise && !workspace.access.isAssistant ? <Link href={`/professor/topics/${workspace.topicId}`} className="button-secondary button-compact"><UiText>{"주제 관리"}</UiText></Link> : null}
+            {workspace.access.canSupervise && !workspace.access.isAssistant ? <Link href={`/professor/topics/${workspace.topicId}`} className="button-secondary button-compact"><UiText>{"프로젝트 관리"}</UiText></Link> : null}
             {workspace.status === "FORMING" && workspace.access.canSupervise ? <ConfirmTeamForm teamId={workspace.id} buttonClassName="button-primary button-compact" /> : null}
             {nextReport && workspace.access.canContribute ? <Link href={`/projects/${projectId}/reports`} className="button-primary button-compact"><UiText>{"보고서 제출"}</UiText></Link> : null}
           </>
@@ -244,7 +244,7 @@ export default async function TeamOverviewPage({ params }: { params: Promise<{ p
           </section>
 
           <section aria-labelledby="schedule-title" className={`${cardClass} order-3`}>
-            <CardHead id="schedule-title" title={<UiText>{"프로그램 일정"}</UiText>} count={<UiText>{"사업 기간과 보고서 마감"}</UiText>} />
+            <CardHead id="schedule-title" title={<UiText>{"프로그램 일정"}</UiText>} count={<UiText>{"프로그램 기간과 보고서 마감"}</UiText>} />
             <div className="px-5 pb-4">
               <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3">
                 <span aria-hidden="true" />

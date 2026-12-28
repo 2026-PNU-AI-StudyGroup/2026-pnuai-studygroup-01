@@ -104,7 +104,7 @@ export class PrismaUserAdministrationRepository implements UserAdministrationRep
       const title = input.isActive ? "PMS 계정이 활성화되었습니다" : "PMS 계정이 비활성화되었습니다";
       const body = input.isActive
         ? "이제 PMS에 다시 로그인할 수 있습니다."
-        : "관리자에 의해 계정 사용이 중지되었습니다. 문의가 있으면 운영진에게 연락해 주세요.";
+        : "관리자가 계정을 비활성화했습니다. 문의가 있으면 관리자에게 연락해 주세요.";
       const titleEn = input.isActive ? "PMS account activated" : "PMS account disabled";
       const bodyEn = input.isActive
         ? "You can sign in to PMS again."

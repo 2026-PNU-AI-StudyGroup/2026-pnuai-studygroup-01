@@ -130,7 +130,7 @@ describe("PrismaTopicApprovalRepository", () => {
     expect(recipientIds(notificationCreateMany)).toEqual(["admin-1", "admin-2", "student-1"]);
   });
 
-  it("프로젝트 대표가 원본 학생팀 구성원이 아니면 생성하지 않는다", async () => {
+  it("팀장이 원본 학생팀 구성원이 아니면 생성하지 않는다", async () => {
     const create = vi.fn();
     const transaction = {
       $queryRaw: vi.fn().mockResolvedValueOnce([openProgram()]).mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: "student-team-1" }]),

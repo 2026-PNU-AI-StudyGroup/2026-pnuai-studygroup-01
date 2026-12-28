@@ -52,7 +52,7 @@ export function ProjectPortalHero({ view, program, titleAction, actions, finding
         <>
           <UiText>{program.category}</UiText>
           {program.startsAt && program.endsAt ? <>, <span className="tabular-nums"><UiDate value={program.startsAt} /> ~ <UiDate value={program.endsAt} /></span></> : null}
-          {program.isPublic === false ? <>, <UiText>{"비공개 사업"}</UiText></> : null}
+          {program.isPublic === false ? <>, <UiText>{"비공개 프로그램"}</UiText></> : null}
         </>
       ) : <UiText>{view === "past" ? "완료된 프로젝트와 결과물" : "지금 참여할 수 있는 프로젝트"}</UiText>}
       finding={finding}
@@ -78,7 +78,7 @@ export function ProgramScheduleCard({ program, now }: { program: PortalProgram; 
   const currentIndex = states.lastIndexOf("CURRENT");
   return (
     <section aria-labelledby="program-schedule-title" className={cardClass}>
-      <CardHead id="program-schedule-title" title={<UiText>{"일정"}</UiText>} count={allDone ? <UiText>{"모두 끝남"}</UiText> : undefined} />
+      <CardHead id="program-schedule-title" title={<UiText>{"일정"}</UiText>} count={allDone ? <UiText>{"모두 완료"}</UiText> : undefined} />
       <ol className="px-5 pb-3">
         {rows.map(([label, start, end], index) => (
           <li key={label} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2 text-[0.8125rem] [&+li]:border-t [&+li]:border-[var(--line)] ${states[index] === "COMPLETE" ? "text-[var(--muted)]" : "text-[var(--ink)]"}`}>

@@ -91,7 +91,7 @@ export function ReceivedApplicationDetail({
                 <li key={member.studentId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-t border-[var(--line)] px-5 py-2.5 sm:grid-cols-[10rem_minmax(0,1fr)_auto]">
                   <strong className="truncate text-sm font-medium text-[var(--ink)]">{member.name}</strong>
                   <span className="order-3 col-span-2 truncate text-xs text-[var(--muted)] sm:order-none sm:col-span-1 sm:text-[0.8125rem]">{member.email}</span>
-                  <Pill tone={member.role === "LEADER" ? "accent" : "plain"}>{member.role === "LEADER" ? "대표 지원자" : "팀원"}</Pill>
+                  <Pill tone={member.role === "LEADER" ? "accent" : "plain"}>{member.role === "LEADER" ? "팀장" : "팀원"}</Pill>
                 </li>
               ))}
             </ul>

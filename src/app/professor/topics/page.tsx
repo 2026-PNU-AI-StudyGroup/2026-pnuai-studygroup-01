@@ -63,7 +63,7 @@ export default async function ProfessorTopicsPage({ searchParams }: { searchPara
         <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[var(--line)] px-5 py-4 text-[0.8125rem]">
           <div className="min-w-0 flex-1">
             <h3 className="font-medium text-[var(--ink)]"><UiText>{actor.role === "ADMIN" ? "등록된 프로젝트가 없습니다" : actor.role === "STUDENT" ? "배정된 조교 프로젝트가 없습니다" : "등록한 프로젝트가 없습니다"}</UiText></h3>
-            <p className="mt-0.5 text-[var(--muted)]"><UiText>{actor.role === "STUDENT" ? "프로젝트 관리자의 조교 초대를 수락하면 담당 프로젝트가 표시됩니다." : programs.length ? "프로젝트를 등록해 학생에게 공개하세요." : "프로젝트 등록 기간인 공개 프로그램이 생기면 새 프로젝트를 등록할 수 있습니다."}</UiText></p>
+            <p className="mt-0.5 text-[var(--muted)]"><UiText>{actor.role === "STUDENT" ? "담당 교수의 조교 초대를 수락하면 담당 프로젝트가 표시됩니다." : programs.length ? "프로젝트를 등록해 학생에게 공개하세요." : "프로젝트 등록 기간인 공개 프로그램이 생기면 새 프로젝트를 등록할 수 있습니다."}</UiText></p>
           </div>
           {canCreateTopics && programs.length ? <Link className="button-primary button-compact gap-1.5" href="/professor/topics/new"><AddIcon className="size-4 shrink-0" /><UiText>{"새 프로젝트 등록"}</UiText></Link> : null}
         </div>
@@ -120,7 +120,7 @@ export default async function ProfessorTopicsPage({ searchParams }: { searchPara
         </div>
       )}
       <div className="px-5 empty:hidden [&>nav]:mt-0 [&>nav]:pb-4 [&>nav]:pt-4">
-        <ProjectPagination page={topics.page} totalPages={topics.totalPages} ariaLabel="주제 관리 페이지" href={(page) => page > 1 ? `/professor/topics?page=${page}` : "/professor/topics"} />
+        <ProjectPagination page={topics.page} totalPages={topics.totalPages} ariaLabel="프로젝트 관리 페이지" href={(page) => page > 1 ? `/professor/topics?page=${page}` : "/professor/topics"} />
       </div>
     </section>
   );
@@ -128,7 +128,7 @@ export default async function ProfessorTopicsPage({ searchParams }: { searchPara
   return (
     <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath="/professor/topics" panel={<ProfessorSidebar currentPath="/professor/topics" role={actor.role} />}>
       <ProfessorWorkspace
-        title="주제 관리"
+        title="프로젝트 관리"
         description={finding}
         actions={canCreateTopics ? (
           <>

@@ -71,7 +71,7 @@ export function CancelStudentTeamInvitationForm({ invitationId, email }: { invit
   return (
     <form action={action} className="flex flex-wrap items-center justify-end gap-2" aria-busy={pending}>
       <input type="hidden" name="invitationId" value={invitationId} />
-      <ConfirmSubmitButton className="button-quiet button-compact min-h-8 px-3 font-medium text-[var(--danger)] hover:bg-[var(--danger-subtle)]" disabled={pending} confirmMessage={`${email} 님에게 보낸 초대를 철회하시겠습니까?`}><UiText>{"초대 철회"}</UiText></ConfirmSubmitButton>
+      <ConfirmSubmitButton className="button-quiet button-compact min-h-8 px-3 font-medium text-[var(--danger)] hover:bg-[var(--danger-subtle)]" disabled={pending} confirmMessage={`${email} 님에게 보낸 초대를 취소하시겠습니까?`}><UiText>{"초대 취소"}</UiText></ConfirmSubmitButton>
       <ActionMessage state={state} />
     </form>
   );
@@ -84,11 +84,11 @@ export function TeamMemberActions({ teamId, studentId, studentName }: { teamId: 
     <div className="flex flex-wrap items-center justify-end gap-1">
       <form action={transferAction}>
         <input type="hidden" name="teamId" value={teamId} /><input type="hidden" name="nextLeaderId" value={studentId} />
-        <ConfirmSubmitButton className="button-quiet button-compact min-h-8 px-3 font-medium" disabled={transferring} confirmMessage={`${studentName} 님에게 팀장을 이전하시겠습니까?`}><UiText>{"팀장 위임"}</UiText></ConfirmSubmitButton>
+        <ConfirmSubmitButton className="button-quiet button-compact min-h-8 px-3 font-medium" disabled={transferring} confirmMessage={`${studentName} 님에게 팀장을 이전하시겠습니까?`}><UiText>{"팀장 변경"}</UiText></ConfirmSubmitButton>
       </form>
       <form action={removeAction}>
         <input type="hidden" name="teamId" value={teamId} /><input type="hidden" name="studentId" value={studentId} />
-        <ConfirmSubmitButton className="button-quiet button-compact min-h-8 px-3 font-medium text-[var(--danger)] hover:bg-[var(--danger-subtle)]" disabled={removing} confirmMessage={`${studentName} 님을 팀에서 내보내시겠습니까?`}><UiText>{"내보내기"}</UiText></ConfirmSubmitButton>
+        <ConfirmSubmitButton className="button-quiet button-compact min-h-8 px-3 font-medium text-[var(--danger)] hover:bg-[var(--danger-subtle)]" disabled={removing} confirmMessage={`${studentName} 님을 팀에서 제외하시겠습니까?`}><UiText>{"제외"}</UiText></ConfirmSubmitButton>
       </form>
       <ActionMessage state={transferState.message ? transferState : removeState} />
     </div>

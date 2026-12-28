@@ -142,7 +142,7 @@ export function TeamPeoplePanel({
             <div className="grid min-w-0 gap-3.5">
               {showStaff ? (
                 <section aria-labelledby={staffTitleId} className={cardClass}>
-                  <CardHead id={staffTitleId} title={<UiText>{"지도"}</UiText>} />
+                  <CardHead id={staffTitleId} title={<UiText>{"지도교수·조교"}</UiText>} />
                   <div className="space-y-3 px-5 pb-4">
                     {advisorEnabled ? (
                       <div>
@@ -291,7 +291,7 @@ function MemberRowActions({
         <UiButton
           type="button"
           disabled={pending}
-          aria-label={`${member.name} 팀장 위임`}
+          aria-label={`${member.name} 팀장 변경`}
           className={rowActionClass}
           onClick={() => onMemberAction({ kind: "TRANSFER", member })}
         >
@@ -406,9 +406,9 @@ function MembershipActionDialog({
 function actionCopy(memberAction: Exclude<MemberAction, null>, selfLeaderRemoval: boolean) {
   if (memberAction.kind === "TRANSFER") {
     return {
-      title: "팀장 위임",
+      title: "팀장 변경",
       description: `${memberAction.member.name} 님에게 팀장 권한을 이전합니다.`,
-      confirmLabel: "팀장 위임",
+      confirmLabel: "팀장 변경",
     };
   }
   if (memberAction.kind === "LEAVE") {

@@ -8,7 +8,7 @@ describe("helpAnswerMarkdown", () => {
   });
 
   it("앞에 붙은 역할 이름표는 굵게 둔다", () => {
-    expect(helpAnswerMarkdown("교수: 주제 관리 > 지원 검토")).toBe("**교수**\n1. 주제 관리\n2. 지원 검토");
+    expect(helpAnswerMarkdown("교수: 프로젝트 관리 > 지원 검토")).toBe("**교수**\n1. 프로젝트 관리\n2. 지원 검토");
   });
 
   it("버튼 순서가 아닌 줄은 그대로 둔다", () => {

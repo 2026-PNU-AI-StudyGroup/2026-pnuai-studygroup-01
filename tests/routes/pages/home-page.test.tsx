@@ -88,7 +88,7 @@ describe("Home", () => {
     expect(await landingFor("ADMIN", { next: "//evil.com" })).toBe("/programs");
   });
 
-  it("오늘 채점 시트가 있으면 교수, 외부 심사위원, 관리자 모두 그리로 보낸다", async () => {
+  it("오늘 채점표가 있으면 교수, 외부 심사위원, 관리자 모두 그리로 보낸다", async () => {
     findTodaySheetPath.mockResolvedValue("/advisor/sheet/r1");
     for (const role of ["PROFESSOR", "ADVISOR", "ADMIN"]) {
       redirectMock.mockReset();

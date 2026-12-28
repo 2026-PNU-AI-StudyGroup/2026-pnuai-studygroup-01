@@ -19,7 +19,7 @@ export function ArtifactPoster({ src, title }: { src: string; title: string }) {
     return (
       <a className="button-secondary gap-2" href={src}>
         <DownloadIcon className="size-4 shrink-0" />
-        <UiText>{"파일 받기"}</UiText>
+        <UiText>{"파일 다운로드"}</UiText>
       </a>
     );
   }

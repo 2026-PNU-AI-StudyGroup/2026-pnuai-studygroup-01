@@ -222,7 +222,7 @@ describe("AppShell", () => {
       "프로그램",
       "프로젝트 현황",
       "프로젝트 승인",
-      "심사 취합",
+      "심사 집계",
       "공지사항",
       "운영 관리",
     ]);
@@ -261,10 +261,10 @@ describe("AppShell", () => {
     expect(trail.getByText("프로젝트 찾기")).toHaveAttribute("aria-current", "page");
   });
 
-  it("심사 취합 화면에서는 심사 취합만 현재 메뉴로 표시한다", async () => {
+  it("심사 집계 화면에서는 심사 집계만 현재 메뉴로 표시한다", async () => {
     render(await AppShell({ role: "ADMIN", userId: "admin-1", userName: "테스트", currentPath: "/admin/judging", preferredLocale: "ko", children: <p>본문</p> }));
 
-    expect(primary().getByRole("link", { name: "심사 취합" })).toHaveAttribute("aria-current", "page");
+    expect(primary().getByRole("link", { name: "심사 집계" })).toHaveAttribute("aria-current", "page");
     expect(primary().getByRole("link", { name: "운영 관리" })).not.toHaveAttribute("aria-current");
   });
 
@@ -287,13 +287,13 @@ describe("AppShell", () => {
     expect(primary().getByRole("link", { name: "운영 관리" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("교수 권한도 가진 관리자는 지도 현황과 주제 관리가 더 붙고, 교수 화면에서는 주제 관리가 현재 메뉴다", async () => {
+  it("교수 권한도 가진 관리자는 지도 현황과 프로젝트 관리가 더 붙고, 교수 화면에서는 프로젝트 관리가 현재 메뉴다", async () => {
     findUniqueMock.mockResolvedValue({ role: "ADMIN", email: "dual@pusan.ac.kr", onboardingRequired: false, onboardingCompletedAt: null });
     allowlistCountMock.mockResolvedValue(1);
     render(await AppShell({ role: "ADMIN", userId: "admin-1", userName: "테스트", currentPath: "/professor/topics", preferredLocale: "ko", children: <p>본문</p> }));
 
     expect(primary().getByRole("link", { name: "지도 현황" })).toHaveAttribute("href", "/dashboard");
-    expect(primary().getByRole("link", { name: "주제 관리" })).toHaveAttribute("aria-current", "page");
+    expect(primary().getByRole("link", { name: "프로젝트 관리" })).toHaveAttribute("aria-current", "page");
     expect(primary().getByRole("link", { name: "운영 관리" })).not.toHaveAttribute("aria-current");
   });
 });

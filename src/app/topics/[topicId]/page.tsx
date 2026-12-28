@@ -254,7 +254,7 @@ export default async function TopicDetailPage({ params, searchParams }: { params
           <section aria-labelledby="topic-requirements" className={cardClass}>
             <CardHead id="topic-requirements" title={<UiText>{"지원 조건"}</UiText>} />
             <dl className="px-5 pb-3">
-              {[["필수 기술", topic.requiredSkills.join(", ") || "별도 조건 없음"], ["우대 기술", topic.preferredSkills.join(", ") || "별도 조건 없음"], ["예상 역할", topic.roleExpectations], ["활동 조건", topic.availabilityRequirement]].map(([label, value]) => (
+              {[["필수 기술", topic.requiredSkills.join(", ") || "별도 조건 없음"], ["우대 기술", topic.preferredSkills.join(", ") || "별도 조건 없음"], ["희망 역할", topic.roleExpectations], ["활동 조건", topic.availabilityRequirement]].map(([label, value]) => (
                 <div key={label} className="grid gap-1 py-2.5 text-sm [&+div]:border-t [&+div]:border-[var(--line)] sm:grid-cols-[7rem_minmax(0,1fr)]">
                   <dt className="text-[var(--muted)]"><UiText>{label}</UiText></dt>
                   <dd className="leading-6 text-[var(--ink)]"><UiText>{value}</UiText></dd>

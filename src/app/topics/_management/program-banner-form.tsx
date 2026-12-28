@@ -58,6 +58,6 @@ export function ProgramBannerForm({ programId, bannerFileId }: { programId: stri
       {uploadError ? <p role="alert" className="text-sm text-[var(--danger)]">{uploadError}</p> : null}
     </div>
     <ActionBar state={state} pending={pending || uploading} label="배너 저장" />
-    {bannerFileId ? <button type="button" onClick={remove} disabled={pending || uploading} className="button-secondary button-compact min-h-8 px-3 font-medium"><UiText>{"배너 지우기"}</UiText></button> : null}
+    {bannerFileId ? <button type="button" onClick={remove} disabled={pending || uploading} className="button-secondary button-compact min-h-8 px-3 font-medium"><UiText>{"배너 삭제"}</UiText></button> : null}
   </form>;
 }
