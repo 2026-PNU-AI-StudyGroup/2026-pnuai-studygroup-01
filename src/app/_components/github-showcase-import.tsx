@@ -8,10 +8,10 @@ import {
   applyGithubShowcaseAction,
   previewGithubShowcaseAction,
   type GithubShowcaseApplyState,
-} from "@/app/projects/[projectId]/_actions/github-showcase-actions";
-import { registerArtifactAction } from "@/app/projects/[projectId]/_actions/team-report-actions";
-import { FormSection, rowActionClass } from "@/app/projects/[projectId]/_components/workspace-page-header";
-import { setPendingShowcaseSave } from "@/app/projects/[projectId]/_lib/pending-showcase-save";
+} from "@/app/_actions/github-showcase-actions";
+import { registerArtifactAction } from "@/app/_actions/team-report-actions";
+import { FormSection, rowActionClass } from "@/app/_components/workspace-page-header";
+import { setPendingShowcaseSave } from "@/app/_lib/pending-showcase-save";
 import type { GithubShowcasePreview } from "@/modules/github-readme/infrastructure/github-showcase-import";
 import { SHOWCASE_INTRO_MAX_LENGTH } from "@/modules/report/domain/report-policy";
 import { UiText } from "@/modules/translation/ui/i18n-provider";

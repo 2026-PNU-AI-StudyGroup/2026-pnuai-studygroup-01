@@ -6,14 +6,14 @@ import {
   removeArtifactAction,
   type ReportActionState,
   updateArtifactAction,
-} from "@/app/projects/[projectId]/_actions/team-report-actions";
-import { reportDialogClassName } from "@/app/projects/[projectId]/_components/report-form-layout";
+} from "@/app/_actions/team-report-actions";
+import { reportDialogClassName } from "@/app/_components/report-form-layout";
 import { ConfirmSubmitButton } from "@/shared/ui/confirm-submit-button";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { CustomSelect } from "@/shared/ui/custom-select";
 import { TextInput } from "@/shared/ui/form-system";
 import { UiButton } from "@/modules/translation/ui/localized-elements";
-import { rowActionClass } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { rowActionClass } from "@/app/_components/workspace-page-header";
 
 const initialState: ReportActionState = { status: "idle", message: "" };
 

@@ -6,14 +6,14 @@ import { UiNav } from "@/modules/translation/ui/localized-elements";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import type { Metadata } from "next";
 
-import { loadActiveTeamWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
+import { loadActiveTeamWorkspace } from "@/app/_lib/team-workspace-data";
 import { AutoRefresh } from "@/shared/ui/auto-refresh";
 import { DiscussionPostForm } from "@/app/projects/[projectId]/_components/discussion-post-form";
 import { EmptyState } from "@/shared/ui/page-primitives";
 import { firstSearchParam, type SearchParamValue } from "@/shared/ui/search-param";
 import { TranslatedText } from "@/app/_components/translated-text";
 import { TeamRosterSummary } from "@/app/projects/[projectId]/_components/team-roster-summary";
-import { rowActionClass, WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { rowActionClass, WorkspacePageHeader } from "@/app/_components/workspace-page-header";
 import { cardClass, CardHead, Pill } from "@/modules/project-program/ui/work-screen";
 
 export async function generateMetadata(): Promise<Metadata> {

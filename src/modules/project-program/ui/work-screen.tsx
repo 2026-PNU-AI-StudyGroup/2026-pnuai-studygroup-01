@@ -40,9 +40,9 @@ export function ObjectHeader({ id, media, title, titleAside, meta, finding, acti
   actions?: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={`${cardClass} flex flex-wrap items-center gap-x-4 gap-y-3 p-3.5 sm:flex-nowrap`}>
+    <section aria-labelledby={id} className={`${cardClass} flex flex-wrap items-center gap-x-4 gap-y-3 p-3.5`}>
       {media}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[min(100%,12rem)] flex-1">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <h1 id={id} className="min-w-0 text-lg font-semibold leading-6 text-[var(--ink)] [overflow-wrap:anywhere]">{title}</h1>
           {titleAside}

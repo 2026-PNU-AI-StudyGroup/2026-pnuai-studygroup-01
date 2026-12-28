@@ -2,12 +2,12 @@
 
 import { useActionState, useId, useState } from "react";
 
-import { upsertShowcaseVideoAction, type ReportActionState } from "@/app/projects/[projectId]/_actions/team-report-actions";
+import { upsertShowcaseVideoAction, type ReportActionState } from "@/app/_actions/team-report-actions";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { TextInput } from "@/shared/ui/form-system";
 import { ArtifactMedia } from "@/shared/ui/artifact-media";
 import { VideoIcon } from "@/shared/ui/workspace-icons";
-import { FormSection, rowActionClass } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { FormSection, rowActionClass } from "@/app/_components/workspace-page-header";
 
 const initialState: ReportActionState = { status: "idle", message: "" };
 

@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { ProjectAnnouncementList } from "@/app/projects/[projectId]/_components/project-announcement-list";
-import { WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { WorkspacePageHeader } from "@/app/_components/workspace-page-header";
 import { cardClass, CardHead } from "@/modules/project-program/ui/work-screen";
-import { loadActiveTeamWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
+import { loadActiveTeamWorkspace } from "@/app/_lib/team-workspace-data";
 import { AnnouncementService } from "@/modules/announcement/application/manage-announcements";
 import { resolveAnnouncementAudience } from "@/modules/announcement/infrastructure/announcement-audience";
 import { PrismaAnnouncementRepository } from "@/modules/announcement/infrastructure/prisma-announcement-repository";

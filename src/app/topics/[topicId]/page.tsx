@@ -6,6 +6,17 @@ import { ProjectRepositoryCallout, ServiceLinkButton } from "@/app/_components/p
 import { AppShell } from "@/app/_components/app-shell";
 import { VisitorViewSwitch } from "@/app/_components/view-switch";
 import { ArchivedProjectDetail } from "@/app/topics/_components/archived-project-detail";
+import {
+  artifactEditProps,
+  EditableIntro,
+  EditableMedia,
+  EditableRepository,
+  EditableServiceLink,
+  EditableThumb,
+  MediaEdit,
+  ShowcaseViewSwitch,
+} from "@/app/topics/_components/showcase-edit-blocks";
+import { loadShowcaseEditContext } from "@/app/_lib/showcase-edit-context";
 import { ProjectDetailShell } from "@/app/topics/_components/project-detail-shell";
 import { isTopicRecruiting, ProjectApplicationAction } from "@/app/topics/_components/project-application-action";
 import { ProjectMediaCarousel } from "@/app/_components/project-media-carousel";
@@ -51,7 +62,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return getLocalizedMetadata("프로젝트 상세");
 }
 
-export default async function TopicDetailPage({ params, searchParams }: { params: Promise<{ topicId: string }>; searchParams: Promise<{ view?: string }> }) {
+export default async function TopicDetailPage({ params, searchParams }: { params: Promise<{ topicId: string }>; searchParams: Promise<{ view?: string; edit?: string }> }) {
   const actor = await getCurrentActor();
   if (!actor) redirect("/sign-in");
   const { topicId } = await params;
@@ -61,9 +72,22 @@ export default async function TopicDetailPage({ params, searchParams }: { params
   // 자문위원도 권한 조건상 작업 공간이 열리지만 심사는 /advisor 화면에서 하므로 버튼도 두지 않는다.
   const canOpenWorkspace = actor.role !== "ADVISOR"
     && await new TeamWorkspaceQueryService(new PrismaTeamWorkspaceQueryRepository(prisma)).canOpen(actor, topicId);
-  if (canOpenWorkspace && actor.role !== "ADMIN" && (await searchParams).view !== "public") redirect(`/projects/${topicId}`);
+  const query = await searchParams;
+  if (canOpenWorkspace && actor.role !== "ADMIN" && query.view !== "public") redirect(`/projects/${topicId}`);
+  // 결과물을 고칠 수 있는 사람(팀원 학생, 관리자)에게 이 화면이 곧 편집 화면이다. ?edit=1 이면 덩어리마다 연필.
+  // 권한이 없으면 ?edit=1 이 붙어 와도 방문자 화면 그대로다.
+  // 관리자는 모든 상세를 자주 보므로 방문자 모드에서는 무거운 편집 값을 읽지 않는다. 관리자의 편집 가능 여부는
+  // 팀 상태만으로 정해지고(진행 중, 끝남) 처음 올리기 단계도 없어서 각 분기에서 상태로 전환만 그린다.
+  const wantsEdit = query.edit === "1";
+  const editContext = canOpenWorkspace && (wantsEdit || actor.role !== "ADMIN") ? await loadShowcaseEditContext(topicId, canOpenWorkspace) : null;
+  const editing = wantsEdit && editContext !== null && !editContext.firstUpload;
+  const adminSwitch = (adminCanEdit: boolean) => actor.role === "ADMIN" && canOpenWorkspace && (editing || (!wantsEdit && adminCanEdit))
+    ? <ShowcaseViewSwitch topicId={topicId} mode={editing ? "edit" : "visitor"} firstUpload={false} />
+    : null;
   // 팀원 학생은 결과물을 고치다 방문자 화면을 확인하러 오므로 편집으로 바로 돌아가는 전환을 둔다.
-  const workspaceLink = canOpenWorkspace && actor.role === "STUDENT"
+  const workspaceLink = editContext && actor.role === "STUDENT"
+    ? <ShowcaseViewSwitch topicId={topicId} mode={editing ? "edit" : "visitor"} firstUpload={editContext.firstUpload} />
+    : canOpenWorkspace && actor.role === "STUDENT"
     ? <VisitorViewSwitch topicId={topicId} />
     : canOpenWorkspace
     ? <Link href={`/projects/${topicId}`} className="button-secondary button-compact gap-1.5"><SettingsIcon className="size-4 shrink-0" /><UiText>{"진행 현황"}</UiText></Link>
@@ -81,7 +105,7 @@ export default async function TopicDetailPage({ params, searchParams }: { params
       listProgramCategoryOrder(prisma),
     ]);
     return <AppShell role={actor.role} userId={actor.id} userName={actor.name} currentPath={`/topics/${topicId}`} crumbs={[{ label: archivedProject.programName, href: `/topics?view=past&programId=${encodeURIComponent(archivedProject.programId)}` }, { label: archivedProject.topicTitle }]} panel={<ProgramSidebar selectedItemLinkable items={sidebarItems} selectedId={archivedProject.programId} showSettings={actor.role === "ADMIN"} categoryOrder={categoryOrder} />}><ExplorerLayout>
-      <ArchivedProjectDetail project={archivedProject} ballot={ballot ?? undefined} workspaceLink={workspaceLink} /></ExplorerLayout></AppShell>;
+      <ArchivedProjectDetail project={archivedProject} ballot={ballot ?? undefined} workspaceLink={adminSwitch(true) || workspaceLink ? <>{adminSwitch(true)}{workspaceLink}</> : undefined} editContext={editContext} editing={editing} /></ExplorerLayout></AppShell>;
   }
 
   const topicRepository = new PrismaTopicQueryRepository(prisma, audience);
@@ -155,17 +179,18 @@ export default async function TopicDetailPage({ params, searchParams }: { params
         header={(
           <ObjectHeader
             id="project-title"
-            media={<Thumb src={topic.thumbnailPath} fallback={<ProgramIcon icon={topic.programIcon} />} className="h-[3.875rem] w-[3.125rem]" />}
+            media={<EditableThumb context={editContext} editing={editing}><Thumb src={topic.thumbnailPath} fallback={<ProgramIcon icon={topic.programIcon} />} className="h-[3.875rem] w-[3.125rem]" /></EditableThumb>}
             title={<UiText>{topic.title}</UiText>}
             titleAside={<Pill tone={status.tone}>{status.label}</Pill>}
             meta={<><UiText>{topic.programName}</UiText>{topic.divisionName ? <>, <UiText>{topic.divisionName}</UiText></> : null}{topic.teamName ? <>, <UiText>{`${topic.teamName} 팀`}</UiText></> : null}</>}
             finding={finding}
             actions={(
               <>
-                {topic.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={!hasApplicationAction} /> : null}
+                <EditableServiceLink context={editContext} editing={editing} button={topic.serviceUrl ? <ServiceLinkButton url={topic.serviceUrl} primary={!hasApplicationAction} /> : null} />
+                {adminSwitch(topic.effectiveStatus === "IN_PROGRESS")}
                 {workspaceLink}
                 {judging ? <Link href={`/advisor/${topic.id}`} className="button-secondary button-compact"><UiText>{"채점하기"}</UiText></Link> : null}
-                {repository ? <ProjectRepositoryCallout repository={repository} primary={!hasApplicationAction && !topic.serviceUrl} /> : null}
+                <EditableRepository context={editContext} editing={editing} button={repository ? <ProjectRepositoryCallout repository={repository} primary={!hasApplicationAction && !topic.serviceUrl} /> : null} />
                 {joinGuide}
                 {hasApplicationAction ? <div className="min-w-32">{applicationAction}</div> : null}
               </>
@@ -211,11 +236,20 @@ export default async function TopicDetailPage({ params, searchParams }: { params
         )}
       >
         <section aria-labelledby="topic-description" className={`${cardClass} pb-5`}>
-          <CardHead id="topic-description" title={<UiText>{"프로젝트 소개"}</UiText>} />
-          {media.length ? <div className="px-5 pb-4"><ProjectMediaCarousel items={media} /></div> : null}
-          <LocalizedMarkdown text={topic.showcaseIntro ?? topic.description} allowHtml className="max-w-3xl space-y-3 px-5 text-[0.9375rem] leading-7 text-[var(--ink)]" />
+          <CardHead id="topic-description" title={<UiText>{"프로젝트 소개"}</UiText>} action={editing && editContext ? <MediaEdit context={editContext} /> : undefined} />
+          <EditableMedia context={editContext} editing={editing} carousel={media.length ? <ProjectMediaCarousel items={media} /> : null} />
+          <EditableIntro context={editContext} editing={editing} hasText={Boolean((topic.showcaseIntro ?? topic.description)?.trim())}>
+            <LocalizedMarkdown text={topic.showcaseIntro ?? topic.description} allowHtml className="max-w-3xl space-y-3 text-[0.9375rem] leading-7 text-[var(--ink)]" />
+          </EditableIntro>
         </section>
-        <ProjectArtifactSection artifacts={topic.artifacts} sourceUrl={topic.sourceUrl} embeddedIds={embeddedIds} galleryIds={galleryIds} repositoryShownAbove={Boolean(repository)} />
+        <ProjectArtifactSection
+          artifacts={topic.artifacts}
+          sourceUrl={topic.sourceUrl}
+          embeddedIds={embeddedIds}
+          galleryIds={galleryIds}
+          repositoryShownAbove={Boolean(repository)}
+          {...artifactEditProps({ context: editContext, editing })}
+        />
         {recruiting ? (
           <section aria-labelledby="topic-requirements" className={cardClass}>
             <CardHead id="topic-requirements" title={<UiText>{"지원 조건"}</UiText>} />

@@ -1,3 +1,13 @@
+import type { ShowcaseEditContext } from "@/app/_lib/showcase-edit-context";
+import {
+  artifactEditProps,
+  EditableIntro,
+  EditableMedia,
+  EditableRepository,
+  EditableServiceLink,
+  EditableThumb,
+  MediaEdit,
+} from "@/app/topics/_components/showcase-edit-blocks";
 import type { ReactNode } from "react";
 
 import { ProjectRepositoryCallout, ServiceLinkButton } from "@/app/_components/project-link-buttons";
@@ -17,7 +27,14 @@ import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { LocalizedMarkdown } from "@/modules/translation/ui/localized-markdown";
 import { ProgramIcon } from "@/shared/ui/program-icon";
 
-export function ArchivedProjectDetail({ project, ballot, workspaceLink }: { project: ArchivedProject; ballot?: ProgramVoteBallot; workspaceLink?: ReactNode }) {
+export function ArchivedProjectDetail({ project, ballot, workspaceLink, editContext = null, editing = false }: {
+  project: ArchivedProject;
+  ballot?: ProgramVoteBallot;
+  workspaceLink?: ReactNode;
+  /** 관리자가 끝난 프로그램 결과물을 정리할 때 쓰는 편집 값. 고칠 수 없으면 null. */
+  editContext?: ShowcaseEditContext | null;
+  editing?: boolean;
+}) {
   const { media, embeddedIds, galleryIds } = buildShowcaseMedia({
     artifacts: project.artifacts,
     title: project.topicTitle,
@@ -40,7 +57,7 @@ export function ArchivedProjectDetail({ project, ballot, workspaceLink }: { proj
       header={(
         <ObjectHeader
           id="project-title"
-          media={<Thumb src={project.thumbnailPath} fallback={<ProgramIcon icon={project.programIcon} />} className="h-[3.875rem] w-[3.125rem]" />}
+          media={<EditableThumb context={editContext} editing={editing}><Thumb src={project.thumbnailPath} fallback={<ProgramIcon icon={project.programIcon} />} className="h-[3.875rem] w-[3.125rem]" /></EditableThumb>}
           title={<UiText>{project.topicTitle}</UiText>}
           titleAside={project.award || project.popularAward ? (
             <>
@@ -50,7 +67,11 @@ export function ArchivedProjectDetail({ project, ballot, workspaceLink }: { proj
           ) : undefined}
           meta={<>{project.startYear} <UiText>{project.programName}</UiText>, <UiText>{`${project.teamNumber === null ? "" : `${project.teamNumber}. `}${project.teamName} 팀`}</UiText>{project.divisionName ? <>, <UiText>{project.divisionName}</UiText></> : null}</>}
           finding={project.award ? <UiText>{`${project.programName} ${project.award} 수상작입니다.`}</UiText> : undefined}
-          actions={workspaceLink || repository || project.serviceUrl ? <>{project.serviceUrl ? <ServiceLinkButton url={project.serviceUrl} /> : null}{workspaceLink}{repository ? <ProjectRepositoryCallout repository={repository} primary={!project.serviceUrl} /> : null}</> : undefined}
+          actions={workspaceLink || repository || project.serviceUrl || editing ? <>
+            <EditableServiceLink context={editContext} editing={editing} button={project.serviceUrl ? <ServiceLinkButton url={project.serviceUrl} /> : null} />
+            {workspaceLink}
+            <EditableRepository context={editContext} editing={editing} button={repository ? <ProjectRepositoryCallout repository={repository} primary={!project.serviceUrl} /> : null} />
+          </> : undefined}
         />
       )}
       kpis={(
@@ -84,11 +105,13 @@ export function ArchivedProjectDetail({ project, ballot, workspaceLink }: { proj
       )}
     >
       <section aria-labelledby="archive-description" className={`${cardClass} pb-5`}>
-        <CardHead id="archive-description" title={<UiText>{"프로젝트 소개"}</UiText>} />
-        {media.length ? <div className="px-5 pb-4"><ProjectMediaCarousel items={media} /></div> : null}
-        <LocalizedMarkdown text={project.showcaseIntro ?? project.topicDescription} allowHtml className="max-w-3xl space-y-3 px-5 text-[0.9375rem] leading-7 text-[var(--ink)]" />
+        <CardHead id="archive-description" title={<UiText>{"프로젝트 소개"}</UiText>} action={editing && editContext ? <MediaEdit context={editContext} /> : undefined} />
+        <EditableMedia context={editContext} editing={editing} carousel={media.length ? <ProjectMediaCarousel items={media} /> : null} />
+        <EditableIntro context={editContext} editing={editing} hasText={Boolean((project.showcaseIntro ?? project.topicDescription)?.trim())}>
+          <LocalizedMarkdown text={project.showcaseIntro ?? project.topicDescription} allowHtml className="max-w-3xl space-y-3 text-[0.9375rem] leading-7 text-[var(--ink)]" />
+        </EditableIntro>
       </section>
-      <ProjectArtifactSection artifacts={project.artifacts} sourceUrl={project.sourceUrl} embeddedIds={embeddedIds} galleryIds={galleryIds} repositoryShownAbove={Boolean(repository)} />
+      <ProjectArtifactSection artifacts={project.artifacts} sourceUrl={project.sourceUrl} embeddedIds={embeddedIds} galleryIds={galleryIds} repositoryShownAbove={Boolean(repository)} {...artifactEditProps({ context: editContext, editing })} />
     </ProjectDetailShell>
   );
 }

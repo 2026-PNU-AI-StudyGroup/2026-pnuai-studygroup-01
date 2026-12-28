@@ -4,14 +4,14 @@ import { useActionState, useEffect, useId, useRef } from "react";
 
 import {
   addReportFeedbackAction,
-} from "@/app/projects/[projectId]/_actions/team-report-actions";
+} from "@/app/_actions/team-report-actions";
 import {
   reportDialogClassName,
   ReportFormActions,
   ReportFormDialogHeader,
-} from "@/app/projects/[projectId]/_components/report-form-layout";
-import { initialReportActionState } from "@/app/projects/[projectId]/_lib/report-form-shared";
-import { rowActionClass } from "@/app/projects/[projectId]/_components/workspace-page-header";
+} from "@/app/_components/report-form-layout";
+import { initialReportActionState } from "@/app/_lib/report-form-shared";
+import { rowActionClass } from "@/app/_components/workspace-page-header";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { UiTextarea } from "@/modules/translation/ui/localized-elements";
 import { SuccessToast } from "@/shared/ui/success-toast";

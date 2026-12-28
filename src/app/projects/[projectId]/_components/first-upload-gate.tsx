@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 
-import { GithubShowcaseImport } from "@/app/projects/[projectId]/_components/github-showcase-import";
+import { GithubShowcaseImport } from "@/app/_components/github-showcase-import";
 
 /**
  * 결과물이 빈 팀에게는 GitHub 링크 한 칸짜리 시작 단계만 보인다. "repository가 없어요" 를 누르면 편집 화면(children)으로 간다.

@@ -8,7 +8,7 @@ const { loadActiveTeamWorkspace } = vi.hoisted(() => ({
   loadActiveTeamWorkspace: vi.fn(),
 }));
 
-vi.mock("@/app/projects/[projectId]/_lib/team-workspace-data", () => ({
+vi.mock("@/app/_lib/team-workspace-data", () => ({
   loadActiveTeamWorkspace,
 }));
 vi.mock("@/app/projects/[projectId]/_actions/team-workspace-actions", () => ({

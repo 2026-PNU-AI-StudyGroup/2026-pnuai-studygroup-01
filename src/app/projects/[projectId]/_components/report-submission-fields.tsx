@@ -1,7 +1,7 @@
 import { UiTextarea } from "@/modules/translation/ui/localized-elements";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { FileInput } from "@/shared/ui/form-system";
-import { koreanDateTime } from "@/app/projects/[projectId]/_lib/report-form-shared";
+import { koreanDateTime } from "@/app/_lib/report-form-shared";
 import { CustomSelect } from "@/shared/ui/custom-select";
 
 export function ReportSubmissionFields({

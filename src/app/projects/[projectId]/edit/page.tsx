@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { TeamProjectInfoForm } from "@/app/projects/[projectId]/_components/team-project-info-form";
-import { rowActionClass, WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { rowActionClass, WorkspacePageHeader } from "@/app/_components/workspace-page-header";
 import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import {
   TeamProjectInfoForbiddenError,

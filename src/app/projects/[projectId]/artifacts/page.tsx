@@ -5,20 +5,21 @@ import { getLocalizedMetadata } from "@/modules/translation/infrastructure/local
 import { UiDate, UiText } from "@/modules/translation/ui/i18n-provider";
 import { KpiStrip, Pill } from "@/modules/project-program/ui/work-screen";
 
-import { ArtifactRegistrationForm } from "@/app/projects/[projectId]/_components/artifact-registration-form";
-import { ArtifactManagementForm } from "@/app/projects/[projectId]/_components/artifact-management-form";
-import { ShowcaseIntroEditor } from "@/app/projects/[projectId]/_components/showcase-intro-editor";
-import { ShowcaseManager } from "@/app/projects/[projectId]/_components/showcase-manager";
+import { ArtifactRegistrationForm } from "@/app/_components/artifact-registration-form";
+import { ArtifactManagementForm } from "@/app/_components/artifact-management-form";
+import { ShowcaseIntroEditor } from "@/app/_components/showcase-intro-editor";
+import { ShowcaseManager } from "@/app/_components/showcase-manager";
 import { ShowcaseSaveAllBar } from "@/app/projects/[projectId]/_components/showcase-save-all-bar";
-import { ShowcaseVideoCard } from "@/app/projects/[projectId]/_components/showcase-video-card";
-import { ServiceLinkCard } from "@/app/projects/[projectId]/_components/service-link-card";
-import { FormSection, rowActionClass, WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { ShowcaseVideoCard } from "@/app/_components/showcase-video-card";
+import { ServiceLinkCard } from "@/app/_components/service-link-card";
+import { FormSection, rowActionClass, WorkspacePageHeader } from "@/app/_components/workspace-page-header";
 import { BulkArtifactUpload } from "@/app/projects/[projectId]/_components/bulk-artifact-upload";
-import { GithubShowcaseImport } from "@/app/projects/[projectId]/_components/github-showcase-import";
+import { GithubShowcaseImport } from "@/app/_components/github-showcase-import";
 import { FirstUploadGate } from "@/app/projects/[projectId]/_components/first-upload-gate";
-import { isFirstUpload } from "@/app/projects/[projectId]/_lib/first-upload";
-import { loadTeamReportWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
-import { parseGithubRepo } from "@/modules/github-readme/domain/readme";
+import { isFirstUpload } from "@/app/_lib/first-upload";
+import { loadTeamReportWorkspace } from "@/app/_lib/team-workspace-data";
+import { buildShowcaseEditData } from "@/app/_lib/showcase-edit-context";
+import { canEditShowcase } from "@/app/_lib/showcase-edit-rule";
 import { ARTIFACT_TYPE_LABELS, ArtifactMedia } from "@/shared/ui/artifact-media";
 import { EmptyState } from "@/shared/ui/page-primitives";
 import { prisma } from "@/shared/infrastructure/database/prisma";
@@ -43,13 +44,14 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
   // 서비스 링크는 작업 공간 조회에 없어 따로 읽는다.
   const serviceUrl = (await prisma.topic.findUnique({ where: { id: workspace.topicId }, select: { serviceUrl: true } }))?.serviceUrl ?? null;
   const now = new Date();
-  const isStudentRegistrationPeriod = now >= workspace.schedule.executionStartsAt &&
-    now <= workspace.schedule.executionEndsAt;
-  // 관리자는 프로그램이 끝난 뒤에도 결과물을 채운다. 끝난 행사를 지난 프로젝트로 옮겨 넣고 발표 자료와
-  // 영상을 나중에 붙이는 일이 관리자 몫이다. 학생은 수행 기간 안에서만 등록한다.
-  const canRegisterArtifact = actor.role === "ADMIN"
-    ? workspace.status === "IN_PROGRESS" || workspace.status === "COMPLETED"
-    : workspace.status === "IN_PROGRESS" && workspace.access.canContribute && isStudentRegistrationPeriod;
+  const canRegisterArtifact = canEditShowcase({
+    role: actor.role,
+    status: workspace.status,
+    canContribute: workspace.access.canContribute,
+    executionStartsAt: workspace.schedule.executionStartsAt,
+    executionEndsAt: workspace.schedule.executionEndsAt,
+    now,
+  });
   const registrationPeriodState = workspace.status === "IN_PROGRESS" &&
     workspace.access.isTeamMember &&
     actor.role !== "ADMIN"
@@ -72,17 +74,7 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
           : registrationPeriodState === "AFTER"
             ? "결과물 등록 기간이 종료되어 새 결과물을 등록할 수 없습니다."
             : "공개할 소스 코드, 발표 영상, 포스터를 파일 또는 링크로 등록하세요.";
-  const showcaseImages = reportWorkspace.artifacts
-    .filter((artifact) => artifact.type === "IMAGE" && (artifact.fileId || artifact.externalUrl))
-    .map((artifact) => ({
-      id: artifact.id,
-      title: artifact.title,
-      src: artifact.externalUrl ?? `/api/files/${artifact.fileId}`,
-    }));
-  const showcaseVideo = reportWorkspace.artifacts.find((artifact) => artifact.type === "PRESENTATION_VIDEO");
-  const githubUrl = reportWorkspace.artifacts.find((artifact) => (
-    artifact.type === "SOURCE_CODE" && artifact.externalUrl && parseGithubRepo(artifact.externalUrl)
-  ))?.externalUrl ?? undefined;
+  const { showcaseImages, showcaseVideo, githubUrl } = buildShowcaseEditData(reportWorkspace);
   const visibleArtifacts = canRegisterArtifact
     ? reportWorkspace.artifacts.filter((artifact): artifact is typeof artifact & { type: "SOURCE_CODE" | "POSTER" | "OTHER" } => artifact.type !== "IMAGE" && artifact.type !== "PRESENTATION_VIDEO")
     : reportWorkspace.artifacts.filter((artifact) => artifact.type !== "PRESENTATION_VIDEO");
@@ -121,7 +113,8 @@ export default async function TeamArtifactsPage({ params }: { params: Promise<{ 
         // 처음 올리기 단계는 링크 한 칸만 본다. 빈 칸 안내와 전체 저장은 편집 화면에서 보인다.
         finding={firstUpload ? undefined : finding}
         actions={firstUpload ? undefined : canRegisterArtifact
-          ? <ShowcaseSaveAllBar teamId={workspace.id} topicId={workspace.topicId} />
+          // 고치는 일은 방문자 화면에서 한다. 여기 카드들은 1차에서 그대로 두고 그쪽으로 가는 길을 앞에 둔다.
+          ? <><Link href={`/topics/${workspace.topicId}?view=public&edit=1`} className="button-primary button-compact"><UiText>{"공개 화면에서 고치기"}</UiText></Link><ShowcaseSaveAllBar teamId={workspace.id} topicId={workspace.topicId} /></>
           : <Link href={`/topics/${workspace.topicId}?view=public`} className={rowActionClass}><UiText>{"방문자 화면 보기"}</UiText></Link>}
       />
 

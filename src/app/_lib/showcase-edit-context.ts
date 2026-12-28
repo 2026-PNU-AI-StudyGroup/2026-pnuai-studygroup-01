@@ -1,0 +1,82 @@
+import { cache } from "react";
+
+import { isFirstUpload } from "@/app/_lib/first-upload";
+import { canEditShowcase } from "@/app/_lib/showcase-edit-rule";
+import { loadTeamReportWorkspace } from "@/app/_lib/team-workspace-data";
+import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { parseGithubRepo } from "@/modules/github-readme/domain/readme";
+import { prisma } from "@/shared/infrastructure/database/prisma";
+
+type ReportWorkspace = Awaited<ReturnType<typeof loadTeamReportWorkspace>>["reportWorkspace"];
+export type ShowcaseArtifact = ReportWorkspace["artifacts"][number];
+
+/** 결과물 탭이 그리는 편집 부품에 넘기는 값. 공개 화면 편집도 같은 값을 쓴다. */
+export function buildShowcaseEditData(reportWorkspace: ReportWorkspace) {
+  const showcaseImages = reportWorkspace.artifacts
+    .filter((artifact) => artifact.type === "IMAGE" && (artifact.fileId || artifact.externalUrl))
+    .map((artifact) => ({
+      id: artifact.id,
+      title: artifact.title,
+      src: artifact.externalUrl ?? `/api/files/${artifact.fileId}`,
+    }));
+  const showcaseVideo = reportWorkspace.artifacts.find((artifact) => artifact.type === "PRESENTATION_VIDEO");
+  const githubArtifact = reportWorkspace.artifacts.find((artifact) => (
+    artifact.type === "SOURCE_CODE" && artifact.externalUrl && parseGithubRepo(artifact.externalUrl)
+  ));
+  return {
+    showcaseImages,
+    showcaseVideo,
+    githubUrl: githubArtifact?.externalUrl ?? undefined,
+    githubArtifactId: githubArtifact?.id,
+  };
+}
+
+export type ShowcaseEditContext = ReturnType<typeof buildShowcaseEditData> & {
+  teamId: string;
+  topicId: string;
+  firstUpload: boolean;
+  serviceUrl: string | null;
+  thumbnailPath: string | null;
+  intro: string;
+  artifacts: ShowcaseArtifact[];
+  /** 서버가 이 값을 만든 시각. 저장이 성공하면 화면을 다시 그리므로 바뀌고, 실패하면 그대로다. */
+  renderedAt: string;
+};
+
+/**
+ * 공개 화면에서 편집을 켤 수 있으면 그 값을, 아니면 null. 권한은 결과물 탭과 같다.
+ * canOpenWorkspace 는 페이지가 이미 물어본 값이다. 못 여는 사람에게 loadTeamReportWorkspace 는 404 를 던지므로 먼저 거른다.
+ */
+export const loadShowcaseEditContext = cache(async (topicId: string, canOpenWorkspace: boolean): Promise<ShowcaseEditContext | null> => {
+  if (!canOpenWorkspace) return null;
+  const actor = await getCurrentActor();
+  if (!actor || actor.role === "ADVISOR") return null;
+  const { workspace, reportWorkspace } = await loadTeamReportWorkspace(topicId);
+  const canEdit = canEditShowcase({
+    role: actor.role,
+    status: workspace.status,
+    canContribute: workspace.access.canContribute,
+    executionStartsAt: workspace.schedule.executionStartsAt,
+    executionEndsAt: workspace.schedule.executionEndsAt,
+    now: new Date(),
+  });
+  if (!canEdit) return null;
+  const serviceUrl = (await prisma.topic.findUnique({ where: { id: workspace.topicId }, select: { serviceUrl: true } }))?.serviceUrl ?? null;
+  return {
+    ...buildShowcaseEditData(reportWorkspace),
+    teamId: workspace.id,
+    topicId: workspace.topicId,
+    firstUpload: isFirstUpload({
+      isAdmin: actor.role === "ADMIN",
+      canRegister: true,
+      artifactCount: reportWorkspace.artifacts.length,
+      showcaseIntro: reportWorkspace.showcaseIntro,
+      thumbnailPath: reportWorkspace.thumbnailPath,
+    }),
+    serviceUrl,
+    thumbnailPath: reportWorkspace.thumbnailPath ?? null,
+    intro: reportWorkspace.showcaseIntro ?? workspace.topicDescription ?? "",
+    artifacts: reportWorkspace.artifacts,
+    renderedAt: String(Date.now()),
+  };
+});

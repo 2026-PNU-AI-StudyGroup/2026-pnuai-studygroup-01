@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isFirstUpload } from "@/app/projects/[projectId]/_lib/first-upload";
+import { isFirstUpload } from "@/app/_lib/first-upload";
 
 const empty = { isAdmin: false, canRegister: true, artifactCount: 0, showcaseIntro: null, thumbnailPath: null };
 

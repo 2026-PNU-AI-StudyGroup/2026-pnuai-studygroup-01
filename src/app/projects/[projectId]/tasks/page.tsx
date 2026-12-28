@@ -5,13 +5,13 @@ import {
   TaskCreateDialog,
   TaskEditDialog,
 } from "@/app/projects/[projectId]/_components/task-forms";
-import { monthDay, WorkspacePageHeader } from "@/app/projects/[projectId]/_components/workspace-page-header";
+import { monthDay, WorkspacePageHeader } from "@/app/_components/workspace-page-header";
 import {
   taskDeadlineState,
   presentTasks,
   type TaskPageItem,
 } from "@/modules/team/ui/task-presentation";
-import { loadActiveTeamWorkspace } from "@/app/projects/[projectId]/_lib/team-workspace-data";
+import { loadActiveTeamWorkspace } from "@/app/_lib/team-workspace-data";
 import type { TeamWorkspace } from "@/modules/team/application/team-workspace-ports";
 import { cardClass, CardHead, daysLabel, daysUntil, Pill } from "@/modules/project-program/ui/work-screen";
 import { getLocalizedMetadata } from "@/modules/translation/infrastructure/localized-metadata";

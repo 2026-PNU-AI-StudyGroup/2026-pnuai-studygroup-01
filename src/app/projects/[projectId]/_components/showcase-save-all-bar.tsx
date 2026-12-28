@@ -3,10 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
-import { saveShowcaseBasicsAction } from "@/app/projects/[projectId]/_actions/team-report-actions";
+import { saveShowcaseBasicsAction } from "@/app/_actions/team-report-actions";
 import { inactiveSegmentClass, ViewSwitch } from "@/app/_components/view-switch";
-import { pendingShowcaseSave } from "@/app/projects/[projectId]/_lib/pending-showcase-save";
-import { initialReportActionState } from "@/app/projects/[projectId]/_lib/report-form-shared";
+import { pendingShowcaseSave } from "@/app/_lib/pending-showcase-save";
+import { initialReportActionState } from "@/app/_lib/report-form-shared";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { ConfirmationDialog } from "@/shared/ui/confirmation-dialog";
 

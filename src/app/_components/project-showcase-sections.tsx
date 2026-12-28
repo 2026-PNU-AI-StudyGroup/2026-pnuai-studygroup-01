@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ProjectMediaItem } from "@/app/_components/project-media-carousel";
 import { cardClass, CardHead } from "@/modules/project-program/ui/work-screen";
 import { resolveShowcaseRepository } from "@/modules/team/domain/showcase-repository";
@@ -64,13 +65,17 @@ export function buildShowcaseMedia(input: {
   };
 }
 
-export function ProjectArtifactSection({ artifacts, sourceUrl, embeddedIds, galleryIds, repositoryShownAbove = false }: {
+export function ProjectArtifactSection({ artifacts, sourceUrl, embeddedIds, galleryIds, repositoryShownAbove = false, renderRowAction, footer }: {
   artifacts: ShowcaseArtifact[];
   sourceUrl?: string | null;
   embeddedIds: Set<string>;
   galleryIds: Set<string>;
   /** 저장소를 화면 위에서 이미 안내했다면 여기서 또 보여 주지 않는다. */
   repositoryShownAbove?: boolean;
+  /** 편집 모드에서 자료 줄 오른쪽에 붙이는 '수정'. */
+  renderRowAction?: (artifactId: string) => ReactNode;
+  /** 편집 모드에서 목록 끝에 붙이는 '자료 추가'. 있으면 목록이 비어도 카드를 접지 않는다. */
+  footer?: ReactNode;
 }) {
   const repository = resolveShowcaseRepository({ artifacts, sourceUrl });
   const github = repositoryShownAbove ? null : repository;
@@ -79,7 +84,7 @@ export function ProjectArtifactSection({ artifacts, sourceUrl, embeddedIds, gall
   const plainSourceUrl = !repository && sourceUrl ? sourceUrl : null;
   const hasResults = Boolean(github) || Boolean(plainSourceUrl) || rest.length > 0;
   // 위에서 저장소를 안내했고 그 밖에 내보일 것이 없으면 빈 제목만 남는다. 통째로 접는다.
-  if (repositoryShownAbove && !hasResults) return null;
+  if (repositoryShownAbove && !hasResults && !footer) return null;
 
   const rowClass = "flex min-w-0 items-center gap-3 py-2.5 text-sm [&+li]:border-t [&+li]:border-[var(--line)]";
   return (
@@ -112,11 +117,13 @@ export function ProjectArtifactSection({ artifacts, sourceUrl, embeddedIds, gall
                     ? <a className="flex min-w-0 flex-1 text-[var(--ink)] hover:text-[var(--primary)]" href={artifact.externalUrl} target="_blank" rel="noreferrer">{label}<span className="sr-only"> <UiText>{"새 창"}</UiText></span></a>
                     : <span className="flex min-w-0 flex-1 text-[var(--muted)]">{label}</span>}
                 <span className="shrink-0 text-xs text-[var(--muted)]"><UiText>{ARTIFACT_TYPE_LABEL[artifact.type]}</UiText></span>
+                {renderRowAction?.(artifact.id)}
               </li>
             );
           })}
         </ul>
       ) : <p className="px-5 pb-4 text-[0.8125rem] text-[var(--muted)]"><UiText>{"공개 결과물 준비 중"}</UiText></p>}
+      {footer ? <div className="px-5 pb-4">{footer}</div> : null}
     </section>
   );
 }
