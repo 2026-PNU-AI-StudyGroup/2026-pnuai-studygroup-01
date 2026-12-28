@@ -9,6 +9,9 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/app/projects/[projectId]/_actions/project-team-membership-actions", () => ({
   projectTeamMembershipAction: vi.fn(),
 }));
+vi.mock("@/app/projects/[projectId]/_actions/team-project-info-actions", () => ({
+  renameTeamAction: vi.fn(),
+}));
 vi.mock("@/shared/ui/custom-select", () => ({
   CustomSelect: ({ name, ariaLabel, options, value, onValueChange, disabled }: {
     name: string;
@@ -63,6 +66,7 @@ describe("TeamPeoplePanel", () => {
     projectTeamId: "60000000-0000-4000-8000-000000000001",
     membershipChangesEnabled: true,
     invitations: [],
+    teamName: "사다리타기 게임",
   };
 
   it("프로젝트 팀원 목록에서 팀장에게만 팀장 뱃지를 표시한다", () => {
@@ -171,5 +175,22 @@ describe("TeamPeoplePanel", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "이팀원 팀장 위임" })[0]);
     dialog = screen.getByRole("dialog", { name: "팀장 위임" });
     expect(within(dialog).queryByText("현재 구성과 충돌하여 변경하지 못했습니다.")).not.toBeInTheDocument();
+  });
+
+  it("팀원 카드 머리에 팀 이름을 두고 연필은 바꿀 수 있는 사람에게만 보인다", () => {
+    const { unmount } = render(<TeamPeoplePanel {...defaults} members={members} actorId="leader-1" canManageMembers canRenameTeam />);
+
+    expect(screen.getByRole("heading", { name: /사다리타기 게임/ })).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "팀 이름" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "팀 이름 바꾸기" }));
+    expect(screen.getByRole("textbox", { name: "팀 이름" })).toHaveValue("사다리타기 게임");
+    expect(screen.getByRole("button", { name: "팀 이름 저장" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "취소" }));
+    expect(screen.queryByRole("textbox", { name: "팀 이름" })).not.toBeInTheDocument();
+    unmount();
+
+    render(<TeamPeoplePanel {...defaults} members={members} actorId="member-1" canManageMembers={false} canRenameTeam={false} />);
+    expect(screen.getByRole("heading", { name: /사다리타기 게임/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "팀 이름 바꾸기" })).not.toBeInTheDocument();
   });
 });

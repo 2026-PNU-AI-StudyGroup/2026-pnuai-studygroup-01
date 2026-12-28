@@ -10,6 +10,7 @@ import {
 import type { TeamWorkspace } from "@/modules/team/application/team-workspace-ports";
 import { MemberContacts } from "@/modules/identity/ui/member-contacts";
 import { ProjectTeamInviteSection } from "@/app/projects/[projectId]/_components/project-team-invite-section";
+import { TeamNameHead } from "@/app/projects/[projectId]/_components/team-name-section";
 import type { ProjectTeamInvitationSummary } from "@/modules/project-team/application/project-team-invitation-ports";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { UiButton, UiUl } from "@/modules/translation/ui/localized-elements";
@@ -37,6 +38,8 @@ export function TeamPeoplePanel({
   membershipChangesEnabled,
   canManageMembers,
   invitations,
+  teamName = "",
+  canRenameTeam = false,
 }: {
   advisorEnabled: boolean;
   personalProject?: boolean;
@@ -49,6 +52,8 @@ export function TeamPeoplePanel({
   membershipChangesEnabled: boolean;
   canManageMembers: boolean;
   invitations: ProjectTeamInvitationSummary[];
+  teamName?: string;
+  canRenameTeam?: boolean;
 }) {
   const router = useRouter();
   const detailDialogRef = useRef<HTMLDialogElement>(null);
@@ -95,7 +100,11 @@ export function TeamPeoplePanel({
       <div className="@container">
         <div className={`grid items-start gap-3.5 ${hasSide ? "@min-[60rem]:grid-cols-[minmax(0,1fr)_20rem]" : ""}`}>
           <section aria-labelledby={membersTitleId} className={cardClass}>
-            <CardHead id={membersTitleId} title={<UiText>{"팀원"}</UiText>} count={<UiText>{`${members.length}명`}</UiText>} />
+            {teamName ? (
+              <TeamNameHead id={membersTitleId} projectTeamId={projectTeamId} teamName={teamName} canRename={canRenameTeam} count={<UiText>{`팀원 ${members.length}명`}</UiText>} />
+            ) : (
+              <CardHead id={membersTitleId} title={<UiText>{"팀원"}</UiText>} count={<UiText>{`${members.length}명`}</UiText>} />
+            )}
             {members.length ? (
               <UiUl aria-label="프로젝트 팀원">
                 {members.map((member) => (

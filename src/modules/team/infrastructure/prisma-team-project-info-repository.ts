@@ -108,4 +108,26 @@ export class PrismaTeamProjectInfoRepository implements TeamProjectInfoRepositor
       return "UPDATED";
     });
   }
+  rename(teamId: string, actor: CurrentActor, name: string): Promise<TeamProjectInfoUpdateOutcome> {
+    return this.client.$transaction(async (transaction) => {
+      const locked = await transaction.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+        SELECT "id" FROM "project_team" WHERE "id" = ${teamId} FOR UPDATE
+      `);
+      if (!locked[0]) return "NOT_FOUND";
+      const row = await findTeamProjectInfoRow(transaction, teamId, actor);
+      if (!row) return "NOT_FOUND";
+      const supervises = canEditTeamProjectInfo(actor, {
+        professorId: row.project.managerId ?? "",
+        assistantIds: row.project.assistants.map(({ userId }) => userId),
+        actorMemberRole: null,
+      });
+      if (!supervises) {
+        if (actorMemberRole(row, actor.id) !== "LEADER") return "FORBIDDEN";
+        if (toProjectInfo(row, actor).status !== "IN_PROGRESS") return "NOT_IN_PROGRESS";
+      }
+      await transaction.projectTeam.update({ where: { id: row.id }, data: { name } });
+      await enqueueTranslations(transaction, [name]);
+      return "UPDATED";
+    });
+  }
 }

@@ -38,6 +38,14 @@ export function normalizeTeamProjectInfo(input: {
   return { title, description };
 }
 
+export function normalizeTeamName(value: string): string {
+  const name = value.trim();
+  if (name.length < 1 || name.length > 80) {
+    throw new InvalidTeamProjectInfoError("팀 이름은 1자 이상 80자 이하여야 합니다.");
+  }
+  return name;
+}
+
 export function canEditTeamProjectInfo(
   actor: CurrentActor,
   team: {
