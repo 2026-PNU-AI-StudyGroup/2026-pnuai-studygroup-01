@@ -37,10 +37,11 @@ export async function saveApplicationQuestions(client: PrismaClient, programId: 
   const current = await client.projectProgram.findUnique({ where: { id: programId }, select: { applicationMeta: true } });
   if (!current) return false;
   const meta = current.applicationMeta && typeof current.applicationMeta === "object" && !Array.isArray(current.applicationMeta) ? current.applicationMeta as Record<string, unknown> : {};
+  const fields = await adoptForeignImages(client, programId, definition.fields);
   const updated = await client.projectProgram.updateMany({
     where: { id: programId },
     data: {
-      applicationFields: definition.fields,
+      applicationFields: fields,
       applicationConsents: definition.consents,
       applicationMeta: { ...meta, title: definition.title ?? null, description: definition.description ?? null },
       // 질문을 다 지우면 응답 받기도 끈다. 켜 둔 채 비면 학생에게 마감으로 보인다.
@@ -48,6 +49,26 @@ export async function saveApplicationQuestions(client: PrismaClient, programId: 
     },
   });
   return updated.count === 1;
+}
+
+/** 다른 프로그램에서 가져온 질문의 이미지는 이 프로그램 것으로 복사한다. 원본 프로그램을 지우면 이미지도 지워지기 때문이다. */
+async function adoptForeignImages(client: PrismaClient, programId: string, fields: ApplicationDefinition["fields"]) {
+  const imageIds = [...new Set(fields.flatMap((field) => field.imageId ? [field.imageId] : []))];
+  if (!imageIds.length) return fields;
+  const foreign = await client.programApplicationImage.findMany({
+    where: { id: { in: imageIds }, programId: { not: programId } },
+    select: { id: true, bytes: true, contentType: true, createdById: true },
+  });
+  if (!foreign.length) return fields;
+  const copied = new Map<string, string>();
+  for (const image of foreign) {
+    const copy = await client.programApplicationImage.create({
+      data: { programId, bytes: image.bytes, contentType: image.contentType, createdById: image.createdById },
+      select: { id: true },
+    });
+    copied.set(image.id, copy.id);
+  }
+  return fields.map((field) => field.imageId && copied.has(field.imageId) ? { ...field, imageId: copied.get(field.imageId) } : field);
 }
 
 export type ApplicationSettings = {
