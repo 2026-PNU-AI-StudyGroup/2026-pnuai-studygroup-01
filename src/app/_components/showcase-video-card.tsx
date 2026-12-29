@@ -2,10 +2,11 @@
 
 import { useActionState, useId, useState } from "react";
 
-import { upsertShowcaseVideoAction, type ReportActionState } from "@/app/_actions/team-report-actions";
+import { removeArtifactAction, upsertShowcaseVideoAction, type ReportActionState } from "@/app/_actions/team-report-actions";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { TextInput } from "@/shared/ui/form-system";
 import { ArtifactMedia } from "@/shared/ui/artifact-media";
+import { ConfirmSubmitButton } from "@/shared/ui/confirm-submit-button";
 import { VideoIcon } from "@/shared/ui/workspace-icons";
 import { FormSection, rowActionClass } from "@/app/_components/workspace-page-header";
 
@@ -22,6 +23,7 @@ export function ShowcaseVideoCard({
 }) {
   const titleId = useId();
   const [state, action, pending] = useActionState(upsertShowcaseVideoAction, initialState);
+  const [removeState, removeAction, removePending] = useActionState(removeArtifactAction, initialState);
   // 링크를 고쳤을 때만 "공개 화면" 전환이 함께 저장한다.
   const [edited, setEdited] = useState(false);
 
@@ -61,6 +63,16 @@ export function ShowcaseVideoCard({
               <UiText>{pending ? "저장 중" : video ? "링크 저장" : "링크 등록"}</UiText>
             </button>
           </div>
+        </form>
+      ) : null}
+      {canManage && video ? (
+        <form action={removeAction} className="flex flex-wrap items-center justify-end gap-3">
+          <input type="hidden" name="teamId" value={teamId} />
+          <input type="hidden" name="artifactId" value={video.id} />
+          {removeState.status === "error" ? <p role="alert" className="mr-auto text-[0.8125rem] font-medium text-[var(--danger)]"><UiText>{removeState.message}</UiText></p> : null}
+          <ConfirmSubmitButton className="button-secondary button-compact shrink-0" disabled={removePending} confirmMessage="시연 영상을 삭제할까요?">
+            <UiText>{removePending ? "삭제 중" : "영상 삭제"}</UiText>
+          </ConfirmSubmitButton>
         </form>
       ) : null}
     </FormSection>
