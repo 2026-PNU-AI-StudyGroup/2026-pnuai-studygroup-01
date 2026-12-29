@@ -34,6 +34,47 @@ async function withdrawPendingTeamApplications(
       reviewComment: "지원한 팀에서 나가 지원이 철회되었습니다.",
     },
   });
+  await cancelPendingProjectRegistrations(transaction, input);
+}
+
+/**
+ * 사전 팀 명단으로 낸 승인 대기 프로젝트 등록도 같이 취소한다. 그대로 두면 승인될 때
+ * 이미 나간 학생이 프로젝트 팀원으로 굳는다. 등록에는 출신 팀 기록이 없어서,
+ * 나간 학생과 남은 팀원이 함께 들어 있는 미확정 프로젝트 팀을 이 팀의 등록으로 본다.
+ */
+async function cancelPendingProjectRegistrations(
+  transaction: TransactionClient,
+  input: { teamId: string; studentId: string; changedAt: Date },
+): Promise<void> {
+  const remaining = await transaction.studentTeamMember.findMany({
+    where: { teamId: input.teamId },
+    select: { studentId: true },
+  });
+  if (!remaining.length) return;
+  const topics = await transaction.topic.findMany({
+    where: {
+      status: "PENDING_APPROVAL",
+      projectTeam: {
+        confirmedAt: null,
+        AND: [
+          { memberships: { some: { userId: input.studentId, endedAt: null } } },
+          { memberships: { some: { userId: { in: remaining.map(({ studentId }) => studentId) }, endedAt: null } } },
+        ],
+      },
+    },
+    select: { id: true },
+  });
+  const topicIds = topics.map(({ id }) => id);
+  if (!topicIds.length) return;
+  await transaction.topicApprovalRequest.updateMany({
+    where: { topicId: { in: topicIds }, status: "PENDING" },
+    data: { status: "CANCELED", reviewComment: "구성원이 팀에서 나가 승인 요청이 취소되었습니다.", decidedAt: input.changedAt },
+  });
+  await transaction.topic.updateMany({
+    where: { id: { in: topicIds }, status: "PENDING_APPROVAL" },
+    data: { status: "REJECTED" },
+  });
+  await transaction.projectTeam.deleteMany({ where: { projectId: { in: topicIds }, confirmedAt: null } });
 }
 
 export class PrismaStudentTeamCommandRepository implements StudentTeamWriter {
