@@ -14,7 +14,7 @@ type EmailPreference = { reportActivityEnabled: boolean; discussionEnabled: bool
 const options: Array<{ name: keyof EmailPreference; title: string; description: string }> = [
   { name: "reportActivityEnabled", title: "보고서 제출, 검토", description: "제출되거나 검토될 때" },
   { name: "discussionEnabled", title: "프로젝트 토론 활동", description: "새 글이 올라올 때" },
-  { name: "programActivityEnabled", title: "프로그램 운영 알림", description: "담당 프로그램의 등록 검토 요청" },
+  { name: "programActivityEnabled", title: "프로그램 운영 알림", description: "등록 검토 요청 · 내 등록 접수·승인·반려" },
   { name: "deadlineEnabled", title: "마감 알림", description: "수행 기간·할 일·보고서 마감 전 발송 · 팀별 발송" },
 ];
 
