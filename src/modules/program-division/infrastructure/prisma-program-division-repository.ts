@@ -107,5 +107,6 @@ export class PrismaProgramDivisionRepository implements ProgramDivisionRepositor
 function isConfirmedImpact(expected: ProgramDivisionImpact | undefined, actual: ProgramDivisionImpact) {
   return expected?.projectCount === actual.projectCount &&
     expected.voteCount === actual.voteCount &&
+    expected.rubricCount === actual.rubricCount &&
     expected.switchesVotingScope === actual.switchesVotingScope;
 }
