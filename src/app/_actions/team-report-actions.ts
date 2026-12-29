@@ -17,6 +17,7 @@ import {
   ReportSubmissionService,
   ShowcaseVideoService,
 } from "@/modules/report/application/manage-reports";
+import { normalizeYoutubeUrl } from "@/modules/report/domain/report-policy";
 import { PrismaArtifactRepository } from "@/modules/report/infrastructure/prisma-artifact-repository";
 import { PrismaReportDecisionRepository } from "@/modules/report/infrastructure/prisma-report-decision-repository";
 import { PrismaReportFeedbackRepository } from "@/modules/report/infrastructure/prisma-report-feedback-repository";
@@ -36,7 +37,7 @@ import {
   showcaseVideoSchema,
   teamThumbnailSchema,
 } from "@/modules/report/ui/report-input";
-import { InvalidTeamProjectInfoError } from "@/modules/team/domain/team-project-info-policy";
+import { InvalidTeamProjectInfoError, normalizeServiceUrl } from "@/modules/team/domain/team-project-info-policy";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 export type ReportActionState = { status: "idle" | "error" | "success" | "conflict"; message: string };
@@ -297,6 +298,9 @@ export async function saveShowcaseBasicsAction(formData: FormData): Promise<Repo
   if (!parsed.success) return { status: "error", message: "결과물 입력을 확인해 주세요." };
   const { teamId, intro, externalUrl, serviceUrl } = parsed.data;
   try {
+    // 한 칸만 틀려도 앞 칸은 이미 저장된 채 오류가 났다. 쓰기 전에 링크부터 모두 검사한다.
+    if (externalUrl) normalizeYoutubeUrl(externalUrl);
+    if (serviceUrl !== undefined) normalizeServiceUrl(serviceUrl);
     const repository = new PrismaArtifactRepository(prisma);
     if (intro !== undefined) {
       await new ArtifactManagementService(repository).setShowcaseIntro(actor, { teamId, intro });

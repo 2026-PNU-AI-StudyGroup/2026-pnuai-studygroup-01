@@ -13,8 +13,10 @@ import {
   programManagementHref,
 } from "@/modules/project-program/ui/program-management-route";
 import { ProgramReportMatrixTable } from "@/app/topics/_management/program-report-matrix";
+import { ProgramArtifactStatusTable } from "@/app/topics/_management/program-artifact-status";
 import { ProgramStatusForm } from "@/app/topics/_management/program-status-form";
 import { programReportMatrix } from "@/modules/report/infrastructure/prisma-program-report-matrix-query";
+import { programArtifactStatus } from "@/modules/report/infrastructure/prisma-program-artifact-status-query";
 import { topicsHref } from "@/app/topics/_lib/topics-query";
 import { ProgramReportRequirementForm } from "@/app/topics/_management/program-report-requirement-form";
 import { ProjectVoteResultsDialog } from "@/app/topics/_components/project-vote-results-dialog";
@@ -402,10 +404,14 @@ export async function ProgramManagementWorkspace({
     ]);
     const definitions = records.map(({ reports, ...definition }) => ({ ...definition, versionCount: reports.reduce((sum, report) => sum + report._count.versions, 0) }));
     const submissionTeams = teamRecords.map((team) => ({ id: team.id, name: team.name, projectTitle: team.project.title, fileCount: team._count.storedFiles }));
-    const matrix = await programReportMatrix(prisma, program.id, now);
+    const [matrix, artifactStatus] = await Promise.all([programReportMatrix(prisma, program.id, now), programArtifactStatus(prisma, program.id)]);
+    const incompleteTeams = artifactStatus.filter(({ missing }) => missing > 0).length;
     content = <div className="grid gap-3.5">
       <WorkCard id="report-matrix-title" title="팀별 제출 현황" count={matrix.rows.length ? <UiText>{`팀 ${matrix.rows.length}개, 보고서 ${matrix.columns.length}개`}</UiText> : undefined}>
         <ProgramReportMatrixTable matrix={matrix} />
+      </WorkCard>
+      <WorkCard id="artifact-status-title" title="결과물 현황" count={artifactStatus.length ? <UiText>{`빈 칸 있는 팀 ${incompleteTeams}개 / ${artifactStatus.length}개`}</UiText> : undefined}>
+        <ProgramArtifactStatusTable rows={artifactStatus} />
       </WorkCard>
       <ProgramReportRequirementForm programId={program.id} definitions={definitions} />
       <WorkCard id="report-download-title" title="제출물 다운로드" count={<UiText>{"관리자 전용"}</UiText>}>
