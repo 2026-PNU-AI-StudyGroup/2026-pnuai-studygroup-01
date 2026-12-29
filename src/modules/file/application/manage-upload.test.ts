@@ -13,19 +13,7 @@ function dependencies() {
     createForActor: vi.fn(async () => true),
     findPendingForOwner: vi.fn(),
     isCompletedForOwner: vi.fn(async () => false),
-    finalizeWithScopeLock: vi.fn(async (_id, _ownerId, _readyAt, promote) => {
-      await promote({
-        id: "upload-1",
-        objectKey: "teams/team-1/files/upload-1",
-        uploadObjectKey: "staging/team-1/upload-1",
-        contentType: "application/pdf",
-        size: 100,
-        sha256: "a".repeat(64),
-        expiresAt: new Date("2026-01-02T00:00:00Z"),
-        cleanupAfter: new Date("2026-01-03T00:00:00Z"),
-      });
-      return true;
-    }),
+    markReady: vi.fn(async () => true),
     deletePending: vi.fn(async () => undefined),
     deleteExpiredPending: vi.fn(async () => undefined),
     deleteExpiredReady: vi.fn(async () => undefined),
@@ -208,7 +196,7 @@ describe("파일 업로드", () => {
       service.complete({ id: "student-1", role: "STUDENT" }, "upload-1", new Date("2026-01-01T00:00:00Z")),
     ).rejects.toBeInstanceOf(UploadNotFoundError);
     expect(deps.storage.readPrefix).toHaveBeenCalledWith("staging/team-1/upload-1", 16);
-    expect(deps.repository.finalizeWithScopeLock).not.toHaveBeenCalled();
+    expect(deps.repository.markReady).not.toHaveBeenCalled();
   });
 
   it("신청서는 프로그램 경로에 두고, 한글 PDF 가 아닌 내용이면 완료를 거부한다", async () => {
@@ -240,7 +228,7 @@ describe("파일 업로드", () => {
     await expect(
       service.complete({ id: "student-1", role: "STUDENT" }, "upload-1", new Date("2026-01-01T00:00:00Z")),
     ).rejects.toBeInstanceOf(InvalidUploadError);
-    expect(deps.repository.finalizeWithScopeLock).not.toHaveBeenCalled();
+    expect(deps.repository.markReady).not.toHaveBeenCalled();
   });
 
   it("프로그램 배너는 관리자만 만들고 프로그램 배너 경로에 둔다", async () => {
@@ -286,7 +274,64 @@ describe("파일 업로드", () => {
     await expect(
       service.complete({ id: "admin-1", role: "ADMIN" }, "upload-1", new Date("2026-01-01T00:00:00Z")),
     ).rejects.toBeInstanceOf(UploadNotFoundError);
-    expect(deps.repository.finalizeWithScopeLock).not.toHaveBeenCalled();
+    expect(deps.repository.markReady).not.toHaveBeenCalled();
+  });
+
+  it("스토리지 복사는 DB 트랜잭션 밖에서 먼저 끝내고 그다음 짧게 완료 표시한다", async () => {
+    const deps = dependencies();
+    const intent = {
+      id: "upload-1",
+      objectKey: "teams/team-1/files/upload-1",
+      uploadObjectKey: "staging/team-1/upload-1",
+      contentType: "application/pdf",
+      size: 100,
+      sha256: "a".repeat(64),
+      expiresAt: new Date("2026-01-02T00:00:00Z"),
+      cleanupAfter: new Date("2026-01-03T00:00:00Z"),
+    };
+    vi.mocked(deps.repository.findPendingForOwner).mockResolvedValue(intent);
+    vi.mocked(deps.storage.inspect).mockResolvedValue({
+      contentType: "application/pdf",
+      size: 100,
+      sha256: "a".repeat(64),
+    });
+    const service = new UploadService(deps.repository, deps.storage);
+    const now = new Date("2026-01-01T00:00:00Z");
+
+    await expect(
+      service.complete({ id: "student-1", role: "STUDENT" }, "upload-1", now),
+    ).resolves.toEqual({ uploadId: "upload-1" });
+
+    expect(deps.storage.promote).toHaveBeenCalledWith(intent.uploadObjectKey, intent.objectKey);
+    expect(deps.repository.markReady).toHaveBeenCalledWith("upload-1", "student-1", now);
+    expect(vi.mocked(deps.storage.promote).mock.invocationCallOrder[0])
+      .toBeLessThan(vi.mocked(deps.repository.markReady).mock.invocationCallOrder[0]);
+  });
+
+  it("완료 표시가 거절되면 복사해 둔 객체를 지운다", async () => {
+    const deps = dependencies();
+    vi.mocked(deps.repository.findPendingForOwner).mockResolvedValue({
+      id: "upload-1",
+      objectKey: "teams/team-1/files/upload-1",
+      uploadObjectKey: "staging/team-1/upload-1",
+      contentType: "application/pdf",
+      size: 100,
+      sha256: "a".repeat(64),
+      expiresAt: new Date("2026-01-02T00:00:00Z"),
+      cleanupAfter: new Date("2026-01-03T00:00:00Z"),
+    });
+    vi.mocked(deps.storage.inspect).mockResolvedValue({
+      contentType: "application/pdf",
+      size: 100,
+      sha256: "a".repeat(64),
+    });
+    vi.mocked(deps.repository.markReady).mockResolvedValue(false);
+    const service = new UploadService(deps.repository, deps.storage);
+
+    await expect(
+      service.complete({ id: "student-1", role: "STUDENT" }, "upload-1", new Date("2026-01-01T00:00:00Z")),
+    ).rejects.toBeInstanceOf(UploadNotFoundError);
+    expect(deps.storage.remove).toHaveBeenCalledWith("teams/team-1/files/upload-1");
   });
 
   it("만료 예약과 24시간 동안 첨부되지 않은 완료 파일을 정리한다", async () => {

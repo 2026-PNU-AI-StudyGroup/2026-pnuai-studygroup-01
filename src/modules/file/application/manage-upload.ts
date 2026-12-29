@@ -41,12 +41,7 @@ export interface UploadIntentRepository {
   }): Promise<boolean>;
   findPendingForOwner(id: string, ownerId: string): Promise<UploadIntent | null>;
   isCompletedForOwner(id: string, ownerId: string): Promise<boolean>;
-  finalizeWithScopeLock(
-    id: string,
-    ownerId: string,
-    readyAt: Date,
-    promote: (intent: UploadIntent) => Promise<void>,
-  ): Promise<boolean>;
+  markReady(id: string, ownerId: string, readyAt: Date): Promise<boolean>;
   deletePending(id: string, ownerId: string): Promise<void>;
   deleteExpiredPending(now: Date, limit: number): Promise<void>;
   deleteExpiredReady(readyBefore: Date, limit: number): Promise<void>;
@@ -189,32 +184,21 @@ export class UploadService {
     if (!prefix || !matchesDeclaredImageType(intent.contentType, prefix)) {
       throw new UploadNotFoundError();
     }
-    const completed = await this.repository.finalizeWithScopeLock(
-      uploadId,
-      actor.id,
-      now,
-      async (lockedIntent) => {
-        await this.storage.promote(
-          lockedIntent.uploadObjectKey,
-          lockedIntent.objectKey,
-        );
-        const promoted = await this.storage.inspect(lockedIntent.objectKey);
-        if (
-          promoted.contentType !== lockedIntent.contentType ||
-          promoted.size !== lockedIntent.size ||
-          promoted.sha256 !== lockedIntent.sha256
-        ) {
-          throw new UploadNotFoundError();
-        }
-      },
-    );
-    if (!completed) {
-      if (await this.repository.isCompletedForOwner(uploadId, actor.id)) {
-        return { uploadId };
-      }
-      throw new UploadNotFoundError();
+    // 복사는 트랜잭션 밖에서 한다. 마감 직전 몰릴 때 DB 연결을 복사 시간만큼 붙잡으면 사이트 전체가 멈춘다.
+    await this.storage.promote(intent.uploadObjectKey, intent.objectKey);
+    const promoted = await this.storage.inspect(intent.objectKey);
+    const intact =
+      promoted.contentType === intent.contentType &&
+      promoted.size === intent.size &&
+      promoted.sha256 === intent.sha256;
+    if (intact && await this.repository.markReady(uploadId, actor.id, now)) {
+      return { uploadId };
     }
-    return { uploadId };
+    if (await this.repository.isCompletedForOwner(uploadId, actor.id)) {
+      return { uploadId };
+    }
+    await this.storage.remove(intent.objectKey).catch(() => undefined);
+    throw new UploadNotFoundError();
   }
 
   async cleanup(now = new Date()) {
