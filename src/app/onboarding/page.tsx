@@ -5,6 +5,7 @@ import { cache } from "react";
 import { AppShell } from "@/app/_components/app-shell";
 import { ScreenTitle } from "@/app/_components/screen-title";
 import { PrivacyNoticeStep } from "@/app/onboarding/_components/privacy-notice-step";
+import { StaffExitNote } from "@/app/onboarding/_components/staff-exit-note";
 import { StudentOnboardingForm } from "@/app/onboarding/_components/student-onboarding-form";
 import { findAdvisorLandingPath } from "@/modules/advisor/infrastructure/prisma-advisor-landing-query";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
@@ -87,7 +88,10 @@ export default async function OnboardingPage() {
           {needsPrivacyNotice ? (
             <PrivacyNoticeStep variant={isAdvisor ? "advisor" : "member"} />
           ) : (
-            <StudentOnboardingForm defaultName={user.name} />
+            <>
+              <StudentOnboardingForm defaultName={user.name} />
+              <StaffExitNote />
+            </>
           )}
         </div>
       </ExplorerLayout>

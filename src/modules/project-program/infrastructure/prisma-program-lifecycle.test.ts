@@ -86,6 +86,12 @@ describe("프로그램 종료 후처리", () => {
     expect(transaction.projectTeam.deleteMany).toHaveBeenCalledWith({
       where: { projectId: { in: ["project-2"] }, confirmedAt: null },
     });
+    // 등록 취소는 본인 등록 결과 메일이다. 담당자용 운영 알림 설정과 묶이면 안 된다.
+    expect(transaction.emailDelivery.createMany).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.arrayContaining([
+        expect.objectContaining({ recipientUserId: "student-2", kind: "TOPIC_REGISTRATION_UPDATE" }),
+      ]),
+    }));
     expect(transaction.notification.createMany).toHaveBeenCalledWith({
       data: expect.arrayContaining([
         expect.objectContaining({

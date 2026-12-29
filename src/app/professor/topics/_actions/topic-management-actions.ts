@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import {
   ChangeTopicStatusService,
   InvalidTopicStatusTransitionError,
@@ -34,7 +34,7 @@ export async function adminProjectLifecycleAction(
   _previousState: AdminProjectLifecycleActionState,
   formData: FormData,
 ): Promise<AdminProjectLifecycleActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({
     topicId: z.string().uuid(),
@@ -67,7 +67,7 @@ export async function changeTopicStatusAction(
   _previousState: TopicStatusActionState,
   formData: FormData,
 ): Promise<TopicStatusActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) {
     redirect("/sign-in");
   }
@@ -111,7 +111,7 @@ export async function updateTopicAction(
   _previousState: TopicFormActionState,
   formData: FormData,
 ): Promise<TopicFormActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const topicId = z.string().uuid().safeParse(formData.get("topicId"));
   const parsed = parseTopicFormData(formData);

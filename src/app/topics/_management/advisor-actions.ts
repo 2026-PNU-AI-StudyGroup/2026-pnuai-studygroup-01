@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { AdvisorAdminService, AdvisorOperationError } from "@/modules/advisor/application/manage-advisors";
 import { PrismaAdvisorAdminRepository } from "@/modules/advisor/infrastructure/prisma-advisor-admin-repository";
 import { programManagementHref } from "@/modules/project-program/ui/program-management-route";
@@ -24,7 +24,7 @@ function inviteLink(token: string) {
 const registerSchema = z.object({ programId: z.string().uuid(), name: z.string().trim().min(1).max(100), email: z.string().email() });
 
 export async function registerAdvisorAction(_state: AdvisorActionState, formData: FormData): Promise<AdvisorActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "외부 심사위원 이름과 이메일을 확인해 주세요." };
@@ -53,7 +53,7 @@ export async function registerAdvisorAction(_state: AdvisorActionState, formData
 const targetSchema = z.object({ programId: z.string().uuid(), userId: userIdSchema });
 
 export async function reissueAdvisorTokenAction(_state: AdvisorActionState, formData: FormData): Promise<AdvisorActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = targetSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "재발급할 외부 심사위원을 확인해 주세요." };
@@ -68,7 +68,7 @@ export async function reissueAdvisorTokenAction(_state: AdvisorActionState, form
 }
 
 export async function reinviteAdvisorAction(_state: AdvisorActionState, formData: FormData): Promise<AdvisorActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = targetSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "다시 초대할 외부 심사위원을 확인해 주세요." };
@@ -89,7 +89,7 @@ export async function reinviteAdvisorAction(_state: AdvisorActionState, formData
 }
 
 export async function suspendAdvisorAction(_state: AdvisorActionState, formData: FormData): Promise<AdvisorActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = targetSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "심사를 멈출 외부 심사위원을 확인해 주세요." };
@@ -107,7 +107,7 @@ export async function suspendAdvisorAction(_state: AdvisorActionState, formData:
 }
 
 export async function resumeAdvisorAction(_state: AdvisorActionState, formData: FormData): Promise<AdvisorActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = targetSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "다시 열 외부 심사위원을 확인해 주세요." };
@@ -122,7 +122,7 @@ export async function resumeAdvisorAction(_state: AdvisorActionState, formData: 
 }
 
 export async function revokeAdvisorTokenAction(_state: AdvisorActionState, formData: FormData): Promise<AdvisorActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = targetSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "회수할 외부 심사위원을 확인해 주세요." };

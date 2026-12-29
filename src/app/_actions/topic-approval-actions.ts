@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { PrismaProjectProgramRepository } from "@/modules/project-program/infrastructure/prisma-project-program-repository";
 import { TopicApprovalOperationError, TopicApprovalService } from "@/modules/topic-approval/application/manage-topic-approvals";
 import { PrismaTopicApprovalRepository } from "@/modules/topic-approval/infrastructure/prisma-topic-approval-repository";
@@ -12,7 +12,7 @@ import { prisma } from "@/shared/infrastructure/database/prisma";
 export type TopicApprovalActionState = { status: "idle" | "success" | "error"; message: string };
 
 export async function decideTopicApprovalAction(_state: TopicApprovalActionState, formData: FormData): Promise<TopicApprovalActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({
     requestId: z.string().uuid(),
@@ -34,7 +34,7 @@ export async function decideTopicApprovalAction(_state: TopicApprovalActionState
 }
 
 export async function withdrawTopicApprovalAction(_state: TopicApprovalActionState, formData: FormData): Promise<TopicApprovalActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({ projectId: z.string().uuid() }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "철회할 프로젝트를 확인해 주세요." };

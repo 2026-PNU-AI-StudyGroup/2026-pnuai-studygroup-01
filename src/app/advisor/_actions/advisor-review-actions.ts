@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { AdvisorOperationError, AdvisorReviewService } from "@/modules/advisor/application/advisor-review";
 import { PrismaAdvisorReviewRepository } from "@/modules/advisor/infrastructure/prisma-advisor-review-repository";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 export type AdvisorReviewState = { status: "idle" | "error" | "success"; message: string };
@@ -18,7 +18,7 @@ function service() {
 }
 
 export async function saveAdvisorScoresAction(_state: AdvisorReviewState, formData: FormData): Promise<AdvisorReviewState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const target = z.object({ topicId: topicSchema, rubricId: topicSchema }).safeParse({ topicId: formData.get("topicId"), rubricId: formData.get("rubricId") });
   if (!target.success) return { status: "error", message: "채점표를 찾을 수 없습니다." };
@@ -42,7 +42,7 @@ export async function saveAdvisorScoresAction(_state: AdvisorReviewState, formDa
 }
 
 export async function addAdvisorFeedbackAction(_state: AdvisorReviewState, formData: FormData): Promise<AdvisorReviewState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({ topicId: topicSchema, body: z.string() }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: "피드백 내용을 확인해 주세요." };

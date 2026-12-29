@@ -11,7 +11,7 @@ import {
   AnnouncementService,
 } from "@/modules/announcement/application/manage-announcements";
 import { PrismaAnnouncementRepository } from "@/modules/announcement/infrastructure/prisma-announcement-repository";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 export type AnnouncementActionState = {
@@ -33,7 +33,7 @@ function service() {
 }
 
 async function actor() {
-  const current = await getCurrentActor();
+  const current = await getCurrentOperationalActor();
   if (!current) redirect("/sign-in");
   return current;
 }

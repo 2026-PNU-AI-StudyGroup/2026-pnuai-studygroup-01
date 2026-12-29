@@ -9,12 +9,12 @@ import { PrismaProjectProgramRepository } from "@/modules/project-program/infras
 import { programManagementHref } from "@/modules/project-program/ui/program-management-route";
 import { ProgramTeamResultService } from "@/modules/team/application/manage-program-team-results";
 import { PrismaProgramTeamResultRepository } from "@/modules/team/infrastructure/prisma-program-team-result-repository";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { koreanLocalDateTime } from "@/modules/topic/ui/create-topic-input";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 export type ProgramActionState = { status: "idle" | "error" | "success" | "confirm"; message: string; voteResetImpact?: ProgramVoteResetImpact; divisionSyncImpact?: ProgramDivisionSyncImpact; savedVisibility?: "PRIVATE" | "PUBLIC"; savedAdvisorEnabled?: boolean };
-async function actor() { const value = await getCurrentActor(); if (!value) redirect("/sign-in"); return value; }
+async function actor() { const value = await getCurrentOperationalActor(); if (!value) redirect("/sign-in"); return value; }
 const service = () => new ProjectProgramService(new PrismaProjectProgramRepository(prisma));
 
 const programIconSchema = z.enum(PROGRAM_ICON_KEYS);

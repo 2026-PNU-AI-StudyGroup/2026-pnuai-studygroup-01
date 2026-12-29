@@ -15,8 +15,8 @@ vi.mock("next/headers", () => ({
 vi.mock("@/shared/infrastructure/database/prisma", () => ({
   prisma: { feedbackPost: { create: mocks.create } },
 }));
-vi.mock("@/modules/identity/infrastructure/current-actor", () => ({
-  getCurrentActor: mocks.getCurrentActor,
+vi.mock("@/modules/identity/infrastructure/operational-actor", () => ({
+  getCurrentOperationalActor: mocks.getCurrentActor,
 }));
 
 import { createFeedbackPostAction } from "@/app/feedback/_actions/feedback-actions";

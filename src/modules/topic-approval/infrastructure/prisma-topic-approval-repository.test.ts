@@ -102,6 +102,31 @@ describe("PrismaTopicApprovalRepository", () => {
     return data.map((row) => row.recipientId ?? row.recipientUserId!);
   }
 
+  function verifiedUser(id: string, emailPreference: Record<string, boolean> | null) {
+    return { id, email: `${id}@pusan.ac.kr`, emailVerified: true, accountStatus: "ACTIVE", preferredLocale: "ko", emailPreference };
+  }
+
+  function emailKinds(createMany: ReturnType<typeof vi.fn>): string[][] {
+    const [{ data }] = createMany.mock.calls[0] as [{ data: Array<{ recipientUserId: string; kind: string }> }];
+    return data.map((row) => [row.recipientUserId, row.kind]);
+  }
+
+  it("검토 요청은 운영 알림, 요청자 접수 확인은 본인 등록 결과 메일로 나눠 보낸다", async () => {
+    const { transaction, emailCreateMany } = reviewerTransaction(["admin-2"], []);
+    transaction.user.findMany = vi.fn(async () => [
+      verifiedUser("admin-2", { programActivityEnabled: true }),
+      verifiedUser("student-1", null),
+    ]) as unknown as typeof transaction.user.findMany;
+    const client = { $transaction: vi.fn(async (callback: (tx: typeof transaction) => unknown) => callback(transaction)) } as unknown as PrismaClient;
+
+    await new PrismaTopicApprovalRepository(client).create(registration);
+
+    expect(emailKinds(emailCreateMany)).toEqual([
+      ["admin-2", "TOPIC_APPROVAL"],
+      ["student-1", "TOPIC_REGISTRATION_UPDATE"],
+    ]);
+  });
+
   it("담당 관리자를 지정한 프로그램은 담당자에게만 검토 알림을 보낸다", async () => {
     const { transaction, notificationCreateMany } = reviewerTransaction(["admin-2"], ["admin-1", "admin-2", "admin-3"]);
     const client = { $transaction: vi.fn(async (callback: (tx: typeof transaction) => unknown) => callback(transaction)) } as unknown as PrismaClient;
@@ -172,7 +197,7 @@ describe("PrismaTopicApprovalRepository", () => {
       topicApprovalRequest: { findUnique: vi.fn(async () => request), update: vi.fn(async () => request) },
       topic: { updateMany: vi.fn(async () => ({ count: 1 })) }, projectTeam: { deleteMany: removeTeam },
       auditLog: { create: recordAudit },
-      notification: { createMany: vi.fn(async () => ({ count: 0 })) }, user: { findMany: vi.fn(async () => []) },
+      notification: { createMany: vi.fn(async () => ({ count: 0 })) }, user: { findMany: vi.fn(async () => [verifiedUser("student-1", null)]) },
       emailDelivery: { createMany: vi.fn(async () => ({ count: 0 })) },
     };
     const client = { $transaction: vi.fn(async (callback: (tx: typeof transaction) => unknown) => callback(transaction)) } as unknown as PrismaClient;
@@ -181,6 +206,8 @@ describe("PrismaTopicApprovalRepository", () => {
       requestId: "request-1", actorId: "admin-1", actorRole: "ADMIN", decision: "REJECT", reviewComment: "반려", decidedAt: requestedAt,
     })).resolves.toBe("REJECTED");
     expect(removeTeam).toHaveBeenCalledWith({ where: { projectId: "topic-1", confirmedAt: null } });
+    // 반려 통지는 본인 등록 결과 메일이라 수신 설정이 없어도 간다.
+    expect(emailKinds(transaction.emailDelivery.createMany)).toEqual([["student-1", "TOPIC_REGISTRATION_UPDATE"]]);
     // 반려는 관리 이력에 사유까지 남아야 책임소재를 확인할 수 있다.
     expect(recordAudit).toHaveBeenCalledWith({ data: expect.objectContaining({
       actorId: "admin-1",

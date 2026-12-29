@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ actor: vi.fn(), setBanner: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/modules/identity/infrastructure/current-actor", () => ({ getCurrentActor: mocks.actor }));
+vi.mock("@/modules/identity/infrastructure/operational-actor", () => ({ getCurrentOperationalActor: mocks.actor }));
 vi.mock("@/modules/project-program/infrastructure/prisma-program-banner", () => ({ setProgramBanner: mocks.setBanner }));
 vi.mock("@/shared/infrastructure/database/prisma", () => ({ prisma: {} }));
 

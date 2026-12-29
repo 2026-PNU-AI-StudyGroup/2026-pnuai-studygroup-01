@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { askHelp, HELP_QUESTION_MAX, HelpBusyError, HelpUnavailableError, takeHelpQuota } from "@/modules/help-assistant/infrastructure/pickle-help";
 import { recordHelpQuestion } from "@/modules/help-assistant/infrastructure/prisma-help-question-log";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalApiActor } from "@/modules/identity/infrastructure/operational-actor";
 import { adminHasProfessorAccess } from "@/modules/identity/infrastructure/professor-access-lookup";
 import { readLimitedJson } from "@/shared/http/read-limited-json";
 import { prisma } from "@/shared/infrastructure/database/prisma";
@@ -16,8 +16,8 @@ const inputSchema = z.object({
 
 /** 도움말 챗봇. 질문과 역할만 피클에 보내고 이름, 이메일은 보내지 않는다. */
 export async function POST(request: Request) {
-  const actor = await getCurrentActor();
-  if (!actor) return NextResponse.json({ message: "로그인이 필요합니다." }, { status: 401 });
+  const actor = await getCurrentOperationalApiActor();
+  if (actor instanceof Response) return actor;
   const parsed = inputSchema.safeParse(await readLimitedJson(request, 8 * 1_024).catch(() => null));
   if (!parsed.success) return NextResponse.json({ message: `질문은 ${HELP_QUESTION_MAX}자 안으로 적어 주세요.` }, { status: 400 });
   if (!takeHelpQuota(actor.id)) return NextResponse.json({ message: "오늘 질문 횟수를 다 썼습니다. 내일 다시 이용해 주세요." }, { status: 429 });

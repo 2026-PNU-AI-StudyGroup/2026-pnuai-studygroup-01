@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 export type EmailDeliveryActionState = { status: "idle" | "error" | "success"; message: string };
@@ -15,7 +15,7 @@ export async function retryFailedEmailDeliveryAction(
   _state: EmailDeliveryActionState,
   formData: FormData,
 ): Promise<EmailDeliveryActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   if (actor.role !== "ADMIN") return { status: "error", message: "관리자만 이메일 작업을 재등록할 수 있습니다." };
   const parsed = retrySchema.safeParse({ id: formData.get("id") });

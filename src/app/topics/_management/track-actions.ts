@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { z } from "zod";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { ProgramDivisionService } from "@/modules/program-division/application/manage-program-divisions";
 import { PrismaProgramDivisionRepository } from "@/modules/program-division/infrastructure/prisma-program-division-repository";
 import { programManagementHref } from "@/modules/project-program/ui/program-management-route";
@@ -11,7 +11,7 @@ import { prisma } from "@/shared/infrastructure/database/prisma";
 
 export type TrackActionState = { status: "idle" | "error" | "success" | "confirm"; message: string; projectCount?: number; voteCount?: number; rubricCount?: number; switchesVotingScope?: boolean };
 const service = () => new ProgramDivisionService(new PrismaProgramDivisionRepository(prisma));
-async function actor() { const value = await getCurrentActor(); if (!value) redirect("/sign-in"); return value; }
+async function actor() { const value = await getCurrentOperationalActor(); if (!value) redirect("/sign-in"); return value; }
 function refresh(programId: string) {
   revalidatePath("/topics");
   revalidatePath(programManagementHref(programId));

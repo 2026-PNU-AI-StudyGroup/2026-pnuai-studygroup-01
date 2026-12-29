@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import {
   DecideTopicApplicationService,
   TopicApplicationDecisionConflictError,
@@ -24,7 +24,7 @@ export async function decideTopicApplicationAction(
   _previousState: DecisionActionState,
   formData: FormData,
 ): Promise<DecisionActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) {
     redirect("/sign-in");
   }

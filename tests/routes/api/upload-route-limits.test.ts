@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/modules/identity/infrastructure/current-actor", () => ({
   getCurrentActor: vi.fn(async () => ({ id: "student-1", role: "STUDENT" })),
 }));
+// 동의 검사가 사용자 행을 읽는다. CI 에는 DB 가 없으니 동의를 마친 학생으로 둔다.
+vi.mock("@/shared/infrastructure/database/prisma", () => ({
+  prisma: { user: { findUnique: vi.fn(async () => ({ privacyConsentAt: new Date(), onboardingRequired: false, onboardingCompletedAt: new Date() })) } },
+}));
 vi.mock("@/app/api/uploads/_lib/upload-service", () => ({
   uploadService: vi.fn(() => ({ create: vi.fn(), complete: vi.fn() })),
 }));

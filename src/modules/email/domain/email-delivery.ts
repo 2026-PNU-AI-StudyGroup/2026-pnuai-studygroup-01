@@ -14,6 +14,7 @@ export const EMAIL_DELIVERY_KINDS = [
   "PROFESSOR_ACCESS",
   "REPORT_ACTIVITY",
   "DISCUSSION",
+  "TOPIC_REGISTRATION_UPDATE",
 ] as const;
 
 export type EmailDeliveryKind = (typeof EMAIL_DELIVERY_KINDS)[number];
@@ -35,6 +36,7 @@ export type EmailPreferenceFlags = {
   discussionEnabled: boolean;
   programActivityEnabled: boolean;
   deadlineEnabled: boolean;
+  registrationUpdateEnabled: boolean;
 };
 
 // 종류마다 어떤 수신 설정을 보는지 한곳에 모은다. 큐에 넣을 때와 실제로 보낼 때 두 곳에서
@@ -44,6 +46,7 @@ const PREFERENCE_FLAG_BY_KIND: Partial<Record<EmailDeliveryKind, keyof EmailPref
   DISCUSSION: "discussionEnabled",
   TOPIC_APPROVAL: "programActivityEnabled",
   DEADLINE: "deadlineEnabled",
+  TOPIC_REGISTRATION_UPDATE: "registrationUpdateEnabled",
 };
 
 // 선택 가능한 메일은 전부 기본 꺼짐이다. 받고 싶은 사람이 마이페이지에서 켠다.
@@ -54,11 +57,14 @@ const PREFERENCE_FLAG_BY_KIND: Partial<Record<EmailDeliveryKind, keyof EmailPref
 //
 // 대신 프로젝트 등록 검토 요청도 메일로는 안 간다. 담당 관리자가 승인 대기함을 직접
 // 봐야 한다는 뜻이니 운영 방식과 함께 봐야 한다.
+//
+// 예외: 내 프로젝트 등록 결과(접수·승인·반려·취소)는 본인 일이라 기본 켜짐이다.
 export const EMAIL_PREFERENCE_DEFAULTS: EmailPreferenceFlags = {
   reportActivityEnabled: false,
   discussionEnabled: false,
   programActivityEnabled: false,
   deadlineEnabled: false,
+  registrationUpdateEnabled: true,
 };
 
 // 수신 설정을 읽는 Prisma select. 큐에 넣는 쪽과 보내는 쪽이 같은 값을 써야 한다.
@@ -75,6 +81,7 @@ export const EMAIL_PREFERENCE_SELECT = {
   discussionEnabled: true,
   programActivityEnabled: true,
   deadlineEnabled: true,
+  registrationUpdateEnabled: true,
 } as const satisfies Record<keyof EmailPreferenceFlags, true>;
 
 export function emailPreferenceFlag(kind: EmailDeliveryKind): keyof EmailPreferenceFlags | null {
@@ -105,7 +112,7 @@ export function englishEmailHeading(kind: EmailDeliveryKind): string {
     RECRUITMENT_RESULT: "Recruitment result",
     TOPIC_APPLICATION: "Project application",
     APPLICATION_RESULT: "Project application result",
-    TOPIC_APPROVAL: "Project registration update",
+    TOPIC_APPROVAL: "Project registration review",
     PROJECT_REQUEST: "Project guidance request",
     TASK_ASSIGNMENT: "Task update",
     PROJECT_MEMBERSHIP: "Project membership update",
@@ -114,6 +121,7 @@ export function englishEmailHeading(kind: EmailDeliveryKind): string {
     PROFESSOR_ACCESS: "Professor access update",
     REPORT_ACTIVITY: "Report activity",
     DISCUSSION: "Project discussion",
+    TOPIC_REGISTRATION_UPDATE: "Project registration update",
   };
   return labels[kind];
 }

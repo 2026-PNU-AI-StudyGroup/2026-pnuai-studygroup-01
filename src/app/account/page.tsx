@@ -9,6 +9,7 @@ import { PrismaProfileImageRepository } from "@/modules/identity/infrastructure/
 import { StudentProfileService } from "@/modules/identity/application/manage-student-profile";
 import { PrismaStudentProfileRepository } from "@/modules/identity/infrastructure/prisma-student-profile-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
+import { EMAIL_PREFERENCE_SELECT } from "@/modules/email/domain/email-delivery";
 import { AppShell } from "@/app/_components/app-shell";
 import { Pill } from "@/modules/project-program/ui/work-screen";
 
@@ -41,7 +42,7 @@ export default async function AccountPage() {
     new PrismaProfileImageRepository(prisma).findForOwner(actor.id),
     prisma.emailPreference.findUnique({
       where: { userId: actor.id },
-      select: { reportActivityEnabled: true, discussionEnabled: true, programActivityEnabled: true, deadlineEnabled: true },
+      select: EMAIL_PREFERENCE_SELECT,
     }),
   ]);
   const aiUser = student || actor.role === "ADMIN" || actor.role === "PROFESSOR";

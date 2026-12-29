@@ -11,7 +11,7 @@ import {
   ProfessorHasActiveProjectsError,
   ProfessorAccessService,
 } from "@/modules/identity/application/manage-professor-access";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { PrismaProfessorAccessRepository } from "@/modules/identity/infrastructure/prisma-professor-access-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
@@ -23,7 +23,7 @@ export type ProfessorAccessActionState = {
 const emailSchema = z.string().trim().email().max(320);
 
 async function actorAndService() {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   return {
     actor,
