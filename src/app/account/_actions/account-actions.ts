@@ -7,6 +7,7 @@ import { z } from "zod";
 import { StudentProfileForbiddenError, StudentProfileService } from "@/modules/identity/application/manage-student-profile";
 import { AccountWithdrawalError, WithdrawAccountService } from "@/modules/identity/application/withdraw-account";
 import { InvalidStudentProfileError } from "@/modules/identity/domain/student-profile";
+import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
 import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { PrismaStudentProfileRepository } from "@/modules/identity/infrastructure/prisma-student-profile-repository";
 import { PrismaAccountWithdrawalRepository } from "@/modules/identity/infrastructure/prisma-account-withdrawal-repository";
@@ -117,7 +118,7 @@ export async function withdrawAccountAction(
   _state: AccountWithdrawalActionState,
 ): Promise<AccountWithdrawalActionState> {
   void _state;
-  const actor = await getCurrentOperationalActor();
+  const actor = await getCurrentActor();
   if (!actor) redirect("/sign-in");
   try {
     await new WithdrawAccountService(new PrismaAccountWithdrawalRepository(prisma)).execute(actor);

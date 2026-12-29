@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import {
   ProjectAssistantCommandService,
   ProjectAssistantOperationError,
@@ -42,7 +42,7 @@ export async function inviteProjectAssistantAction(
   formData: FormData,
 ): Promise<ProjectAssistantActionState> {
   void _state;
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({
     topicId: z.string().uuid(),
@@ -66,7 +66,7 @@ export async function respondProjectAssistantInvitationAction(
   formData: FormData,
 ): Promise<ProjectAssistantActionState> {
   void _state;
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({
     invitationId: z.string().uuid(),
@@ -95,7 +95,7 @@ export async function cancelProjectAssistantInvitationAction(
   formData: FormData,
 ): Promise<ProjectAssistantActionState> {
   void _state;
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({
     invitationId: z.string().uuid(),
@@ -117,7 +117,7 @@ export async function removeProjectAssistantAction(
   formData: FormData,
 ): Promise<ProjectAssistantActionState> {
   void _state;
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({
     topicId: z.string().uuid(),

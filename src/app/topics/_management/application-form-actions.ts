@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import type { ProgramActionState } from "@/app/topics/_management/program-actions";
 import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { parseApplicationDefinition, validateDefinition, type ApplicationDefinition } from "@/modules/program-application/domain/application-definition";
 import {
   APPLICATION_IMAGE_MAX_BYTES,
@@ -28,7 +29,7 @@ function refresh(id: string) {
 
 /** 질문 탭 저장: 제목·설명, 질문, 동의 항목. */
 export async function saveApplicationQuestionsAction(_state: ProgramActionState, formData: FormData): Promise<ProgramActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (actor?.role !== "ADMIN") return { status: "error", message: ADMIN_ONLY };
   const id = programId.safeParse(formData.get("programId"));
   const raw = z.string().max(400_000).safeParse(formData.get("definition"));
@@ -60,7 +61,7 @@ const settingsSchema = z.object({
 
 /** 설정 탭 저장. */
 export async function saveApplicationSettingsAction(_state: ProgramActionState, formData: FormData): Promise<ProgramActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (actor?.role !== "ADMIN") return { status: "error", message: ADMIN_ONLY };
   const input = settingsSchema.safeParse(Object.fromEntries(formData));
   if (!input.success) return { status: "error", message: "설정 값을 확인해 주세요." };
@@ -73,7 +74,7 @@ export async function saveApplicationSettingsAction(_state: ProgramActionState, 
 
 /** 응답 받기 스위치. 구글 폼처럼 누르면 바로 바뀐다. */
 export async function setApplicationOpenAction(id: string, enabled: boolean): Promise<{ ok: boolean; message: string }> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (actor?.role !== "ADMIN") return { ok: false, message: ADMIN_ONLY };
   if (!programId.safeParse(id).success) return { ok: false, message: "설정 값을 확인해 주세요." };
   const result = await setApplicationOpen(prisma, id, enabled);
@@ -85,7 +86,7 @@ export async function setApplicationOpenAction(id: string, enabled: boolean): Pr
 
 /** 질문·이미지 블록에 넣을 이미지 올리기. PNG, JPEG, WEBP 2MB 까지. */
 export async function uploadApplicationImageAction(formData: FormData): Promise<{ ok: true; imageId: string } | { ok: false; message: string }> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (actor?.role !== "ADMIN") return { ok: false, message: ADMIN_ONLY };
   const id = programId.safeParse(formData.get("programId"));
   const file = formData.get("file");

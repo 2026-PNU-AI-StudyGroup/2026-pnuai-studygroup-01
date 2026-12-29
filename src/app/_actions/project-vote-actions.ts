@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import {
   ProjectVotingOperationError,
   ProjectVotingService,
@@ -30,7 +30,7 @@ const toggleInputSchema = z.object({
 // 다음 표 집합을 여기서 계산해 넘기면 그 계산의 근거가 저장 트랜잭션 밖 읽기가 되고,
 // "뒤집어라" 로 넘기면 탭 두 개가 같은 버튼을 눌렀을 때 나중 요청이 먼저 들어간 표를 지운다.
 export async function toggleProjectVoteAction(input: { programId: string; topicId: string; intent: "ADD" | "REMOVE" }): Promise<ToggleProjectVoteActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = toggleInputSchema.safeParse(input);
   if (!parsed.success) return { status: "error", message: "투표할 프로젝트를 다시 선택해 주세요." };

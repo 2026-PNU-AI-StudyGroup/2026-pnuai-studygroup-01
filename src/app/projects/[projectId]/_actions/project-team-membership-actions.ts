@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import {
   ProjectTeamMembershipOperationError,
   ProjectTeamMembershipService,
@@ -22,7 +22,7 @@ export async function projectTeamMembershipAction(
   _state: ProjectTeamMembershipActionState,
   formData: FormData,
 ): Promise<ProjectTeamMembershipActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({
     projectId: z.string().uuid(),

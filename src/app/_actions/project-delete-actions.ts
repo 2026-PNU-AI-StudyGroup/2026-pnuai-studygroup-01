@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import {
   DeleteProjectError,
   DeleteProjectService,
@@ -18,7 +18,7 @@ export async function deleteProjectAction(
   _previousState: ProjectDeleteActionState,
   formData: FormData,
 ): Promise<ProjectDeleteActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({
     topicId: z.string().uuid(),

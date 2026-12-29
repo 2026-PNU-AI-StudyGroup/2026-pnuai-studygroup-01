@@ -4,7 +4,7 @@ import { z } from "zod";
 import { uploadService } from "@/app/api/uploads/_lib/upload-service";
 import { UploadNotFoundError } from "@/modules/file/application/manage-upload";
 import { InvalidUploadError } from "@/modules/file/domain/upload-policy";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalApiActor } from "@/modules/identity/infrastructure/operational-actor";
 import { readLimitedJson, RequestBodyTooLargeError } from "@/shared/http/read-limited-json";
 
 const maximumRequestBytes = 4 * 1_024;
@@ -12,8 +12,8 @@ const maximumRequestBytes = 4 * 1_024;
 const inputSchema = z.object({ uploadId: z.string().uuid() });
 
 export async function POST(request: Request) {
-  const actor = await getCurrentActor();
-  if (!actor) return NextResponse.json({ message: "인증이 필요합니다." }, { status: 401 });
+  const actor = await getCurrentOperationalApiActor();
+  if (actor instanceof Response) return actor;
   let body: unknown;
   try {
     body = await readLimitedJson(request, maximumRequestBytes);

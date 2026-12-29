@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { saveProgramCategoryOrder } from "@/modules/project-program/infrastructure/prisma-program-category-order-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
@@ -17,7 +17,7 @@ export async function moveProgramCategoryAction(
   _previous: CategoryOrderActionState,
   formData: FormData,
 ): Promise<CategoryOrderActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor || actor.role !== "ADMIN") {
     return { status: "error", message: "관리자만 대분류 순서를 바꿀 수 있습니다." };
   }

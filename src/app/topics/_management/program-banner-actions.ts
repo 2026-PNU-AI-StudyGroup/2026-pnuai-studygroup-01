@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import type { ProgramActionState } from "@/app/topics/_management/program-actions";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { setProgramBanner } from "@/modules/project-program/infrastructure/prisma-program-banner";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
@@ -15,7 +15,7 @@ const bannerSchema = z.object({
 });
 
 export async function saveProgramBannerAction(_state: ProgramActionState, formData: FormData): Promise<ProgramActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (actor?.role !== "ADMIN") return { status: "error", message: "관리자만 바꿀 수 있습니다." };
   const input = bannerSchema.safeParse(Object.fromEntries(formData));
   if (!input.success) return { status: "error", message: "배너 값을 확인해 주세요." };

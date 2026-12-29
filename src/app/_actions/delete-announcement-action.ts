@@ -10,7 +10,7 @@ import {
 } from "@/modules/announcement/application/manage-announcements";
 import { PrismaAnnouncementRepository } from "@/modules/announcement/infrastructure/prisma-announcement-repository";
 import { announcementReturnHref } from "@/app/_lib/announcement-return-href";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 // 공지 삭제는 전체 공지 화면과 프로그램 공지 목록 양쪽에서 쓴다.
@@ -24,7 +24,7 @@ function service() {
 }
 
 async function actor() {
-  const current = await getCurrentActor();
+  const current = await getCurrentOperationalActor();
   if (!current) redirect("/sign-in");
   return current;
 }

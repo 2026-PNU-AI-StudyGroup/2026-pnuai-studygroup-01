@@ -15,8 +15,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
-vi.mock("@/modules/identity/infrastructure/current-actor", () => ({
-  getCurrentActor: mocks.actor,
+vi.mock("@/modules/identity/infrastructure/operational-actor", () => ({
+  getCurrentOperationalActor: mocks.actor,
 }));
 vi.mock("@/app/announcements/_lib/announcement-audience", () => ({
   resolveAnnouncementAudience: mocks.audience,

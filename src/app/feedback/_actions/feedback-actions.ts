@@ -18,7 +18,7 @@ import {
   TARGET_SCREEN_VALUES,
   type TargetScreenValue,
 } from "@/app/feedback/_lib/feedback-options";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 const idSchema = z.string().uuid();
@@ -35,7 +35,7 @@ const postSchema = z.object({
 const commentSchema = z.object({ body: z.string().trim().min(1).max(FEEDBACK_LIMITS.comment) });
 
 async function getFeedbackModerator() {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   return actor && (actor.role === "ADMIN" || actor.role === "PROFESSOR") ? actor : null;
 }
 
@@ -45,7 +45,7 @@ export async function createFeedbackPostAction(
 ): Promise<FeedbackActionState> {
   // 글쓴이는 로그인 세션에서 받는다. 자유 입력이던 때는 아무나 교수 이름을 적어
   // 사칭할 수 있었다. 읽기는 열어 두고 글쓰기만 막는다.
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) {
     return { status: "error", message: "피드백을 남기려면 로그인해 주세요." };
   }

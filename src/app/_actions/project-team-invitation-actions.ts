@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { PrismaProjectTeamInvitationRepository } from "@/modules/project-team/infrastructure/prisma-project-team-invitation-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 import { takeInvitationQuota } from "@/shared/infrastructure/rate-limit/invitation-quota";
@@ -29,7 +29,7 @@ export async function inviteProjectTeamMemberAction(
   _state: ProjectTeamInvitationActionState,
   formData: FormData,
 ): Promise<ProjectTeamInvitationActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({
     projectId: z.string().uuid(),
@@ -56,7 +56,7 @@ export async function cancelProjectTeamInvitationAction(
   _state: ProjectTeamInvitationActionState,
   formData: FormData,
 ): Promise<ProjectTeamInvitationActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({
     projectId: z.string().uuid(),
@@ -86,7 +86,7 @@ export async function respondProjectTeamInvitationAction(
   _state: ProjectTeamInvitationActionState,
   formData: FormData,
 ): Promise<ProjectTeamInvitationActionState> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const parsed = z.object({
     invitationId: z.string().uuid(),

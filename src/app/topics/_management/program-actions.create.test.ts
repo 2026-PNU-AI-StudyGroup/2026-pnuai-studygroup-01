@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 vi.mock("@/shared/infrastructure/database/prisma", () => ({ prisma: {} }));
-vi.mock("@/modules/identity/infrastructure/current-actor", () => ({ getCurrentActor: async () => ({ id: "admin-1", role: "ADMIN" }) }));
+vi.mock("@/modules/identity/infrastructure/operational-actor", () => ({ getCurrentOperationalActor: async () => ({ id: "admin-1", role: "ADMIN" }) }));
 vi.mock("@/modules/project-program/application/manage-project-programs", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ProjectProgramService: class {

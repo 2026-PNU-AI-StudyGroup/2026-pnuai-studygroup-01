@@ -16,6 +16,7 @@ vi.mock("@/shared/infrastructure/database/prisma", () => ({
 
 import {
   getCurrentOperationalActor,
+  getCurrentOperationalApiActor,
 } from "@/modules/identity/infrastructure/operational-actor";
 import { requireCompletedStudentOnboarding } from "@/modules/identity/infrastructure/student-onboarding-guard";
 
@@ -78,5 +79,49 @@ describe("운영 기능 사용자 온보딩 검사", () => {
 
     await expect(requireCompletedStudentOnboarding(admin)).rejects.toThrow("NEXT_REDIRECT");
     expect(redirect).toHaveBeenCalledWith("/onboarding");
+  });
+});
+
+describe("API 용 운영 사용자 검사", () => {
+  beforeEach(() => {
+    findUnique.mockReset();
+    getCurrentActor.mockReset();
+    redirect.mockClear();
+  });
+
+  it("로그인하지 않았으면 401 을 돌려준다", async () => {
+    getCurrentActor.mockResolvedValue(null);
+
+    const result = await getCurrentOperationalApiActor();
+
+    expect(result instanceof Response && result.status).toBe(401);
+  });
+
+  it("처리방침에 동의하지 않았으면 redirect 대신 403 을 돌려준다", async () => {
+    getCurrentActor.mockResolvedValue({ ...student, role: "ADVISOR" as const });
+    findUnique.mockResolvedValue({ privacyConsentAt: null, onboardingRequired: false, onboardingCompletedAt: null });
+
+    const result = await getCurrentOperationalApiActor();
+
+    expect(result instanceof Response && result.status).toBe(403);
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it("가입 정보를 채우지 않은 학생은 403 을 받는다", async () => {
+    getCurrentActor.mockResolvedValue(student);
+    findUnique.mockResolvedValue({ privacyConsentAt: new Date(), onboardingRequired: true, onboardingCompletedAt: null });
+
+    const result = await getCurrentOperationalApiActor();
+
+    expect(result instanceof Response && result.status).toBe(403);
+  });
+
+  it("동의한 심사위원·관리자는 학생 가입 정보 없이 통과한다", async () => {
+    findUnique.mockResolvedValue({ privacyConsentAt: new Date(), onboardingRequired: true, onboardingCompletedAt: null });
+    for (const role of ["ADVISOR", "ADMIN", "PROFESSOR"] as const) {
+      const actor = { ...student, role };
+      getCurrentActor.mockResolvedValue(actor);
+      await expect(getCurrentOperationalApiActor()).resolves.toEqual(actor);
+    }
   });
 });

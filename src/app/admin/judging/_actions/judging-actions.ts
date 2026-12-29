@@ -8,7 +8,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { judgeTotal } from "@/modules/advisor/domain/judge-total";
 import { scoringPhase } from "@/modules/advisor/domain/scoring-phase";
 import { programJudgesSelect, sheetTeamWhere } from "@/modules/advisor/infrastructure/prisma-scoring-sheet-query";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 type SaveResult = { ok: true } | { ok: false; message: string };
@@ -26,7 +26,7 @@ const schema = z.object({
 
 /** 회의 뒤 관리자가 위원 합계를 고친다. 마감 뒤, 확정 전에만. 원래 합과 같거나 비우면 조정값을 지운다. */
 export async function saveAdjustedTotalsAction(input: z.input<typeof schema>): Promise<SaveResult> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   if (actor.role !== "ADMIN") return { ok: false, message: "관리자만 수정할 수 있습니다." };
   const parsed = schema.safeParse(input);

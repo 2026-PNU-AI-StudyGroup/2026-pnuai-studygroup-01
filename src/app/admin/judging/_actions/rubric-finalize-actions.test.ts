@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
-vi.mock("@/modules/identity/infrastructure/current-actor", () => ({ getCurrentActor: mocks.getCurrentActor }));
+vi.mock("@/modules/identity/infrastructure/operational-actor", () => ({ getCurrentOperationalActor: mocks.getCurrentActor }));
 vi.mock("@/shared/infrastructure/database/prisma", () => {
   const tx = {
     rubricDefinition: { findUnique: mocks.findUnique, update: mocks.update },

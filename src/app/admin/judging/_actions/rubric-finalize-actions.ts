@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { Prisma } from "@/generated/prisma/client";
 import { scoringPhase } from "@/modules/advisor/domain/scoring-phase";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
 type FinalizeResult = { ok: true } | { ok: false; message: string };
@@ -34,7 +34,7 @@ function revalidateRubric(rubricId: string) {
 
 // 심사위원 저장과 같은 project_program 행 잠금을 먼저 잡는다. 저장이 진행 중일 때 확정이 끼어들지 못한다.
 async function changeFinalization(rubricId: string, mode: "finalize" | "reopen"): Promise<FinalizeResult> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   if (actor.role !== "ADMIN") return { ok: false, message: mode === "finalize" ? "관리자만 확정할 수 있습니다." : "관리자만 확정을 취소할 수 있습니다." };
   if (!rubricIdSchema.safeParse(rubricId).success) return { ok: false, message: "채점표를 찾을 수 없습니다." };
@@ -78,7 +78,7 @@ const submissionSchema = z.object({ rubricId: rubricIdSchema, judgeId: z.string(
 
 /** 위원의 최종 제출을 되돌려 다시 고칠 수 있게 한다. 마감 전에만. */
 export async function reopenSubmissionAction(input: z.input<typeof submissionSchema>): Promise<FinalizeResult> {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   if (actor.role !== "ADMIN") return { ok: false, message: "관리자만 제출을 취소할 수 있습니다." };
   const parsed = submissionSchema.safeParse(input);

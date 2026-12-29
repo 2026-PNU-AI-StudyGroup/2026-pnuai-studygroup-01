@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { readAnswers, readPersonal } from "@/app/applications/_lib/answer-form-data";
 import type { EntryActionState } from "@/app/applications/_lib/entry-action-state";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import {
   cancelApplication,
   inviteMember,
@@ -39,7 +39,7 @@ function done(result: EntryResult, programId: string, success: string): EntryAct
 }
 
 async function student() {
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   return actor?.role === "STUDENT" ? actor : null;
 }
 

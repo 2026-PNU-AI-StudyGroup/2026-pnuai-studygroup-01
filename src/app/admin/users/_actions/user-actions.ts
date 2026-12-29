@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { UserAdministrationError, UserAdministrationService } from "@/modules/identity/application/manage-users";
-import { getCurrentActor } from "@/modules/identity/infrastructure/current-actor";
+import { getCurrentOperationalActor } from "@/modules/identity/infrastructure/operational-actor";
 import { PrismaUserAdministrationRepository } from "@/modules/identity/infrastructure/prisma-user-administration-repository";
 import { prisma } from "@/shared/infrastructure/database/prisma";
 
@@ -18,7 +18,7 @@ const roleInputSchema = z.object({ userId: z.string().trim().min(1).max(200), is
 export async function changeAdminRoleAction(_previous: UserStatusActionState, formData: FormData): Promise<UserStatusActionState> {
   const parsed = roleInputSchema.safeParse({ userId: formData.get("userId"), isAdmin: formData.get("isAdmin") });
   if (!parsed.success) return { status: "error", message: "사용자 정보를 확인해 주세요." };
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   const isAdmin = parsed.data.isAdmin === "true";
   try {
@@ -40,7 +40,7 @@ export async function changeAdminRoleAction(_previous: UserStatusActionState, fo
 export async function changeUserStatusAction(_previous: UserStatusActionState, formData: FormData): Promise<UserStatusActionState> {
   const parsed = inputSchema.safeParse({ userId: formData.get("userId"), isActive: formData.get("isActive") });
   if (!parsed.success) return { status: "error", message: "사용자 정보를 확인해 주세요." };
-  const actor = await getCurrentActor();
+  const actor = await getCurrentOperationalActor();
   if (!actor) redirect("/sign-in");
   try {
     const outcome = await new UserAdministrationService(new PrismaUserAdministrationRepository(prisma)).setActive(actor, parsed.data.userId, parsed.data.isActive === "true");

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
-vi.mock("@/modules/identity/infrastructure/current-actor", () => ({ getCurrentActor: vi.fn(async () => ({ id: "j1", role: "PROFESSOR" })) }));
+vi.mock("@/modules/identity/infrastructure/operational-actor", () => ({ getCurrentOperationalActor: vi.fn(async () => ({ id: "j1", role: "PROFESSOR" })) }));
 vi.mock("@/shared/infrastructure/database/prisma", () => ({ prisma: {} }));
 
 import { saveSheetAction } from "@/app/advisor/_actions/scoring-sheet-actions";
