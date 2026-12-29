@@ -423,6 +423,7 @@
   "구글 로그인": "Google sign-in",
   "구성 중": "Configuring",
   "구성원": "Member",
+  "구성원이 팀에서 나가 승인 요청이 취소되었습니다.": "The approval request was canceled because a member left the team.",
   "구성원 계정 탈퇴로 승인 요청이 취소되었습니다.": "The approval request for member account cancellation has been cancelled.",
   "구성원 계정 탈퇴로 지원이 철회되었습니다.": "Support has been withdrawn due to member account cancellation.",
   "구성원 전용": "Members only",
