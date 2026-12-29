@@ -183,12 +183,7 @@ export class PrismaUploadIntentRepository implements UploadIntentRepository {
     }).then((count) => count === 1);
   }
 
-  finalizeWithScopeLock(
-    id: string,
-    ownerId: string,
-    readyAt: Date,
-    promote: (intent: UploadIntent) => Promise<void>,
-  ): Promise<boolean> {
+  markReady(id: string, ownerId: string, readyAt: Date): Promise<boolean> {
     return this.client.$transaction(async (transaction) => {
       const scope = await transaction.storedFile.findFirst({
         where: { id, ownerId, status: "PENDING" },
@@ -227,7 +222,6 @@ export class PrismaUploadIntentRepository implements UploadIntentRepository {
       `);
       const file = files[0];
       if (!file) return false;
-      await promote(file);
       await transaction.storedFile.update({
         where: { id },
         data: { status: "READY", readyAt },
@@ -242,7 +236,7 @@ export class PrismaUploadIntentRepository implements UploadIntentRepository {
         update: { nextAttemptAt: file.cleanupAfter, lockedAt: null },
       });
       return true;
-    }, { timeout: 30_000 });
+    });
   }
 
   async deletePending(id: string, ownerId: string): Promise<void> {
