@@ -24,6 +24,14 @@ describe("파일 업로드 정책", () => {
     expect(() => validateUpload(input)).toThrow(InvalidUploadError);
   });
 
+  it.each(["../../evil.pdf", "a/b.pdf", "a\\b.pdf", "a\0b.pdf", "..pdf"])("경로로 읽히는 파일 이름 %j 을 거부한다", (originalName) => {
+    expect(() => validateUpload({ ...valid, originalName })).toThrow(InvalidUploadError);
+  });
+
+  it("이름 가운데 점 두 개는 받는다", () => {
+    expect(validateUpload({ ...valid, originalName: "final..v2.pdf" }).originalName).toBe("final..v2.pdf");
+  });
+
   it("공지 첨부는 형식을 제한하지 않고 비어 있는 MIME을 보정한다", () => {
     expect(validateUpload({
       purpose: "ANNOUNCEMENT",

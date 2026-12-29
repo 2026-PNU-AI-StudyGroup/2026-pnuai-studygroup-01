@@ -113,6 +113,9 @@ export function validateUpload(input: {
   if (
     originalName.length < 1 ||
     originalName.length > 255 ||
+    // 이름은 압축 묶음 항목 경로로도 쓰인다. 폴더 구분자와 ../ 로 시작하는 이름은 받지 않는다.
+    /[/\\\0]/.test(originalName) ||
+    originalName.startsWith("..") ||
     input.purpose !== expectedPurpose ||
     contentType.length > 255 ||
     (allowedTypes !== null && !allowedTypes.has(contentType)) ||
