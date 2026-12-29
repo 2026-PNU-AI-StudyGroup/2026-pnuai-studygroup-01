@@ -58,10 +58,7 @@ export class PrismaProjectVotingRepository implements ProjectVotingRepository {
     const professorAccess = voterRole === "ADMIN" && await adminHasProfessorAccess(this.client, voterId);
     const [candidates, votes, tallies] = await Promise.all([
       this.client.topic.findMany({
-        where: { programId, publishedAt: { not: null }, status: VOTABLE_TOPIC_STATUS, OR: [
-          { program: { endsAt: { gt: now } } },
-          { projectTeam: { confirmedAt: { not: null } } },
-        ] },
+        where: { programId, ...VOTABLE_TOPIC_WHERE(now) },
         orderBy: [{ title: "asc" }, { id: "asc" }],
         select: {
           id: true,
@@ -302,10 +299,7 @@ export class PrismaProjectVotingRepository implements ProjectVotingRepository {
     const policy = program.votingPolicy;
     const [topics, totalVotes, voters, votesWithVoters] = await Promise.all([
       this.client.topic.findMany({
-        where: { programId, publishedAt: { not: null }, status: VOTABLE_TOPIC_STATUS, OR: [
-          { program: { endsAt: { gt: now } } },
-          { projectTeam: { confirmedAt: { not: null } } },
-        ] },
+        where: { programId, ...VOTABLE_TOPIC_WHERE(now) },
         orderBy: [{ title: "asc" }, { id: "asc" }],
         select: {
           id: true,
@@ -379,10 +373,7 @@ export class PrismaProjectVotingRepository implements ProjectVotingRepository {
     if (phase === "UPCOMING") return null;
     const [topics, totalVotes] = await Promise.all([
       this.client.topic.findMany({
-        where: { programId, publishedAt: { not: null }, status: VOTABLE_TOPIC_STATUS, OR: [
-          { program: { endsAt: { gt: now } } },
-          { projectTeam: { confirmedAt: { not: null } } },
-        ] },
+        where: { programId, ...VOTABLE_TOPIC_WHERE(now) },
         orderBy: [{ title: "asc" }, { id: "asc" }],
         select: {
           id: true,

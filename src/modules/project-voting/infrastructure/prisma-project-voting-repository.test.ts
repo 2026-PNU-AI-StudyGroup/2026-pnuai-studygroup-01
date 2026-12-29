@@ -380,6 +380,18 @@ describe("PrismaProjectVotingRepository 결과 조회", () => {
     ]);
   });
 
+  it("결과 목록과 총 표 수는 같은 후보 조건으로 센다", async () => {
+    const value = client();
+    const now = new Date("2026-08-10T00:00:00Z");
+
+    await new PrismaProjectVotingRepository(value).findResults("program-1", now);
+
+    const listWhere = vi.mocked(value.topic.findMany).mock.calls[0]![0]!.where;
+    const countWhere = vi.mocked(value.projectVote.count).mock.calls[0]![0]!.where!;
+    expect(listWhere).toEqual({ programId: "program-1", ...(countWhere.topic as object) });
+    expect(listWhere).toMatchObject({ author: { isTestAccount: false } });
+  });
+
   it("분과별 결과와 투표 진행 순서를 설정된 분과 순서대로 반환한다", async () => {
     const value = client([
       { id: "topic-1", title: "가나다", description: "", projectTeam: { name: "가팀" }, divisionId: "division-2", division: { name: "융합", position: 1 }, _count: { votes: 3 } },
