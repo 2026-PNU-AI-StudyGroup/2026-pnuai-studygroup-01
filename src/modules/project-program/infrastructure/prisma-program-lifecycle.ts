@@ -154,7 +154,7 @@ async function finalizeProgramInTransaction(
   if (pendingApprovalRequests.length || pendingGuidanceRequests.length) {
     await enqueueEmailEvents(transaction, [
       ...pendingApprovalRequests.map((request) => ({
-        kind: "TOPIC_APPROVAL" as const,
+        kind: "TOPIC_REGISTRATION_UPDATE" as const,
         recipientId: request.requesterId,
         title: "프로젝트 등록이 취소되었습니다",
         body: `${request.topic.title} 등록이 프로그램 종료로 취소되었습니다.`,

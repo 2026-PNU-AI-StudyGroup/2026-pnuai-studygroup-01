@@ -223,6 +223,7 @@ export class PrismaTopicApprovalRepository implements TopicApprovalRepository {
           bodyEn: `Review the registration for ${topic.title} in PMS.`,
           href: reviewerHref,
           key: `topic-approval-request:${approvalRequestId}:${recipientId}`,
+          kind: "TOPIC_APPROVAL" as const,
         })),
         {
           recipientId: input.authorId,
@@ -232,6 +233,7 @@ export class PrismaTopicApprovalRepository implements TopicApprovalRepository {
           bodyEn: `Your registration for ${topic.title} was received. PMS will provide the review result.`,
           href: "/dashboard?view=pending",
           key: `topic-approval-request-receipt:${approvalRequestId}:${input.authorId}`,
+          kind: "TOPIC_REGISTRATION_UPDATE" as const,
         },
       ];
       await transaction.notification.createMany({
@@ -246,8 +248,8 @@ export class PrismaTopicApprovalRepository implements TopicApprovalRepository {
         })),
         skipDuplicates: true,
       });
-      await enqueueEmailEvents(transaction, notifications.map(({ recipientId, title, body, titleEn, bodyEn, href, key }) => ({
-        kind: "TOPIC_APPROVAL" as const,
+      await enqueueEmailEvents(transaction, notifications.map(({ recipientId, title, body, titleEn, bodyEn, href, key, kind }) => ({
+        kind,
         recipientId,
         title,
         body,

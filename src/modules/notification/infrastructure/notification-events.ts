@@ -189,7 +189,7 @@ export async function createTopicApprovalNotification(
   },
 ) {
   await enqueueEmailEvents(transaction, [{
-    kind: "TOPIC_APPROVAL",
+    kind: "TOPIC_REGISTRATION_UPDATE",
     recipientId: input.recipientId,
     title: input.title,
     body: input.body,

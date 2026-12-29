@@ -51,6 +51,7 @@ const emailPreferenceSchema = z.object({
   discussionEnabled: z.enum(["on", "off"]).default("off"),
   programActivityEnabled: z.enum(["on", "off"]).default("off"),
   deadlineEnabled: z.enum(["on", "off"]).default("off"),
+  registrationUpdateEnabled: z.enum(["on", "off"]).default("off"),
 });
 
 export async function saveEmailPreferenceAction(_state: StudentProfileActionState, formData: FormData): Promise<StudentProfileActionState> {
@@ -61,6 +62,7 @@ export async function saveEmailPreferenceAction(_state: StudentProfileActionStat
     discussionEnabled: formData.get("discussionEnabled") === "on" ? "on" : "off",
     programActivityEnabled: formData.get("programActivityEnabled") === "on" ? "on" : "off",
     deadlineEnabled: formData.get("deadlineEnabled") === "on" ? "on" : "off",
+    registrationUpdateEnabled: formData.get("registrationUpdateEnabled") === "on" ? "on" : "off",
   });
   if (!parsed.success) return { status: "error", message: "이메일 수신 설정을 확인해 주세요." };
   await prisma.emailPreference.upsert({
@@ -71,12 +73,14 @@ export async function saveEmailPreferenceAction(_state: StudentProfileActionStat
       discussionEnabled: parsed.data.discussionEnabled === "on",
       programActivityEnabled: parsed.data.programActivityEnabled === "on",
       deadlineEnabled: parsed.data.deadlineEnabled === "on",
+      registrationUpdateEnabled: parsed.data.registrationUpdateEnabled === "on",
     },
     update: {
       reportActivityEnabled: parsed.data.reportActivityEnabled === "on",
       discussionEnabled: parsed.data.discussionEnabled === "on",
       programActivityEnabled: parsed.data.programActivityEnabled === "on",
       deadlineEnabled: parsed.data.deadlineEnabled === "on",
+      registrationUpdateEnabled: parsed.data.registrationUpdateEnabled === "on",
     },
   });
   revalidatePath("/account");

@@ -46,6 +46,13 @@ describe("emailPreferenceAllows", () => {
     expect(emailPreferenceAllows("TOPIC_APPROVAL", { programActivityEnabled: true })).toBe(true);
     expect(emailPreferenceAllows("DEADLINE", { deadlineEnabled: true })).toBe(true);
   });
+
+  it("내 프로젝트 등록 결과 메일은 기본으로 켜져 있고 운영 알림과 따로 끈다", () => {
+    // 담당자용 운영 알림(기본 꺼짐)에 묶여 있어 학생이 자기 등록 결과 메일을 못 받았다.
+    expect(emailPreferenceAllows("TOPIC_REGISTRATION_UPDATE", null)).toBe(true);
+    expect(emailPreferenceAllows("TOPIC_REGISTRATION_UPDATE", { programActivityEnabled: false })).toBe(true);
+    expect(emailPreferenceAllows("TOPIC_REGISTRATION_UPDATE", { registrationUpdateEnabled: false })).toBe(false);
+  });
 });
 
 describe("EMAIL_PREFERENCE_SELECT", () => {
