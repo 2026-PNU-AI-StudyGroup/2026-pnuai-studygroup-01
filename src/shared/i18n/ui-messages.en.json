@@ -1,4 +1,11 @@
 {
+  "결과물 현황": "Deliverable status",
+  "올린 팀": "Teams uploaded",
+  "영상": "Video",
+  "있음": "Uploaded",
+  "팀이 확정되면 팀별 결과물 현황이 표로 보입니다.": "Once teams are confirmed, each team's deliverables appear here.",
+  "{0}장": "{0} photos",
+  "빈 칸 있는 팀 {0}개 / {1}개": "{0} of {1} teams incomplete",
   " {0}개": " {0} items",
   " · {0} 교수": "{0}. Professor",
   " · 구조 잠김": "Structure locked",
