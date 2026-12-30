@@ -3,6 +3,8 @@ import { invalidateSignatures } from "@/modules/program-application/infrastructu
 
 /** 처리방침: 참가 신청서는 사업(프로그램) 종료 후 1년 보관. */
 export const APPLICATION_RETENTION_DAYS = 365;
+/** 마감 뒤 이만큼 지나면 끝내 제출하지 않은 신청서를 지운다. 마감 직후 문의에 답할 여유만 둔다. */
+export const UNSUBMITTED_RETENTION_DAYS = 30;
 
 /**
  * 탈퇴할 때 신청서를 정리한다. 낸 신청서는 서명까지 그대로 둔다(1년 보관).
@@ -24,9 +26,14 @@ export async function withdrawFromApplications(transaction: Prisma.TransactionCl
   await transaction.programApplicationMember.deleteMany({ where: { userId, role: "MEMBER", entry: { status: { not: "SUBMITTED" } } } });
 }
 
-/** 프로그램이 끝나고 보관 기간이 지난 신청서를 서명 그림까지 지운다. 매일 도는 마감 작업이 부른다. */
+/** 프로그램이 끝나고 보관 기간이 지난 신청서와, 마감 뒤 끝내 제출하지 않은 신청서를 서명 그림까지 지운다. 매일 도는 마감 작업이 부른다. */
 export async function purgeExpiredApplications(client: PrismaClient, now: Date): Promise<number> {
   const cutoff = new Date(now.getTime() - APPLICATION_RETENTION_DAYS * 86_400_000);
   const deleted = await client.programApplicationEntry.deleteMany({ where: { program: { endsAt: { lt: cutoff } } } });
-  return deleted.count;
+  // 제출하지 않은 신청서에도 미리 채운 연락처가 들어 있다. 목적이 끝났으니 마감 뒤 오래 두지 않는다.
+  const unsubmittedCutoff = new Date(now.getTime() - UNSUBMITTED_RETENTION_DAYS * 86_400_000);
+  const unsubmitted = await client.programApplicationEntry.deleteMany({
+    where: { status: { not: "SUBMITTED" }, program: { applicationFormEndsAt: { lt: unsubmittedCutoff } } },
+  });
+  return deleted.count + unsubmitted.count;
 }
