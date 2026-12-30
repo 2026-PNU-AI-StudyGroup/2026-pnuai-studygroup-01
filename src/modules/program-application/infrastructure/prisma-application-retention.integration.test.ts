@@ -97,4 +97,30 @@ describe("신청서 보관과 탈퇴 PostgreSQL", () => {
       await recent.cleanup();
     }
   });
+
+  runIntegration("마감 30일이 지나면 제출하지 않은 신청서만 지운다", async () => {
+    const client = prisma!;
+    const { purgeExpiredApplications } = await import("./prisma-application-retention");
+    const now = new Date();
+    const closed = await setup(client, new Date(now.getTime() + 60 * DAY));
+    const open = await setup(client, new Date(now.getTime() + 60 * DAY));
+    try {
+      await client.projectProgram.update({ where: { id: closed.programId }, data: { applicationFormEnabled: true, applicationFormEndsAt: new Date(now.getTime() - 31 * DAY) } });
+      await client.projectProgram.update({ where: { id: open.programId }, data: { applicationFormEnabled: true, applicationFormEndsAt: new Date(now.getTime() - 29 * DAY) } });
+      const make = (programId: string, leaderId: string, status: "DRAFT" | "SUBMITTED" | "CANCELED" | "AWAITING_SIGNATURES") => client.programApplicationEntry.create({ data: { programId, kind: "INDIVIDUAL", leaderId, status, members: { create: { userId: leaderId, role: "LEADER", invite: "ACCEPTED" } } } });
+      const draft = await make(closed.programId, closed.ids[0], "DRAFT");
+      const awaiting = await make(closed.programId, closed.ids[1], "AWAITING_SIGNATURES");
+      const submitted = await make(closed.programId, closed.ids[2], "SUBMITTED");
+      const recentDraft = await make(open.programId, open.ids[0], "DRAFT");
+      expect(await purgeExpiredApplications(client, now)).toBeGreaterThanOrEqual(2);
+      expect(await client.programApplicationEntry.findUnique({ where: { id: draft.id } })).toBeNull();
+      expect(await client.programApplicationEntry.findUnique({ where: { id: awaiting.id } })).toBeNull();
+      expect(await client.programApplicationMember.count({ where: { entryId: draft.id } })).toBe(0);
+      expect(await client.programApplicationEntry.findUnique({ where: { id: submitted.id } })).not.toBeNull();
+      expect(await client.programApplicationEntry.findUnique({ where: { id: recentDraft.id } })).not.toBeNull();
+    } finally {
+      await closed.cleanup();
+      await open.cleanup();
+    }
+  });
 });
