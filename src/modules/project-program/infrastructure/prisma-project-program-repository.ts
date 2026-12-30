@@ -556,6 +556,7 @@ export class PrismaProjectProgramRepository implements ProjectProgramRepository 
   }
 }
 
+// isOwnProject 와 같은 규칙: 관리자는 심사 자리라 빠지고, 교수 권한 관리자는 직접 맡은 프로젝트만 잡는다.
 async function findSelfVote(transaction: Prisma.TransactionClient, programId: string): Promise<boolean> {
   const votes = await transaction.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT "project_vote"."id"
@@ -572,13 +573,27 @@ async function findSelfVote(transaction: Prisma.TransactionClient, programId: st
       ON "project_team_membership"."projectTeamId" = "project_team"."id"
       AND "project_team_membership"."userId" = "project_vote"."voterId"
       AND "project_team_membership"."endedAt" IS NULL
+    LEFT JOIN "professor_allowlist"
+      ON "professor_allowlist"."email" = "voter"."email"
+      AND "professor_allowlist"."revokedAt" IS NULL
     WHERE "project_vote"."programId" = ${programId}
-      AND "voter"."role" <> 'ADMIN'
       AND (
-        "topic"."authorId" = "project_vote"."voterId"
-        OR "topic"."managerId" = "project_vote"."voterId"
-        OR "project_assistant"."id" IS NOT NULL
-        OR "project_team_membership"."id" IS NOT NULL
+        ("voter"."role" <> 'ADMIN' AND (
+          "topic"."authorId" = "project_vote"."voterId"
+          OR "topic"."managerId" = "project_vote"."voterId"
+          OR "project_assistant"."id" IS NOT NULL
+          OR "project_team_membership"."id" IS NOT NULL
+        ))
+        OR ("voter"."role" = 'ADMIN' AND "professor_allowlist"."id" IS NOT NULL AND (
+          "topic"."authorId" = "project_vote"."voterId"
+          OR "project_assistant"."id" IS NOT NULL
+          OR EXISTS (
+            SELECT 1 FROM "topic_approval_request"
+            WHERE "topic_approval_request"."topicId" = "topic"."id"
+              AND "topic_approval_request"."route" = 'PROFESSOR'
+              AND "topic_approval_request"."requestedProfessorId" = "project_vote"."voterId"
+          )
+        ))
       )
     LIMIT 1
   `);
