@@ -96,4 +96,59 @@ describe("PrismaProjectProgramRepository 투표 정책 변경 PostgreSQL", () =>
       await cleanup();
     }
   }, 30_000);
+
+  runIntegration("새 프로그램은 같은 대분류 최근 프로그램의 담당 관리자를 이어받는다", async () => {
+    const client = prisma;
+    if (!client) throw new Error("DATABASE_URL 환경변수가 필요합니다.");
+
+    const suffix = randomUUID().slice(0, 8);
+    const category = `담당 이어받기 ${suffix}`;
+    const [activeId, suspendedId] = [`mgr-a-${suffix}`, `mgr-s-${suffix}`];
+    const oldId = randomUUID();
+    const recentId = randomUUID();
+    let createdId: string | undefined;
+    const day = 86_400_000;
+    const at = (offset: number) => new Date(Date.now() + offset * day);
+    const dates = (offset: number) => ({
+      startsAt: at(offset), endsAt: at(offset + 30),
+      projectRegistrationStartsAt: at(offset), projectRegistrationEndsAt: at(offset + 30),
+      recruitmentStartsAt: at(offset), recruitmentEndsAt: at(offset + 30),
+      executionStartsAt: at(offset), executionEndsAt: at(offset + 30),
+    });
+
+    const cleanup = async () => {
+      await client.projectProgram.deleteMany({ where: { category } });
+      await client.user.deleteMany({ where: { id: { in: [activeId, suspendedId] } } });
+    };
+
+    await cleanup();
+    try {
+      await client.user.createMany({
+        data: [
+          { id: activeId, name: "이어받기 담당", email: `${activeId}@pusan.ac.kr`, role: "ADMIN" },
+          { id: suspendedId, name: "이어받기 정지", email: `${suspendedId}@pusan.ac.kr`, role: "ADMIN", accountStatus: "DISABLED" },
+        ],
+      });
+      await client.projectProgram.create({ data: { id: oldId, name: `옛 회차 ${suffix}`, category, ...dates(-400), managers: { create: [{ userId: suspendedId, isPrimary: true }] } } });
+      await client.projectProgram.create({ data: { id: recentId, name: `최근 회차 ${suffix}`, category, ...dates(-30), managers: { create: [{ userId: suspendedId, isPrimary: true }, { userId: activeId }] } } });
+
+      const result = await new PrismaProjectProgramRepository(client).create({
+        createdById: activeId,
+        icon: "FOLDER",
+        name: `새 회차 ${suffix}`,
+        category,
+        ...dates(300),
+        advisorEnabled: false,
+        studentProjectCreationEnabled: false,
+        votingPolicy: null,
+      });
+      if (result === "DUPLICATE") throw new Error("중복");
+      createdId = result;
+
+      const managers = await client.programManager.findMany({ where: { programId: createdId }, select: { userId: true, isPrimary: true } });
+      expect(managers).toEqual([{ userId: activeId, isPrimary: true }]);
+    } finally {
+      await cleanup();
+    }
+  });
 });

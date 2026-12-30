@@ -55,7 +55,9 @@ describe("Prisma 프로그램 저장소", () => {
       },
       rubricDefinition: { create: vi.fn().mockResolvedValue({ id: "rubric-1" }) },
       programReportDefinition: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      programManager: { createMany: vi.fn() },
     };
+    Object.assign(transaction.projectProgram, { findFirst: vi.fn().mockResolvedValue(null) });
     const repository = new PrismaProjectProgramRepository({
       $transaction: vi.fn(async (operation) => operation(transaction)),
     } as unknown as PrismaClient);
@@ -86,6 +88,48 @@ describe("Prisma 프로그램 저장소", () => {
     expect("updateMany" in transaction.programDivision).toBe(false);
     expect(transaction.rubricDefinition.create).toHaveBeenCalledWith({ data: expect.objectContaining({ programId: "program-1", divisionId: "division-1", title: "공식 평가" }) });
     expect(transaction.programReportDefinition.createMany).toHaveBeenCalledWith({ data: [{ programId: "program-1", title: "최종 보고서", dueAt: new Date("2026-11-01T00:00:00Z"), required: true, position: 0 }] });
+  });
+
+  it("같은 대분류의 가장 최근 프로그램 담당 관리자를 이어받는다", async () => {
+    const transaction = {
+      projectProgram: {
+        create: vi.fn().mockResolvedValue({ id: "program-2" }),
+        findFirst: vi.fn().mockResolvedValue({
+          managers: [
+            { userId: "admin-a", isPrimary: false, user: { role: "ADMIN", accountStatus: "ACTIVE" } },
+            { userId: "admin-b", isPrimary: true, user: { role: "ADMIN", accountStatus: "DISABLED" } },
+            { userId: "admin-c", isPrimary: false, user: { role: "STUDENT", accountStatus: "ACTIVE" } },
+          ],
+        }),
+      },
+      programManager: { createMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    };
+    const repository = new PrismaProjectProgramRepository({
+      $transaction: vi.fn(async (operation) => operation(transaction)),
+    } as unknown as PrismaClient);
+
+    await expect(repository.create(input)).resolves.toBe("program-2");
+
+    expect(transaction.projectProgram.findFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { category: "교과", id: { not: "program-2" }, managers: { some: {} } },
+    }));
+    // 정지된 대표와 관리자가 아닌 사람은 빠지고, 남은 첫 사람이 대표가 된다.
+    expect(transaction.programManager.createMany).toHaveBeenCalledWith({
+      data: [{ programId: "program-2", userId: "admin-a", isPrimary: true }],
+    });
+  });
+
+  it("같은 대분류에 담당자가 있는 프로그램이 없으면 비워 둔다", async () => {
+    const transaction = {
+      projectProgram: { create: vi.fn().mockResolvedValue({ id: "program-3" }), findFirst: vi.fn().mockResolvedValue(null) },
+      programManager: { createMany: vi.fn() },
+    };
+    const repository = new PrismaProjectProgramRepository({
+      $transaction: vi.fn(async (operation) => operation(transaction)),
+    } as unknown as PrismaClient);
+
+    await expect(repository.create(input)).resolves.toBe("program-3");
+    expect(transaction.programManager.createMany).not.toHaveBeenCalled();
   });
 
   it("최초 공개 시각은 처음 공개할 때만 기록하고 재공개에서는 보존한다", async () => {
