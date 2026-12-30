@@ -151,4 +151,60 @@ describe("PrismaProjectProgramRepository 투표 정책 변경 PostgreSQL", () =>
       await cleanup();
     }
   });
+
+  runIntegration("교수 권한 관리자가 직접 등록한 프로젝트에 넣은 표도 자기 표로 잡는다", async () => {
+    const client = prisma;
+    if (!client) throw new Error("DATABASE_URL 환경변수가 필요합니다.");
+
+    const suffix = randomUUID().slice(0, 8);
+    const profAdminId = `prof-admin-${suffix}`;
+    const plainAdminId = `plain-admin-${suffix}`;
+    const email = `${profAdminId}@pusan.ac.kr`;
+    const programId = randomUUID();
+    const ownTopicId = randomUUID();
+    const past = new Date(Date.now() - 86_400_000);
+    const future = new Date(Date.now() + 86_400_000);
+    const base = {
+      name: `자기 표 검증 ${suffix}`, category: "자기 표 검증", startsAt: past, endsAt: future,
+      projectRegistrationStartsAt: past, projectRegistrationEndsAt: future, recruitmentStartsAt: past,
+      recruitmentEndsAt: future, executionStartsAt: past, executionEndsAt: future,
+    };
+    const policy = { startsAt: past, endsAt: future, voteLimit: 3, staffVoteLimit: 3, voteLimitScope: "PROGRAM" as const, resultsVisibleDuringVoting: false, resultsVisibleAfterVoting: false };
+
+    const cleanup = async () => {
+      await client.projectVote.deleteMany({ where: { programId } });
+      await client.topic.deleteMany({ where: { programId } });
+      await client.programVotingPolicy.deleteMany({ where: { programId } });
+      await client.projectProgram.deleteMany({ where: { id: programId } });
+      await client.professorAllowlist.deleteMany({ where: { email } });
+      await client.user.deleteMany({ where: { id: { in: [profAdminId, plainAdminId] } } });
+    };
+
+    await cleanup();
+    try {
+      await client.user.createMany({
+        data: [
+          { id: profAdminId, name: "교수 겸 관리자", email, role: "ADMIN" },
+          { id: plainAdminId, name: "관리자", email: `${plainAdminId}@pusan.ac.kr`, role: "ADMIN" },
+        ],
+      });
+      await client.professorAllowlist.create({ data: { email, createdById: plainAdminId } });
+      await client.projectProgram.create({
+        data: {
+          id: programId, ...base, isPublic: true,
+          votingPolicy: { create: { ...policy, selfVotingAllowed: true } },
+          topics: { create: [{ id: ownTopicId, authorId: profAdminId, title: "직접 등록", description: "A", capacity: 4, status: "ACTIVE", publishedAt: past }] },
+        },
+      });
+      await client.projectVote.create({ data: { programId, topicId: ownTopicId, voterId: profAdminId, createdAt: new Date() } });
+
+      const outcome = await new PrismaProjectProgramRepository(client).updateSettings(programId, {
+        ...base, isPublic: true, votingPolicy: { ...policy, selfVotingAllowed: false },
+      }, plainAdminId);
+
+      expect(outcome).toBe("SELF_VOTE_CONFLICT");
+    } finally {
+      await cleanup();
+    }
+  }, 30_000);
 });
