@@ -58,6 +58,17 @@ export class PrismaProjectProgramRepository implements ProjectProgramRepository 
             },
           });
         }
+        // 같은 대분류의 가장 최근 프로그램 담당 관리자를 이어받아, 새 회차도 처음부터 맡은 사람이 있게 한다.
+        const previous = await transaction.projectProgram.findFirst({
+          where: { category: program.category, id: { not: created.id }, managers: { some: {} } },
+          orderBy: [{ startsAt: "desc" }, { createdAt: "desc" }],
+          select: { managers: { orderBy: { createdAt: "asc" }, select: { userId: true, isPrimary: true, user: { select: { role: true, accountStatus: true } } } } },
+        });
+        const inherited = previous?.managers.filter(({ user }) => user.role === "ADMIN" && user.accountStatus === "ACTIVE") ?? [];
+        if (inherited.length) {
+          const primaryId = (inherited.find(({ isPrimary }) => isPrimary) ?? inherited[0]).userId;
+          await transaction.programManager.createMany({ data: inherited.map(({ userId }) => ({ programId: created.id, userId, isPrimary: userId === primaryId })) });
+        }
         if (reportDefinitions.length) await transaction.programReportDefinition.createMany({ data: reportDefinitions.map((definition, position) => ({ programId: created.id, ...definition, required: definition.required ?? true, position })) });
         await enqueueTranslations(transaction, [input.name, input.category, ...rubricDefinitions.flatMap((rubric) => [rubric.title, ...rubric.criteria.map((criterion) => criterion.label)]), ...reportDefinitions.map((definition) => definition.title)]);
         return created.id;
