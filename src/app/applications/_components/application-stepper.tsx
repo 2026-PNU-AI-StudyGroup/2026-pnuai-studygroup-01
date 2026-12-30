@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 
 import { saveSectionAction } from "@/app/applications/_actions/application-entry-actions";
 import { AnswerInput } from "@/app/applications/_components/answer-input";
@@ -17,6 +18,7 @@ import {
 import type { PersonalInfo } from "@/modules/program-application/domain/application-entry";
 import { UiText } from "@/modules/translation/ui/i18n-provider";
 import { UiButton } from "@/modules/translation/ui/localized-elements";
+import { ConfirmationDialog } from "@/shared/ui/confirmation-dialog";
 import { FormField, TextInput } from "@/shared/ui/form-system";
 
 const PERSONAL_LABEL: Record<keyof PersonalInfo, string> = { name: "이름", department: "학과", studentNumber: "학번", grade: "학년", phone: "연락처", email: "메일" };
@@ -66,13 +68,48 @@ export function ApplicationStepper({ entryId, programName, definition, teamAnswe
   const sections = splitSections(definition.fields);
   const total = sections.length + 1;
   const [step, setStep] = useState(0);
+  const [dirty, setDirty] = useState(false);
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
+  const router = useRouter();
   const [state, action, pending] = useActionState(async (previous: EntryActionState, formData: FormData) => {
     const result = await saveSectionAction(previous, formData);
     // '이전'도 저장한 뒤 넘어간다. 안 그러면 이 쪽에 적던 답이 사라진다.
     const move = formData.get("nav") === "back" ? -1 : 1;
-    if (result.status === "success") { setStep((current) => Math.max(0, current + move)); window.scrollTo({ top: 0 }); }
+    if (result.status === "success") { setDirty(false); setStep((current) => Math.max(0, current + move)); window.scrollTo({ top: 0 }); }
     return result;
   }, initialEntryActionState);
+
+  // 답은 '다음'을 눌러야 저장된다. 그 전에 창을 닫거나 다른 화면으로 가면 묻는다.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
+    // beforeunload 는 화면 안 링크 이동을 못 잡아서, 링크 누름을 먼저 가로챈다.
+    const intercept = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest?.("a[href]");
+      if (!(anchor instanceof HTMLAnchorElement) || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setLeaveTo(url.pathname + url.search + url.hash);
+    };
+    window.addEventListener("beforeunload", warn);
+    document.addEventListener("click", intercept, true);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      document.removeEventListener("click", intercept, true);
+    };
+  }, [dirty]);
+  const leaveDialog = (
+    <ConfirmationDialog
+      open={leaveTo !== null}
+      description="저장하지 않은 답이 있습니다. '다음'을 눌러야 저장됩니다. 그래도 나갈까요?"
+      confirmLabel="나가기"
+      onConfirm={() => { const href = leaveTo; setDirty(false); setLeaveTo(null); if (href) router.push(href); }}
+      onCancel={() => setLeaveTo(null)}
+    />
+  );
 
   const back = () => { setStep(Math.max(0, step - 1)); window.scrollTo({ top: 0 }); };
   const progress = (
@@ -112,9 +149,9 @@ export function ApplicationStepper({ entryId, programName, definition, teamAnswe
   const saving = !(preview || !editable || !entryId);
   const form = (children: ReactNode) => !saving
     ? <form onSubmit={(event) => { event.preventDefault(); setStep(step + 1); window.scrollTo({ top: 0 }); }} className="grid gap-3">{children}</form>
-    : <form action={action} className="grid gap-3"><input type="hidden" name="entryId" value={entryId} /><input type="hidden" name="fieldIds" value={answerIds.join(",")} />{children}</form>;
+    : <form action={action} onInput={() => setDirty(true)} onChange={() => setDirty(true)} className="grid gap-3"><input type="hidden" name="entryId" value={entryId} /><input type="hidden" name="fieldIds" value={answerIds.join(",")} />{children}</form>;
 
-  return form(
+  return <>{form(
     <>
       {progress}
       {step === 0 ? (
@@ -159,5 +196,5 @@ export function ApplicationStepper({ entryId, programName, definition, teamAnswe
           : <span />}
       </div>
     </>,
-  );
+  )}{leaveDialog}</>;
 }
